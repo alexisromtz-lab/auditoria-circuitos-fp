@@ -1,4 +1,741 @@
 {
+  "algebra": [
+    {
+      "circuito": {
+        "n_pub": 2,
+        "n_vars": 4,
+        "p": 1000003,
+        "restricciones": [
+          {
+            "A": [
+              0,
+              1,
+              1000002,
+              1000001
+            ],
+            "B": [
+              1,
+              0,
+              0,
+              0
+            ],
+            "C": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "A": [
+              0,
+              0,
+              1,
+              0
+            ],
+            "B": [
+              0,
+              0,
+              1,
+              0
+            ],
+            "C": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "A": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "B": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "C": [
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "witness": [
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      "descripcion": "x = b0 + 2 b1 con b0, b1 booleanos sobre F_1000003; unicidad por Groebner",
+      "metodo": "unico_groebner",
+      "nombre": "blindado_booleano_p1000003",
+      "parametros": {
+        "orden": [
+          2,
+          3
+        ]
+      },
+      "resultado": {
+        "alcance": "todo_F_p_k_sin_enumerar",
+        "base_groebner": [
+          [
+            [
+              [
+                0,
+                1
+              ],
+              1
+            ]
+          ],
+          [
+            [
+              [
+                0,
+                0
+              ],
+              1000002
+            ],
+            [
+              [
+                1,
+                0
+              ],
+              1
+            ]
+          ]
+        ],
+        "certificado": {
+          "base_es_groebner": true,
+          "base_reducida": true,
+          "ideal_maximal": true
+        },
+        "dimension_algebraica": 1,
+        "dimension_tangente": 0,
+        "metodo": "groebner_lex",
+        "nivel": "unico_algebraico",
+        "solucion_unica": [
+          1,
+          0
+        ],
+        "soluciones_fp": 1,
+        "variables_privadas": 2
+      }
+    },
+    {
+      "circuito": {
+        "n_pub": 2,
+        "n_vars": 4,
+        "p": 1000003,
+        "restricciones": [
+          {
+            "A": [
+              0,
+              1,
+              0,
+              0
+            ],
+            "B": [
+              0,
+              0,
+              1,
+              0
+            ],
+            "C": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "A": [
+              0,
+              1,
+              0,
+              0
+            ],
+            "B": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "C": [
+              1,
+              0,
+              1000002,
+              0
+            ]
+          },
+          {
+            "A": [
+              0,
+              0,
+              1,
+              0
+            ],
+            "B": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "C": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "witness": [
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "descripcion": "is_zero blindado con in = 0 sobre F_1000003; unica apertura (out=1, inv=0)",
+      "metodo": "unico_groebner",
+      "nombre": "is_zero_blindado",
+      "parametros": {
+        "orden": [
+          2,
+          3
+        ]
+      },
+      "resultado": {
+        "alcance": "todo_F_p_k_sin_enumerar",
+        "base_groebner": [
+          [
+            [
+              [
+                0,
+                1
+              ],
+              1
+            ]
+          ],
+          [
+            [
+              [
+                0,
+                0
+              ],
+              1000002
+            ],
+            [
+              [
+                1,
+                0
+              ],
+              1
+            ]
+          ]
+        ],
+        "certificado": {
+          "base_es_groebner": true,
+          "base_reducida": true,
+          "ideal_maximal": true
+        },
+        "dimension_algebraica": 1,
+        "dimension_tangente": 0,
+        "metodo": "groebner_lex",
+        "nivel": "unico_algebraico",
+        "solucion_unica": [
+          1,
+          0
+        ],
+        "soluciones_fp": 1,
+        "variables_privadas": 2
+      }
+    },
+    {
+      "circuito": {
+        "n_pub": 2,
+        "n_vars": 3,
+        "p": 1000003,
+        "restricciones": [
+          {
+            "A": [
+              0,
+              1,
+              0
+            ],
+            "B": [
+              0,
+              0,
+              1
+            ],
+            "C": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "witness": [
+          1,
+          0,
+          0
+        ]
+      },
+      "descripcion": "is_zero sin blindaje con in = 0 sobre F_1000003; ideal nulo y colision out=0/out=1",
+      "metodo": "ideal_nulo",
+      "nombre": "is_zero_vulnerable",
+      "parametros": {},
+      "resultado": {
+        "alcance": "privadas_libres",
+        "dimension_tangente": 1,
+        "metodo": "ideal_nulo",
+        "nivel": "colision",
+        "soluciones": null,
+        "testigo_base": [
+          1,
+          0,
+          0
+        ],
+        "testigo_colision": [
+          1,
+          0,
+          1
+        ],
+        "variables_libres": [
+          2
+        ],
+        "variables_privadas": 1
+      }
+    },
+    {
+      "circuito": {
+        "n_pub": 1,
+        "n_vars": 4,
+        "p": 101,
+        "restricciones": [
+          {
+            "A": [
+              0,
+              1,
+              0,
+              0
+            ],
+            "B": [
+              0,
+              1,
+              0,
+              0
+            ],
+            "C": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "A": [
+              0,
+              1,
+              0,
+              0
+            ],
+            "B": [
+              0,
+              0,
+              1,
+              0
+            ],
+            "C": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "A": [
+              1,
+              0,
+              0,
+              0
+            ],
+            "B": [
+              6,
+              99,
+              98,
+              1
+            ],
+            "C": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "witness": [
+          1,
+          3,
+          9,
+          27
+        ]
+      },
+      "descripcion": "(x-3)(x^2-2) sobre F_101: grado 3 sobre la clausura, una sola raiz en F_101",
+      "metodo": "unico_aritmetico",
+      "nombre": "aritmetico_cubica",
+      "parametros": {
+        "orden": [
+          3,
+          2,
+          1
+        ]
+      },
+      "resultado": {
+        "alcance": "todo_F_p_k_sin_enumerar",
+        "base_groebner": [
+          [
+            [
+              [
+                0,
+                0,
+                0
+              ],
+              6
+            ],
+            [
+              [
+                0,
+                0,
+                1
+              ],
+              99
+            ],
+            [
+              [
+                0,
+                0,
+                2
+              ],
+              98
+            ],
+            [
+              [
+                0,
+                0,
+                3
+              ],
+              1
+            ]
+          ],
+          [
+            [
+              [
+                0,
+                0,
+                2
+              ],
+              100
+            ],
+            [
+              [
+                0,
+                1,
+                0
+              ],
+              1
+            ]
+          ],
+          [
+            [
+              [
+                0,
+                0,
+                0
+              ],
+              6
+            ],
+            [
+              [
+                0,
+                0,
+                1
+              ],
+              99
+            ],
+            [
+              [
+                0,
+                0,
+                2
+              ],
+              98
+            ],
+            [
+              [
+                1,
+                0,
+                0
+              ],
+              1
+            ]
+          ]
+        ],
+        "certificado": {
+          "base_es_groebner": true,
+          "base_reducida": true,
+          "eliminante_unico_en_fp": true
+        },
+        "dimension_algebraica": 3,
+        "dimension_tangente": 0,
+        "eliminante": [
+          6,
+          99,
+          98,
+          1
+        ],
+        "gcd_con_xp_x": [
+          98,
+          1
+        ],
+        "metodo": "eliminacion_triangular",
+        "nivel": "unico_aritmetico_fp",
+        "raiz_fp": 3,
+        "solucion_fp": [
+          27,
+          9,
+          3
+        ],
+        "soluciones_fp": 1,
+        "variable_eliminada": 1,
+        "variables_privadas": 3
+      }
+    },
+    {
+      "circuito": {
+        "n_pub": 1,
+        "n_vars": 5,
+        "p": 101,
+        "restricciones": [
+          {
+            "A": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "B": [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            "C": [
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "A": [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "B": [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "C": [
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "A": [
+              0,
+              0,
+              0,
+              1,
+              1
+            ],
+            "B": [
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "C": [
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "witness": [
+          1,
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "descripcion": "u^2 + v^2 = 1 sobre F_101; en (1,0) la tangente falla y la curva da la colision (0,1)",
+      "metodo": "colision_curva",
+      "nombre": "conica_rotacion",
+      "parametros": {
+        "corte_pos": 0,
+        "corte_valor": 0,
+        "objetivo_pos": 1,
+        "orden": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "resultado": {
+        "alcance": "variedad_positiva_cortada",
+        "base_groebner_corte": [
+          [
+            [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              100
+            ],
+            [
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              1
+            ]
+          ],
+          [
+            [
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              1
+            ]
+          ],
+          [
+            [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              100
+            ],
+            [
+              [
+                0,
+                2,
+                0,
+                0
+              ],
+              1
+            ]
+          ],
+          [
+            [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              1
+            ]
+          ]
+        ],
+        "corte": {
+          "posicion": 0,
+          "valor": 0,
+          "variable": 1
+        },
+        "dimension_tangente": 1,
+        "direcciones_tangentes_probadas": [
+          {
+            "direccion": [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "segundo_orden": 1
+          }
+        ],
+        "metodo": "eliminacion_curva",
+        "nivel": "colision",
+        "polinomio_eliminante": [
+          100,
+          0,
+          1
+        ],
+        "raices_fp": [
+          1,
+          100
+        ],
+        "solucion_corte": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "testigo_base": [
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        "testigo_colision": [
+          1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "variable_eliminada": 2,
+        "variables_privadas": 4
+      }
+    }
+  ],
   "casos": [
     {
       "circuito": {
@@ -431,7 +1168,7 @@
       }
     }
   ],
-  "esquema": "auditoria-circuitos-fp/recibo-v1",
+  "esquema": "auditoria-circuitos-fp/recibo-v2",
   "hensel": {
     "k": 2,
     "multiple": {
@@ -456,7 +1193,551 @@
       "verificado": true
     }
   },
+  "hensel_multivariado": {
+    "e": 2,
+    "p": 101,
+    "singular": {
+      "base": [
+        0,
+        0
+      ],
+      "det_mod_p": 0,
+      "jacobiano_mod_p": [
+        [
+          0,
+          0
+        ],
+        [
+          100,
+          1
+        ]
+      ],
+      "sistema": [
+        [
+          [
+            [
+              2,
+              0
+            ],
+            1
+          ]
+        ],
+        [
+          [
+            [
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            -1
+          ]
+        ]
+      ],
+      "testigos_fantasma": {
+        "cantidad": 101,
+        "e": 2,
+        "ejemplos": [
+          [
+            0,
+            0
+          ],
+          [
+            101,
+            101
+          ],
+          [
+            10100,
+            10100
+          ]
+        ],
+        "modulo": 10201,
+        "p": 101,
+        "solucion_unica_mod_p": [
+          [
+            0,
+            0
+          ]
+        ],
+        "testigos": [
+          [
+            0,
+            0
+          ],
+          [
+            101,
+            101
+          ],
+          [
+            202,
+            202
+          ],
+          [
+            303,
+            303
+          ],
+          [
+            404,
+            404
+          ],
+          [
+            505,
+            505
+          ],
+          [
+            606,
+            606
+          ],
+          [
+            707,
+            707
+          ],
+          [
+            808,
+            808
+          ],
+          [
+            909,
+            909
+          ],
+          [
+            1010,
+            1010
+          ],
+          [
+            1111,
+            1111
+          ],
+          [
+            1212,
+            1212
+          ],
+          [
+            1313,
+            1313
+          ],
+          [
+            1414,
+            1414
+          ],
+          [
+            1515,
+            1515
+          ],
+          [
+            1616,
+            1616
+          ],
+          [
+            1717,
+            1717
+          ],
+          [
+            1818,
+            1818
+          ],
+          [
+            1919,
+            1919
+          ],
+          [
+            2020,
+            2020
+          ],
+          [
+            2121,
+            2121
+          ],
+          [
+            2222,
+            2222
+          ],
+          [
+            2323,
+            2323
+          ],
+          [
+            2424,
+            2424
+          ],
+          [
+            2525,
+            2525
+          ],
+          [
+            2626,
+            2626
+          ],
+          [
+            2727,
+            2727
+          ],
+          [
+            2828,
+            2828
+          ],
+          [
+            2929,
+            2929
+          ],
+          [
+            3030,
+            3030
+          ],
+          [
+            3131,
+            3131
+          ],
+          [
+            3232,
+            3232
+          ],
+          [
+            3333,
+            3333
+          ],
+          [
+            3434,
+            3434
+          ],
+          [
+            3535,
+            3535
+          ],
+          [
+            3636,
+            3636
+          ],
+          [
+            3737,
+            3737
+          ],
+          [
+            3838,
+            3838
+          ],
+          [
+            3939,
+            3939
+          ],
+          [
+            4040,
+            4040
+          ],
+          [
+            4141,
+            4141
+          ],
+          [
+            4242,
+            4242
+          ],
+          [
+            4343,
+            4343
+          ],
+          [
+            4444,
+            4444
+          ],
+          [
+            4545,
+            4545
+          ],
+          [
+            4646,
+            4646
+          ],
+          [
+            4747,
+            4747
+          ],
+          [
+            4848,
+            4848
+          ],
+          [
+            4949,
+            4949
+          ],
+          [
+            5050,
+            5050
+          ],
+          [
+            5151,
+            5151
+          ],
+          [
+            5252,
+            5252
+          ],
+          [
+            5353,
+            5353
+          ],
+          [
+            5454,
+            5454
+          ],
+          [
+            5555,
+            5555
+          ],
+          [
+            5656,
+            5656
+          ],
+          [
+            5757,
+            5757
+          ],
+          [
+            5858,
+            5858
+          ],
+          [
+            5959,
+            5959
+          ],
+          [
+            6060,
+            6060
+          ],
+          [
+            6161,
+            6161
+          ],
+          [
+            6262,
+            6262
+          ],
+          [
+            6363,
+            6363
+          ],
+          [
+            6464,
+            6464
+          ],
+          [
+            6565,
+            6565
+          ],
+          [
+            6666,
+            6666
+          ],
+          [
+            6767,
+            6767
+          ],
+          [
+            6868,
+            6868
+          ],
+          [
+            6969,
+            6969
+          ],
+          [
+            7070,
+            7070
+          ],
+          [
+            7171,
+            7171
+          ],
+          [
+            7272,
+            7272
+          ],
+          [
+            7373,
+            7373
+          ],
+          [
+            7474,
+            7474
+          ],
+          [
+            7575,
+            7575
+          ],
+          [
+            7676,
+            7676
+          ],
+          [
+            7777,
+            7777
+          ],
+          [
+            7878,
+            7878
+          ],
+          [
+            7979,
+            7979
+          ],
+          [
+            8080,
+            8080
+          ],
+          [
+            8181,
+            8181
+          ],
+          [
+            8282,
+            8282
+          ],
+          [
+            8383,
+            8383
+          ],
+          [
+            8484,
+            8484
+          ],
+          [
+            8585,
+            8585
+          ],
+          [
+            8686,
+            8686
+          ],
+          [
+            8787,
+            8787
+          ],
+          [
+            8888,
+            8888
+          ],
+          [
+            8989,
+            8989
+          ],
+          [
+            9090,
+            9090
+          ],
+          [
+            9191,
+            9191
+          ],
+          [
+            9292,
+            9292
+          ],
+          [
+            9393,
+            9393
+          ],
+          [
+            9494,
+            9494
+          ],
+          [
+            9595,
+            9595
+          ],
+          [
+            9696,
+            9696
+          ],
+          [
+            9797,
+            9797
+          ],
+          [
+            9898,
+            9898
+          ],
+          [
+            9999,
+            9999
+          ],
+          [
+            10100,
+            10100
+          ]
+        ],
+        "verificado": true
+      }
+    },
+    "unico": {
+      "base": [
+        7,
+        7
+      ],
+      "det_mod_p": 17,
+      "jacobiano_mod_p": [
+        [
+          17,
+          0
+        ],
+        [
+          100,
+          1
+        ]
+      ],
+      "levantamiento": [
+        9602,
+        9602
+      ],
+      "sistema": [
+        [
+          [
+            [
+              0,
+              0
+            ],
+            31
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            3
+          ],
+          [
+            [
+              2,
+              0
+            ],
+            1
+          ]
+        ],
+        [
+          [
+            [
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            -1
+          ]
+        ]
+      ],
+      "verificado": true
+    }
+  },
   "p": 101,
-  "sha256": "814dbd348167b6b9c421bca1326c5c2347fb21af82755561b4af05be33049df2",
-  "version": "0.1.0"
+  "sha256": "99d7440e41fa7b64e55076d7f8a454d7e208c211c0bfc313e9d3891408158c8b",
+  "version": "0.2.0"
 }

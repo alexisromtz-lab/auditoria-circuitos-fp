@@ -1,4 +1,8 @@
-"""Casos canonicos de la auditoria v0.1.0.
+"""Casos canonicos de la auditoria.
+
+Los casos de ``v0.1.0`` se conservan sin cambios sobre ``F_101``. Los casos
+algebraicos de ``v0.2.0`` usan el mismo formato R1CS pero se certifican con
+Groebner, eliminacion o Hensel multivariado; no se enumeran dominios grandes.
 
 Todos los numeros son enteros. El campo ``dominio`` solo se declara cuando
 la decision se toma por enumeracion exacta y acotada; no se deduce del
@@ -6,71 +10,164 @@ jacobiano.
 """
 
 P = 101
+P_GRANDE = 1000003
 
 
-def _restriccion(a, b, c):
-    return {"A": [x % P for x in a],
-            "B": [x % P for x in b],
-            "C": [x % P for x in c]}
+def _restriccion(a, b, c, p=P):
+    return {"A": [x % p for x in a],
+            "B": [x % p for x in b],
+            "C": [x % p for x in c]}
 
 
-def circuito_vulnerable():
+def circuito_vulnerable(p=P):
     """x = b0 + 2 b1, sin restricciones sobre b0 y b1.
 
     El testigo base es [1, 1, 1, 0]. La relacion lineal deja una direccion
     libre en las privadas, de modo que el mismo x admite otra apertura.
     """
     return {
-        "p": P,
+        "p": p,
         "n_vars": 4,
         "n_pub": 2,
         "restricciones": [
-            _restriccion([0, 1, -1, -2], [1, 0, 0, 0], [0, 0, 0, 0]),
+            _restriccion([0, 1, -1, -2], [1, 0, 0, 0], [0, 0, 0, 0], p),
         ],
         "witness": [1, 1, 1, 0],
     }
 
 
-def circuito_blindado():
+def circuito_blindado(p=P):
     """Igual que el vulnerable, con b0 y b1 forzados a ser booleanos.
 
     Las restricciones adicionales son b0^2 - b0 = 0 y b1^2 - b1 = 0. El
-    jacobiano privado tiene rango 2 en el testigo, pero la unicidad global
-    se certifica enumerando el dominio {0,1}^2, no por el rango.
+    jacobiano privado tiene rango 2 en el testigo. El caso canonico de
+    ``v0.1.0`` certifica unicidad enumerando ``{0,1}^2``; la variante de
+    ``v0.2.0`` la certifica con la base de Groebner reducida.
     """
     return {
-        "p": P,
+        "p": p,
         "n_vars": 4,
         "n_pub": 2,
         "restricciones": [
-            _restriccion([0, 1, -1, -2], [1, 0, 0, 0], [0, 0, 0, 0]),
-            _restriccion([0, 0, 1, 0], [0, 0, 1, 0], [0, 0, 1, 0]),
-            _restriccion([0, 0, 0, 1], [0, 0, 0, 1], [0, 0, 0, 1]),
+            _restriccion([0, 1, -1, -2], [1, 0, 0, 0], [0, 0, 0, 0], p),
+            _restriccion([0, 0, 1, 0], [0, 0, 1, 0], [0, 0, 1, 0], p),
+            _restriccion([0, 0, 0, 1], [0, 0, 0, 1], [0, 0, 0, 1], p),
         ],
         "witness": [1, 1, 1, 0],
     }
 
 
-def circuito_cuadratico():
-    """x = b0 * b1 sobre F_101, con x = 1.
+def circuito_cuadratico(p=P):
+    """x = b0 * b1 sobre F_p, con x = 1.
 
     El jacobiano tiene rango 1 y dimension tangente 1. La unicidad no se
-    decide por ese dato: sobre el dominio completo F_101 x F_101 hay 100
+    decide por ese dato: sobre el dominio completo F_p x F_p hay p-1
     aperturas validas, que se exhiben por enumeracion exacta.
     """
     return {
-        "p": P,
+        "p": p,
         "n_vars": 4,
         "n_pub": 2,
         "restricciones": [
-            _restriccion([0, 0, 1, 0], [0, 0, 0, 1], [0, 1, 0, 0]),
+            _restriccion([0, 0, 1, 0], [0, 0, 0, 1], [0, 1, 0, 0], p),
         ],
         "witness": [1, 1, 1, 1],
     }
 
 
+def circuito_is_zero_vulnerable(p=P_GRANDE):
+    """``in * out = 0`` sin la restriccion que fija ``out``.
+
+    Con ``in = 0`` el ideal de las privadas es nulo: ``out`` es libre y
+    ``(in=0, out=0)`` colisiona con ``(in=0, out=1)``.
+    """
+    return {
+        "p": p,
+        "n_vars": 3,
+        "n_pub": 2,
+        "restricciones": [
+            _restriccion([0, 1, 0], [0, 0, 1], [0, 0, 0], p),
+        ],
+        "witness": [1, 0, 0],
+    }
+
+
+def circuito_is_zero_blindado(p=P_GRANDE, entrada=0):
+    """Version blindada de ``is_zero``.
+
+    Restricciones:
+
+    * ``in * inv + out = 1``  (es decir ``in * inv = 1 - out``),
+    * ``in * out = 0``,
+    * ``out * inv = 0``.
+
+    Con ``in = 0`` la base reducida es ``[out - 1, inv]`` y el testigo
+    privado es unico. Con ``in != 0`` la base es ``[out, inv - in^{-1}]``.
+    """
+    valor = entrada % p
+    inverso = 0 if valor == 0 else pow(valor, p - 2, p)
+    return {
+        "p": p,
+        "n_vars": 4,
+        "n_pub": 2,
+        "restricciones": [
+            _restriccion([0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 0], p),
+            _restriccion([0, 1, 0, 0], [0, 0, 0, 1], [1, 0, -1, 0], p),
+            _restriccion([0, 0, 1, 0], [0, 0, 0, 1], [0, 0, 0, 0], p),
+        ],
+        "witness": [1, valor, 1 if valor == 0 else 0, inverso],
+    }
+
+
+def circuito_aritmetico(p=P):
+    """Circuito cubico ``y = x^2``, ``z = x*y``, ``z - 3y - 2x + 6 = 0``.
+
+    Eliminando ``y`` y ``z`` queda ``x^3 - 3x^2 - 2x + 6 =
+    (x-3)(x^2-2)``. Sobre ``F_101`` solo hay una raiz, ``x = 3``; sobre la
+    clausura algebraica hay tres. Es el ejemplo que separa unicidad sobre
+    ``F_p`` de unicidad sobre ``\\overline{F_p}``.
+    """
+    return {
+        "p": p,
+        "n_vars": 4,
+        "n_pub": 1,
+        "restricciones": [
+            _restriccion([0, 1, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], p),
+            _restriccion([0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1], p),
+            _restriccion([1, 0, 0, 0], [6, -2, -3, 1], [0, 0, 0, 0], p),
+        ],
+        "witness": [1, 3, 9, 27],
+    }
+
+
+def circuito_conica_rotacion(p=P):
+    """Conica ``u^2 + v^2 = 1`` con testigo ``(u, v) = (1, 0)``.
+
+    Se introduce ``t = u^2`` y ``s = v^2`` para expresar la forma
+    cuadratica como tres restricciones R1CS. La unica variable publica es
+    la constante ``1``; por tanto, cualquier otro punto de la conica es una
+    colision. En ``(1, 0)`` la direccion tangente es ``(0, 1)``, pero el
+    segundo orden es ``1``: la busqueda lineal falla y hace falta cortar la
+    curva.
+    """
+    return {
+        "p": p,
+        "n_vars": 5,
+        "n_pub": 1,
+        "restricciones": [
+            _restriccion([0, 1, 0, 0, 0], [0, 1, 0, 0, 0],
+                         [0, 0, 0, 1, 0], p),
+            _restriccion([0, 0, 1, 0, 0], [0, 0, 1, 0, 0],
+                         [0, 0, 0, 0, 1], p),
+            _restriccion([0, 0, 0, 1, 1], [1, 0, 0, 0, 0],
+                         [1, 0, 0, 0, 0], p),
+        ],
+        "witness": [1, 1, 0, 1, 0],
+    }
+
+
 def casos():
-    """Lista ordenada de casos con su dominio declarado, si existe."""
+    """Casos canonicos de ``v0.1.0``, con su dominio declarado si existe."""
     return [
         {
             "nombre": "vulnerable_lineal",
@@ -89,5 +186,57 @@ def casos():
             "descripcion": "x = b0 * b1 sobre F_101 x F_101, x = 1",
             "circuito": circuito_cuadratico(),
             "dominio": {2: list(range(P)), 3: list(range(P))},
+        },
+    ]
+
+
+def casos_algebraicos():
+    """Casos de ``v0.2.0`` certificados sin enumerar ``F_p^k``.
+
+    Cada entrada declara el motor de certificacion y sus parametros. El
+    recibo y el verificador autonomo recomputan el certificado.
+    """
+    return [
+        {
+            "nombre": "blindado_booleano_p1000003",
+            "descripcion": ("x = b0 + 2 b1 con b0, b1 booleanos sobre "
+                            "F_1000003; unicidad por Groebner"),
+            "circuito": circuito_blindado(P_GRANDE),
+            "metodo": "unico_groebner",
+            "orden": [2, 3],
+        },
+        {
+            "nombre": "is_zero_blindado",
+            "descripcion": ("is_zero blindado con in = 0 sobre F_1000003; "
+                            "unica apertura (out=1, inv=0)"),
+            "circuito": circuito_is_zero_blindado(P_GRANDE, 0),
+            "metodo": "unico_groebner",
+            "orden": [2, 3],
+        },
+        {
+            "nombre": "is_zero_vulnerable",
+            "descripcion": ("is_zero sin blindaje con in = 0 sobre "
+                            "F_1000003; ideal nulo y colision out=0/out=1"),
+            "circuito": circuito_is_zero_vulnerable(P_GRANDE),
+            "metodo": "ideal_nulo",
+        },
+        {
+            "nombre": "aritmetico_cubica",
+            "descripcion": ("(x-3)(x^2-2) sobre F_101: grado 3 sobre la "
+                            "clausura, una sola raiz en F_101"),
+            "circuito": circuito_aritmetico(),
+            "metodo": "unico_aritmetico",
+            "orden": [3, 2, 1],
+        },
+        {
+            "nombre": "conica_rotacion",
+            "descripcion": ("u^2 + v^2 = 1 sobre F_101; en (1,0) la "
+                            "tangente falla y la curva da la colision (0,1)"),
+            "circuito": circuito_conica_rotacion(),
+            "metodo": "colision_curva",
+            "orden": [1, 2, 3, 4],
+            "corte_pos": 0,
+            "corte_valor": 0,
+            "objetivo_pos": 1,
         },
     ]

@@ -44,7 +44,8 @@ class TestRecibo(unittest.TestCase):
         self.assertEqual(verificar_recibo(recibo), [])
         self.assertEqual(recibo["sha256"], sha256_canonico(recibo))
         self.assertTrue(_sin_float(recibo))
-        self.assertEqual(recibo["version"], "0.1.0")
+        self.assertEqual(recibo["version"], "0.2.0")
+        self.assertEqual(recibo["esquema"], "auditoria-circuitos-fp/recibo-v2")
 
     def test_contenido_de_los_casos(self):
         recibo = construir_recibo()
@@ -115,6 +116,70 @@ class TestRecibo(unittest.TestCase):
                 os.path.join(RAIZ, NOMBRE_VERIFICADOR), ruta_recibo)
             self.assertEqual(rc, 1, salida)
             self.assertIn("testigo_colision", salida)
+
+    def test_secciones_algebra_y_hensel_multivariado(self):
+        recibo = construir_recibo()
+        algebra = {entrada["nombre"]: entrada["resultado"]
+                   for entrada in recibo["algebra"]}
+        self.assertEqual(set(algebra), {
+            "blindado_booleano_p1000003", "is_zero_blindado",
+            "is_zero_vulnerable", "aritmetico_cubica", "conica_rotacion"})
+        self.assertEqual(algebra["blindado_booleano_p1000003"]["nivel"],
+                         "unico_algebraico")
+        self.assertEqual(algebra["is_zero_blindado"]["nivel"],
+                         "unico_algebraico")
+        self.assertEqual(algebra["is_zero_blindado"]["solucion_unica"], [1, 0])
+        self.assertEqual(algebra["is_zero_vulnerable"]["nivel"], "colision")
+        self.assertEqual(algebra["aritmetico_cubica"]["nivel"],
+                         "unico_aritmetico_fp")
+        self.assertEqual(algebra["aritmetico_cubica"]["soluciones_fp"], 1)
+        self.assertEqual(algebra["conica_rotacion"]["nivel"], "colision")
+        self.assertNotEqual(algebra["conica_rotacion"]["testigo_colision"],
+                            algebra["conica_rotacion"]["testigo_base"])
+        multivariado = recibo["hensel_multivariado"]
+        self.assertTrue(multivariado["unico"]["verificado"])
+        self.assertEqual(multivariado["unico"]["levantamiento"], [9602, 9602])
+        self.assertEqual(multivariado["singular"]["det_mod_p"], 0)
+        self.assertEqual(
+            multivariado["singular"]["testigos_fantasma"]["cantidad"], 101)
+
+    def test_recibo_v1_sigue_siendo_aceptado(self):
+        actual = construir_recibo()
+        v1 = sellar({
+            "esquema": "auditoria-circuitos-fp/recibo-v1",
+            "version": "0.1.0",
+            "p": actual["p"],
+            "casos": actual["casos"],
+            "hensel": actual["hensel"],
+        })
+        with tempfile.TemporaryDirectory() as temporal:
+            ruta_recibo = os.path.join(temporal, NOMBRE_RECIBO)
+            with open(ruta_recibo, "w", encoding="utf-8", newline="\n") as f:
+                f.write(json_canonico(v1))
+            ruta_verificador = os.path.join(temporal, NOMBRE_VERIFICADOR)
+            with open(ruta_verificador, "w", encoding="utf-8",
+                      newline="\n") as f:
+                f.write(TEXTO_VERIFICADOR_CIRCUITO)
+            rc, salida = _rc(ruta_verificador, ruta_recibo)
+            self.assertEqual(rc, 0, salida)
+
+    def test_mutacion_algebraica_resellada_es_detectada(self):
+        recibo = json.loads(json.dumps(construir_recibo()))
+        recibo["algebra"][0]["resultado"]["solucion_unica"] = [0, 0]
+        recibo = sellar(recibo)
+        fallos = verificar_recibo(recibo)
+        self.assertTrue(any("algebra" in fallo for fallo in fallos), fallos)
+        with tempfile.TemporaryDirectory() as temporal:
+            ruta_recibo = os.path.join(temporal, NOMBRE_RECIBO)
+            with open(ruta_recibo, "w", encoding="utf-8", newline="\n") as f:
+                f.write(json_canonico(recibo))
+            ruta_verificador = os.path.join(temporal, NOMBRE_VERIFICADOR)
+            with open(ruta_verificador, "w", encoding="utf-8",
+                      newline="\n") as f:
+                f.write(TEXTO_VERIFICADOR_CIRCUITO)
+            rc, salida = _rc(ruta_verificador, ruta_recibo)
+            self.assertEqual(rc, 1, salida)
+            self.assertIn("algebra", salida)
 
 
 if __name__ == "__main__":

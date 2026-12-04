@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `0.1.0`.
+certifica y las fronteras que el código no cruza. La versión es `0.2.0`.
 
 ## 1. Circuito y testigo
 
@@ -59,7 +59,7 @@ cuerpo no hay nilpotentes que absorban ese término de segundo orden.
 
 Ejemplo: \(F(b_0,b_1)=b_0b_1-1\) en \(w=(1,1)\). El jacobiano es
 \((1,1)\), la dirección nula es \(v=(1,-1)\), pero el segundo orden es
-\((1)(-1)=-1\neq0\). La recta \( (1+t,1-t)\) no está contenida en la
+\((1)(-1)=-1\neq0\). La recta \((1+t,1-t)\) no está contenida en la
 variedad. Sin embargo, la variedad sí tiene otras soluciones, como
 \((2,51)\) con \(2\cdot51=102\equiv1\pmod{101}\). Una dirección nula es
 condición suficiente para una recta de soluciones, no condición necesaria
@@ -98,7 +98,95 @@ Si \(D_j=\mathbb F_p\) para toda \(j\), el certificado es global sobre
 \(\mathbb F_p\), pero el coste es \(p^{n_{\mathrm{priv}}}\). Enumerar
 \(\{0,1\}^k\) no dice nada sobre el resto de \(\mathbb F_p\).
 
-## 6. Búsqueda incompleta de colisiones cuadráticas
+## 6. Unicidad algebraica por bases de Gröbner
+
+Fijado el vector público, las restricciones privadas generan un ideal
+\(I\subseteq\mathbb F_p[x_1,\dots,x_k]\). Se calcula su base de Gröbner
+reducida \(G\) para el orden lexicográfico con \(x_1>\cdots>x_k\), mediante
+el algoritmo de Buchberger con presupuesto determinista de 20000 pasos.
+
+Si
+
+\[
+G=[x_1-a_1,\dots,x_k-a_k],
+\]
+
+entonces \(I=(x_1-a_1,\dots,x_k-a_k)\) es maximal y su variedad es
+exactamente \(\{(a_1,\dots,a_k)\}\). Esto certifica unicidad en todo
+\(\mathbb F_p^k\) **sin enumerar** \(\mathbb F_p^k\). El código comprueba tres
+cosas antes de aceptar el certificado:
+
+1. que \(G\) es una base de Gröbner (todos los \(S\)-polinomios reducen a
+   cero);
+2. que \(G\) es reducida (mónicos y sin monomios divisibles por el término
+   principal de otro elemento);
+3. que la solución extraída coincide con las coordenadas privadas del testigo
+   base.
+
+El rango jacobiano no interviene en esta decisión. Un jacobiano singular no
+impide que el ideal sea maximal, y un jacobiano de rango completo no garantiza
+que lo sea.
+
+## 7. Unicidad aritmética en \(\mathbb F_p\)
+
+Una base reducida puede no ser \([x_i-a_i]\) y, aun así, tener una única
+solución en \(\mathbb F_p\). Sea \(g(x)\) el eliminante univariado de \(I\)
+respecto de la última variable. El número de raíces distintas en
+\(\mathbb F_p\) de \(g\) es el grado de
+
+\[
+h(x)=\gcd\bigl(g(x),\,x^p-x\bigr).
+\]
+
+El código calcula \(h\) sin construir \(x^p-x\), mediante exponenciación
+modular \(x^p\bmod g\). Si \(h\) es lineal, hay exactamente una raíz
+\(a\in\mathbb F_p\); se sustituye \(x_k=a\), se recalcula el ideal y se
+resuelve triangularmente hacia atrás. El certificado se llama
+`unico_aritmetico_fp` y afirma unicidad en \(\mathbb F_p\), **no** en
+\(\overline{\mathbb F_p}\).
+
+Ejemplo: \(g(x)=x^3-3x^2-2x+6\) sobre \(\mathbb F_{101}\) tiene tres raíces
+algebraicas, pero
+
+\[
+\gcd\bigl(g(x),x^{101}-x\bigr)=x-3,
+\]
+
+así que solo \(x=3\) está en \(\mathbb F_{101}\). La solución completa es
+\((27,9,3)\) en el orden de eliminación.
+
+## 8. Colisiones en variedades de dimensión positiva
+
+Cuando la dimensión tangente es positiva, la variedad no es un punto aislado.
+Una dirección nula \(d\) solo produce una recta de soluciones si el segundo
+orden se anula para todas las restricciones. Si no, la recta tangente es
+insuficiente, pero puede haber colisiones en otra componente.
+
+El certificado `eliminacion_curva` corta la variedad con una ecuación lineal
+\(x_c=\lambda\), calcula la base de Gröbner del ideal aumentado y extrae las
+raíces del eliminante. Cada raíz produce un testigo candidato que se valida
+contra el circuito original; si es distinto del testigo base y conserva el
+vector público, se exhibe como colisión.
+
+Ejemplo: la cónica
+
+\[
+u^2+v^2\equiv1\pmod{101}
+\]
+
+con \(w^*=(1,0)\). La dirección tangente es \(d=(0,1)\), y el segundo orden
+es
+
+\[
+Q(d,d)=d_v^2=1\not\equiv0.
+\]
+
+La recta tangente no está contenida en la cónica. Al cortar por \(u=0\)
+queda \(v^2-1=(v-1)(v+1)\), con raíces \(\{1,100\}\). El testigo
+\((u,v)=(1,0)\) y el testigo \((u,v)=(1,100)\) son válidos, tienen el mismo
+vector público y difieren en la variable privada \(v\): hay colisión.
+
+## 9. Búsqueda incompleta de colisiones cuadráticas
 
 Sin dominio acotado, para \(d_{\tan}>0\) se calcula una base del núcleo de
 \(J^{\mathrm{priv}}(w)\). Se prueban los vectores de la base y sus sumas
@@ -106,7 +194,7 @@ por pares. Si alguno cumple la condición de segundo orden de la sección 3,
 se exhibe una colisión. Si ninguno la cumple, el resultado es
 `no_decidido`: no se afirma unicidad ni inexistencia.
 
-## 7. Hensel univariado
+## 10. Hensel univariado
 
 Sea \(f\in\mathbb Z[x]\), \(p\) primo y \(k\ge1\). Si
 \(f(a)\equiv0\pmod p\) y \(f'(a)\not\equiv0\pmod p\), existe una única
@@ -136,7 +224,45 @@ Este es el punto donde el anillo \(\mathbb Z/p^k\mathbb Z\) se separa de un
 cuerpo: allí sí hay nilpotentes, y una raíz doble no se comporta como una
 raíz simple.
 
-## 8. Recibo y verificación
+## 11. Hensel multivariado
+
+Sea \(F=(F_1,\dots,F_k):\mathbb Z^k\to\mathbb Z^k\) y
+\(F(w^*)\equiv0\pmod p\). El jacobiano es
+\(J(w^*)_{ij}=\partial F_i/\partial x_j(w^*)\).
+
+Si \(\det J(w^*)\not\equiv0\pmod p\), el teorema de Hensel multivariado
+garantiza un único \(w\pmod{p^e}\) con \(w\equiv w^*\pmod p\) y
+\(F(w)\equiv0\pmod{p^e}\). El código levanta dígito a dígito: en el paso
+\(r\), escribe \(w=w_r+p^r u\), evalúa \(F(w_r)\) módulo \(p^{r+1}\) y
+resuelve
+
+\[
+J(w_r)\,u\equiv -\frac{F(w_r)}{p^r}\pmod p ,
+\]
+
+donde \(J(w_r)\) es invertible módulo \(p\). El recibo verifica el resultado
+evaluando el sistema completo módulo \(p^e\).
+
+Si \(\det J(w^*)\equiv0\pmod p\), el levantamiento puede no existir o no ser
+único. Ejemplo:
+
+\[
+F_1=x^2,\qquad F_2=y-x.
+\]
+
+En \(\mathbb F_{101}^2\) la única solución es \((0,0)\). Sin embargo, módulo
+\(p^2=10201\), todo
+
+\[
+(x,y)=(101t,101t),\qquad t=0,\dots,100,
+\]
+
+anula el sistema: \(x^2=101^2t^2\equiv0\) e \(y-x=0\). Hay \(p=101\)
+**testigos fantasma** que colapsan a la misma solución módulo \(p\), pero son
+distintos módulo \(p^2\). El recibo los enumera y comprueba la anulación; no
+los confunde con soluciones distintas módulo \(p\).
+
+## 12. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -153,11 +279,15 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
 * la decisión lineal, rehaciendo el sistema;
 * la enumeración del dominio y el recuento;
 * que las colisiones exhibidas son válidas y conservan el público;
-* los dos certificados de Hensel.
+* los dos certificados de Hensel univariado;
+* la base de Gröbner, la unicidad algebraica y las colisiones curvas;
+* el levantamiento de Hensel multivariado y los testigos fantasma.
 
+El verificador acepta el esquema `v1` (`0.1.0`) y el esquema `v2`
+(`0.2.0`). En `v2` exige las secciones `algebra` y `hensel_multivariado`.
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`.
 
-## 9. Hipótesis revisadas
+## 13. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -167,10 +297,21 @@ Un cambio de un byte en el recibo invalida el hash y produce `RC 1`.
   término de segundo orden; véase la sección 3.
 * **H_ZK_3 (ajustada).** “Enumerar un dominio finito certifica unicidad.”
   Cierto solo respecto del dominio enumerado. Para afirmar unicidad sobre
-  \(\mathbb F_p\) hay que enumerar todo \(\mathbb F_p^{n_{\mathrm{priv}}}\),
-  lo que solo es viable en tamaño acotado.
+  \(\mathbb F_p\) sin enumerar hace falta un certificado algebraico, como los
+  de las secciones 6 y 7.
+* **H_ZK_4 (certificada).** “Una base de Gröbner reducida \([x_i-a_i]\)
+  certifica unicidad global sin enumerar.” Cierto: el ideal es maximal y su
+  variedad es un punto. Se valida con \(p=1000003\).
+* **H_ZK_5 (refutada en su forma tangente, certificada como colisión).**
+  “La dirección tangente de la cónica \(u^2+v^2=1\) en \((1,0)\) produce una
+  recta de soluciones.” Falso: \(Q(d,d)=d_v^2\not\equiv0\). La colisión
+  existe, pero en otra componente: el corte \(u=0\) da \(v=\pm1\).
+* **H_ZK_6 (ajustada).** “\(\det J(w^*)\not\equiv0\) es necesario para un
+  levantamiento único.” No: es suficiente para unicidad módulo \(p^e\), pero
+  cuando el determinante se anula puede haber varias soluciones módulo
+  \(p^2\), como los \(101\) testigos \((101t,101t)\) de \(x^2=0,\ y-x=0\).
 
-## 10. Fronteras
+## 14. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

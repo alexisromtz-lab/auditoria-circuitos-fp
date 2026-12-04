@@ -1,28 +1,29 @@
 # auditoria-circuitos-fp
 
-Auditoría exacta y reproducible de grados de libertad, colisiones de testigos
-y obstrucciones nilpotentes en circuitos aritméticos R1CS sobre
-\(\mathbb F_p\), con un anexo de levantamiento de Hensel sobre
-\(\mathbb Z/p^k\mathbb Z\).
+Auditoría exacta y reproducible de grados de libertad, colisiones de testigos,
+unicidad algebraica y obstrucciones nilpotentes en circuitos aritméticos R1CS
+sobre \(\mathbb F_p\), con un anexo de levantamiento de Hensel univariado y
+multivariado sobre \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `0.1.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `0.2.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
 
-El repositorio separa deliberadamente tres niveles de evidencia. No los
-mezcla.
+El repositorio separa deliberadamente los niveles de evidencia. No los mezcla.
 
 | Nivel | Qué es | Cómo se certifica |
 |---|---|---|
 | Dimensión tangente | Nulidad del jacobiano en el testigo | Álgebra lineal modular exacta |
 | Colisión | Dos testigos distintos, válidos y con el mismo vector público | Exhibición de ambos testigos |
-| Unicidad global | Una sola solución en un dominio declarado | Enumeración exhaustiva y acotada |
+| Unicidad algebraica | La base de Gröbner reducida es \( [x_1-a_1,\dots,x_k-a_k] \) | Buchberger `lex` reproducible |
+| Unicidad aritmética en \(\mathbb F_p\) | El eliminante tiene una sola raíz en \(\mathbb F_p \), aunque su grado algebraico sea mayor | \( \gcd(g(x),x^p-x) \) y extracción exacta de raíces |
+| Unicidad en un dominio | Una sola solución en un dominio declarado | Enumeración exhaustiva y acotada |
 
 Un jacobiano de rango completo **no** se interpreta como unicidad global. Una
-dirección nula **no** se interpreta automáticamente como colisión. Para
-declarar unicidad global se exige un certificado de enumeración; si no existe,
-el resultado es `no_decidido`.
+dirección nula **no** se interpreta automáticamente como colisión. La unicidad
+algebraica no se deduce del rango jacobiano: se certifica con una base de
+Gröbner reducida. Cuando el método no decide, el resultado es `no_decidido`.
 
 ## Casos canónicos
 
@@ -40,6 +41,35 @@ la unicidad se certifica por el dominio booleano, no por el rango. En el
 cuadrático la dimensión tangente es 1 y, sin embargo, el dominio completo
 contiene 100 aperturas distintas para \(x=1\); el jacobiano no las decide.
 
+## Casos algebraicos `v0.2.0`
+
+El recibo añade cinco certificados que no enumeran \(\mathbb F_p^k\):
+
+| Caso | Método | Resultado |
+|---|---|---|
+| `blindado_booleano_p1000003` | `groebner_lex` | `unico_algebraico` |
+| `is_zero_blindado` | `groebner_lex` | `unico_algebraico` |
+| `is_zero_vulnerable` | `ideal_nulo` | `colision` |
+| `aritmetico_cubica` | `eliminacion_triangular` | `unico_aritmetico_fp` |
+| `conica_rotacion` | `eliminacion_curva` | `colision` |
+
+Los dos primeros certifican que la base reducida es exactamente
+\([x_i-a_i]\); por tanto el ideal es maximal y la solución es única en todo
+\(\mathbb F_p^k\), sin enumerar. Se valida con \(p=1000003\) que el método no
+depende de que \(p\) sea pequeño.
+
+`aritmetico_cubica` distingue unicidad sobre \(\overline{\mathbb F_p}\) de
+unicidad sobre \(\mathbb F_p\). El eliminante
+\(x^3-3x^2-2x+6\) tiene tres raíces algebraicas, pero
+\(\gcd(g(x),x^p-x)=x-3\): una sola raíz en \(\mathbb F_{101}\). La solución se
+reconstruye por sustitución triangular.
+
+`conica_rotacion` estudia \(u^2+v^2\equiv1\pmod{101}\) con \(w^*=(1,0)\).
+La dirección tangente \((0,1)\) cumple \(Q(d,d)=d_v^2\not\equiv0\), así que la
+recta tangente no está contenida en la variedad. La colisión se obtiene
+cortando por \(u=0\): queda \(v^2-1\), con raíces \(\{1,100\}\), y el testigo
+exhibido es \((1,0,1,0,1)\).
+
 ## Uso
 
 ```sh
@@ -52,7 +82,8 @@ python3 -B auditoria_fp.py --json
 
 `--generar` escribe dos artefactos deterministas:
 
-* `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente.
+* `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
+  esquema `auditoria-circuitos-fp/recibo-v2`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 
@@ -64,11 +95,13 @@ python3 -B verificar_circuito_autonomo.py otra_ruta/RECIBO_CIRCUITO_FP.json
 ```
 
 Devuelve `RC 0` si el recibo recomputa y todas las evidencias se sostienen.
-Un cambio de un solo byte en el recibo produce `RC 1`.
+Un cambio de un solo byte en el recibo produce `RC 1`. El verificador acepta
+el esquema `v1` (`0.1.0`) para retrocompatibilidad y el esquema `v2`
+(`0.2.0`) con las secciones `algebra` y `hensel_multivariado`.
 
-## Hensel
+## Hensel univariado
 
-El recibo incluye dos controles sobre \(\mathbb Z/p^2\mathbb Z\) con
+El recibo conserva dos controles sobre \(\mathbb Z/p^2\mathbb Z\) con
 \(p=101\):
 
 * \(f(x)=x^2+3x+31\), raíz \(7\) módulo \(p\), derivada \(17\not\equiv0\):
@@ -80,18 +113,39 @@ El verificador cuenta las raíces por enumeración y comprueba la congruencia,
 la anulación y la no nulidad de la derivada. No confía en el conteo
 declarado.
 
+## Hensel multivariado
+
+Para \(F:\mathbb Z_p^k\to\mathbb Z_p^k\) con \(F(w^*)\equiv0\pmod p\):
+
+* Si \(\det J(w^*)\not\equiv0\pmod p\), existe un único levantamiento
+  \(w\equiv w^*\pmod p\) con \(F(w)\equiv0\pmod{p^e}\). El recibo usa
+  \(F_1=x^2+3x+31\), \(F_2=y-x\), base \((7,7)\), \(\det J=17\), y obtiene
+  \((9602,9602)\) módulo \(p^2\).
+* Si \(\det J\equiv0\pmod p\), el levantamiento puede no existir o no ser
+  único. El sistema \(x^2=0\), \(y-x=0\) tiene una sola solución \((0,0)\) en
+  \(\mathbb F_{101}^2\), pero \(p=101\) testigos \((101t,101t)\) módulo
+  \(p^2\). El verificador enumera esos testigos y comprueba que anulan el
+  sistema sin confundirlos con soluciones distintas módulo \(p\).
+
 ## Límites honestos
 
-* La decisión es exacta para circuitos lineales en las variables privadas y
-  para dominios finitos declarados cuyo producto de cardinalidades no excede
-  `LIMITE_ENUMERACION` (200000).
-* Para cuadráticos generales sin dominio acotado solo se reporta dimensión
-  tangente y, si se encuentra, una colisión exhibida; en otro caso
-  `no_decidido`.
-* La enumeración es exponencial en el número de variables privadas. No es un
-  solver de sistemas polinomiales ni una prueba de *soundness* de un
-  zk-SNARK.
-* La unicidad certificada es relativa al dominio declarado. Enumerar
+* La decisión por enumeración sigue siendo exacta solo para dominios finitos
+  declarados cuyo producto de cardinalidades no excede `LIMITE_ENUMERACION`
+  (200000).
+* La unicidad algebraica certificada es global sobre \(\mathbb F_p^k\) solo
+  cuando la base reducida es \([x_i-a_i]\). Otras variedades cero-dimensionales
+  se reportan como `no_decidido`, aunque tengan una única solución en
+  \(\mathbb F_p\).
+* `unico_aritmetico_fp` certifica unicidad en \(\mathbb F_p\), no en
+  \(\overline{\mathbb F_p}\). El grado algebraico puede ser mayor que uno.
+* La colisión curva exhibida es una colisión concreta; no se certifica que no
+  existan otras componentes.
+* Buchberger tiene un presupuesto determinista de `MAX_PASOS_GROEBNER`
+  (20000). Si se agota, el certificado se rechaza con `no_decidido`; no se
+  emite una base parcial como si fuera completa.
+* No es un solver de sistemas polinomiales general ni una prueba de
+  *soundness* de un zk-SNARK.
+* La unicidad por enumeración es relativa al dominio declarado. Enumerar
   \(\{0,1\}^n\) no dice nada sobre \(\mathbb F_p^n\).
 * No hay formalización en Lean 4 en esta versión.
 
@@ -99,11 +153,14 @@ declarado.
 
 ```
 auditoria_fp.py                     punto de entrada
-src/auditoria_fp/aritmetica.py      F_p exacto: rref, rango, resolver
+src/auditoria_fp/aritmetica.py      F_p exacto: rref, rango, resolver, inverso
 src/auditoria_fp/r1cs.py            evaluación, testigo y jacobiano
 src/auditoria_fp/colisiones.py      decisión acotada y búsqueda de colisiones
 src/auditoria_fp/hensel.py          levantamiento univariado
-src/auditoria_fp/casos.py           circuitos canónicos
+src/auditoria_fp/polinomios.py      Gröbner lex, división, gcd y raíces
+src/auditoria_fp/algebra.py         certificados algebraicos y colisión curva
+src/auditoria_fp/hensel_mv.py       Hensel multivariado y testigos fantasma
+src/auditoria_fp/casos.py           circuitos canónicos y algebraicos
 src/auditoria_fp/recibo.py          sellado y verificación en proceso
 src/auditoria_fp/verificador.py     texto del verificador autónomo
 src/auditoria_fp/cli.py             interfaz de línea de comandos

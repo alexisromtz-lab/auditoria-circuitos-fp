@@ -5,12 +5,14 @@ import json
 import os
 
 from . import __version__
-from .casos import P, casos
+from .algebra import certificar_caso
+from .casos import P, casos, casos_algebraicos
 from .colisiones import decidir
 from .hensel import certificado_unico, contar_raices
+from .hensel_mv import (certificado_hensel_mv, testigos_fantasma_cuspide)
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v1"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v2"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -92,6 +94,71 @@ def construir_hensel():
     }
 
 
+def _serializar_sistema(F):
+    """Convierte un sistema de polinomios enteros a JSON determinista."""
+    return [[[list(monomio), coef] for monomio, coef in sorted(f.items())]
+            for f in F]
+
+
+def _parametros_algebraicos(caso):
+    parametros = {}
+    for clave in ("orden", "corte_pos", "corte_valor", "objetivo_pos"):
+        if clave in caso:
+            parametros[clave] = caso[clave]
+    return parametros
+
+
+def construir_algebra():
+    """Certificados de ``v0.2.0``: Groebner, eliminacion y curvas."""
+    entradas = []
+    for caso in casos_algebraicos():
+        entradas.append({
+            "nombre": caso["nombre"],
+            "descripcion": caso["descripcion"],
+            "metodo": caso["metodo"],
+            "parametros": _parametros_algebraicos(caso),
+            "circuito": caso["circuito"],
+            "resultado": certificar_caso(caso),
+        })
+    return entradas
+
+
+def construir_hensel_multivariado():
+    """Hensel multivariado: jacobiano invertible y jacobiano singular."""
+    p, e = 101, 2
+    # x^2 + 3x + 31 = 0, y = x. La raiz x = 7 mod p se levanta a
+    # x = 9602 mod p^2; el jacobiano tiene determinante 17 != 0.
+    sistema_unico = [{(2, 0): 1, (1, 0): 3, (0, 0): 31},
+                     {(0, 1): 1, (1, 0): -1}]
+    base_unico = [7, 7]
+    unico = certificado_hensel_mv(sistema_unico, p, e, base_unico)
+    # x^2 = 0, y = x. Unica solucion modulo p, pero p testigos modulo p^2.
+    sistema_singular = [{(2, 0): 1},
+                        {(0, 1): 1, (1, 0): -1}]
+    base_singular = [0, 0]
+    singular = certificado_hensel_mv(sistema_singular, p, e, base_singular)
+    fantasmas = testigos_fantasma_cuspide(p, e)
+    return {
+        "p": p,
+        "e": e,
+        "unico": {
+            "sistema": _serializar_sistema(sistema_unico),
+            "base": base_unico,
+            "jacobiano_mod_p": unico["jacobiano_mod_p"],
+            "det_mod_p": unico["det_mod_p"],
+            "levantamiento": unico["levantamiento"],
+            "verificado": unico["verificado"],
+        },
+        "singular": {
+            "sistema": _serializar_sistema(sistema_singular),
+            "base": base_singular,
+            "jacobiano_mod_p": singular["jacobiano_mod_p"],
+            "det_mod_p": singular["det_mod_p"],
+            "testigos_fantasma": fantasmas,
+        },
+    }
+
+
 def construir_recibo():
     entradas = []
     for caso in casos():
@@ -108,7 +175,9 @@ def construir_recibo():
         "version": __version__,
         "p": P,
         "casos": entradas,
+        "algebra": construir_algebra(),
         "hensel": construir_hensel(),
+        "hensel_multivariado": construir_hensel_multivariado(),
     }
     return sellar(recibo)
 
@@ -155,8 +224,12 @@ def verificar_recibo(recibo):
             fallos.append("%s: el resultado no recomputa" % nombre)
     if sorted(vistos) != sorted(esperados):
         fallos.append("faltan o sobran casos")
+    if recibo.get("algebra") != construir_algebra():
+        fallos.append("algebra no recomputa")
     if recibo.get("hensel") != construir_hensel():
         fallos.append("hensel no recomputa")
+    if recibo.get("hensel_multivariado") != construir_hensel_multivariado():
+        fallos.append("hensel_multivariado no recomputa")
     return fallos
 
 

@@ -403,6 +403,976 @@ def evaluar_polinomio(coefs, x, m):
     return acc
 
 
+def p_normalizar(f, p):
+    return {m: c % p for m, c in f.items() if c % p}
+
+
+def p_constante(c, n, p):
+    c %= p
+    return {} if not c else {(0,) * n: c}
+
+
+def p_variable(i, n):
+    exponentes = [0] * n
+    exponentes[i] = 1
+    return {tuple(exponentes): 1}
+
+
+def p_sumar(f, g, p):
+    h = dict(f)
+    for m, c in g.items():
+        h[m] = (h.get(m, 0) + c) % p
+        if not h[m]:
+            del h[m]
+    return h
+
+
+def p_restar(f, g, p):
+    h = dict(f)
+    for m, c in g.items():
+        h[m] = (h.get(m, 0) - c) % p
+        if not h[m]:
+            del h[m]
+    return h
+
+
+def p_escala(f, c, p):
+    c %= p
+    return {} if not c else {m: (v * c) % p for m, v in f.items()}
+
+
+def p_multiplicar(f, g, p):
+    if not f or not g:
+        return {}
+    h = {}
+    for m1, c1 in f.items():
+        for m2, c2 in g.items():
+            m = tuple(a + b for a, b in zip(m1, m2))
+            h[m] = (h.get(m, 0) + c1 * c2) % p
+    return {m: c for m, c in h.items() if c}
+
+
+def p_termino_principal(f):
+    m = max(f)
+    return m, f[m]
+
+
+def p_monico(f, p):
+    if not f:
+        return {}
+    _, c = p_termino_principal(f)
+    return p_escala(f, inv_mod(c, p), p)
+
+
+def p_divisible(a, b):
+    return all(x >= y for x, y in zip(a, b))
+
+
+def p_cociente_monomios(a, b):
+    return tuple(x - y for x, y in zip(a, b))
+
+
+def p_dividir(f, divisores, p):
+    f = p_normalizar(f, p)
+    G = [p_normalizar(g, p) for g in divisores]
+    G = [g for g in G if g]
+    dimensiones = {len(m) for m in f}
+    for g in G:
+        dimensiones.update(len(m) for m in g)
+    if len(dimensiones) > 1:
+        raise ValueError("dimensiones incompatibles en la division")
+    cocientes = [{} for _ in G]
+    resto = {}
+    while f:
+        lm, lc = p_termino_principal(f)
+        encontrado = False
+        for i, g in enumerate(G):
+            gm, gc = p_termino_principal(g)
+            if p_divisible(lm, gm):
+                exponente = p_cociente_monomios(lm, gm)
+                coeficiente = (lc * inv_mod(gc, p)) % p
+                termino = {exponente: coeficiente}
+                cocientes[i] = p_sumar(cocientes[i], termino, p)
+                f = p_restar(f, p_multiplicar(termino, g, p), p)
+                encontrado = True
+                break
+        if not encontrado:
+            resto[lm] = (resto.get(lm, 0) + lc) % p
+            if not resto[lm]:
+                del resto[lm]
+            del f[lm]
+    return cocientes, resto
+
+
+def p_s_polinomio(f, g, p):
+    mf, cf = p_termino_principal(f)
+    mg, cg = p_termino_principal(g)
+    lcm = tuple(max(a, b) for a, b in zip(mf, mg))
+    factor_f = {p_cociente_monomios(lcm, mf): inv_mod(cf, p)}
+    factor_g = {p_cociente_monomios(lcm, mg): inv_mod(cg, p)}
+    return p_restar(p_multiplicar(factor_f, f, p),
+                    p_multiplicar(factor_g, g, p), p)
+
+
+def p_coprimos(a, b):
+    return all(min(x, y) == 0 for x, y in zip(a, b))
+
+
+def p_buchberger(generadores, p, max_pasos=20000):
+    G = [p_monico(g, p) for g in generadores if g]
+    vistos = set()
+    unicos = []
+    for g in G:
+        clave = tuple(sorted(g.items()))
+        if clave not in vistos:
+            vistos.add(clave)
+            unicos.append(g)
+    G = unicos
+    pares = [(i, j) for j in range(len(G)) for i in range(j)]
+    pasos = 0
+    while pares:
+        i, j = pares.pop(0)
+        pasos += 1
+        if pasos > max_pasos:
+            raise ValueError("Buchberger excedio el presupuesto")
+        mi = p_termino_principal(G[i])[0]
+        mj = p_termino_principal(G[j])[0]
+        if p_coprimos(mi, mj):
+            continue
+        s = p_s_polinomio(G[i], G[j], p)
+        _, resto = p_dividir(s, G, p)
+        if resto:
+            resto = p_monico(resto, p)
+            G.append(resto)
+            for k in range(len(G) - 1):
+                pares.append((k, len(G) - 1))
+    return p_reducida(G, p)
+
+
+def p_reducida(G, p):
+    G = [p_monico(g, p) for g in G if g]
+    vistos = set()
+    unicos = []
+    for g in G:
+        clave = tuple(sorted(g.items()))
+        if clave not in vistos:
+            vistos.add(clave)
+            unicos.append(g)
+    G = unicos
+    while True:
+        if not G:
+            return []
+        LMs = [p_termino_principal(g)[0] for g in G]
+        conservar = []
+        for i, g in enumerate(G):
+            redundante = False
+            for j, h in enumerate(G):
+                if i == j:
+                    continue
+                if p_divisible(LMs[i], LMs[j]):
+                    if LMs[i] != LMs[j] or j < i:
+                        redundante = True
+                        break
+            if not redundante:
+                conservar.append(g)
+        if len(conservar) != len(G):
+            G = conservar
+            continue
+        nuevos = []
+        cambio = False
+        for i, g in enumerate(G):
+            otros = G[:i] + G[i + 1:]
+            _, resto = p_dividir(g, otros, p)
+            resto = p_monico(resto, p)
+            if resto != g:
+                cambio = True
+            if resto:
+                nuevos.append(resto)
+        G = nuevos
+        if not cambio:
+            break
+    return sorted(G, key=p_termino_principal)
+
+
+def p_es_groebner(G, p):
+    G = [g for g in G if g]
+    for i in range(len(G)):
+        for j in range(i):
+            s = p_s_polinomio(G[i], G[j], p)
+            _, resto = p_dividir(s, G, p)
+            if resto:
+                return False
+    return True
+
+
+def p_es_reducida(G, p):
+    G = [g for g in G if g]
+    for g in G:
+        if p_monico(g, p) != g:
+            return False
+    for i, g in enumerate(G):
+        for j, h in enumerate(G):
+            if i == j:
+                continue
+            lm_h = p_termino_principal(h)[0]
+            for m in g:
+                if p_divisible(m, lm_h):
+                    return False
+    return True
+
+
+def p_solucion_maximal(G, k, p):
+    if len(G) != k:
+        return None
+    solucion = [None] * k
+    cero = (0,) * k
+    for g in G:
+        lm, lc = p_termino_principal(g)
+        if lc != 1 or sum(lm) != 1:
+            return None
+        i = lm.index(1)
+        if solucion[i] is not None:
+            return None
+        for m in g:
+            if m != lm and m != cero:
+                return None
+        solucion[i] = (-g.get(cero, 0)) % p
+    if any(x is None for x in solucion):
+        return None
+    return solucion
+
+
+def p_producto_rango(cotas):
+    if not cotas:
+        yield ()
+        return
+    indices = [0] * len(cotas)
+    while True:
+        yield tuple(indices)
+        i = len(cotas) - 1
+        while i >= 0:
+            indices[i] += 1
+            if indices[i] < cotas[i]:
+                break
+            indices[i] = 0
+            i -= 1
+        if i < 0:
+            return
+
+
+def p_dimension_cociente(G, k, p, limite=200000):
+    if not G:
+        return None
+    cotas = [None] * k
+    for g in G:
+        lm = p_termino_principal(g)[0]
+        soporte = [i for i, e in enumerate(lm) if e]
+        if len(soporte) == 1:
+            i = soporte[0]
+            if cotas[i] is None or lm[i] < cotas[i]:
+                cotas[i] = lm[i]
+    if any(c is None for c in cotas):
+        return None
+    total = 1
+    for c in cotas:
+        total *= c
+    if total > limite:
+        return None
+    LMs = [p_termino_principal(g)[0] for g in G]
+    dimension = 0
+    for exponentes in p_producto_rango(cotas):
+        if not any(p_divisible(exponentes, lm) for lm in LMs):
+            dimension += 1
+    return dimension
+
+
+def p_univariada(f, var, n):
+    coeficientes = {}
+    for m, c in f.items():
+        for j, e in enumerate(m):
+            if j != var and e:
+                return None
+        coeficientes[m[var]] = c
+    if not coeficientes:
+        return []
+    grado = max(coeficientes)
+    return [coeficientes.get(i, 0) for i in range(grado + 1)]
+
+
+def p_recortar(coeficientes, p):
+    coefs = [c % p for c in coeficientes]
+    while coefs and coefs[-1] == 0:
+        coefs.pop()
+    return coefs
+
+
+def p_evaluar_univariado(coeficientes, x, p):
+    acc = 0
+    for c in reversed(coeficientes):
+        acc = (acc * x + c) % p
+    return acc
+
+
+def p_multiplicar_univariado(a, b, p):
+    if not a or not b:
+        return []
+    resultado = [0] * (len(a) + len(b) - 1)
+    for i, x in enumerate(a):
+        if not x:
+            continue
+        for j, y in enumerate(b):
+            resultado[i + j] = (resultado[i + j] + x * y) % p
+    return p_recortar(resultado, p)
+
+
+def p_dividir_univariado(a, b, p):
+    a = p_recortar(a, p)
+    b = p_recortar(b, p)
+    if not b:
+        raise ZeroDivisionError("division por el polinomio cero")
+    if len(a) < len(b):
+        return [], a
+    cociente = [0] * (len(a) - len(b) + 1)
+    resto = a[:]
+    inverso = inv_mod(b[-1], p)
+    for i in range(len(a) - len(b), -1, -1):
+        coef = (resto[i + len(b) - 1] * inverso) % p
+        cociente[i] = coef
+        if coef:
+            for j in range(len(b)):
+                resto[i + j] = (resto[i + j] - coef * b[j]) % p
+    return p_recortar(cociente, p), p_recortar(resto, p)
+
+
+def p_gcd_univariado(a, b, p):
+    a = p_recortar(a, p)
+    b = p_recortar(b, p)
+    while b:
+        _, resto = p_dividir_univariado(a, b, p)
+        a, b = b, resto
+    if not a:
+        return []
+    inverso = inv_mod(a[-1], p)
+    return [(c * inverso) % p for c in a]
+
+
+def p_potencia_modular_univariada(base, exponente, modulo, p):
+    base = p_dividir_univariado(base, modulo, p)[1]
+    resultado = [1]
+    while exponente:
+        if exponente & 1:
+            resultado = p_dividir_univariado(
+                p_multiplicar_univariado(resultado, base, p), modulo, p)[1]
+        base = p_dividir_univariado(
+            p_multiplicar_univariado(base, base, p), modulo, p)[1]
+        exponente >>= 1
+    return resultado
+
+
+def p_gcd_con_xp_x(g, p):
+    g = p_recortar(g, p)
+    if len(g) <= 1:
+        return g
+    xp = p_potencia_modular_univariada([0, 1], p, g, p)
+    diferencia = xp[:]
+    if len(diferencia) < 2:
+        diferencia += [0] * (2 - len(diferencia))
+    diferencia[1] = (diferencia[1] - 1) % p
+    return p_gcd_univariado(g, diferencia, p)
+
+
+def p_raices_fp(g, p, limite=2000000):
+    g = p_recortar(g, p)
+    if len(g) <= 1:
+        return []
+    h = p_gcd_con_xp_x(g, p)
+    if p > limite:
+        raise ValueError("p demasiado grande para enumerar raices")
+    return [x for x in range(p) if p_evaluar_univariado(h, x, p) == 0]
+
+
+def p_eliminante(G, variable_objetivo):
+    candidatos = []
+    for g in G:
+        coefs = p_univariada(g, variable_objetivo,
+                             len(p_termino_principal(g)[0]))
+        if coefs and len(coefs) > 1:
+            candidatos.append(coefs)
+    if not candidatos:
+        return None
+    return min(candidatos, key=len)
+
+
+def p_sustituir(generadores, posicion, valor, p):
+    nuevos = []
+    for f in generadores:
+        g = {}
+        for m, c in f.items():
+            exponente = m[posicion]
+            resto = m[:posicion] + m[posicion + 1:]
+            g[resto] = (g.get(resto, 0) + c * pow(valor, exponente, p)) % p
+        g = {m: c for m, c in g.items() if c}
+        if g:
+            nuevos.append(g)
+    return nuevos
+
+
+def p_construir_generadores(circuito, publico_fijo, orden):
+    p = circuito["p"]
+    n_pub = circuito["n_pub"]
+    k = len(orden)
+    posicion = {indice: i for i, indice in enumerate(orden)}
+
+    def lineal(coeficientes):
+        termino = sum(coeficientes[j] * publico_fijo[j]
+                      for j in range(n_pub)) % p
+        f = p_constante(termino, k, p)
+        for indice in orden:
+            coef = coeficientes[indice] % p
+            if coef:
+                f = p_sumar(f, p_escala(p_variable(posicion[indice], k),
+                                        coef, p), p)
+        return f
+
+    generadores = []
+    for r in circuito["restricciones"]:
+        a = lineal(r["A"])
+        b = lineal(r["B"])
+        c = lineal(r["C"])
+        f = p_restar(p_multiplicar(a, b, p), c, p)
+        if f:
+            generadores.append(p_normalizar(f, p))
+    return generadores
+
+
+def p_serializar_polinomio(f):
+    return [[list(m), c] for m, c in sorted(f.items())]
+
+
+def p_serializar_base(G):
+    return [p_serializar_polinomio(g) for g in G]
+
+
+def p_resolver_eliminando(generadores, k, p, permitir_multiples):
+    if k == 0:
+        return []
+    G = p_buchberger(generadores, p)
+    if not G:
+        return None
+    solucion = p_solucion_maximal(G, k, p)
+    if solucion is not None:
+        return solucion
+    eliminante = p_eliminante(G, k - 1)
+    if eliminante is None:
+        return None
+    raices = p_raices_fp(eliminante, p)
+    if not raices:
+        return None
+    if not permitir_multiples and len(raices) != 1:
+        return None
+    for raiz in raices:
+        nuevos = p_sustituir(generadores, k - 1, raiz, p)
+        resto = p_resolver_eliminando(nuevos, k - 1, p, permitir_multiples)
+        if resto is not None:
+            return resto + [raiz]
+    return None
+
+
+def p_direcciones_tangentes(circuito, w):
+    p = circuito["p"]
+    n_pub = circuito["n_pub"]
+    n_priv = circuito["n_vars"] - n_pub
+    J = jacobiano_privado(circuito, w)
+    if not J:
+        return []
+    solucion = resolver(J, [0] * len(J), p)
+    if solucion is None:
+        return []
+    base = solucion[1]
+    candidatas = [list(v) for v in base]
+    for i in range(len(base)):
+        for j in range(i + 1, len(base)):
+            candidatas.append([(base[i][k] + base[j][k]) % p
+                               for k in range(n_priv)])
+    resultado = []
+    for direccion in candidatas:
+        completa = [0] * n_pub + direccion
+        segundo = 0
+        for r in circuito["restricciones"]:
+            a = producto_punto(r["A"], completa, p)
+            b = producto_punto(r["B"], completa, p)
+            segundo = (a * b) % p
+            if segundo:
+                break
+        resultado.append({"direccion": completa, "segundo_orden": segundo})
+    return resultado
+
+
+def p_certificado_unico(circuito, w, orden):
+    p = circuito["p"]
+    k = len(orden)
+    publico_fijo = publico(circuito, w)
+    generadores = p_construir_generadores(circuito, publico_fijo, orden)
+    if not generadores:
+        return None
+    G = p_buchberger(generadores, p)
+    if not G or not p_es_groebner(G, p) or not p_es_reducida(G, p):
+        return None
+    solucion = p_solucion_maximal(G, k, p)
+    if solucion is None:
+        return None
+    if solucion != [w[i] % p for i in orden]:
+        return None
+    return {
+        "nivel": "unico_algebraico",
+        "metodo": "groebner_lex",
+        "alcance": "todo_F_p_k_sin_enumerar",
+        "dimension_tangente": dimension_tangente(circuito, w)[1],
+        "dimension_algebraica": 1,
+        "soluciones_fp": 1,
+        "variables_privadas": k,
+        "base_groebner": p_serializar_base(G),
+        "solucion_unica": solucion,
+        "certificado": {
+            "base_es_groebner": True,
+            "base_reducida": True,
+            "ideal_maximal": True,
+        },
+    }
+
+
+def p_certificado_aritmetico(circuito, w, orden):
+    p = circuito["p"]
+    k = len(orden)
+    publico_fijo = publico(circuito, w)
+    generadores = p_construir_generadores(circuito, publico_fijo, orden)
+    if not generadores:
+        return None
+    G = p_buchberger(generadores, p)
+    if not G or not p_es_groebner(G, p) or not p_es_reducida(G, p):
+        return None
+    dimension = p_dimension_cociente(G, k, p)
+    if dimension is None or dimension < 2:
+        return None
+    eliminante = p_eliminante(G, k - 1)
+    if eliminante is None:
+        return None
+    h = p_gcd_con_xp_x(eliminante, p)
+    raices = p_raices_fp(eliminante, p)
+    if len(raices) != 1:
+        return None
+    solucion = p_resolver_eliminando(generadores, k, p, False)
+    if solucion is None:
+        return None
+    if solucion != [w[i] % p for i in orden]:
+        return None
+    return {
+        "nivel": "unico_aritmetico_fp",
+        "metodo": "eliminacion_triangular",
+        "alcance": "todo_F_p_k_sin_enumerar",
+        "dimension_tangente": dimension_tangente(circuito, w)[1],
+        "dimension_algebraica": dimension,
+        "soluciones_fp": 1,
+        "variables_privadas": k,
+        "variable_eliminada": orden[-1],
+        "base_groebner": p_serializar_base(G),
+        "eliminante": eliminante,
+        "gcd_con_xp_x": h,
+        "raiz_fp": raices[0],
+        "solucion_fp": solucion,
+        "certificado": {
+            "base_es_groebner": True,
+            "base_reducida": True,
+            "eliminante_unico_en_fp": True,
+        },
+    }
+
+
+def p_certificado_ideal_nulo(circuito, w):
+    p = circuito["p"]
+    n_pub = circuito["n_pub"]
+    n = circuito["n_vars"]
+    k = n - n_pub
+    if k == 0:
+        return None
+    publico_fijo = publico(circuito, w)
+    generadores = p_construir_generadores(
+        circuito, publico_fijo, list(range(n_pub, n)))
+    if any(generadores):
+        return None
+    testigo = list(w)
+    testigo[n_pub] = (testigo[n_pub] + 1) % p
+    if not es_valido(circuito, testigo):
+        return None
+    if publico(circuito, testigo) != publico_fijo:
+        return None
+    _, dimension = dimension_tangente(circuito, w)
+    return {
+        "nivel": "colision",
+        "metodo": "ideal_nulo",
+        "alcance": "privadas_libres",
+        "dimension_tangente": dimension,
+        "variables_privadas": k,
+        "testigo_base": list(w),
+        "testigo_colision": testigo,
+        "variables_libres": list(range(n_pub, n)),
+        "soluciones": None,
+    }
+
+
+def p_certificado_colision_curva(circuito, w, orden, corte_pos, corte_valor,
+                                 objetivo_pos):
+    p = circuito["p"]
+    k = len(orden)
+    publico_fijo = publico(circuito, w)
+    generadores = p_construir_generadores(circuito, publico_fijo, orden)
+    if not generadores:
+        return None
+    corte = p_restar(p_variable(corte_pos, k),
+                     p_constante(corte_valor, k, p), p)
+    aumentados = generadores + [corte]
+    G = p_buchberger(aumentados, p)
+    if not G:
+        return None
+    eliminante = p_eliminante(G, objetivo_pos)
+    if eliminante is None:
+        return None
+    raices = p_raices_fp(eliminante, p)
+    if not raices:
+        return None
+    solucion = p_resolver_eliminando(aumentados, k, p, True)
+    if solucion is None:
+        return None
+    testigo = list(w)
+    for posicion, indice in enumerate(orden):
+        testigo[indice] = solucion[posicion] % p
+    if not es_valido(circuito, testigo):
+        return None
+    if publico(circuito, testigo) != publico_fijo:
+        return None
+    if testigo == list(w):
+        return None
+    _, dimension = dimension_tangente(circuito, w)
+    return {
+        "nivel": "colision",
+        "metodo": "eliminacion_curva",
+        "alcance": "variedad_positiva_cortada",
+        "dimension_tangente": dimension,
+        "variables_privadas": k,
+        "base_groebner_corte": p_serializar_base(G),
+        "corte": {"variable": orden[corte_pos], "posicion": corte_pos,
+                  "valor": corte_valor % p},
+        "variable_eliminada": orden[objetivo_pos],
+        "polinomio_eliminante": eliminante,
+        "raices_fp": raices,
+        "solucion_corte": solucion,
+        "testigo_base": list(w),
+        "testigo_colision": testigo,
+        "direcciones_tangentes_probadas": p_direcciones_tangentes(circuito, w),
+    }
+
+
+def p_certificar_caso(caso):
+    circuito = caso["circuito"]
+    testigo = circuito["witness"]
+    metodo = caso["metodo"]
+    if metodo == "unico_groebner":
+        return p_certificado_unico(circuito, testigo, caso["orden"])
+    if metodo == "unico_aritmetico":
+        return p_certificado_aritmetico(circuito, testigo, caso["orden"])
+    if metodo == "ideal_nulo":
+        return p_certificado_ideal_nulo(circuito, testigo)
+    if metodo == "colision_curva":
+        return p_certificado_colision_curva(
+            circuito, testigo, caso["orden"], caso["corte_pos"],
+            caso["corte_valor"], caso["objetivo_pos"])
+    raise ValueError("metodo algebraico desconocido")
+
+
+NOMBRES_ALGEBRA = {
+    "blindado_booleano_p1000003",
+    "is_zero_blindado",
+    "is_zero_vulnerable",
+    "aritmetico_cubica",
+    "conica_rotacion",
+}
+
+
+def verificar_algebra(entradas, fallos):
+    if not isinstance(entradas, list) or not entradas:
+        fallos.append("algebra ausente")
+        return
+    vistos = []
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("algebra: entrada no es objeto")
+            continue
+        nombre = entrada.get("nombre")
+        vistos.append(nombre)
+        etiqueta = "algebra %s" % nombre
+        circuito = entrada.get("circuito")
+        if not validar_circuito(circuito, etiqueta, fallos):
+            continue
+        if not es_valido(circuito, circuito["witness"]):
+            fallos.append("%s: testigo base invalido" % etiqueta)
+            continue
+        parametros = entrada.get("parametros")
+        if not isinstance(parametros, dict):
+            fallos.append("%s: parametros invalidos" % etiqueta)
+            continue
+        caso = {"circuito": circuito, "metodo": entrada.get("metodo")}
+        caso.update(parametros)
+        try:
+            esperado = p_certificar_caso(caso)
+        except (ValueError, ZeroDivisionError):
+            fallos.append("%s: certificado no recomputa" % etiqueta)
+            continue
+        if esperado is None:
+            fallos.append("%s: no se pudo certificar" % etiqueta)
+            continue
+        if entrada.get("resultado") != esperado:
+            fallos.append("%s: el resultado no recomputa" % etiqueta)
+        if entrada.get("metodo") not in (
+                "unico_groebner", "unico_aritmetico", "ideal_nulo",
+                "colision_curva"):
+            fallos.append("%s: metodo desconocido" % etiqueta)
+    if len(set(vistos)) != len(vistos):
+        fallos.append("algebra: nombres repetidos")
+    if set(vistos) != NOMBRES_ALGEBRA:
+        fallos.append("algebra: faltan o sobran casos")
+
+
+def mv_deserializar(sistema):
+    if not isinstance(sistema, list) or not sistema:
+        raise ValueError("sistema invalido")
+    F = []
+    for f in sistema:
+        if not isinstance(f, list):
+            raise ValueError("polinomio invalido")
+        g = {}
+        for termino in f:
+            if (not isinstance(termino, list) or len(termino) != 2
+                    or not isinstance(termino[0], list)
+                    or not all(type(e) is int and e >= 0
+                               for e in termino[0])
+                    or type(termino[1]) is not int):
+                raise ValueError("termino invalido")
+            g[tuple(termino[0])] = termino[1]
+        F.append(g)
+    return F
+
+
+def mv_evaluar(f, valores, modulo):
+    acc = 0
+    for monomio, coef in f.items():
+        termino = coef
+        for valor, exponente in zip(valores, monomio):
+            if exponente:
+                termino *= pow(valor, exponente, modulo)
+        acc = (acc + termino) % modulo
+    return acc
+
+
+def mv_derivada(f, j):
+    g = {}
+    for monomio, coef in f.items():
+        exponente = monomio[j]
+        if exponente:
+            nuevo = list(monomio)
+            nuevo[j] -= 1
+            nuevo = tuple(nuevo)
+            g[nuevo] = g.get(nuevo, 0) + coef * exponente
+    return {m: c for m, c in g.items() if c}
+
+
+def mv_jacobiano(F, valores, p):
+    n = len(valores)
+    return [[mv_evaluar(mv_derivada(f, j), valores, p) for j in range(n)]
+            for f in F]
+
+
+def mv_determinante(M, p):
+    n = len(M)
+    A = [[x % p for x in fila] for fila in M]
+    det = 1
+    for col in range(n):
+        pivote = None
+        for i in range(col, n):
+            if A[i][col]:
+                pivote = i
+                break
+        if pivote is None:
+            return 0
+        if pivote != col:
+            A[col], A[pivote] = A[pivote], A[col]
+            det = (-det) % p
+        det = (det * A[col][col]) % p
+        inverso = inv_mod(A[col][col], p)
+        A[col] = [(x * inverso) % p for x in A[col]]
+        for i in range(col + 1, n):
+            if A[i][col]:
+                factor = A[i][col]
+                A[i] = [(x - factor * y) % p
+                        for x, y in zip(A[i], A[col])]
+    return det
+
+
+def mv_levantar(F, p, e, base):
+    n = len(base)
+    w = [x % p for x in base]
+    for r in range(1, e):
+        modulo = p ** r
+        siguiente = p ** (r + 1)
+        Fw = [mv_evaluar(f, w, siguiente) for f in F]
+        if any(valor % modulo for valor in Fw):
+            raise ValueError("la base no es solucion modulo p**r")
+        cocientes = [(Fw[i] // modulo) % p for i in range(n)]
+        J = mv_jacobiano(F, w, p)
+        solucion = resolver(J, [(-c) % p for c in cocientes], p)
+        if solucion is None:
+            raise ValueError("el jacobiano dejo de ser invertible")
+        delta = solucion[0]
+        w = [(w[i] + delta[i] * modulo) % siguiente for i in range(n)]
+    return w
+
+
+def verificar_hensel_multivariado(h, fallos):
+    if not isinstance(h, dict):
+        fallos.append("hensel_multivariado ausente")
+        return
+    p, e = h.get("p"), h.get("e")
+    if type(p) is not int or not es_primo(p):
+        fallos.append("hensel_multivariado: p invalido")
+        return
+    if type(e) is not int or e < 1 or e > 3:
+        fallos.append("hensel_multivariado: e invalido")
+        return
+    modulo = p ** e
+    if modulo > 2000000:
+        fallos.append("hensel_multivariado: modulo demasiado grande")
+        return
+    unico = h.get("unico")
+    if not isinstance(unico, dict):
+        fallos.append("hensel_multivariado: falta unico")
+    else:
+        try:
+            sistema = mv_deserializar(unico.get("sistema"))
+        except ValueError:
+            fallos.append("hensel_multivariado unico: sistema invalido")
+        else:
+            base = unico.get("base")
+            if (not isinstance(base, list) or len(base) != len(sistema)
+                    or not all(type(x) is int for x in base)):
+                fallos.append("hensel_multivariado unico: base invalida")
+            else:
+                J = mv_jacobiano(sistema, base, p)
+                det = mv_determinante(J, p)
+                if unico.get("jacobiano_mod_p") != J:
+                    fallos.append("hensel_multivariado unico: jacobiano no recomputa")
+                if unico.get("det_mod_p") != det:
+                    fallos.append("hensel_multivariado unico: det no recomputa")
+                if det == 0:
+                    fallos.append("hensel_multivariado unico: jacobiano singular")
+                else:
+                    if any(mv_evaluar(f, base, p) for f in sistema):
+                        fallos.append("hensel_multivariado unico: base invalida")
+                    try:
+                        levantamiento = mv_levantar(sistema, p, e, base)
+                    except ValueError:
+                        fallos.append("hensel_multivariado unico: no levanta")
+                    else:
+                        if unico.get("levantamiento") != levantamiento:
+                            fallos.append(
+                                "hensel_multivariado unico: levantamiento no recomputa")
+                        if any(mv_evaluar(f, levantamiento, modulo)
+                               for f in sistema):
+                            fallos.append(
+                                "hensel_multivariado unico: levantamiento no anula")
+                        if any(levantamiento[i] % p != base[i] % p
+                               for i in range(len(base))):
+                            fallos.append(
+                                "hensel_multivariado unico: no es congruente")
+                        if unico.get("verificado") is not True:
+                            fallos.append(
+                                "hensel_multivariado unico: no declarado")
+    singular = h.get("singular")
+    if not isinstance(singular, dict):
+        fallos.append("hensel_multivariado: falta singular")
+    else:
+        try:
+            sistema = mv_deserializar(singular.get("sistema"))
+        except ValueError:
+            fallos.append("hensel_multivariado singular: sistema invalido")
+        else:
+            base = singular.get("base")
+            if (not isinstance(base, list) or len(base) != len(sistema)
+                    or not all(type(x) is int for x in base)):
+                fallos.append("hensel_multivariado singular: base invalida")
+            else:
+                J = mv_jacobiano(sistema, base, p)
+                det = mv_determinante(J, p)
+                if singular.get("jacobiano_mod_p") != J:
+                    fallos.append(
+                        "hensel_multivariado singular: jacobiano no recomputa")
+                if singular.get("det_mod_p") != 0 or det != 0:
+                    fallos.append(
+                        "hensel_multivariado singular: det no es cero")
+                if any(mv_evaluar(f, base, p) for f in sistema):
+                    fallos.append("hensel_multivariado singular: base invalida")
+                fantasmas = singular.get("testigos_fantasma")
+                if not isinstance(fantasmas, dict):
+                    fallos.append(
+                        "hensel_multivariado singular: faltan testigos")
+                else:
+                    if (fantasmas.get("p") != p
+                            or fantasmas.get("e") != e
+                            or fantasmas.get("modulo") != modulo):
+                        fallos.append(
+                            "hensel_multivariado singular: parametros no coinciden")
+                    testigos = fantasmas.get("testigos")
+                    if (not isinstance(testigos, list)
+                            or not all(isinstance(w, list) and len(w) == len(base)
+                                       and all(type(x) is int for x in w)
+                                       for w in testigos)):
+                        fallos.append(
+                            "hensel_multivariado singular: testigos invalidos")
+                    else:
+                        if fantasmas.get("cantidad") != len(testigos):
+                            fallos.append(
+                                "hensel_multivariado singular: cantidad no coincide")
+                        if len(testigos) != p:
+                            fallos.append(
+                                "hensel_multivariado singular: no hay p testigos")
+                        if len({tuple(w) for w in testigos}) != len(testigos):
+                            fallos.append(
+                                "hensel_multivariado singular: testigos repetidos")
+                        if any(mv_evaluar(f, w, modulo) for w in testigos
+                               for f in sistema):
+                            fallos.append(
+                                "hensel_multivariado singular: testigo no anula")
+                        for w in testigos:
+                            if any(w[i] % p != base[i] % p
+                                   for i in range(len(base))):
+                                fallos.append(
+                                    "hensel_multivariado singular: testigo no congruente")
+                                break
+                        if (fantasmas.get("verificado") is not True):
+                            fallos.append(
+                                "hensel_multivariado singular: no declarado")
+                        unica = fantasmas.get("solucion_unica_mod_p")
+                        if p * p <= LIMITE_ENUMERACION:
+                            soluciones = [
+                                [x, y] for x in range(p) for y in range(p)
+                                if all(mv_evaluar(f, [x, y], p) == 0
+                                       for f in sistema)]
+                            if unica != soluciones:
+                                fallos.append(
+                                    "hensel_multivariado singular: solucion mod p no recomputa")
+                            if len(soluciones) != 1:
+                                fallos.append(
+                                    "hensel_multivariado singular: no es unica mod p")
+
+
 def derivada(coefs):
     return [i * coefs[i] for i in range(1, len(coefs))]
 
@@ -481,10 +1451,12 @@ def verificar(recibo):
     if not isinstance(recibo, dict):
         return ["el recibo no es un objeto JSON"]
     fallos.extend(problemas_tipos(recibo))
-    if recibo.get("esquema") != "auditoria-circuitos-fp/recibo-v1":
-        fallos.append("esquema desconocido")
-    if recibo.get("version") != "0.1.0":
-        fallos.append("version distinta de 0.1.0")
+    esquema = recibo.get("esquema")
+    version = recibo.get("version")
+    admitidos = (("auditoria-circuitos-fp/recibo-v1", "0.1.0"),
+                 ("auditoria-circuitos-fp/recibo-v2", "0.2.0"))
+    if (esquema, version) not in admitidos:
+        fallos.append("esquema o version desconocidos")
     declarado = recibo.get("sha256")
     if not es_hex64(declarado):
         fallos.append("sha256 ausente o no es 64 hex")
@@ -502,6 +1474,9 @@ def verificar(recibo):
         if len(set(nombres)) != len(nombres):
             fallos.append("nombres de caso repetidos")
     verificar_hensel(recibo.get("hensel"), fallos)
+    if esquema == "auditoria-circuitos-fp/recibo-v2":
+        verificar_algebra(recibo.get("algebra"), fallos)
+        verificar_hensel_multivariado(recibo.get("hensel_multivariado"), fallos)
     return fallos
 
 
