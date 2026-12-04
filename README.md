@@ -1,12 +1,13 @@
 # auditoria-circuitos-fp
 
 Auditoría exacta y reproducible de grados de libertad, colisiones de testigos,
-unicidad algebraica, insatisfacibilidad por Nullstellensatz efectivo y
-obstrucciones nilpotentes en circuitos aritméticos R1CS sobre \(\mathbb F_p\),
-con un anexo de levantamiento de Hensel univariado y multivariado sobre
+unicidad algebraica, insatisfacibilidad por Nullstellensatz efectivo,
+pertenencia a ideales y radicales, y obstrucciones y ramificaciones p-ádicas
+en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
+levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `0.3.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `0.4.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -111,6 +112,56 @@ dimensión uniforme \(k\), coeficientes reducidos en \([0,p-1]\) y
 \(\sum_i h_i f_i\equiv1\pmod p\). Un cofactor alterado se detecta aunque el
 recibo se reselle con un `sha256` nuevo.
 
+## Pertenencia a ideal y radical `v0.4.0`: H_ZK_8
+
+Dado \(I=\langle f_1,\dots,f_m\rangle\subseteq\mathbb F_p[x_1,\dots,x_k]\) y
+un objetivo \(g\), el recibo `v4` distingue la evidencia disponible:
+
+| Estado | Certificado publicado |
+|---|---|
+| `implicado_ideal` | cofactores \(h_i\) con \(g=\sum_i h_i f_i\) |
+| `implicado_radical` | cofactores y testigo de Rabinowitsch en \(\mathbb F_p[x,t]\): \(1=\sum_i h_i f_i+h_t(1-tg)\) |
+| `no_implicado` | punto \(w\) con \(f_i(w)=0\) y \(g(w)\neq0\) |
+| `presupuesto_agotado` | Buchberger no cerró dentro del límite |
+| `no_decidido` | no hay certificado ni contraejemplo acotado |
+
+La pertenencia al radical se decide por el truco de Rabinowitsch: \(g\) está
+en \(\sqrt I\) si y solo si \(1\in I+(1-tg)\). No se infiere del grado ni de
+la dimensión de la variedad. El caso canónico es \(I=(x^2,y-x)\): \(x^2\)
+está en \(I\), \(x\) está en \(\sqrt I\setminus I\), y \(x-1\) se refuta con el
+punto \((0,0)\). El verificador autónomo multiplica y suma los polinomios
+directamente, sin volver a ejecutar Buchberger.
+
+## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
+
+Sea \(w^*\) una solución de \(F\equiv0\pmod p\) con jacobiano \(J=\mathrm dF(w^*)\)
+singular. Todo levantamiento a \(\mathbb Z/p^2\mathbb Z\) tiene la forma
+\(w=w^*+pu\). Escribiendo \(c=F(w^*)/p\pmod p\), la ecuación de Taylor da
+\(Ju\equiv-c\pmod p\).
+
+* Si el sistema lineal es incompatible, existe un testigo dual \(\lambda\) con
+  \(\lambda^{\mathsf T}J=0\) y \(\lambda^{\mathsf T}c\neq0\). Entonces
+  \(\lambda^{\mathsf T}(Ju+c)=\lambda^{\mathsf T}c\neq0\) para todo \(u\): el
+  estado es `obstruccion_lineal_p2`.
+* Si es compatible, se publican una solución particular y una base del núcleo.
+
+Para el nivel \(\mathbb Z/p^3\mathbb Z\) se escribe \(w=w^*+pu+p^2v\). La
+condición en \(v\) vuelve a ser lineal:
+\(Jv\equiv-F(w^*+pu)/p^2\pmod p\). Los parámetros \(u\) que admiten \(v\)
+forman la ramificación proyectada. En el caso cuadrático canónico
+\(x^2-p^2a\) la restricción es \(t^2\equiv a\pmod p\):
+
+| Caso | \(a\) | Ramas en \(p^3\) |
+|---|---|---|
+| `ramificacion_residuo` | \(1\) | dos, \(t=\pm1\) |
+| `ramificacion_no_residuo` | \(2\) | ninguna |
+| `ramificacion_cero` | \(0\) | una, \(t=0\) |
+
+El recibo incluye el polinomio proyectado, su discriminante módulo \(p\) y
+cada rama \(w\) verificada por evaluación exacta módulo \(p^3\). La
+enumeración de parámetros libres está acotada de forma determinista; si
+\(p^r\) supera `LIMITE_RAMIFICACION`, el estado es `presupuesto_agotado`.
+
 ## Uso
 
 ```sh
@@ -124,7 +175,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v3`.
+  esquema `auditoria-circuitos-fp/recibo-v4`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 
@@ -138,8 +189,9 @@ python3 -B verificar_circuito_autonomo.py otra_ruta/RECIBO_CIRCUITO_FP.json
 Devuelve `RC 0` si el recibo recomputa y todas las evidencias se sostienen.
 Un cambio de un solo byte en el recibo produce `RC 1`. El verificador acepta
 el esquema `v1` (`0.1.0`) para retrocompatibilidad, el esquema `v2`
-(`0.2.0`) con las secciones `algebra` y `hensel_multivariado`, y el esquema
-`v3` (`0.3.0`) con la sección adicional `nullstellensatz`.
+(`0.2.0`) con las secciones `algebra` y `hensel_multivariado`, el esquema
+`v3` (`0.3.0`) con la sección adicional `nullstellensatz`, y el esquema
+`v4` (`0.4.0`) con `implicacion` y `obstruccion_p_adica`.
 
 ## Hensel univariado
 
@@ -191,6 +243,18 @@ Para \(F:\mathbb Z_p^k\to\mathbb Z_p^k\) con \(F(w^*)\equiv0\pmod p\):
   cofactores. `x^2-2` sobre \(\mathbb F_{101}\) es el control negativo.
 * El certificado de Nullstellensatz es correcto pero puede ser grande: el
   recibo no impone una cota de grado a los cofactores en familias generales.
+* La pertenencia a un ideal o a su radical se certifica cuando Buchberger
+  cierra. Si no hay certificado y la búsqueda acotada de contraejemplo no
+  encuentra un punto, el estado honesto es `no_decidido`; no se convierte en
+  una negación.
+* Un contraejemplo \(g(w)\neq0\) con \(f_i(w)=0\) refuta la pertenencia al
+  radical, no solo al ideal. Por eso `no_implicado` es más fuerte que exhibir
+  un generador que no divide a \(g\).
+* La ramificación p-ádica se enumera solo para \(p^r\le\) `LIMITE_RAMIFICACION`
+  (20000). Para espacios libres mayores se declara `presupuesto_agotado`.
+* La obstrucción lineal en \(p^2\) es exacta para el sistema lineal dado; no
+  decide por sí sola la existencia de soluciones en \(\mathbb Z_p\) ni en
+  extensiones.
 * No es un solver de sistemas polinomiales general ni una prueba de
   *soundness* de un zk-SNARK.
 * La unicidad por enumeración es relativa al dominio declarado. Enumerar
@@ -208,8 +272,10 @@ src/auditoria_fp/hensel.py          levantamiento univariado
 src/auditoria_fp/polinomios.py      Gröbner lex, división, gcd y raíces
 src/auditoria_fp/algebra.py         certificados algebraicos y colisión curva
 src/auditoria_fp/nullstellensatz.py  cofactores 1 = sum h_i f_i y estados
+src/auditoria_fp/implicacion.py     ideal, radical y contraejemplo (H_ZK_8)
 src/auditoria_fp/hensel_mv.py       Hensel multivariado y testigos fantasma
-src/auditoria_fp/casos.py           circuitos canónicos, algebraicos y UNSAT
+src/auditoria_fp/obstruccion_p_adica.py  obstruccion p^2 y ramificacion p^3
+src/auditoria_fp/casos.py           circuitos canonicos, algebraicos y UNSAT
 src/auditoria_fp/recibo.py          sellado y verificación en proceso
 src/auditoria_fp/verificador.py     texto del verificador autónomo
 src/auditoria_fp/cli.py             interfaz de línea de comandos
@@ -223,6 +289,7 @@ TEORIA_CIRCUITOS_FP.md              desarrollo matemático y fronteras
 python3 -B -m unittest discover -s tests
 python3 -B auditoria_fp.py --self-test
 python3 -B auditoria_fp.py --generar
+python3 -B auditoria_fp.py --verificar
 python3 -B auditoria_fp.py --generar --directorio /tmp/segunda
 cmp RECIBO_CIRCUITO_FP.json /tmp/segunda/RECIBO_CIRCUITO_FP.json
 cmp verificar_circuito_autonomo.py /tmp/segunda/verificar_circuito_autonomo.py

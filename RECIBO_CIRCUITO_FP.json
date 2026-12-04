@@ -1168,7 +1168,7 @@
       }
     }
   ],
-  "esquema": "auditoria-circuitos-fp/recibo-v3",
+  "esquema": "auditoria-circuitos-fp/recibo-v4",
   "hensel": {
     "k": 2,
     "multiple": {
@@ -1737,6 +1737,315 @@
       "verificado": true
     }
   },
+  "implicacion": [
+    {
+      "descripcion": "I = (x^2, y - x); x^2 esta en I con cofactor 1",
+      "generadores": [
+        [
+          [
+            [
+              2,
+              0
+            ],
+            1
+          ]
+        ],
+        [
+          [
+            [
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            100
+          ]
+        ]
+      ],
+      "max_pasos": 20000,
+      "nombre": "implicado_ideal_x2_yx",
+      "objetivo": [
+        [
+          [
+            2,
+            0
+          ],
+          1
+        ]
+      ],
+      "p": 101,
+      "resultado": {
+        "base_reducida": [
+          [
+            [
+              [
+                0,
+                2
+              ],
+              1
+            ]
+          ],
+          [
+            [
+              [
+                0,
+                1
+              ],
+              100
+            ],
+            [
+              [
+                1,
+                0
+              ],
+              1
+            ]
+          ]
+        ],
+        "cofactor_rabinowitsch": null,
+        "cofactores": [
+          [
+            [
+              [
+                0,
+                0
+              ],
+              1
+            ]
+          ],
+          []
+        ],
+        "dimension": 2,
+        "dimension_extension": null,
+        "estado": "implicado_ideal",
+        "identidad_verificada": true,
+        "max_pasos": 20000,
+        "testigo": null,
+        "tipo_certificado": "ideal",
+        "valor_objetivo": null
+      }
+    },
+    {
+      "descripcion": "I = (x^2, y - x); x esta en sqrt(I) pero no en I: testigo de Rabinowitsch",
+      "generadores": [
+        [
+          [
+            [
+              2,
+              0
+            ],
+            1
+          ]
+        ],
+        [
+          [
+            [
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            100
+          ]
+        ]
+      ],
+      "max_pasos": 20000,
+      "nombre": "implicado_radical_x2_yx",
+      "objetivo": [
+        [
+          [
+            1,
+            0
+          ],
+          1
+        ]
+      ],
+      "p": 101,
+      "resultado": {
+        "base_reducida": [
+          [
+            [
+              [
+                0,
+                0,
+                0
+              ],
+              1
+            ]
+          ]
+        ],
+        "cofactor_rabinowitsch": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              1
+            ],
+            1
+          ]
+        ],
+        "cofactores": [
+          [
+            [
+              [
+                0,
+                0,
+                2
+              ],
+              1
+            ]
+          ],
+          []
+        ],
+        "dimension": 2,
+        "dimension_extension": 3,
+        "estado": "implicado_radical",
+        "identidad_verificada": true,
+        "max_pasos": 20000,
+        "testigo": null,
+        "tipo_certificado": "rabinowitsch",
+        "valor_objetivo": null
+      }
+    },
+    {
+      "descripcion": "I = (x^2, y - x); x - 1 no esta en sqrt(I): el punto (0, 0) lo refuta",
+      "generadores": [
+        [
+          [
+            [
+              2,
+              0
+            ],
+            1
+          ]
+        ],
+        [
+          [
+            [
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            100
+          ]
+        ]
+      ],
+      "max_pasos": 20000,
+      "nombre": "no_implicado_x_menos_1",
+      "objetivo": [
+        [
+          [
+            0,
+            0
+          ],
+          100
+        ],
+        [
+          [
+            1,
+            0
+          ],
+          1
+        ]
+      ],
+      "p": 101,
+      "resultado": {
+        "base_reducida": null,
+        "cofactor_rabinowitsch": null,
+        "cofactores": null,
+        "dimension": 2,
+        "dimension_extension": null,
+        "estado": "no_implicado",
+        "identidad_verificada": false,
+        "max_pasos": 20000,
+        "testigo": [
+          0,
+          0
+        ],
+        "tipo_certificado": "evaluacion",
+        "valor_objetivo": 100
+      }
+    },
+    {
+      "descripcion": "I = (x^2, y - x) con max_pasos = 0: el presupuesto se agota sin emitir conclusion",
+      "generadores": [
+        [
+          [
+            [
+              2,
+              0
+            ],
+            1
+          ]
+        ],
+        [
+          [
+            [
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            100
+          ]
+        ]
+      ],
+      "max_pasos": 0,
+      "nombre": "presupuesto_implicacion",
+      "objetivo": [
+        [
+          [
+            1,
+            0
+          ],
+          1
+        ]
+      ],
+      "p": 101,
+      "resultado": {
+        "base_reducida": null,
+        "cofactor_rabinowitsch": null,
+        "cofactores": null,
+        "dimension": 2,
+        "dimension_extension": null,
+        "estado": "presupuesto_agotado",
+        "identidad_verificada": null,
+        "max_pasos": 0,
+        "testigo": null,
+        "tipo_certificado": null,
+        "valor_objetivo": null
+      }
+    }
+  ],
   "nullstellensatz": [
     {
       "descripcion": "x = 0 y x - 1 = 0 sobre F_101; cofactores 1 y -1",
@@ -2162,7 +2471,429 @@
       }
     }
   ],
+  "obstruccion_p_adica": [
+    {
+      "base": [
+        0
+      ],
+      "descripcion": "x^2 - p sobre F_5: el jacobiano nulo impide levantar a p^2 (testigo dual)",
+      "nombre": "obstruccion_lineal_p2",
+      "p": 5,
+      "resultado": {
+        "base": [
+          0
+        ],
+        "jacobiano_mod_p": [
+          [
+            0
+          ]
+        ],
+        "nivel_p2": {
+          "c": [
+            4
+          ],
+          "estado": "obstruccion_lineal_p2",
+          "identidad_verificada": true,
+          "producto_dual_c": 4,
+          "producto_dual_jacobiano": [
+            0
+          ],
+          "testigo_dual": [
+            1
+          ]
+        },
+        "nivel_p3": null,
+        "nulidad_jacobiano": 1,
+        "p": 5,
+        "rango_jacobiano": 0
+      },
+      "sistema": [
+        [
+          [
+            [
+              0
+            ],
+            -5
+          ],
+          [
+            [
+              2
+            ],
+            1
+          ]
+        ]
+      ]
+    },
+    {
+      "base": [
+        0
+      ],
+      "descripcion": "x^2 - p^2 sobre F_5: a = 1 es residuo, dos ramas u = +-1 en p^3",
+      "nombre": "ramificacion_residuo",
+      "p": 5,
+      "resultado": {
+        "base": [
+          0
+        ],
+        "jacobiano_mod_p": [
+          [
+            0
+          ]
+        ],
+        "nivel_p2": {
+          "base_kernel": [
+            [
+              1
+            ]
+          ],
+          "c": [
+            0
+          ],
+          "dimension_kernel": 1,
+          "estado": "compatible_p2",
+          "levantamiento_particular": [
+            0
+          ],
+          "verificado": true
+        },
+        "nivel_p3": {
+          "cantidad_ramas": 2,
+          "clasificacion": "cuadratica",
+          "dimension_libre": 1,
+          "discriminante_mod_p": 4,
+          "estado": "ramificacion",
+          "polinomio_proyectado": {
+            "coeficientes": [
+              4,
+              0,
+              1
+            ],
+            "grado": 2,
+            "raices": [
+              1,
+              4
+            ]
+          },
+          "ramas": [
+            {
+              "parametros": [
+                1
+              ],
+              "u": [
+                1
+              ],
+              "v": [
+                0
+              ],
+              "w": [
+                5
+              ]
+            },
+            {
+              "parametros": [
+                4
+              ],
+              "u": [
+                4
+              ],
+              "v": [
+                0
+              ],
+              "w": [
+                20
+              ]
+            }
+          ],
+          "verificado": true
+        },
+        "nulidad_jacobiano": 1,
+        "p": 5,
+        "rango_jacobiano": 0
+      },
+      "sistema": [
+        [
+          [
+            [
+              0
+            ],
+            -25
+          ],
+          [
+            [
+              2
+            ],
+            1
+          ]
+        ]
+      ]
+    },
+    {
+      "base": [
+        0
+      ],
+      "descripcion": "x^2 - 2 p^2 sobre F_5: a = 2 no es residuo, ninguna rama en p^3",
+      "nombre": "ramificacion_no_residuo",
+      "p": 5,
+      "resultado": {
+        "base": [
+          0
+        ],
+        "jacobiano_mod_p": [
+          [
+            0
+          ]
+        ],
+        "nivel_p2": {
+          "base_kernel": [
+            [
+              1
+            ]
+          ],
+          "c": [
+            0
+          ],
+          "dimension_kernel": 1,
+          "estado": "compatible_p2",
+          "levantamiento_particular": [
+            0
+          ],
+          "verificado": true
+        },
+        "nivel_p3": {
+          "cantidad_ramas": 0,
+          "clasificacion": "cuadratica",
+          "dimension_libre": 1,
+          "discriminante_mod_p": 3,
+          "estado": "sin_ramificacion",
+          "polinomio_proyectado": {
+            "coeficientes": [
+              3,
+              0,
+              1
+            ],
+            "grado": 2,
+            "raices": []
+          },
+          "ramas": [],
+          "verificado": true
+        },
+        "nulidad_jacobiano": 1,
+        "p": 5,
+        "rango_jacobiano": 0
+      },
+      "sistema": [
+        [
+          [
+            [
+              0
+            ],
+            -50
+          ],
+          [
+            [
+              2
+            ],
+            1
+          ]
+        ]
+      ]
+    },
+    {
+      "base": [
+        0
+      ],
+      "descripcion": "x^2 sobre F_5: a = 0, una sola rama u = 0",
+      "nombre": "ramificacion_cero",
+      "p": 5,
+      "resultado": {
+        "base": [
+          0
+        ],
+        "jacobiano_mod_p": [
+          [
+            0
+          ]
+        ],
+        "nivel_p2": {
+          "base_kernel": [
+            [
+              1
+            ]
+          ],
+          "c": [
+            0
+          ],
+          "dimension_kernel": 1,
+          "estado": "compatible_p2",
+          "levantamiento_particular": [
+            0
+          ],
+          "verificado": true
+        },
+        "nivel_p3": {
+          "cantidad_ramas": 1,
+          "clasificacion": "cuadratica",
+          "dimension_libre": 1,
+          "discriminante_mod_p": 0,
+          "estado": "ramificacion",
+          "polinomio_proyectado": {
+            "coeficientes": [
+              0,
+              0,
+              1
+            ],
+            "grado": 2,
+            "raices": [
+              0
+            ]
+          },
+          "ramas": [
+            {
+              "parametros": [
+                0
+              ],
+              "u": [
+                0
+              ],
+              "v": [
+                0
+              ],
+              "w": [
+                0
+              ]
+            }
+          ],
+          "verificado": true
+        },
+        "nulidad_jacobiano": 1,
+        "p": 5,
+        "rango_jacobiano": 0
+      },
+      "sistema": [
+        [
+          [
+            [
+              2
+            ],
+            1
+          ]
+        ]
+      ]
+    },
+    {
+      "base": [
+        0,
+        0
+      ],
+      "descripcion": "(x^2, y - x) en (0, 0) sobre F_5: jacobiano singular y una rama proyectada en p^3",
+      "nombre": "cuspide_p3",
+      "p": 5,
+      "resultado": {
+        "base": [
+          0,
+          0
+        ],
+        "jacobiano_mod_p": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "nivel_p2": {
+          "base_kernel": [
+            [
+              1,
+              1
+            ]
+          ],
+          "c": [
+            0,
+            0
+          ],
+          "dimension_kernel": 1,
+          "estado": "compatible_p2",
+          "levantamiento_particular": [
+            0,
+            0
+          ],
+          "verificado": true
+        },
+        "nivel_p3": {
+          "cantidad_ramas": 1,
+          "clasificacion": "cuadratica",
+          "dimension_libre": 1,
+          "discriminante_mod_p": 0,
+          "estado": "ramificacion",
+          "polinomio_proyectado": {
+            "coeficientes": [
+              0,
+              0,
+              1
+            ],
+            "grado": 2,
+            "raices": [
+              0
+            ]
+          },
+          "ramas": [
+            {
+              "parametros": [
+                0
+              ],
+              "u": [
+                0,
+                0
+              ],
+              "v": [
+                0,
+                0
+              ],
+              "w": [
+                0,
+                0
+              ]
+            }
+          ],
+          "verificado": true
+        },
+        "nulidad_jacobiano": 1,
+        "p": 5,
+        "rango_jacobiano": 1
+      },
+      "sistema": [
+        [
+          [
+            [
+              2,
+              0
+            ],
+            1
+          ]
+        ],
+        [
+          [
+            [
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            -1
+          ]
+        ]
+      ]
+    }
+  ],
   "p": 101,
-  "sha256": "354efb96af4c4130d9016075af17386a97bc6ee714f86126acf6e14e9fa42b08",
-  "version": "0.3.0"
+  "sha256": "888f450258066a347ae73f32d8435521bead96b89e663abce5f3cd7057cc89a3",
+  "version": "0.4.0"
 }

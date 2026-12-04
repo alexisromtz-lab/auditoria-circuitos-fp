@@ -251,6 +251,106 @@ def casos_unsat():
     ]
 
 
+def casos_implicacion():
+    """Casos de pertenencia al ideal y al radical de ``v0.4.0``.
+
+    El ideal ``I = (x^2, y - x)`` tiene a ``x`` en su radical pero no en
+    ``I``: el certificado de Rabinowitsch lo prueba con ``1 - t x``. El
+    objetivo ``x - 1`` no pertenece al radical y se refuta con el punto
+    ``(0, 0)``. El ultimo caso agota el presupuesto de Buchberger.
+    """
+    p = P
+    generadores = [{(2, 0): 1}, {(0, 1): 1, (1, 0): p - 1}]
+    return [
+        {
+            "nombre": "implicado_ideal_x2_yx",
+            "descripcion": ("I = (x^2, y - x); x^2 esta en I con "
+                            "cofactor 1"),
+            "p": p,
+            "generadores": generadores,
+            "objetivo": {(2, 0): 1},
+        },
+        {
+            "nombre": "implicado_radical_x2_yx",
+            "descripcion": ("I = (x^2, y - x); x esta en sqrt(I) pero no "
+                            "en I: testigo de Rabinowitsch"),
+            "p": p,
+            "generadores": generadores,
+            "objetivo": {(1, 0): 1},
+        },
+        {
+            "nombre": "no_implicado_x_menos_1",
+            "descripcion": ("I = (x^2, y - x); x - 1 no esta en sqrt(I): "
+                            "el punto (0, 0) lo refuta"),
+            "p": p,
+            "generadores": generadores,
+            "objetivo": {(1, 0): 1, (0, 0): p - 1},
+        },
+        {
+            "nombre": "presupuesto_implicacion",
+            "descripcion": ("I = (x^2, y - x) con max_pasos = 0: el "
+                            "presupuesto se agota sin emitir conclusion"),
+            "p": p,
+            "generadores": generadores,
+            "objetivo": {(1, 0): 1},
+            "max_pasos": 0,
+        },
+    ]
+
+
+def casos_obstruccion():
+    """Casos de obstruccion y ramificacion p-adica de ``v0.4.0``.
+
+    Todos parten de una solucion modulo ``p`` con jacobiano singular. El
+    primero no levanta a ``p^2`` por incompatibilidad lineal. Los siguientes
+    estudian ``x^2 - p^2 a``: dos ramas si ``a`` es residuo cuadratico no
+    nulo, una si ``a = 0`` y ninguna si no es residuo. El ultimo es la
+    cúspide ``(x^2, y - x)`` en dos variables.
+    """
+    p = 5
+    return [
+        {
+            "nombre": "obstruccion_lineal_p2",
+            "descripcion": ("x^2 - p sobre F_5: el jacobiano nulo impide "
+                            "levantar a p^2 (testigo dual)"),
+            "p": p,
+            "sistema": [{(2,): 1, (0,): -p}],
+            "base": [0],
+        },
+        {
+            "nombre": "ramificacion_residuo",
+            "descripcion": ("x^2 - p^2 sobre F_5: a = 1 es residuo, dos "
+                            "ramas u = +-1 en p^3"),
+            "p": p,
+            "sistema": [{(2,): 1, (0,): -p * p}],
+            "base": [0],
+        },
+        {
+            "nombre": "ramificacion_no_residuo",
+            "descripcion": ("x^2 - 2 p^2 sobre F_5: a = 2 no es residuo, "
+                            "ninguna rama en p^3"),
+            "p": p,
+            "sistema": [{(2,): 1, (0,): -2 * p * p}],
+            "base": [0],
+        },
+        {
+            "nombre": "ramificacion_cero",
+            "descripcion": ("x^2 sobre F_5: a = 0, una sola rama u = 0"),
+            "p": p,
+            "sistema": [{(2,): 1}],
+            "base": [0],
+        },
+        {
+            "nombre": "cuspide_p3",
+            "descripcion": ("(x^2, y - x) en (0, 0) sobre F_5: jacobiano "
+                            "singular y una rama proyectada en p^3"),
+            "p": p,
+            "sistema": [{(2, 0): 1}, {(0, 1): 1, (1, 0): -1}],
+            "base": [0, 0],
+        },
+    ]
+
+
 def casos():
     """Casos canonicos de ``v0.1.0``, con su dominio declarado si existe."""
     return [

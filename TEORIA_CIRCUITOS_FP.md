@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `0.3.0`.
+certifica y las fronteras que el código no cruza. La versión es `0.4.0`.
 
 ## 1. Circuito y testigo
 
@@ -315,7 +315,171 @@ Ese caso se declara `sin_solucion_fp_sin_certificado`, no
 `insatisfacible_clausura`. Si se agota el presupuesto determinista, el estado
 es `presupuesto_agotado` y no se publica una base parcial como definitiva.
 
-## 13. Recibo y verificación
+## 13. Pertenencia a ideal y radical (H_ZK_8)
+
+Sea \(I=\langle f_1,\dots,f_m\rangle\subseteq\mathbb F_p[x_1,\dots,x_k]\) y
+\(g\in\mathbb F_p[x]\). Se quieren certificar las dos relaciones
+
+\[
+g\in I
+\qquad\text{y}\qquad
+g\in\sqrt I
+=\{\,h:\ h^r\in I\text{ para algún }r\ge1\,\}.
+\]
+
+La pertenencia al ideal se reduce a una identidad polinomial: \(g\in I\) si y
+solo si existen \(h_1,\dots,h_m\) con
+
+\[
+g=\sum_{i=1}^m h_i f_i .
+\]
+
+La construcción divide \(g\) por una base de Gröbner \(G\) de \(I\) con filas
+de representación. Si el resto es cero, los cofactores respecto de los
+generadores originales se obtienen componiendo las filas. El auditor no
+necesita repetir Buchberger: multiplica y suma.
+
+Para el radical se usa el truco de Rabinowitsch en el anillo extendido
+\(\mathbb F_p[x,t]\):
+
+\[
+g\in\sqrt I
+\iff
+1\in I\cdot\mathbb F_p[x,t]+(1-tg).
+\]
+
+Por tanto un certificado es una lista \(h_i\) y un polinomio \(h_t\) con
+
+\[
+1=\sum_{i=1}^m h_i f_i+h_t\,(1-tg).
+\]
+
+La identidad se comprueba en \(\mathbb F_p[x,t]\), con \(t\) como variable
+adicional. Esto decide el radical sin calcular potencias de \(g\) ni factores
+irreducibles.
+
+Si \(g\notin\sqrt I\), la refutación es un punto \(w\in\mathbb F_p^k\) con
+
+\[
+f_i(w)=0\ \text{para todo }i,
+\qquad g(w)\neq0.
+\]
+
+Ese punto anula el ideal y separa \(g\); por tanto ningún certificado de
+pertenencia al radical puede existir. Los estados del recibo son:
+
+| Estado | Evidencia |
+|---|---|
+| `implicado_ideal` | \(g=\sum_i h_i f_i\) |
+| `implicado_radical` | \(1=\sum_i h_i f_i+h_t(1-tg)\) |
+| `no_implicado` | punto \(w\) con \(f_i(w)=0\), \(g(w)\neq0\) |
+| `presupuesto_agotado` | Buchberger no cerró dentro del límite |
+| `no_decidido` | sin certificado y sin contraejemplo acotado |
+
+La asimetría es deliberada. Un contraejemplo en \(\mathbb F_p\) refuta la
+pertenencia al radical sobre todo \(\overline{\mathbb F_p}\), porque el punto
+ya está en la variedad y \(g\) no se anula allí. En cambio, la ausencia de un
+contraejemplo en \(\mathbb F_p\) no prueba pertenencia: puede haber puntos en
+una extensión. Por eso, si no se cierra ninguna de las dos vías, el estado es
+`no_decidido` y no una negación.
+
+El caso canónico es \(I=(x^2,y-x)\) sobre \(\mathbb F_{101}\). El objetivo
+\(x^2\) está en \(I\); \(x\) está en \(\sqrt I\setminus I\), con testigo de
+Rabinowitsch; \(x-1\) no está en \(\sqrt I\), y el punto \((0,0)\) lo refuta.
+
+## 14. Obstrucción y ramificación p-ádica (H_ZK_9)
+
+Sea \(F=(F_1,\dots,F_m)\) un sistema polinomial entero y \(w^*\in\mathbb Z^n\)
+una solución módulo \(p\). Supongamos que el jacobiano
+
+\[
+J=\mathrm dF(w^*)\pmod p
+\]
+
+es singular. Todo levantamiento a \(\mathbb Z/p^2\mathbb Z\) tiene la forma
+\(w=w^*+pu\) con \(u\in\mathbb F_p^n\). La expansión de Taylor módulo \(p^2\)
+es
+
+\[
+F(w^*+pu)\equiv F(w^*)+p\,Ju\pmod{p^2}.
+\]
+
+Escribiendo \(c=F(w^*)/p\pmod p\), que está bien definido porque
+\(F(w^*)\equiv0\pmod p\), el levantamiento existe si y solo si
+
+\[
+Ju\equiv-c\pmod p.
+\]
+
+Si este sistema lineal es incompatible, existe un testigo dual \(\lambda\)
+en el núcleo por la izquierda de \(J\):
+
+\[
+\lambda^{\mathsf T}J=0,
+\qquad
+\lambda^{\mathsf T}c\neq0.
+\]
+
+Entonces, para todo \(u\),
+
+\[
+\lambda^{\mathsf T}(Ju+c)=\lambda^{\mathsf T}c\neq0,
+\]
+
+de modo que ningún \(u\) satisface la congruencia. El estado es
+`obstruccion_lineal_p2` y el recibo publica \(\lambda\), \(J\), \(c\),
+\(\lambda^{\mathsf T}J\) y \(\lambda^{\mathsf T}c\). Si el sistema es
+compatible, se publica una solución particular \(u_0\) y una base del núcleo
+de \(J\); todos los levantamientos a \(p^2\) son \(u_0+(\ker J)\).
+
+Para el nivel \(\mathbb Z/p^3\mathbb Z\) se escribe \(w=w^*+pu+p^2v\). La
+condición vuelve a ser lineal en \(v\):
+
+\[
+Jv\equiv-\frac{F(w^*+pu)}{p^2}\pmod p,
+\]
+
+donde el cociente está bien definido porque \(u\) ya garantiza la anulación
+módulo \(p^2\). El conjunto de parámetros \(u\) para los que existe \(v\) es la
+**ramificación proyectada**. Si \(u=u_0+Bt\) con \(t\in\mathbb F_p^r\), la
+condición es un sistema de ecuaciones cuadráticas en \(t\); cada solución
+aporta una rama \(w=w^*+pu+p^2v\), verificada por evaluación exacta módulo
+\(p^3\).
+
+El caso canónico univariado es
+
+\[
+F(x)=x^2-p^2a.
+\]
+
+Con \(w^*=0\), \(J=0\) y \(c=0\): el nivel \(p^2\) es siempre compatible y todo
+\(u=t\) es admisible. La condición en \(p^3\) es
+
+\[
+t^2\equiv a\pmod p.
+\]
+
+Por tanto la ramificación proyectada es exactamente la ecuación cuadrática
+canónica:
+
+| \(a\) | \(t^2=a\) en \(\mathbb F_p\) | Ramas en \(p^3\) |
+|---|---|---|
+| residuo no nulo | dos raíces \(t=\pm\sqrt a\) | dos |
+| \(0\) | una raíz \(t=0\) | una |
+| no residuo | ninguna | ninguna |
+
+El recibo publica los coeficientes del polinomio proyectado, su grado, sus
+raíces en \(\mathbb F_p\), el discriminante módulo \(p\) y cada rama
+\((t,u,v,w)\). El auditor recomputa \(w\), comprueba \(F(w)\equiv0\pmod{p^3}\)
+y enumera de forma independiente los parámetros \(t\) admisibles. No acepta
+el recuento declarado.
+
+La enumeración de \(t\in\mathbb F_p^r\) es exacta pero acotada: si
+\(p^r>20000\), el estado es `presupuesto_agotado`. Cuando \(r=1\) se evita la
+enumeración completa calculando el máximo común divisor de las restricciones
+proyectadas; para \(r\ge2\) se enumera dentro del límite.
+
+## 15. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -337,16 +501,25 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
 * el levantamiento de Hensel multivariado y los testigos fantasma;
 * los certificados de Nullstellensatz: igual longitud positiva de generadores
   y cofactores, dimensión uniforme, coeficientes reducidos y la identidad
-  \(\sum_i h_i f_i\equiv1\).
+  \(\sum_i h_i f_i\equiv1\);
+* los certificados de ideal y radical: recomputa \(\sum_i h_i f_i=g\), o la
+  identidad de Rabinowitsch en \(\mathbb F_p[x,t]\), o evalúa el contraejemplo
+  \(w\);
+* los certificados p-ádicos: recalcula \(J\), \(c\), el testigo dual
+  \(\lambda^{\mathsf T}J=0\), \(\lambda^{\mathsf T}c\neq0\), y para cada rama
+  \(w=w^*+pu+p^2v\) comprueba \(F(w)\equiv0\pmod{p^3}\) y enumera por su
+  cuenta los parámetros admisibles.
 
-El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`) y
-el esquema `v3` (`0.3.0`). En `v2` exige las secciones `algebra` y
-`hensel_multivariado`; en `v3`, además, `nullstellensatz`. Un cambio de un
-byte en el recibo invalida el hash y produce `RC 1`. Un cofactor alterado se
-detecta aunque el recibo se reselle con un `sha256` nuevo, porque la identidad
-se comprueba directamente.
+El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
+el esquema `v3` (`0.3.0`) y el esquema `v4` (`0.4.0`). En `v2` exige las
+secciones `algebra` y `hensel_multivariado`; en `v3`, además,
+`nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`.
+Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
+cofactor o una rama alterados se detectan aunque el recibo se reselle con un
+`sha256` nuevo, porque las identidades y las congruencias se comprueban
+directamente.
 
-## 14. Hipótesis revisadas
+## 16. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -375,11 +548,34 @@ se comprueba directamente.
   no vale; un sistema sin raíces en \(\mathbb F_p\) pero con raíces en una
   extensión no tiene certificado de Nullstellensatz, como \(x^2-2\) sobre
   \(\mathbb F_{101}\).
+* **H_ZK_8 (certificada con frontera).** “La pertenencia al ideal y al radical
+  puede certificarse con identidades verificables por multiplicación.” Cierto
+  para el ideal con \(g=\sum_i h_i f_i\), y para el radical con
+  \(1=\sum_i h_i f_i+h_t(1-tg)\) en \(\mathbb F_p[x,t]\). Un punto \(w\) con
+  \(f_i(w)=0\) y \(g(w)\neq0\) refuta ambas pertenencias. La frontera es
+  `no_decidido`: sin identidad ni contraejemplo en \(\mathbb F_p\), no se
+  afirma la negación, porque podría haber un punto en una extensión.
+* **H_ZK_9 (certificada con frontera).** “Un jacobiano singular produce una
+  obstrucción lineal en \(p^2\) o una ramificación cuadrática en \(p^3\).”
+  Cierto en el sentido preciso de la sección 14: la compatibilidad de
+  \(Ju=-c\) decide la existencia de levantamiento a \(p^2\), con testigo dual
+  cuando falla, y la condición \(Jv=-\frac{F(w^*+pu)}{p^2}\) decide la
+  ramificación a \(p^3\). El caso \(x^2-p^2a\) se reduce a \(t^2=a\). La
+  enumeración de \(t\) está acotada; fuera del límite el estado es
+  `presupuesto_agotado`.
 
-## 15. Fronteras
+## 17. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.
 No se formaliza en Lean 4. No se usan probabilidades, `float`, reloj ni red.
 Cuando el método no decide, el recibo lo dice con `no_decidido` y explica
 qué evidencia falta.
+
+En particular, la obstrucción lineal en \(p^2\) no equivale a
+insolubilidad sobre \(\mathbb Z_p\): solo descarta los levantamientos de
+primer orden desde \(w^*\). La ramificación en \(p^3\) se enumera para
+\(p^r\le20000\); por encima de ese límite no se publica un recuento
+inventado. La pertenencia al radical certificada por Rabinowitsch puede
+requerir polinomios grandes, y el recibo no impone una cota de grado en
+familias generales.

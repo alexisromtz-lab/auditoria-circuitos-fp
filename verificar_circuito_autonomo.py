@@ -1649,6 +1649,495 @@ def verificar_hensel(h, fallos):
                 fallos.append("hensel multiple: no hay multiplicidad")
 
 
+NOMBRES_IMPLICACION = {
+    "implicado_ideal_x2_yx",
+    "implicado_radical_x2_yx",
+    "no_implicado_x_menos_1",
+    "presupuesto_implicacion",
+}
+
+
+def v_dimension(generadores):
+    for f in generadores:
+        if f:
+            return len(next(iter(f)))
+    return 0
+
+
+def v_evaluar(f, punto, p):
+    total = 0
+    for monomio, coef in f.items():
+        termino = coef % p
+        for valor, exponente in zip(punto, monomio):
+            if exponente:
+                termino = (termino * pow(valor, exponente, p)) % p
+        total = (total + termino) % p
+    return total
+
+
+def v_elevar(f):
+    return {monomio + (0,): coef for monomio, coef in f.items()}
+
+
+def v_suma_productos(generadores, cofactores, p):
+    if len(generadores) != len(cofactores):
+        raise ValueError("longitudes incompatibles")
+    total = {}
+    for f, h in zip(generadores, cofactores):
+        total = p_sumar(total, p_multiplicar(f, h, p), p)
+    return total
+
+
+def verificar_implicacion(entradas, fallos):
+    if not isinstance(entradas, list) or not entradas:
+        fallos.append("implicacion ausente")
+        return
+    vistos = []
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("implicacion: entrada no es objeto")
+            continue
+        nombre = entrada.get("nombre")
+        vistos.append(nombre)
+        etiqueta = "implicacion %s" % nombre
+        p = entrada.get("p")
+        if type(p) is not int or not es_primo(p):
+            fallos.append("%s: p invalido" % etiqueta)
+            continue
+        try:
+            generadores = n_deserializar_sistema(entrada.get("generadores"), p)
+            objetivo = n_deserializar_polinomio(entrada.get("objetivo"), p)
+        except ValueError:
+            fallos.append("%s: datos invalidos" % etiqueta)
+            continue
+        k = v_dimension(generadores + [objetivo])
+        if any(len(m) != k for f in generadores + [objetivo] for m in f):
+            fallos.append("%s: dimensiones incompatibles" % etiqueta)
+            continue
+        max_pasos = entrada.get("max_pasos")
+        if type(max_pasos) is not int or max_pasos < 0:
+            fallos.append("%s: max_pasos invalido" % etiqueta)
+            continue
+        resultado = entrada.get("resultado")
+        if not isinstance(resultado, dict):
+            fallos.append("%s: resultado invalido" % etiqueta)
+            continue
+        if resultado.get("dimension") != k:
+            fallos.append("%s: dimension no coincide" % etiqueta)
+        estado = resultado.get("estado")
+        try:
+            if estado in ("implicado_ideal", "implicado_radical"):
+                cofactores = n_deserializar_sistema(
+                    resultado.get("cofactores"), p)
+                if len(cofactores) != len(generadores):
+                    fallos.append("%s: cofactores incompletos" % etiqueta)
+                    continue
+                if resultado.get("identidad_verificada") is not True:
+                    fallos.append("%s: identidad no declarada" % etiqueta)
+                if estado == "implicado_ideal":
+                    total = v_suma_productos(
+                        generadores, cofactores, p)
+                    if total != objetivo:
+                        fallos.append(
+                            "%s: la combinacion no da el objetivo" % etiqueta)
+                    if resultado.get("tipo_certificado") != "ideal":
+                        fallos.append("%s: tipo de certificado invalido"
+                                      % etiqueta)
+                    if resultado.get("testigo") is not None:
+                        fallos.append("%s: no debe haber testigo" % etiqueta)
+                else:
+                    if resultado.get("tipo_certificado") != "rabinowitsch":
+                        fallos.append("%s: tipo de certificado invalido"
+                                      % etiqueta)
+                    if resultado.get("dimension_extension") != k + 1:
+                        fallos.append("%s: dimension de extension invalida"
+                                      % etiqueta)
+                    cofactor_rab = n_deserializar_polinomio(
+                        resultado.get("cofactor_rabinowitsch"), p)
+                    if len(cofactor_rab) and any(
+                            len(m) != k + 1 for m in cofactor_rab):
+                        fallos.append("%s: cofactor de Rabinowitsch invalido"
+                                      % etiqueta)
+                        continue
+                    elevados = [v_elevar(f) for f in generadores]
+                    g = v_elevar(objetivo)
+                    t = p_variable(k, k + 1)
+                    uno = p_constante(1, k + 1, p)
+                    rabinowitsch = p_restar(
+                        uno, p_multiplicar(t, g, p), p)
+                    total = v_suma_productos(
+                        elevados, cofactores, p)
+                    total = p_sumar(total, p_multiplicar(
+                        rabinowitsch, cofactor_rab, p), p)
+                    if total != uno:
+                        fallos.append(
+                            "%s: el testigo de Rabinowitsch no da 1"
+                            % etiqueta)
+            elif estado == "no_implicado":
+                testigo = resultado.get("testigo")
+                if (not isinstance(testigo, list) or len(testigo) != k
+                        or not all(type(x) is int and 0 <= x < p
+                                   for x in testigo)):
+                    fallos.append("%s: testigo invalido" % etiqueta)
+                    continue
+                if any(v_evaluar(f, testigo, p) for f in generadores):
+                    fallos.append("%s: el testigo no anula el ideal"
+                                  % etiqueta)
+                valor = v_evaluar(objetivo, testigo, p)
+                if valor == 0:
+                    fallos.append("%s: el testigo no refuta el objetivo"
+                                  % etiqueta)
+                if resultado.get("valor_objetivo") != valor:
+                    fallos.append("%s: valor_objetivo no recomputa"
+                                  % etiqueta)
+                if resultado.get("tipo_certificado") != "evaluacion":
+                    fallos.append("%s: tipo de certificado invalido"
+                                  % etiqueta)
+                if resultado.get("cofactores") is not None:
+                    fallos.append("%s: no debe haber cofactores" % etiqueta)
+            elif estado == "presupuesto_agotado":
+                if resultado.get("cofactores") is not None:
+                    fallos.append("%s: no debe haber cofactores" % etiqueta)
+                if resultado.get("base_reducida") is not None:
+                    fallos.append("%s: no debe haber base" % etiqueta)
+                if resultado.get("identidad_verificada") is not None:
+                    fallos.append("%s: identidad debe ser nula" % etiqueta)
+                try:
+                    p_buchberger(generadores, p, max_pasos)
+                except ValueError:
+                    pass
+                else:
+                    fallos.append("%s: el presupuesto no se agoto" % etiqueta)
+            else:
+                fallos.append("%s: estado desconocido %r" % (etiqueta, estado))
+        except (ValueError, ZeroDivisionError, IndexError, KeyError):
+            fallos.append("%s: no recomputa" % etiqueta)
+    if len(set(vistos)) != len(vistos):
+        fallos.append("implicacion: nombres repetidos")
+    if set(vistos) != NOMBRES_IMPLICACION:
+        fallos.append("implicacion: faltan o sobran casos")
+
+
+NOMBRES_OBSTRUCCION = {
+    "obstruccion_lineal_p2",
+    "ramificacion_residuo",
+    "ramificacion_no_residuo",
+    "ramificacion_cero",
+    "cuspide_p3",
+}
+
+
+def v_rango(A, p):
+    return len(rref(A, p)[1])
+
+
+def v_nucleo(A, p):
+    if not A:
+        return []
+    R, pivotes = rref(A, p)
+    n = len(A[0])
+    libres = [j for j in range(n) if j not in pivotes]
+    base = []
+    for j in libres:
+        v = [0] * n
+        v[j] = 1
+        for i, col in enumerate(pivotes):
+            v[col] = (-R[i][j]) % p
+        base.append(v)
+    return base
+
+
+def v_c_mod_p(F, base, p):
+    valores = [mv_evaluar(f, base, p ** 3) for f in F]
+    if any(valor % p for valor in valores):
+        raise ValueError("la base no anula modulo p")
+    return [(valor // p) % p for valor in valores]
+
+
+def v_t_ramas(F, p, base, J, particular, nucleo):
+    """Parametros ``t`` para los que existe levantamiento a ``p^3``."""
+    r = len(nucleo)
+    soluciones = []
+    for t in itertools.product(range(p), repeat=r):
+        u = [(particular[j]
+              + sum(t[k] * nucleo[k][j] for k in range(r))) % p
+             for j in range(len(particular))]
+        w1 = [(base[j] + p * u[j]) % (p * p) for j in range(len(base))]
+        valores = [mv_evaluar(f, w1, p ** 3) for f in F]
+        if any(valor % (p * p) for valor in valores):
+            continue
+        d = [(valor // (p * p)) % p for valor in valores]
+        if resolver(J, [(-x) % p for x in d], p) is not None:
+            soluciones.append(tuple(t))
+    return soluciones
+
+
+def v_grado(coeficientes, p):
+    coefs = [c % p for c in coeficientes]
+    while coefs and coefs[-1] == 0:
+        coefs.pop()
+    return len(coefs) - 1
+
+
+def v_evaluar_univariado(coeficientes, x, p):
+    total = 0
+    for coef in reversed(coeficientes):
+        total = (total * x + coef) % p
+    return total
+
+
+def verificar_obstruccion(entradas, fallos):
+    if not isinstance(entradas, list) or not entradas:
+        fallos.append("obstruccion_p_adica ausente")
+        return
+    vistos = []
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("obstruccion: entrada no es objeto")
+            continue
+        nombre = entrada.get("nombre")
+        vistos.append(nombre)
+        etiqueta = "obstruccion %s" % nombre
+        p = entrada.get("p")
+        if type(p) is not int or not es_primo(p):
+            fallos.append("%s: p invalido" % etiqueta)
+            continue
+        try:
+            F = mv_deserializar(entrada.get("sistema"))
+        except ValueError:
+            fallos.append("%s: sistema invalido" % etiqueta)
+            continue
+        base = entrada.get("base")
+        if (not isinstance(base, list) or not base
+                or not all(type(x) is int for x in base)):
+            fallos.append("%s: base invalida" % etiqueta)
+            continue
+        n = len(base)
+        if any(len(m) != n for f in F for m in f):
+            fallos.append("%s: dimensiones incompatibles" % etiqueta)
+            continue
+        base = [x % p for x in base]
+        if any(mv_evaluar(f, base, p) for f in F):
+            fallos.append("%s: la base no anula modulo p" % etiqueta)
+            continue
+        resultado = entrada.get("resultado")
+        if not isinstance(resultado, dict):
+            fallos.append("%s: resultado invalido" % etiqueta)
+            continue
+        if resultado.get("p") != p or resultado.get("base") != base:
+            fallos.append("%s: parametros no coinciden" % etiqueta)
+        J = mv_jacobiano(F, base, p)
+        if resultado.get("jacobiano_mod_p") != J:
+            fallos.append("%s: jacobiano no recomputa" % etiqueta)
+            continue
+        rango = v_rango(J, p)
+        if resultado.get("rango_jacobiano") != rango:
+            fallos.append("%s: rango no recomputa" % etiqueta)
+        if resultado.get("nulidad_jacobiano") != n - rango:
+            fallos.append("%s: nulidad no recomputa" % etiqueta)
+        try:
+            c = v_c_mod_p(F, base, p)
+        except ValueError:
+            fallos.append("%s: no se pudo recomputar c" % etiqueta)
+            continue
+        nivel2 = resultado.get("nivel_p2")
+        nivel3 = resultado.get("nivel_p3")
+        if not isinstance(nivel2, dict):
+            fallos.append("%s: falta nivel_p2" % etiqueta)
+            continue
+        if nivel2.get("c") != c:
+            fallos.append("%s: c no recomputa" % etiqueta)
+        estado2 = nivel2.get("estado")
+        if estado2 == "obstruccion_lineal_p2":
+            lam = nivel2.get("testigo_dual")
+            if (not isinstance(lam, list) or len(lam) != len(F)
+                    or not all(type(x) is int and 0 <= x < p for x in lam)):
+                fallos.append("%s: testigo dual invalido" % etiqueta)
+                continue
+            producto_j = [
+                sum(lam[i] * J[i][j] for i in range(len(J))) % p
+                for j in range(n)]
+            if any(producto_j):
+                fallos.append("%s: el testigo dual no anula J" % etiqueta)
+            if nivel2.get("producto_dual_jacobiano") != producto_j:
+                fallos.append("%s: producto dual J no recomputa" % etiqueta)
+            valor = sum(x * y for x, y in zip(lam, c)) % p
+            if valor == 0:
+                fallos.append("%s: el testigo dual no separa c" % etiqueta)
+            if nivel2.get("producto_dual_c") != valor:
+                fallos.append("%s: producto dual c no recomputa" % etiqueta)
+            if nivel2.get("identidad_verificada") is not True:
+                fallos.append("%s: obstruccion no declarada" % etiqueta)
+            if resolver(J, [(-x) % p for x in c], p) is not None:
+                fallos.append("%s: el sistema lineal era compatible"
+                              % etiqueta)
+            if nivel3 is not None:
+                fallos.append("%s: no debe haber analisis en p^3" % etiqueta)
+        elif estado2 == "compatible_p2":
+            solucion = resolver(J, [(-x) % p for x in c], p)
+            if solucion is None:
+                fallos.append("%s: el sistema lineal no era compatible"
+                              % etiqueta)
+                continue
+            particular = nivel2.get("levantamiento_particular")
+            nucleo = nivel2.get("base_kernel")
+            if (not isinstance(particular, list) or len(particular) != n
+                    or not all(type(x) is int for x in particular)):
+                fallos.append("%s: levantamiento particular invalido"
+                              % etiqueta)
+                continue
+            particular = [x % p for x in particular]
+            if any((sum(J[i][j] * particular[j] for j in range(n))
+                    + c[i]) % p for i in range(len(J))):
+                fallos.append("%s: el particular no resuelve J u = -c"
+                              % etiqueta)
+            if (not isinstance(nucleo, list)
+                    or not all(isinstance(v, list) and len(v) == n
+                               and all(type(x) is int for x in v)
+                               for v in nucleo)):
+                fallos.append("%s: base del nucleo invalida" % etiqueta)
+                continue
+            nucleo = [[x % p for x in v] for v in nucleo]
+            if nivel2.get("dimension_kernel") != len(nucleo):
+                fallos.append("%s: dimension del nucleo no coincide"
+                              % etiqueta)
+            if len(nucleo) != n - rango:
+                fallos.append("%s: el nucleo no tiene la nulidad"
+                              % etiqueta)
+            if v_rango(nucleo, p) != len(nucleo):
+                fallos.append("%s: la base del nucleo es dependiente"
+                              % etiqueta)
+            for v in nucleo:
+                if any(sum(J[i][j] * v[j] for j in range(n)) % p
+                       for i in range(len(J))):
+                    fallos.append("%s: un vector del nucleo no anula J"
+                                  % etiqueta)
+                    break
+            if nivel2.get("verificado") is not True:
+                fallos.append("%s: compatibilidad no declarada" % etiqueta)
+            if not isinstance(nivel3, dict):
+                fallos.append("%s: falta nivel_p3" % etiqueta)
+                continue
+            estado3 = nivel3.get("estado")
+            if estado3 == "presupuesto_agotado":
+                if p ** len(nucleo) <= nivel3.get("max_ramas", 0):
+                    fallos.append("%s: el presupuesto no se agoto"
+                                  % etiqueta)
+                continue
+            if estado3 not in ("ramificacion", "sin_ramificacion"):
+                fallos.append("%s: estado p^3 desconocido" % etiqueta)
+                continue
+            if len(nucleo) > 6 or p ** len(nucleo) > LIMITE_ENUMERACION:
+                fallos.append("%s: ramificacion no verificable" % etiqueta)
+                continue
+            esperados = v_t_ramas(F, p, base, J, particular, nucleo)
+            ramas = nivel3.get("ramas")
+            if not isinstance(ramas, list):
+                fallos.append("%s: ramas invalidas" % etiqueta)
+                continue
+            emitidos = []
+            for rama in ramas:
+                if not isinstance(rama, dict):
+                    fallos.append("%s: rama no es objeto" % etiqueta)
+                    break
+                t = rama.get("parametros")
+                u = rama.get("u")
+                v = rama.get("v")
+                w = rama.get("w")
+                if (not isinstance(t, list) or len(t) != len(nucleo)
+                        or not all(type(x) is int and 0 <= x < p for x in t)
+                        or not isinstance(u, list) or len(u) != n
+                        or not isinstance(v, list) or len(v) != n
+                        or not isinstance(w, list) or len(w) != n
+                        or not all(type(x) is int for x in u + v + w)):
+                    fallos.append("%s: rama mal formada" % etiqueta)
+                    break
+                emitidos.append(tuple(t))
+                u_esperado = [(particular[j]
+                               + sum(t[k] * nucleo[k][j]
+                                     for k in range(len(nucleo)))) % p
+                              for j in range(n)]
+                if u != u_esperado:
+                    fallos.append("%s: u no deriva de los parametros"
+                                  % etiqueta)
+                w_esperado = [(base[j] + p * u[j] + p * p * v[j]) % (p ** 3)
+                              for j in range(n)]
+                if w != w_esperado:
+                    fallos.append("%s: w no deriva de base/u/v" % etiqueta)
+                if any(mv_evaluar(f, w, p ** 3) for f in F):
+                    fallos.append("%s: la rama no anula en p^3" % etiqueta)
+            if len(set(emitidos)) != len(emitidos):
+                fallos.append("%s: ramas repetidas" % etiqueta)
+            if sorted(emitidos) != sorted(esperados):
+                fallos.append("%s: las ramas no recomputan" % etiqueta)
+            if nivel3.get("cantidad_ramas") != len(ramas):
+                fallos.append("%s: cantidad_ramas no coincide" % etiqueta)
+            if nivel3.get("dimension_libre") != len(nucleo):
+                fallos.append("%s: dimension_libre no coincide" % etiqueta)
+            if nivel3.get("verificado") is not True:
+                fallos.append("%s: ramificacion no declarada" % etiqueta)
+            if estado3 == "ramificacion" and not ramas:
+                fallos.append("%s: ramificacion sin ramas" % etiqueta)
+            if estado3 == "sin_ramificacion" and ramas:
+                fallos.append("%s: hay ramas sin ramificacion" % etiqueta)
+            polinomio = nivel3.get("polinomio_proyectado")
+            if polinomio is not None:
+                coeficientes = polinomio.get("coeficientes")
+                if (not isinstance(coeficientes, list) or not coeficientes
+                        or not all(type(x) is int for x in coeficientes)):
+                    fallos.append("%s: polinomio proyectado invalido"
+                                  % etiqueta)
+                else:
+                    grado = v_grado(coeficientes, p)
+                    if polinomio.get("grado") != grado:
+                        fallos.append("%s: grado proyectado no coincide"
+                                      % etiqueta)
+                    raices = sorted(
+                        t for t in range(p)
+                        if v_evaluar_univariado(coeficientes, t, p) == 0)
+                    if polinomio.get("raices") != raices:
+                        fallos.append("%s: raices proyectadas no recomputan"
+                                      % etiqueta)
+                    proyectadas = sorted(
+                        t[0] for t in set(esperados)) if nucleo else []
+                    if raices != proyectadas:
+                        fallos.append("%s: las raices no son las ramas"
+                                      % etiqueta)
+                    clasificacion = nivel3.get("clasificacion")
+                    if grado == 2:
+                        a, b, cc = (coeficientes[2], coeficientes[1],
+                                    coeficientes[0])
+                        discriminante = (b * b - 4 * a * cc) % p
+                        if nivel3.get("discriminante_mod_p") != discriminante:
+                            fallos.append(
+                                "%s: discriminante no recomputa" % etiqueta)
+                        if clasificacion != "cuadratica":
+                            fallos.append("%s: clasificacion no es cuadratica"
+                                          % etiqueta)
+                    elif grado == 1:
+                        if clasificacion != "lineal":
+                            fallos.append("%s: clasificacion no es lineal"
+                                          % etiqueta)
+                    elif clasificacion != "trivial":
+                        fallos.append("%s: clasificacion no es trivial"
+                                      % etiqueta)
+            else:
+                clasificacion = nivel3.get("clasificacion")
+                if len(nucleo) == 0 and clasificacion != "trivial":
+                    fallos.append("%s: clasificacion trivial esperada"
+                                  % etiqueta)
+                if len(nucleo) >= 2 and clasificacion != "enumeracion":
+                    fallos.append("%s: clasificacion por enumeracion esperada"
+                                  % etiqueta)
+        else:
+            fallos.append("%s: estado de nivel_p2 desconocido %r"
+                          % (etiqueta, estado2))
+    if len(set(vistos)) != len(vistos):
+        fallos.append("obstruccion: nombres repetidos")
+    if set(vistos) != NOMBRES_OBSTRUCCION:
+        fallos.append("obstruccion: faltan o sobran casos")
+
+
 def verificar(recibo):
     fallos = []
     if not isinstance(recibo, dict):
@@ -1658,7 +2147,8 @@ def verificar(recibo):
     version = recibo.get("version")
     admitidos = (("auditoria-circuitos-fp/recibo-v1", "0.1.0"),
                  ("auditoria-circuitos-fp/recibo-v2", "0.2.0"),
-                 ("auditoria-circuitos-fp/recibo-v3", "0.3.0"))
+                 ("auditoria-circuitos-fp/recibo-v3", "0.3.0"),
+                 ("auditoria-circuitos-fp/recibo-v4", "0.4.0"))
     if (esquema, version) not in admitidos:
         fallos.append("esquema o version desconocidos")
     declarado = recibo.get("sha256")
@@ -1679,11 +2169,16 @@ def verificar(recibo):
             fallos.append("nombres de caso repetidos")
     verificar_hensel(recibo.get("hensel"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v2",
-                   "auditoria-circuitos-fp/recibo-v3"):
+                   "auditoria-circuitos-fp/recibo-v3",
+                   "auditoria-circuitos-fp/recibo-v4"):
         verificar_algebra(recibo.get("algebra"), fallos)
         verificar_hensel_multivariado(recibo.get("hensel_multivariado"), fallos)
-    if esquema == "auditoria-circuitos-fp/recibo-v3":
+    if esquema in ("auditoria-circuitos-fp/recibo-v3",
+                   "auditoria-circuitos-fp/recibo-v4"):
         verificar_nullstellensatz(recibo.get("nullstellensatz"), fallos)
+    if esquema == "auditoria-circuitos-fp/recibo-v4":
+        verificar_implicacion(recibo.get("implicacion"), fallos)
+        verificar_obstruccion(recibo.get("obstruccion_p_adica"), fallos)
     return fallos
 
 

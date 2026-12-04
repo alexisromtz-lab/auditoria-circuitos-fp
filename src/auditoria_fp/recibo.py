@@ -6,16 +6,20 @@ import os
 
 from . import __version__
 from .algebra import certificar_caso
-from .casos import P, casos, casos_algebraicos, casos_unsat
+from .casos import (P, casos, casos_algebraicos, casos_implicacion,
+                    casos_obstruccion, casos_unsat)
 from .colisiones import decidir
 from .hensel import certificado_unico, contar_raices
 from .hensel_mv import (certificado_hensel_mv, testigos_fantasma_cuspide)
+from .implicacion import certificado_membresia
 from .nullstellensatz import (MAX_PASOS_GROEBNER,
                               certificado_unitario, generadores_privados,
-                              serializar_sistema)
+                              serializar_polinomio, serializar_sistema)
+from .obstruccion_p_adica import certificado_obstruccion
+from .polinomios import normalizar as normalizar_polinomio
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v3"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v4"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -188,6 +192,45 @@ def construir_nullstellensatz():
     return entradas
 
 
+def construir_implicacion():
+    """Certificados de ``v0.4.0``: ideal, radical y contraejemplo."""
+    entradas = []
+    for caso in casos_implicacion():
+        generadores = [normalizar_polinomio(f, caso["p"])
+                       for f in caso["generadores"]]
+        objetivo = normalizar_polinomio(caso["objetivo"], caso["p"])
+        max_pasos = caso.get("max_pasos", MAX_PASOS_GROEBNER)
+        resultado = certificado_membresia(
+            generadores, objetivo, caso["p"], max_pasos)
+        entradas.append({
+            "nombre": caso["nombre"],
+            "descripcion": caso["descripcion"],
+            "p": caso["p"],
+            "generadores": serializar_sistema(generadores),
+            "objetivo": serializar_polinomio(objetivo),
+            "max_pasos": max_pasos,
+            "resultado": resultado,
+        })
+    return entradas
+
+
+def construir_obstruccion_p_adica():
+    """Certificados de ``v0.4.0``: obstruccion y ramificacion p-adica."""
+    entradas = []
+    for caso in casos_obstruccion():
+        resultado = certificado_obstruccion(
+            caso["sistema"], caso["p"], caso["base"])
+        entradas.append({
+            "nombre": caso["nombre"],
+            "descripcion": caso["descripcion"],
+            "p": caso["p"],
+            "sistema": _serializar_sistema(caso["sistema"]),
+            "base": list(caso["base"]),
+            "resultado": resultado,
+        })
+    return entradas
+
+
 def construir_recibo():
     entradas = []
     for caso in casos():
@@ -208,6 +251,8 @@ def construir_recibo():
         "nullstellensatz": construir_nullstellensatz(),
         "hensel": construir_hensel(),
         "hensel_multivariado": construir_hensel_multivariado(),
+        "implicacion": construir_implicacion(),
+        "obstruccion_p_adica": construir_obstruccion_p_adica(),
     }
     return sellar(recibo)
 
@@ -262,6 +307,10 @@ def verificar_recibo(recibo):
         fallos.append("hensel no recomputa")
     if recibo.get("hensel_multivariado") != construir_hensel_multivariado():
         fallos.append("hensel_multivariado no recomputa")
+    if recibo.get("implicacion") != construir_implicacion():
+        fallos.append("implicacion no recomputa")
+    if recibo.get("obstruccion_p_adica") != construir_obstruccion_p_adica():
+        fallos.append("obstruccion_p_adica no recomputa")
     return fallos
 
 

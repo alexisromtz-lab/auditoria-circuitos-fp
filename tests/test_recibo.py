@@ -44,8 +44,8 @@ class TestRecibo(unittest.TestCase):
         self.assertEqual(verificar_recibo(recibo), [])
         self.assertEqual(recibo["sha256"], sha256_canonico(recibo))
         self.assertTrue(_sin_float(recibo))
-        self.assertEqual(recibo["version"], "0.3.0")
-        self.assertEqual(recibo["esquema"], "auditoria-circuitos-fp/recibo-v3")
+        self.assertEqual(recibo["version"], "0.4.0")
+        self.assertEqual(recibo["esquema"], "auditoria-circuitos-fp/recibo-v4")
 
     def test_contenido_de_los_casos(self):
         recibo = construir_recibo()
@@ -216,6 +216,111 @@ class TestRecibo(unittest.TestCase):
                 f.write(TEXTO_VERIFICADOR_CIRCUITO)
             rc, salida = _rc(ruta_verificador, ruta_recibo)
             self.assertEqual(rc, 0, salida)
+
+    def test_recibo_declara_esquema_v4(self):
+        recibo = construir_recibo()
+        self.assertEqual(recibo["esquema"],
+                         "auditoria-circuitos-fp/recibo-v4")
+        self.assertEqual(recibo["version"], "0.4.0")
+        self.assertIn("implicacion", recibo)
+        self.assertIn("obstruccion_p_adica", recibo)
+
+    def test_secciones_implicacion_y_obstruccion(self):
+        recibo = construir_recibo()
+        implicacion = {entrada["nombre"]: entrada["resultado"]
+                       for entrada in recibo["implicacion"]}
+        self.assertEqual(set(implicacion), {
+            "implicado_ideal_x2_yx", "implicado_radical_x2_yx",
+            "no_implicado_x_menos_1", "presupuesto_implicacion"})
+        self.assertEqual(implicacion["implicado_ideal_x2_yx"]["estado"],
+                         "implicado_ideal")
+        self.assertEqual(implicacion["implicado_radical_x2_yx"]["estado"],
+                         "implicado_radical")
+        self.assertEqual(implicacion["no_implicado_x_menos_1"]["estado"],
+                         "no_implicado")
+        self.assertEqual(implicacion["presupuesto_implicacion"]["estado"],
+                         "presupuesto_agotado")
+        obstruccion = {entrada["nombre"]: entrada["resultado"]
+                       for entrada in recibo["obstruccion_p_adica"]}
+        self.assertEqual(set(obstruccion), {
+            "obstruccion_lineal_p2", "ramificacion_residuo",
+            "ramificacion_no_residuo", "ramificacion_cero", "cuspide_p3"})
+        self.assertEqual(obstruccion["obstruccion_lineal_p2"]["nivel_p2"]
+                         ["estado"], "obstruccion_lineal_p2")
+        self.assertEqual(obstruccion["ramificacion_residuo"]["nivel_p3"]
+                         ["cantidad_ramas"], 2)
+        self.assertEqual(obstruccion["ramificacion_no_residuo"]["nivel_p3"]
+                         ["cantidad_ramas"], 0)
+        self.assertEqual(obstruccion["ramificacion_cero"]["nivel_p3"]
+                         ["cantidad_ramas"], 1)
+
+    def test_recibo_v3_sigue_siendo_aceptado(self):
+        actual = construir_recibo()
+        v3 = sellar({
+            "esquema": "auditoria-circuitos-fp/recibo-v3",
+            "version": "0.3.0",
+            "p": actual["p"],
+            "casos": actual["casos"],
+            "algebra": actual["algebra"],
+            "nullstellensatz": actual["nullstellensatz"],
+            "hensel": actual["hensel"],
+            "hensel_multivariado": actual["hensel_multivariado"],
+        })
+        with tempfile.TemporaryDirectory() as temporal:
+            ruta_recibo = os.path.join(temporal, NOMBRE_RECIBO)
+            with open(ruta_recibo, "w", encoding="utf-8", newline="\n") as f:
+                f.write(json_canonico(v3))
+            ruta_verificador = os.path.join(temporal, NOMBRE_VERIFICADOR)
+            with open(ruta_verificador, "w", encoding="utf-8",
+                      newline="\n") as f:
+                f.write(TEXTO_VERIFICADOR_CIRCUITO)
+            rc, salida = _rc(ruta_verificador, ruta_recibo)
+            self.assertEqual(rc, 0, salida)
+
+    def test_mutacion_implicacion_resellada_es_detectada(self):
+        recibo = json.loads(json.dumps(construir_recibo()))
+        entrada = next(e for e in recibo["implicacion"]
+                       if e["nombre"] == "implicado_ideal_x2_yx")
+        entrada["resultado"]["cofactores"][0] = []
+        recibo = sellar(recibo)
+        fallos = verificar_recibo(recibo)
+        self.assertTrue(any("implicacion" in fallo for fallo in fallos),
+                        fallos)
+        with tempfile.TemporaryDirectory() as temporal:
+            ruta_recibo = os.path.join(temporal, NOMBRE_RECIBO)
+            with open(ruta_recibo, "w", encoding="utf-8", newline="\n") as f:
+                f.write(json_canonico(recibo))
+            ruta_verificador = os.path.join(temporal, NOMBRE_VERIFICADOR)
+            with open(ruta_verificador, "w", encoding="utf-8",
+                      newline="\n") as f:
+                f.write(TEXTO_VERIFICADOR_CIRCUITO)
+            rc, salida = _rc(ruta_verificador, ruta_recibo)
+            self.assertEqual(rc, 1, salida)
+            self.assertIn("implicacion", salida)
+            self.assertIn("combinacion", salida)
+
+    def test_mutacion_obstruccion_resellada_es_detectada(self):
+        recibo = json.loads(json.dumps(construir_recibo()))
+        entrada = next(e for e in recibo["obstruccion_p_adica"]
+                       if e["nombre"] == "ramificacion_residuo")
+        rama = entrada["resultado"]["nivel_p3"]["ramas"][0]
+        rama["w"][0] = (rama["w"][0] + 1) % (entrada["p"] ** 3)
+        recibo = sellar(recibo)
+        fallos = verificar_recibo(recibo)
+        self.assertTrue(any("obstruccion" in fallo for fallo in fallos),
+                        fallos)
+        with tempfile.TemporaryDirectory() as temporal:
+            ruta_recibo = os.path.join(temporal, NOMBRE_RECIBO)
+            with open(ruta_recibo, "w", encoding="utf-8", newline="\n") as f:
+                f.write(json_canonico(recibo))
+            ruta_verificador = os.path.join(temporal, NOMBRE_VERIFICADOR)
+            with open(ruta_verificador, "w", encoding="utf-8",
+                      newline="\n") as f:
+                f.write(TEXTO_VERIFICADOR_CIRCUITO)
+            rc, salida = _rc(ruta_verificador, ruta_recibo)
+            self.assertEqual(rc, 1, salida)
+            self.assertIn("obstruccion", salida)
+            self.assertIn("w no deriva", salida)
 
     def test_mutacion_nullstellensatz_resellada_es_detectada(self):
         recibo = json.loads(json.dumps(construir_recibo()))
