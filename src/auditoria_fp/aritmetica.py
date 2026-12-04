@@ -8,17 +8,41 @@ def mod(a, p):
     return a % p
 
 
+BASES_MILLER_RABIN = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
+
+
 def es_primo(n):
-    """Primalidad por division trial exacta, sin float ni aleatoriedad."""
+    """Primalidad determinista sin float ni aleatoriedad.
+
+    Para ``n < 3317044064679887385961981`` (3.3 * 10^24) la respuesta es
+    exacta: la prueba de Miller-Rabin con las primeras doce bases primas es
+    un criterio completo en ese rango. Por encima de esa cota el resultado
+    es "primo probable" con las mismas bases fijas; es determinista (no usa
+    azar) y suficiente para validar primos de aplicacion como BN254, pero no
+    constituye una demostracion de primalidad para enteros arbitrarios.
+    """
     if n < 2:
         return False
-    if n % 2 == 0:
-        return n == 2
-    d = 3
-    while d * d <= n:
-        if n % d == 0:
+    for base in BASES_MILLER_RABIN:
+        if n == base:
+            return True
+        if n % base == 0:
             return False
-        d += 2
+    d = n - 1
+    s = 0
+    while d % 2 == 0:
+        d //= 2
+        s += 1
+    for base in BASES_MILLER_RABIN:
+        x = pow(base, d, n)
+        if x == 1 or x == n - 1:
+            continue
+        for _ in range(s - 1):
+            x = (x * x) % n
+            if x == n - 1:
+                break
+        else:
+            return False
     return True
 
 

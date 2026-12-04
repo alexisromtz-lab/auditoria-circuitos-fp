@@ -479,7 +479,94 @@ La enumeración de \(t\in\mathbb F_p^r\) es exacta pero acotada: si
 enumeración completa calculando el máximo común divisor de las restricciones
 proyectadas; para \(r\ge2\) se enumera dentro del límite.
 
-## 15. Recibo y verificación
+## 15. Puente binario iden3 `.r1cs` (H_ZK_10)
+
+El modelo algebraico anterior se codificaba en estructuras JSON. La versión
+`0.5.0` añade el formato binario real de iden3, el mismo que consumen
+Circom y snarkjs, y lo conecta de extremo a extremo con el auditor.
+
+### 15.1 Formato
+
+Un archivo `.r1cs` v1 consta de:
+
+* magic `r1cs`, versión `1` y número de secciones, todos en little-endian;
+* un directorio de secciones `(tipo uint32, tamaño uint64)`;
+* sección `1` (cabecera): `field_size`, primo en `field_size` bytes,
+  `nWires`, `nPubOut`, `nPubIn`, `nPrvIn`, `nLabels` y `nConstraints`;
+* sección `2` (restricciones): para cada una, tres combinaciones lineales
+  dispersas `A`, `B`, `C`, cada una con `(wire uint32, coeficiente
+  field_size bytes)`;
+* sección `3` (`wire2label`): `nWires` identificadores de etiqueta.
+
+La ecuación de cada fila es \((\sum_j A_{ij}w_j)(\sum_j B_{ij}w_j)=
+\sum_j C_{ij}w_j\). El cable `0` es la constante `1`; los cables públicos
+son la constante, las salidas públicas y las entradas públicas, de modo que
+`n_pub = 1 + nPubOut + nPubIn`.
+
+El `.sym` es texto con líneas `labelId,wireId,componentId,nombre`. El parser
+exige cuatro campos, identificadores decimales no negativos, ausencia de
+etiquetas o cables repetidos y nombres no vacíos.
+
+### 15.2 Strictness
+
+El parser rechaza magic o versión incorrectos, archivos truncados, números de
+sección fuera de rango, tipos de sección desconocidos o repetidos, secciones
+que exceden el archivo, bytes sobrantes, `field_size` fuera de `[1,256]`,
+primos no primos o incompatibles con `field_size`, `nWires` sin cable
+constante, descomposiciones de cables incoherentes, `label_id` fuera de
+rango, cables fuera de rango, coeficientes `>= p` y términos repetidos. El
+serializador produce bytes deterministas: ordena los términos por cable,
+reduce los coeficientes y emite siempre las tres secciones.
+
+La primalidad usa Miller-Rabin determinista con las primeras doce bases
+primas. Para enteros menores que \(3.3\cdot10^{24}\) es un criterio exacto;
+por encima es un test determinista de primo probable, suficiente para BN254
+pero no una demostración general de primalidad.
+
+### 15.3 Gadget `Num2Bits(3)` sobre BN254
+
+Sea \(p\) el primo real de BN254. El circuito tiene cables
+\((1, in, b_0, b_1, b_2)\), con \(in\) público y los bits privados:
+
+\[
+in-\sum_{i=0}^{2}2^ib_i=0.
+\]
+
+En el caso vulnerable no hay más restricciones. Para \(in=0\) los testigos
+\((0,0,0)\) y \((p-2,1,0)\) satisfacen la ecuación y comparten el vector
+público: hay colisión. El recibo publica ambos testigos completos.
+
+En el caso blindado se añade \(b_i(b_i-1)=0\) para cada \(i\). El verificador
+comprueba sintácticamente que cada restricción booleana es exactamente
+\(b_i^2-b_i\), y enumera las \(2^3\) asignaciones de bits para cada una de
+las \(2^3\) entradas públicas posibles. Encuentra exactamente un testigo por
+entrada. Esta es una unicidad relativa al dominio booleano, no a
+\(\mathbb F_p^3\).
+
+### 15.4 Conexión con H_ZK_8
+
+Para el caso vulnerable, el ideal de las restricciones privadas con
+\(in=0\) contiene \(b_0+2b_1+4b_2\), pero no el invariante de seguridad
+\(b_0^2-b_0\). El recibo aporta como contraejemplo el testigo
+\((p-2,1,0)\), que anula el generador y da
+\((p-2)^2-(p-2)\equiv6\not\equiv0\pmod p\). Así `H_ZK_8` devuelve
+`no_implicado` con certificado de evaluación, sin enumerar \(\mathbb F_p\)
+ni ejecutar Buchberger adicional.
+
+Para el caso blindado, el ideal contiene \(b_0^2-b_0\) y los cofactores se
+verifican por multiplicación directa. El estado es `implicado_ideal`.
+
+### 15.5 Recibo
+
+Cada entrada de `circuitos_binarios` guarda `r1cs_hex`, `r1cs_sha256`, el
+texto `.sym`, el circuito denso con su testigo, la auditoría de colisión o
+unicidad y el certificado de implicación. El verificador autónomo lleva un
+parser independiente, reparsea los bytes, recompone el circuito y los
+generadores, y comprueba el `sha256`. Una mutación de un byte en `r1cs_hex`
+se detecta por hash; un testigo alterado se detecta por evaluación, aunque
+el recibo se reselle.
+
+## 16. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -508,18 +595,22 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
 * los certificados p-ádicos: recalcula \(J\), \(c\), el testigo dual
   \(\lambda^{\mathsf T}J=0\), \(\lambda^{\mathsf T}c\neq0\), y para cada rama
   \(w=w^*+pu+p^2v\) comprueba \(F(w)\equiv0\pmod{p^3}\) y enumera por su
-  cuenta los parámetros admisibles.
+  cuenta los parámetros admisibles;
+* los circuitos binarios: reparsea `.r1cs` y `.sym`, reconstruye el circuito
+  denso, recomputa los generadores, verifica la colisión o enumera el dominio
+  booleano, y comprueba la identidad de implicación.
 
 El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
-el esquema `v3` (`0.3.0`) y el esquema `v4` (`0.4.0`). En `v2` exige las
-secciones `algebra` y `hensel_multivariado`; en `v3`, además,
-`nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`.
+el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`) y el esquema `v5`
+(`0.5.0`). En `v2` exige las secciones `algebra` y `hensel_multivariado`; en
+`v3`, además, `nullstellensatz`; en `v4`, además, `implicacion` y
+`obstruccion_p_adica`; en `v5`, además, `circuitos_binarios`.
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor o una rama alterados se detectan aunque el recibo se reselle con un
 `sha256` nuevo, porque las identidades y las congruencias se comprueban
 directamente.
 
-## 16. Hipótesis revisadas
+## 17. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -563,8 +654,15 @@ directamente.
   ramificación a \(p^3\). El caso \(x^2-p^2a\) se reduce a \(t^2=a\). La
   enumeración de \(t\) está acotada; fuera del límite el estado es
   `presupuesto_agotado`.
+* **H_ZK_10 (certificada con frontera).** “Un `.r1cs` binario de iden3 puede
+  auditarse de extremo a extremo sin confiar en Circom.” Cierto para la
+  estructura del formato, la satisfacción del testigo, la colisión exhibida y
+  la unicidad enumerada sobre \(\{0,1\}^n\). La frontera es doble: el parser
+  valida la forma, no la semántica del programa fuente; y la unicidad
+  booleana enumerada no se extiende a \(\mathbb F_p^n\). Las colisiones sobre
+  BN254 se exhiben, no se buscan por enumeración.
 
-## 17. Fronteras
+## 18. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

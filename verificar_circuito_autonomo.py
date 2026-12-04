@@ -57,13 +57,26 @@ def problemas_tipos(obj, ruta="recibo"):
 def es_primo(n):
     if n < 2:
         return False
-    if n % 2 == 0:
-        return n == 2
-    d = 3
-    while d * d <= n:
-        if n % d == 0:
+    for base in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        if n == base:
+            return True
+        if n % base == 0:
             return False
-        d += 2
+    d = n - 1
+    s = 0
+    while d % 2 == 0:
+        d //= 2
+        s += 1
+    for base in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        x = pow(base, d, n)
+        if x == 1 or x == n - 1:
+            continue
+        for _ in range(s - 1):
+            x = (x * x) % n
+            if x == n - 1:
+                break
+        else:
+            return False
     return True
 
 
@@ -2138,6 +2151,493 @@ def verificar_obstruccion(entradas, fallos):
         fallos.append("obstruccion: faltan o sobran casos")
 
 
+NOMBRES_CIRCUITOS_BINARIOS = {
+    "num2bits3_vulnerable_bn254",
+    "num2bits3_blindado_bn254",
+}
+R1CS_MAGIC = b"r1cs"
+R1CS_PRIMO_BN254 = 21888242871839275222246405745257275088548364400416034343698204186575808495617
+
+
+def rb_u32(datos, pos):
+    if pos + 4 > len(datos):
+        raise ValueError("r1cs truncado")
+    return int.from_bytes(datos[pos:pos + 4], "little")
+
+
+def rb_u64(datos, pos):
+    if pos + 8 > len(datos):
+        raise ValueError("r1cs truncado")
+    return int.from_bytes(datos[pos:pos + 8], "little")
+
+
+def rb_campo(datos, pos, n):
+    if pos + n > len(datos):
+        raise ValueError("r1cs truncado")
+    return int.from_bytes(datos[pos:pos + n], "little")
+
+
+def rb_parsear(datos):
+    if not isinstance(datos, (bytes, bytearray)) or len(datos) < 12:
+        raise ValueError("r1cs truncado")
+    datos = bytes(datos)
+    if datos[:4] != R1CS_MAGIC:
+        raise ValueError("magic invalido")
+    if rb_u32(datos, 4) != 1:
+        raise ValueError("version invalida")
+    n_sec = rb_u32(datos, 8)
+    if not 1 <= n_sec <= 16:
+        raise ValueError("secciones invalidas")
+    pos = 12
+    directorio = {}
+    for _ in range(n_sec):
+        tipo = rb_u32(datos, pos)
+        pos += 4
+        tam = rb_u64(datos, pos)
+        pos += 8
+        if tipo not in (1, 2, 3) or tipo in directorio:
+            raise ValueError("seccion invalida")
+        if tam > len(datos) - pos:
+            raise ValueError("seccion excede el archivo")
+        directorio[tipo] = (pos, tam)
+        pos += tam
+    if pos != len(datos) or 1 not in directorio or 2 not in directorio:
+        raise ValueError("directorio invalido")
+    ini, tam = directorio[1]
+    cab = datos[ini:ini + tam]
+    if len(cab) < 4:
+        raise ValueError("cabecera truncada")
+    n8 = rb_u32(cab, 0)
+    if not 1 <= n8 <= 256 or len(cab) != 32 + n8:
+        raise ValueError("field_size invalido")
+    p = rb_campo(cab, 4, n8)
+    if p < 2 or p % 2 == 0 or not es_primo(p):
+        raise ValueError("primo invalido")
+    if p >= 1 << (8 * n8) or p < 1 << (8 * (n8 - 1)):
+        raise ValueError("primo incompatible con field_size")
+    q = 4 + n8
+    n_wires = rb_u32(cab, q)
+    q += 4
+    n_pub_out = rb_u32(cab, q)
+    q += 4
+    n_pub_in = rb_u32(cab, q)
+    q += 4
+    n_prv_in = rb_u32(cab, q)
+    q += 4
+    n_labels = rb_u64(cab, q)
+    q += 8
+    n_constraints = rb_u32(cab, q)
+    q += 4
+    if q != len(cab):
+        raise ValueError("cabecera con bytes sobrantes")
+    if n_wires < 1 or 1 + n_pub_out + n_pub_in + n_prv_in > n_wires:
+        raise ValueError("descomposicion de cables invalida")
+    if not 0 < n_labels <= n_wires:
+        raise ValueError("nLabels invalido")
+    ini, tam = directorio[2]
+    sec = datos[ini:ini + tam]
+    pos2 = 0
+    restricciones = []
+    for _ in range(n_constraints):
+        restriccion = {}
+        for campo in ("A", "B", "C"):
+            if pos2 + 4 > len(sec):
+                raise ValueError("restricciones truncadas")
+            n_terminos = rb_u32(sec, pos2)
+            pos2 += 4
+            if n_terminos > n_wires:
+                raise ValueError("demasiados terminos")
+            terminos = []
+            vistos = set()
+            for _ in range(n_terminos):
+                if pos2 + 4 + n8 > len(sec):
+                    raise ValueError("restricciones truncadas")
+                wire = rb_u32(sec, pos2)
+                pos2 += 4
+                coef = rb_campo(sec, pos2, n8)
+                pos2 += n8
+                if wire >= n_wires or wire in vistos or coef >= p:
+                    raise ValueError("termino invalido")
+                vistos.add(wire)
+                if coef:
+                    terminos.append((wire, coef))
+            restriccion[campo] = terminos
+        restricciones.append(restriccion)
+    if pos2 != len(sec):
+        raise ValueError("restricciones con bytes sobrantes")
+    etiquetas = None
+    if 3 in directorio:
+        ini, tam = directorio[3]
+        wl = datos[ini:ini + tam]
+        if rb_u64(wl, 0) != n_wires or len(wl) != 8 + 8 * n_wires:
+            raise ValueError("wire2label invalido")
+        etiquetas = []
+        for i in range(n_wires):
+            etiqueta = rb_u64(wl, 8 + 8 * i)
+            if etiqueta >= n_labels:
+                raise ValueError("label_id fuera de rango")
+            etiquetas.append(etiqueta)
+    return {
+        "field_size": n8,
+        "p": p,
+        "n_wires": n_wires,
+        "n_pub_out": n_pub_out,
+        "n_pub_in": n_pub_in,
+        "n_prv_in": n_prv_in,
+        "n_labels": n_labels,
+        "n_constraints": n_constraints,
+        "restricciones": restricciones,
+        "wire2label": etiquetas,
+    }
+
+
+def rb_circuito(binario, witness):
+    p = binario["p"]
+    n = binario["n_wires"]
+    n_pub = 1 + binario["n_pub_out"] + binario["n_pub_in"]
+    restricciones = []
+    for r in binario["restricciones"]:
+        densa = {}
+        for campo in ("A", "B", "C"):
+            fila = [0] * n
+            for wire, coef in r[campo]:
+                fila[wire] = coef % p
+            densa[campo] = fila
+        restricciones.append(densa)
+    if (not isinstance(witness, list) or len(witness) != n
+            or not all(type(x) is int and 0 <= x < p for x in witness)
+            or witness[0] % p != 1):
+        raise ValueError("testigo invalido")
+    return {
+        "p": p,
+        "n_vars": n,
+        "n_pub": n_pub,
+        "restricciones": restricciones,
+        "witness": list(witness),
+    }
+
+
+def rb_parsear_sym(texto):
+    if not isinstance(texto, str):
+        raise ValueError(".sym invalido")
+    simbolos = []
+    etiquetas = set()
+    cables = set()
+    for linea in texto.splitlines():
+        limpia = linea.strip()
+        if not limpia or limpia.startswith("#"):
+            continue
+        partes = [parte.strip() for parte in limpia.split(",")]
+        if len(partes) != 4 or not partes[3]:
+            raise ValueError(".sym invalido")
+        try:
+            etiqueta = int(partes[0], 10)
+            wire = int(partes[1], 10)
+            componente = int(partes[2], 10)
+        except ValueError:
+            raise ValueError(".sym invalido")
+        if etiqueta < 0 or wire < 0 or componente < 0:
+            raise ValueError(".sym invalido")
+        if etiqueta in etiquetas or wire in cables:
+            raise ValueError(".sym repetido")
+        etiquetas.add(etiqueta)
+        cables.add(wire)
+        simbolos.append({"id": etiqueta, "wire": wire,
+                         "componente": componente, "nombre": partes[3]})
+    simbolos.sort(key=lambda s: s["id"])
+    return simbolos
+
+
+def rb_generadores(circuito, publico_fijo, orden):
+    p = circuito["p"]
+    n_pub = circuito["n_pub"]
+    k = len(orden)
+    posicion = {indice: i for i, indice in enumerate(orden)}
+
+    def lineal(coeficientes):
+        constante = sum(
+            coeficientes[j] * publico_fijo[j] for j in range(n_pub)) % p
+        f = p_constante(constante, k, p)
+        for indice in orden:
+            coef = coeficientes[indice] % p
+            if coef:
+                f = p_sumar(
+                    f, p_escala(p_variable(posicion[indice], k), coef, p), p)
+        return f
+
+    generadores = []
+    for restriccion in circuito["restricciones"]:
+        a = lineal(restriccion["A"])
+        b = lineal(restriccion["B"])
+        c = lineal(restriccion["C"])
+        f = p_normalizar(p_restar(p_multiplicar(a, b, p), c, p), p)
+        if f:
+            generadores.append(f)
+    return generadores
+
+
+def rb_es_booleana(restriccion, indice, p):
+    n = len(restriccion["A"])
+    esperado_a = [0] * n
+    esperado_a[indice] = 1
+    esperado_b = [0] * n
+    esperado_b[indice] = 1
+    esperado_b[0] = p - 1
+    return (restriccion["A"] == esperado_a
+            and restriccion["B"] == esperado_b
+            and all(x == 0 for x in restriccion["C"]))
+
+
+def rb_resultado(generadores, objetivo, k, resultado, p, etiqueta, fallos):
+    if not isinstance(resultado, dict):
+        fallos.append("%s: resultado invalido" % etiqueta)
+        return
+    if resultado.get("dimension") != k:
+        fallos.append("%s: dimension no coincide" % etiqueta)
+    estado = resultado.get("estado")
+    try:
+        if estado in ("implicado_ideal", "implicado_radical"):
+            cofactores = n_deserializar_sistema(
+                resultado.get("cofactores"), p)
+            if len(cofactores) != len(generadores):
+                fallos.append("%s: cofactores incompletos" % etiqueta)
+                return
+            if resultado.get("identidad_verificada") is not True:
+                fallos.append("%s: identidad no declarada" % etiqueta)
+            if estado == "implicado_ideal":
+                if resultado.get("tipo_certificado") != "ideal":
+                    fallos.append("%s: tipo de certificado invalido"
+                                  % etiqueta)
+                total = v_suma_productos(generadores, cofactores, p)
+                if total != objetivo:
+                    fallos.append(
+                        "%s: la combinacion no da el objetivo" % etiqueta)
+            else:
+                if resultado.get("tipo_certificado") != "rabinowitsch":
+                    fallos.append("%s: tipo de certificado invalido"
+                                  % etiqueta)
+                if resultado.get("dimension_extension") != k + 1:
+                    fallos.append("%s: dimension de extension invalida"
+                                  % etiqueta)
+                cofactor_rab = n_deserializar_polinomio(
+                    resultado.get("cofactor_rabinowitsch"), p)
+                elevados = [v_elevar(f) for f in generadores]
+                g = v_elevar(objetivo)
+                t = p_variable(k, k + 1)
+                uno = p_constante(1, k + 1, p)
+                rabinowitsch = p_restar(uno, p_multiplicar(t, g, p), p)
+                total = v_suma_productos(elevados, cofactores, p)
+                total = p_sumar(
+                    total, p_multiplicar(rabinowitsch, cofactor_rab, p), p)
+                if total != uno:
+                    fallos.append(
+                        "%s: el testigo de Rabinowitsch no da 1" % etiqueta)
+        elif estado == "no_implicado":
+            testigo = resultado.get("testigo")
+            if (not isinstance(testigo, list) or len(testigo) != k
+                    or not all(type(x) is int and 0 <= x < p
+                               for x in testigo)):
+                fallos.append("%s: testigo invalido" % etiqueta)
+                return
+            if any(v_evaluar(f, testigo, p) for f in generadores):
+                fallos.append("%s: el testigo no anula el ideal" % etiqueta)
+            valor = v_evaluar(objetivo, testigo, p)
+            if valor == 0:
+                fallos.append("%s: el testigo no refuta el objetivo"
+                              % etiqueta)
+            if resultado.get("valor_objetivo") != valor:
+                fallos.append("%s: valor_objetivo no recomputa" % etiqueta)
+            if resultado.get("tipo_certificado") != "evaluacion":
+                fallos.append("%s: tipo de certificado invalido" % etiqueta)
+        else:
+            fallos.append("%s: estado no admitido %r" % (etiqueta, estado))
+    except (ValueError, ZeroDivisionError, IndexError, KeyError):
+        fallos.append("%s: no recomputa" % etiqueta)
+
+
+def verificar_circuitos_binarios(entradas, fallos):
+    if not isinstance(entradas, list) or not entradas:
+        fallos.append("circuitos_binarios ausente")
+        return
+    vistos = []
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("circuitos_binarios: entrada no es objeto")
+            continue
+        nombre = entrada.get("nombre")
+        vistos.append(nombre)
+        etiqueta = "circuitos_binarios %s" % nombre
+        p = entrada.get("p")
+        if type(p) is not int or not es_primo(p):
+            fallos.append("%s: p invalido" % etiqueta)
+            continue
+        if (p != R1CS_PRIMO_BN254
+                or entrada.get("field_size") != 32):
+            fallos.append("%s: el primo no es el de BN254" % etiqueta)
+            continue
+        try:
+            datos = bytes.fromhex(entrada.get("r1cs_hex"))
+        except (TypeError, ValueError):
+            fallos.append("%s: r1cs_hex invalido" % etiqueta)
+            continue
+        if hashlib.sha256(datos).hexdigest() != entrada.get("r1cs_sha256"):
+            fallos.append("%s: el sha256 del .r1cs no recomputa" % etiqueta)
+        try:
+            binario = rb_parsear(datos)
+        except ValueError:
+            fallos.append("%s: el .r1cs no reparsea" % etiqueta)
+            continue
+        if binario["p"] != p:
+            fallos.append("%s: el primo del .r1cs no coincide" % etiqueta)
+        for clave in ("field_size", "n_wires", "n_pub_out", "n_pub_in",
+                      "n_prv_in", "n_labels", "n_constraints"):
+            if entrada.get(clave) != binario[clave]:
+                fallos.append("%s: %s no coincide" % (etiqueta, clave))
+        crudo = entrada.get("circuito")
+        if not isinstance(crudo, dict):
+            fallos.append("%s: circuito ausente" % etiqueta)
+            continue
+        try:
+            circuito = rb_circuito(binario, crudo.get("witness"))
+        except ValueError:
+            fallos.append("%s: testigo o circuito invalido" % etiqueta)
+            continue
+        if crudo != circuito:
+            fallos.append("%s: el circuito no recomputa desde bytes"
+                          % etiqueta)
+        if not es_valido(circuito, circuito["witness"]):
+            fallos.append("%s: el testigo declarado no satisface" % etiqueta)
+        try:
+            simbolos = rb_parsear_sym(entrada.get("sym"))
+        except ValueError:
+            fallos.append("%s: .sym invalido" % etiqueta)
+            continue
+        if simbolos != entrada.get("simbolos"):
+            fallos.append("%s: el .sym no recomputa" % etiqueta)
+        auditoria = entrada.get("auditoria")
+        if not isinstance(auditoria, dict):
+            fallos.append("%s: auditoria ausente" % etiqueta)
+            continue
+        tipo = auditoria.get("tipo")
+        if tipo == "colision_explicita":
+            a = auditoria.get("testigo_a")
+            b = auditoria.get("testigo_b")
+            validos = True
+            for sufijo, w in (("a", a), ("b", b)):
+                if (not isinstance(w, list)
+                        or len(w) != circuito["n_vars"]
+                        or not all(type(x) is int and 0 <= x < p
+                                   for x in w)):
+                    fallos.append("%s: testigo_%s invalido"
+                                  % (etiqueta, sufijo))
+                    validos = False
+                elif not es_valido(circuito, w):
+                    fallos.append("%s: testigo_%s no satisface"
+                                  % (etiqueta, sufijo))
+                    validos = False
+            if validos:
+                if publico(circuito, a) != publico(circuito, b):
+                    fallos.append("%s: la colision no comparte publico"
+                                  % etiqueta)
+                if a[circuito["n_pub"]:] == b[circuito["n_pub"]:]:
+                    fallos.append("%s: la colision no separa privadas"
+                                  % etiqueta)
+        elif tipo == "unico_booleano_enumerado":
+            booleanas = auditoria.get("variables_booleanas")
+            indices = auditoria.get("restricciones_booleanas")
+            esperadas = list(range(circuito["n_pub"], circuito["n_vars"]))
+            if booleanas != esperadas:
+                fallos.append("%s: variables booleanas invalidas" % etiqueta)
+                continue
+            if (not isinstance(indices, list)
+                    or len(indices) != len(booleanas)):
+                fallos.append("%s: restricciones booleanas invalidas"
+                              % etiqueta)
+                continue
+            n_bits = len(booleanas)
+            forma = True
+            for i, indice in enumerate(booleanas):
+                k = indices[i]
+                if (type(k) is not int
+                        or not 0 <= k < len(circuito["restricciones"])):
+                    fallos.append("%s: indice booleano invalido" % etiqueta)
+                    forma = False
+                    continue
+                if not rb_es_booleana(
+                        circuito["restricciones"][k], indice, p):
+                    fallos.append("%s: la restriccion no es b^2 - b"
+                                  % etiqueta)
+                    forma = False
+            if not forma:
+                continue
+            if (auditoria.get("entrada_min") != 0
+                    or auditoria.get("entrada_max") != (1 << n_bits) - 1):
+                fallos.append("%s: rango de entradas invalido" % etiqueta)
+            soluciones = auditoria.get("soluciones_por_entrada")
+            if (not isinstance(soluciones, list)
+                    or len(soluciones) != 1 << n_bits):
+                fallos.append("%s: soluciones_por_entrada invalido"
+                              % etiqueta)
+                continue
+            if (circuito["n_pub"] != 2
+                    or circuito["n_vars"] - circuito["n_pub"] != n_bits):
+                fallos.append("%s: el gadget no tiene la forma esperada"
+                              % etiqueta)
+                continue
+            for valor in range(1 << n_bits):
+                cuenta = 0
+                for mascara in range(1 << n_bits):
+                    bits = [(mascara >> i) & 1 for i in range(n_bits)]
+                    w = [1, valor] + bits
+                    if es_valido(circuito, w):
+                        cuenta += 1
+                if cuenta != 1 or soluciones[valor] != 1:
+                    fallos.append(
+                        "%s: la entrada %d no tiene un unico testigo"
+                        % (etiqueta, valor))
+            testigo = auditoria.get("testigo_canonico")
+            if (not isinstance(testigo, list)
+                    or len(testigo) != circuito["n_vars"]
+                    or not es_valido(circuito, testigo)
+                    or publico(circuito, testigo) != [1, 0]):
+                fallos.append("%s: testigo_canonico invalido" % etiqueta)
+        else:
+            fallos.append("%s: tipo de auditoria desconocido" % etiqueta)
+        implicacion = entrada.get("implicacion")
+        if not isinstance(implicacion, dict):
+            fallos.append("%s: implicacion ausente" % etiqueta)
+            continue
+        orden = implicacion.get("orden")
+        if orden != list(range(circuito["n_pub"], circuito["n_vars"])):
+            fallos.append("%s: orden invalido" % etiqueta)
+            continue
+        k = len(orden)
+        publico_fijo = implicacion.get("publico_fijo")
+        if publico_fijo != circuito["witness"][:circuito["n_pub"]]:
+            fallos.append("%s: publico_fijo no coincide" % etiqueta)
+            continue
+        try:
+            generadores = n_deserializar_sistema(
+                implicacion.get("generadores"), p)
+            objetivo = n_deserializar_polinomio(
+                implicacion.get("objetivo"), p)
+        except ValueError:
+            fallos.append("%s: implicacion invalida" % etiqueta)
+            continue
+        if generadores != rb_generadores(
+                circuito, publico_fijo, orden):
+            fallos.append("%s: los generadores no recomputan" % etiqueta)
+        if any(len(m) != k for f in generadores + [objetivo] for m in f):
+            fallos.append("%s: dimensiones incompatibles" % etiqueta)
+            continue
+        rb_resultado(generadores, objetivo, k,
+                     implicacion.get("resultado"), p, etiqueta, fallos)
+    if len(set(vistos)) != len(vistos):
+        fallos.append("circuitos_binarios: nombres repetidos")
+    if set(vistos) != NOMBRES_CIRCUITOS_BINARIOS:
+        fallos.append("circuitos_binarios: faltan o sobran casos")
+
+
 def verificar(recibo):
     fallos = []
     if not isinstance(recibo, dict):
@@ -2148,7 +2648,8 @@ def verificar(recibo):
     admitidos = (("auditoria-circuitos-fp/recibo-v1", "0.1.0"),
                  ("auditoria-circuitos-fp/recibo-v2", "0.2.0"),
                  ("auditoria-circuitos-fp/recibo-v3", "0.3.0"),
-                 ("auditoria-circuitos-fp/recibo-v4", "0.4.0"))
+                 ("auditoria-circuitos-fp/recibo-v4", "0.4.0"),
+                 ("auditoria-circuitos-fp/recibo-v5", "0.5.0"))
     if (esquema, version) not in admitidos:
         fallos.append("esquema o version desconocidos")
     declarado = recibo.get("sha256")
@@ -2170,15 +2671,20 @@ def verificar(recibo):
     verificar_hensel(recibo.get("hensel"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v2",
                    "auditoria-circuitos-fp/recibo-v3",
-                   "auditoria-circuitos-fp/recibo-v4"):
+                   "auditoria-circuitos-fp/recibo-v4",
+                   "auditoria-circuitos-fp/recibo-v5"):
         verificar_algebra(recibo.get("algebra"), fallos)
         verificar_hensel_multivariado(recibo.get("hensel_multivariado"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v3",
-                   "auditoria-circuitos-fp/recibo-v4"):
+                   "auditoria-circuitos-fp/recibo-v4",
+                   "auditoria-circuitos-fp/recibo-v5"):
         verificar_nullstellensatz(recibo.get("nullstellensatz"), fallos)
-    if esquema == "auditoria-circuitos-fp/recibo-v4":
+    if esquema in ("auditoria-circuitos-fp/recibo-v4",
+                   "auditoria-circuitos-fp/recibo-v5"):
         verificar_implicacion(recibo.get("implicacion"), fallos)
         verificar_obstruccion(recibo.get("obstruccion_p_adica"), fallos)
+    if esquema == "auditoria-circuitos-fp/recibo-v5":
+        verificar_circuitos_binarios(recibo.get("circuitos_binarios"), fallos)
     return fallos
 
 

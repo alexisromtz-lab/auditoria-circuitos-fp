@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `0.4.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `0.5.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -132,6 +132,55 @@ está en \(I\), \(x\) está en \(\sqrt I\setminus I\), y \(x-1\) se refuta con e
 punto \((0,0)\). El verificador autónomo multiplica y suma los polinomios
 directamente, sin volver a ejecutar Buchberger.
 
+## Puente binario iden3 `.r1cs` `v0.5.0`: H_ZK_10
+
+El recibo `v5` incorpora el puente real entre el formato binario de la
+industria y el motor algebraico. Se implementa el `.r1cs` v1 de iden3
+(`r1cs\x01`) con cabecera `field_size`, primo, `nWires`, `nPubOut`, `nPubIn`,
+`nPrvIn`, `nLabels` y `mConstraints`, combinaciones lineales dispersas
+`A`, `B`, `C` y el mapa `wire2label`. El parser es estricto y rechaza magic
+o versión incorrectos, truncamientos, secciones incoherentes, `field_size`
+incompatible con el primo, coeficientes no reducidos, cables fuera de rango,
+términos repetidos y bytes sobrantes. El serializador es determinista y
+reconstruye los mismos bytes. El `.sym` se parsea y serializa como
+`labelId,wireId,componentId,nombre`.
+
+El `witness` del recibo es el testigo canónico (cable constante a 1) que
+satisface el `.r1cs`. El verificador autónomo **reparsea los bytes** con un
+parser independiente y reconstruye el circuito denso, los generadores del
+ideal y el `.sym`; no confía en las estructuras declaradas.
+
+Los dos casos usan el primo real de BN254
+\(p=21888242871839275222246405745257275088548364400416034343698204186575808495617\)
+y un gadget `Num2Bits(3)`:
+
+| Caso | Restricciones | Resultado | Evidencia |
+|---|---|---|---|
+| `num2bits3_vulnerable_bn254` | \(in=\sum_i2^ib_i\) | `colision` | \(in=0\): bits \((0,0,0)\) y \((p-2,1,0)\) |
+| `num2bits3_blindado_bn254` | \(in=\sum_i2^ib_i\), \(b_i(b_i-1)=0\) | `unico_booleano_enumerado` | \(2^3\) entradas × \(2^3\) asignaciones: 1 testigo por entrada |
+
+La colisión del vulnerable se exhibe con dos testigos completos y se conecta
+a `H_ZK_8`: el objetivo \(b_0^2-b_0\) no está implicado por el ideal de las
+restricciones privadas y el contraejemplo es la propia colisión. En el
+blindado, cada restricción se comprueba sintácticamente como \(b(b-1)=0\) y
+la unicidad se enumera exhaustivamente sobre \(\{0,1\}^3\); el cofactor del
+invariante se verifica por multiplicación directa, sin repetir Buchberger.
+La cota es deliberadamente pequeña y se declara: la enumeración booleana no
+dice nada sobre \(\mathbb F_p^3\).
+
+El CLI expone el parser:
+
+```sh
+python3 -B auditoria_fp.py --exportar-fixtures --directorio fixtures
+python3 -B auditoria_fp.py --inspeccionar fixtures/num2bits3_blindado_bn254.r1cs \
+    --sym fixtures/num2bits3_blindado_bn254.sym --witness 1,0,0,0,0
+python3 -B auditoria_fp.py --inspeccionar circuito.r1cs --json
+```
+
+`--inspeccionar` valida el archivo, resume cables, restricciones y `.sym` y,
+si se aporta `--witness`, calcula validez, rango jacobiano y dimensión
+tangente. No exige Circom ni snarkjs.
+
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
 Sea \(w^*\) una solución de \(F\equiv0\pmod p\) con jacobiano \(J=\mathrm dF(w^*)\)
@@ -175,7 +224,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v4`.
+  esquema `auditoria-circuitos-fp/recibo-v5`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 
@@ -190,8 +239,9 @@ Devuelve `RC 0` si el recibo recomputa y todas las evidencias se sostienen.
 Un cambio de un solo byte en el recibo produce `RC 1`. El verificador acepta
 el esquema `v1` (`0.1.0`) para retrocompatibilidad, el esquema `v2`
 (`0.2.0`) con las secciones `algebra` y `hensel_multivariado`, el esquema
-`v3` (`0.3.0`) con la sección adicional `nullstellensatz`, y el esquema
-`v4` (`0.4.0`) con `implicacion` y `obstruccion_p_adica`.
+`v3` (`0.3.0`) con la sección adicional `nullstellensatz`, el esquema
+`v4` (`0.4.0`) con `implicacion` y `obstruccion_p_adica`, y el esquema
+`v5` (`0.5.0`) con `circuitos_binarios` y su parser `.r1cs`/`.sym` propio.
 
 ## Hensel univariado
 
@@ -259,6 +309,11 @@ Para \(F:\mathbb Z_p^k\to\mathbb Z_p^k\) con \(F(w^*)\equiv0\pmod p\):
   *soundness* de un zk-SNARK.
 * La unicidad por enumeración es relativa al dominio declarado. Enumerar
   \(\{0,1\}^n\) no dice nada sobre \(\mathbb F_p^n\).
+* El parser `.r1cs` valida la estructura del formato, no la semántica del
+  programa Circom que lo generó. Un archivo bien formado puede codificar un
+  circuito incorrecto.
+* La colisión y la unicidad se certifican sobre el modelo binario parseado y
+  su primo; no son una prueba de *soundness* del protocolo zk-SNARK completo.
 * No hay formalización en Lean 4 en esta versión.
 
 ## Estructura
@@ -275,6 +330,8 @@ src/auditoria_fp/nullstellensatz.py  cofactores 1 = sum h_i f_i y estados
 src/auditoria_fp/implicacion.py     ideal, radical y contraejemplo (H_ZK_8)
 src/auditoria_fp/hensel_mv.py       Hensel multivariado y testigos fantasma
 src/auditoria_fp/obstruccion_p_adica.py  obstruccion p^2 y ramificacion p^3
+src/auditoria_fp/r1cs_binario.py    parser/serializador iden3 .r1cs v1 y .sym
+src/auditoria_fp/circuitos_binarios.py  gadgets BN254, colision y unicidad
 src/auditoria_fp/casos.py           circuitos canonicos, algebraicos y UNSAT
 src/auditoria_fp/recibo.py          sellado y verificación en proceso
 src/auditoria_fp/verificador.py     texto del verificador autónomo
@@ -290,6 +347,9 @@ python3 -B -m unittest discover -s tests
 python3 -B auditoria_fp.py --self-test
 python3 -B auditoria_fp.py --generar
 python3 -B auditoria_fp.py --verificar
+python3 -B auditoria_fp.py --exportar-fixtures --directorio fixtures
+python3 -B auditoria_fp.py --inspeccionar fixtures/num2bits3_blindado_bn254.r1cs \
+    --sym fixtures/num2bits3_blindado_bn254.sym --witness 1,0,0,0,0
 python3 -B auditoria_fp.py --generar --directorio /tmp/segunda
 cmp RECIBO_CIRCUITO_FP.json /tmp/segunda/RECIBO_CIRCUITO_FP.json
 cmp verificar_circuito_autonomo.py /tmp/segunda/verificar_circuito_autonomo.py

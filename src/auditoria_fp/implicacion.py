@@ -145,12 +145,18 @@ def _resultado(estado, k, max_pasos, base=None, cofactores=None,
 
 
 def certificado_membresia(generadores, objetivo, p,
-                          max_pasos=MAX_PASOS_GROEBNER):
+                          max_pasos=MAX_PASOS_GROEBNER, testigo=None):
     """Certifica la relacion algebraica entre ``I`` y ``g``.
 
     El orden de decision es determinista: primero pertenencia exacta al
-    ideal, despues pertenencia al radical por Rabinowitsch y, si no hay
-    certificado, busqueda de un contraejemplo en ``F_p``.
+    ideal, despues un contraejemplo explicito si se aporta (por ejemplo, el
+    testigo de una colision ya exhibida) y, si no, pertenencia al radical
+    por Rabinowitsch. Cuando no hay certificado, se busca un contraejemplo
+    en ``F_p`` dentro de la cota declarada.
+
+    Un ``testigo`` explicito solo se acepta si anula todos los generadores y
+    no anula el objetivo; en ese caso refuta ``g`` en ``sqrt(I)`` sin
+    enumerar el campo ni ejecutar Buchberger adicional.
     """
     if not isinstance(p, int) or isinstance(p, bool) or not es_primo(p):
         raise ValueError("p debe ser primo")
@@ -189,6 +195,22 @@ def certificado_membresia(generadores, objetivo, p,
         return _resultado("implicado_ideal", k, max_pasos, base=G,
                           cofactores=cofactores, identidad=True,
                           tipo="ideal")
+
+    if testigo is not None:
+        if (not isinstance(testigo, (list, tuple))
+                or len(testigo) != k
+                or not all(isinstance(x, int) and not isinstance(x, bool)
+                           and 0 <= x < p for x in testigo)):
+            raise ValueError("el testigo explicito no pertenece a F_p^k")
+        punto = list(testigo)
+        if any(evaluar(f, punto, p) != 0 for f in generadores):
+            raise ValueError("el testigo explicito no anula el ideal")
+        valor = evaluar(objetivo, punto, p)
+        if valor == 0:
+            raise ValueError("el testigo explicito no refuta el objetivo")
+        return _resultado("no_implicado", k, max_pasos, testigo=punto,
+                          valor_objetivo=valor, identidad=False,
+                          tipo="evaluacion")
 
     try:
         extension, n = _extension_rabinowitsch(generadores, objetivo, p)

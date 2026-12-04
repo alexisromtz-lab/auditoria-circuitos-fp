@@ -8,6 +8,7 @@ from . import __version__
 from .algebra import certificar_caso
 from .casos import (P, casos, casos_algebraicos, casos_implicacion,
                     casos_obstruccion, casos_unsat)
+from .circuitos_binarios import construir_circuitos_binarios
 from .colisiones import decidir
 from .hensel import certificado_unico, contar_raices
 from .hensel_mv import (certificado_hensel_mv, testigos_fantasma_cuspide)
@@ -19,7 +20,7 @@ from .obstruccion_p_adica import certificado_obstruccion
 from .polinomios import normalizar as normalizar_polinomio
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v4"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v5"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -253,6 +254,7 @@ def construir_recibo():
         "hensel_multivariado": construir_hensel_multivariado(),
         "implicacion": construir_implicacion(),
         "obstruccion_p_adica": construir_obstruccion_p_adica(),
+        "circuitos_binarios": construir_circuitos_binarios(),
     }
     return sellar(recibo)
 
@@ -311,6 +313,8 @@ def verificar_recibo(recibo):
         fallos.append("implicacion no recomputa")
     if recibo.get("obstruccion_p_adica") != construir_obstruccion_p_adica():
         fallos.append("obstruccion_p_adica no recomputa")
+    if recibo.get("circuitos_binarios") != construir_circuitos_binarios():
+        fallos.append("circuitos_binarios no recomputa")
     return fallos
 
 

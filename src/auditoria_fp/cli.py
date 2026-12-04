@@ -9,10 +9,15 @@ import sys
 import tempfile
 
 from .casos import casos
+from .circuitos_binarios import (casos_binarios, gadget_num2bits,
+                                 leer_witness, resumen_inspeccion)
 from .colisiones import decidir
 from .recibo import (NOMBRE_RECIBO, NOMBRE_VERIFICADOR, construir_recibo,
                      escribir_artefactos, json_canonico, leer_recibo,
                      verificar_recibo)
+from .r1cs import es_valido
+from .r1cs_binario import (FormatoR1CSInvalido, serializar_r1cs,
+                           serializar_sym)
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
 
@@ -115,6 +120,69 @@ def mutacion(directorio):
     return 0
 
 
+def exportar_fixtures(directorio):
+    os.makedirs(directorio, exist_ok=True)
+    for caso in casos_binarios():
+        binario, simbolos = gadget_num2bits(caso["blindado"])
+        ruta_r1cs = os.path.join(directorio, caso["nombre"] + ".r1cs")
+        ruta_sym = os.path.join(directorio, caso["nombre"] + ".sym")
+        with open(ruta_r1cs, "wb") as f:
+            f.write(serializar_r1cs(binario))
+        with open(ruta_sym, "w", encoding="utf-8", newline="\n") as f:
+            f.write(serializar_sym(simbolos))
+        _salida("generado: %s" % ruta_r1cs)
+        _salida("generado: %s" % ruta_sym)
+    return 0
+
+
+def inspeccionar(ruta_r1cs, ruta_sym=None, texto_witness=None,
+                 como_json=False):
+    try:
+        with open(ruta_r1cs, "rb") as f:
+            datos = f.read()
+    except OSError:
+        _salida("RC 1: no se pudo leer %s" % ruta_r1cs)
+        return 1
+    try:
+        texto_sym = None
+        if ruta_sym is not None:
+            with open(ruta_sym, "r", encoding="utf-8") as f:
+                texto_sym = f.read()
+        witness = leer_witness(texto_witness)
+        resumen = resumen_inspeccion(datos, texto_sym, witness)
+    except (OSError, ValueError, FormatoR1CSInvalido) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    if como_json:
+        sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
+                                    ensure_ascii=False) + "\n")
+        return 0
+    _salida("formato: %s (version %d)" % (resumen["formato"],
+                                          resumen["version"]))
+    _salida("  p: %d" % resumen["p"])
+    _salida("  field_size: %d bytes" % resumen["field_size"])
+    _salida("  cables: %d (publicos: %d, privados: %d, intermedios: %d)"
+            % (resumen["n_wires"],
+               1 + resumen["n_pub_out"] + resumen["n_pub_in"],
+               resumen["n_prv_in"], resumen["n_intermedios"]))
+    _salida("  labels: %d" % resumen["n_labels"])
+    _salida("  restricciones: %d" % resumen["n_constraints"])
+    _salida("  sha256: %s" % resumen["r1cs_sha256"])
+    if resumen["simbolos"] is not None:
+        _salida("  senales: %d" % len(resumen["simbolos"]))
+        for simbolo in resumen["simbolos"]:
+            _salida("    %d -> cable %d: %s"
+                    % (simbolo["id"], simbolo["wire"], simbolo["nombre"]))
+    if resumen["witness"] is not None:
+        _salida("  witness valido: %s" % resumen["witness"]["valido"])
+        _salida("  rango jacobiano: %d" % resumen["rango_jacobiano"])
+        _salida("  dimension tangente: %d"
+                % resumen["dimension_tangente"])
+    else:
+        _salida("  witness: no provisto (sin rango tangente)")
+    return 0
+
+
 def self_test(directorio):
     fallos = []
     recibo = construir_recibo()
@@ -142,6 +210,39 @@ def self_test(directorio):
         fallos.append("el levantamiento unico no es unico")
     if hensel["multiple"]["raices_mod_pk"] != hensel["p"]:
         fallos.append("la raiz multiple no tiene p levantamientos")
+    binarios = {entrada["nombre"]: entrada
+                for entrada in recibo["circuitos_binarios"]}
+    if set(binarios) != set(caso["nombre"] for caso in casos_binarios()):
+        fallos.append("faltan o sobran circuitos binarios")
+    else:
+        vulnerable = binarios["num2bits3_vulnerable_bn254"]
+        auditoria = vulnerable["auditoria"]
+        if auditoria["tipo"] != "colision_explicita":
+            fallos.append("el circuito binario vulnerable no exhibe colision")
+        else:
+            for clave in ("testigo_a", "testigo_b"):
+                if not es_valido(vulnerable["circuito"],
+                                 auditoria[clave]):
+                    fallos.append("el testigo %s no satisface el .r1cs"
+                                  % clave)
+            if (auditoria["testigo_a"][vulnerable["circuito"]["n_pub"]:]
+                    == auditoria["testigo_b"][vulnerable["circuito"]["n_pub"]:]):
+                fallos.append("la colision binaria no separa las privadas")
+        if vulnerable["implicacion"]["resultado"]["estado"] != "no_implicado":
+            fallos.append("H_ZK_8 no refuta el invariante en el vulnerable")
+        blindado = binarios["num2bits3_blindado_bn254"]
+        if blindado["auditoria"]["tipo"] != "unico_booleano_enumerado":
+            fallos.append("el circuito binario blindado no certifica unicidad")
+        elif any(solucion != 1 for solucion
+                 in blindado["auditoria"]["soluciones_por_entrada"]):
+            fallos.append("el blindado binario admite mas de un testigo")
+        if blindado["implicacion"]["resultado"]["estado"] != "implicado_ideal":
+            fallos.append("H_ZK_8 no certifica el invariante en el blindado")
+        from .r1cs_binario import parsear_r1cs
+        for entrada in binarios.values():
+            reparseado = parsear_r1cs(bytes.fromhex(entrada["r1cs_hex"]))
+            if reparseado["sha256"] != entrada["r1cs_sha256"]:
+                fallos.append("el .r1cs de %s no reparsea" % entrada["nombre"])
     with tempfile.TemporaryDirectory() as uno:
         with tempfile.TemporaryDirectory() as dos:
             recibo_uno = escribir_artefactos(uno)
@@ -199,27 +300,45 @@ def main(argv):
     parser = argparse.ArgumentParser(
         prog="auditoria_fp.py",
         description="Auditoria exacta de circuitos R1CS sobre F_p.")
-    grupo = parser.add_mutually_exclusive_group(required=True)
+    grupo = parser.add_mutually_exclusive_group()
     grupo.add_argument("--generar", action="store_true",
                        help="emite el recibo y el verificador autonomo")
-    grupo.add_argument("--json", action="store_true",
-                       help="imprime el recibo canonico")
     grupo.add_argument("--verificar", action="store_true",
                        help="verifica los artefactos emitidos")
     grupo.add_argument("--mutacion", action="store_true",
                        help="comprueba que 1 byte mutado da RC 1")
     grupo.add_argument("--self-test", action="store_true",
                        help="ejecuta el control interno completo")
+    grupo.add_argument("--inspeccionar", metavar="R1CS",
+                       help="lee un .r1cs iden3 v1 y resume su estructura")
+    grupo.add_argument("--exportar-fixtures", action="store_true",
+                       help="escribe los fixtures .r1cs y .sym de ejemplo")
+    parser.add_argument("--sym", metavar="SYM",
+                        help="mapa de senales .sym para --inspeccionar")
+    parser.add_argument("--witness", metavar="LISTA",
+                        help="testigo separado por comas para --inspeccionar")
+    parser.add_argument("--json", action="store_true",
+                        help="salida JSON (recibo canonico o inspeccion)")
     parser.add_argument("--directorio", default=".",
                         help="directorio de los artefactos (por defecto .)")
     args = parser.parse_args(argv)
+    acciones = (args.generar or args.verificar or args.mutacion
+                or args.self_test or args.inspeccionar is not None
+                or args.exportar_fixtures or args.json)
+    if not acciones:
+        parser.error("se requiere una accion")
     if args.generar:
         return generar(args.directorio)
-    if args.json:
-        sys.stdout.write(json_canonico(construir_recibo()))
-        return 0
     if args.verificar:
         return verificar(args.directorio)
     if args.mutacion:
         return mutacion(args.directorio)
+    if args.inspeccionar is not None:
+        return inspeccionar(args.inspeccionar, args.sym, args.witness,
+                            args.json)
+    if args.exportar_fixtures:
+        return exportar_fixtures(args.directorio)
+    if args.json:
+        sys.stdout.write(json_canonico(construir_recibo()))
+        return 0
     return self_test(args.directorio)
