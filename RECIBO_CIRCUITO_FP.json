@@ -1168,7 +1168,7 @@
       }
     }
   ],
-  "esquema": "auditoria-circuitos-fp/recibo-v2",
+  "esquema": "auditoria-circuitos-fp/recibo-v3",
   "hensel": {
     "k": 2,
     "multiple": {
@@ -1737,7 +1737,432 @@
       "verificado": true
     }
   },
+  "nullstellensatz": [
+    {
+      "descripcion": "x = 0 y x - 1 = 0 sobre F_101; cofactores 1 y -1",
+      "generadores": [
+        [
+          [
+            [
+              1
+            ],
+            1
+          ]
+        ],
+        [
+          [
+            [
+              0
+            ],
+            100
+          ],
+          [
+            [
+              1
+            ],
+            1
+          ]
+        ]
+      ],
+      "max_pasos": 20000,
+      "nombre": "unsat_lineal_x0_x1",
+      "p": 101,
+      "resultado": {
+        "base_reducida": [
+          [
+            [
+              [
+                0
+              ],
+              1
+            ]
+          ]
+        ],
+        "cofactores": [
+          [
+            [
+              [
+                0
+              ],
+              1
+            ]
+          ],
+          [
+            [
+              [
+                0
+              ],
+              100
+            ]
+          ]
+        ],
+        "dimension": 1,
+        "dimension_cociente": 0,
+        "estado": "insatisfacible_clausura",
+        "identidad_verificada": true,
+        "max_pasos": 20000,
+        "soluciones_fp": []
+      }
+    },
+    {
+      "descripcion": "b^2 - b = 0 y b - 2 = 0 sobre F_101; contradiccion no lineal",
+      "generadores": [
+        [
+          [
+            [
+              1
+            ],
+            100
+          ],
+          [
+            [
+              2
+            ],
+            1
+          ]
+        ],
+        [
+          [
+            [
+              0
+            ],
+            99
+          ],
+          [
+            [
+              1
+            ],
+            1
+          ]
+        ]
+      ],
+      "max_pasos": 20000,
+      "nombre": "unsat_booleano_b2_b",
+      "p": 101,
+      "resultado": {
+        "base_reducida": [
+          [
+            [
+              [
+                0
+              ],
+              1
+            ]
+          ]
+        ],
+        "cofactores": [
+          [
+            [
+              [
+                0
+              ],
+              51
+            ]
+          ],
+          [
+            [
+              [
+                0
+              ],
+              50
+            ],
+            [
+              [
+                1
+              ],
+              50
+            ]
+          ]
+        ],
+        "dimension": 1,
+        "dimension_cociente": 0,
+        "estado": "insatisfacible_clausura",
+        "identidad_verificada": true,
+        "max_pasos": 20000,
+        "soluciones_fp": []
+      }
+    },
+    {
+      "descripcion": "x^2 - 1 = 0 y x - 2 = 0 sobre F_101; gcd unitario por Euclides",
+      "generadores": [
+        [
+          [
+            [
+              0
+            ],
+            100
+          ],
+          [
+            [
+              2
+            ],
+            1
+          ]
+        ],
+        [
+          [
+            [
+              0
+            ],
+            99
+          ],
+          [
+            [
+              1
+            ],
+            1
+          ]
+        ]
+      ],
+      "max_pasos": 20000,
+      "nombre": "unsat_gcd_x2_menos_1_x_menos_2",
+      "p": 101,
+      "resultado": {
+        "base_reducida": [
+          [
+            [
+              [
+                0
+              ],
+              1
+            ]
+          ]
+        ],
+        "cofactores": [
+          [
+            [
+              [
+                0
+              ],
+              34
+            ]
+          ],
+          [
+            [
+              [
+                0
+              ],
+              33
+            ],
+            [
+              [
+                1
+              ],
+              67
+            ]
+          ]
+        ],
+        "dimension": 1,
+        "dimension_cociente": 0,
+        "estado": "insatisfacible_clausura",
+        "identidad_verificada": true,
+        "max_pasos": 20000,
+        "soluciones_fp": []
+      }
+    },
+    {
+      "descripcion": "x^2 - 2 sobre F_101: sin raiz en F_101 pero con raiz en F_101^2; no hay certificado",
+      "generadores": [
+        [
+          [
+            [
+              0
+            ],
+            99
+          ],
+          [
+            [
+              2
+            ],
+            1
+          ]
+        ]
+      ],
+      "max_pasos": 20000,
+      "nombre": "falso_unsat_x2_menos_2",
+      "p": 101,
+      "resultado": {
+        "base_reducida": [
+          [
+            [
+              [
+                0
+              ],
+              99
+            ],
+            [
+              [
+                2
+              ],
+              1
+            ]
+          ]
+        ],
+        "cofactores": null,
+        "dimension": 1,
+        "dimension_cociente": 2,
+        "estado": "sin_solucion_fp_sin_certificado",
+        "identidad_verificada": null,
+        "max_pasos": 20000,
+        "soluciones_fp": []
+      }
+    },
+    {
+      "circuito": {
+        "n_pub": 1,
+        "n_vars": 2,
+        "p": 101,
+        "restricciones": [
+          {
+            "A": [
+              0,
+              1
+            ],
+            "B": [
+              1,
+              0
+            ],
+            "C": [
+              0,
+              0
+            ]
+          },
+          {
+            "A": [
+              0,
+              1
+            ],
+            "B": [
+              1,
+              0
+            ],
+            "C": [
+              1,
+              0
+            ]
+          }
+        ],
+        "witness": [
+          1,
+          0
+        ]
+      },
+      "descripcion": "R1CS con x = 0 y x - 1 = 0 para el mismo publico; ideal privado unitario",
+      "generadores": [
+        [
+          [
+            [
+              1
+            ],
+            1
+          ]
+        ],
+        [
+          [
+            [
+              0
+            ],
+            100
+          ],
+          [
+            [
+              1
+            ],
+            1
+          ]
+        ]
+      ],
+      "max_pasos": 20000,
+      "nombre": "unsat_circuito_publico",
+      "orden": [
+        1
+      ],
+      "p": 101,
+      "resultado": {
+        "base_reducida": [
+          [
+            [
+              [
+                0
+              ],
+              1
+            ]
+          ]
+        ],
+        "cofactores": [
+          [
+            [
+              [
+                0
+              ],
+              1
+            ]
+          ],
+          [
+            [
+              [
+                0
+              ],
+              100
+            ]
+          ]
+        ],
+        "dimension": 1,
+        "dimension_cociente": 0,
+        "estado": "insatisfacible_clausura",
+        "identidad_verificada": true,
+        "max_pasos": 20000,
+        "soluciones_fp": []
+      }
+    },
+    {
+      "descripcion": "x^2 - 1 y x^2 - 2 con max_pasos = 0: el presupuesto se agota sin emitir falso negativo",
+      "generadores": [
+        [
+          [
+            [
+              0
+            ],
+            100
+          ],
+          [
+            [
+              2
+            ],
+            1
+          ]
+        ],
+        [
+          [
+            [
+              0
+            ],
+            99
+          ],
+          [
+            [
+              2
+            ],
+            1
+          ]
+        ]
+      ],
+      "max_pasos": 0,
+      "nombre": "presupuesto_control",
+      "p": 101,
+      "resultado": {
+        "base_reducida": null,
+        "cofactores": null,
+        "dimension": 1,
+        "dimension_cociente": null,
+        "estado": "presupuesto_agotado",
+        "identidad_verificada": null,
+        "max_pasos": 0,
+        "soluciones_fp": null
+      }
+    }
+  ],
   "p": 101,
-  "sha256": "99d7440e41fa7b64e55076d7f8a454d7e208c211c0bfc313e9d3891408158c8b",
-  "version": "0.2.0"
+  "sha256": "354efb96af4c4130d9016075af17386a97bc6ee714f86126acf6e14e9fa42b08",
+  "version": "0.3.0"
 }

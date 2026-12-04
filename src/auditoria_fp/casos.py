@@ -166,6 +166,91 @@ def circuito_conica_rotacion(p=P):
     }
 
 
+def circuito_unsat_publico(p=P):
+    """Dos restricciones incompatibles sobre el mismo publico fijado.
+
+    Con la variable publica constante igual a ``1``, las privadas son
+    ``x = 0`` y ``x - 1 = 0``. El ideal privado es ``(1)``: no existe
+    testigo para ese publico.
+    """
+    return {
+        "p": p,
+        "n_vars": 2,
+        "n_pub": 1,
+        "restricciones": [
+            _restriccion([0, 1], [1, 0], [0, 0], p),
+            _restriccion([0, 1], [1, 0], [1, 0], p),
+        ],
+        "witness": [1, 0],
+    }
+
+
+def _univariado(coefs, p=P):
+    """Coeficientes ascendentes a un polinomio de una variable."""
+    return {(i,): c % p for i, c in enumerate(coefs) if c % p}
+
+
+def casos_unsat():
+    """Controles de insatisfacibilidad de ``v0.3.0``.
+
+    Los tres primeros son ideales unitarios. El cuarto es el control
+    negativo: ``x^2 - 2`` no tiene raiz en ``F_101``, pero su ideal no es
+    ``(1)``, de modo que no admite certificado de Nullstellensatz. El quinto
+    deriva el ideal de un R1CS con dos restricciones incompatibles. El sexto
+    agota el presupuesto de forma deliberada para comprobar que no se emite
+    un falso negativo.
+    """
+    return [
+        {
+            "nombre": "unsat_lineal_x0_x1",
+            "descripcion": "x = 0 y x - 1 = 0 sobre F_101; cofactores 1 y -1",
+            "p": P,
+            "generadores": [_univariado([0, 1]),
+                            _univariado([-1, 1])],
+        },
+        {
+            "nombre": "unsat_booleano_b2_b",
+            "descripcion": ("b^2 - b = 0 y b - 2 = 0 sobre F_101; "
+                            "contradiccion no lineal"),
+            "p": P,
+            "generadores": [_univariado([0, -1, 1]),
+                            _univariado([-2, 1])],
+        },
+        {
+            "nombre": "unsat_gcd_x2_menos_1_x_menos_2",
+            "descripcion": ("x^2 - 1 = 0 y x - 2 = 0 sobre F_101; "
+                            "gcd unitario por Euclides"),
+            "p": P,
+            "generadores": [_univariado([-1, 0, 1]),
+                            _univariado([-2, 1])],
+        },
+        {
+            "nombre": "falso_unsat_x2_menos_2",
+            "descripcion": ("x^2 - 2 sobre F_101: sin raiz en F_101 pero "
+                            "con raiz en F_101^2; no hay certificado"),
+            "p": P,
+            "generadores": [_univariado([-2, 0, 1])],
+        },
+        {
+            "nombre": "unsat_circuito_publico",
+            "descripcion": ("R1CS con x = 0 y x - 1 = 0 para el mismo "
+                            "publico; ideal privado unitario"),
+            "p": P,
+            "circuito": circuito_unsat_publico(P),
+            "orden": [1],
+        },
+        {
+            "nombre": "presupuesto_control",
+            "descripcion": ("x^2 - 1 y x^2 - 2 con max_pasos = 0: el "
+                            "presupuesto se agota sin emitir falso negativo"),
+            "p": P,
+            "generadores": [_univariado([-1, 0, 1]),
+                            _univariado([-2, 0, 1])],
+            "max_pasos": 0,
+        },
+    ]
+
+
 def casos():
     """Casos canonicos de ``v0.1.0``, con su dominio declarado si existe."""
     return [

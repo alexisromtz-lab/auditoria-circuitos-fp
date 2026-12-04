@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `0.2.0`.
+certifica y las fronteras que el código no cruza. La versión es `0.3.0`.
 
 ## 1. Circuito y testigo
 
@@ -262,7 +262,60 @@ anula el sistema: \(x^2=101^2t^2\equiv0\) e \(y-x=0\). Hay \(p=101\)
 distintos módulo \(p^2\). El recibo los enumera y comprueba la anulación; no
 los confunde con soluciones distintas módulo \(p\).
 
-## 12. Recibo y verificación
+## 12. Insatisfacibilidad por Nullstellensatz efectivo
+
+Sea \(I=\langle f_1,\dots,f_m\rangle\subseteq\mathbb F_p[x_1,\dots,x_k]\) el
+ideal de las restricciones privadas con el vector público fijado. El teorema
+de los ceros de Hilbert, en su forma débil y efectiva sobre un campo, da
+
+\[
+V(I)=\varnothing\ \text{en }\overline{\mathbb F_p}^{\,k}
+\iff 1\in I
+\iff \exists\,h_1,\dots,h_m\in\mathbb F_p[x]:
+\sum_{i=1}^m h_i f_i=1.
+\]
+
+El recibo `v3` publica los \(f_i\), los cofactores \(h_i\) y el estado. La
+comprobación del auditor es una sola identidad polinomial:
+
+\[
+\sum_{i=1}^m h_i f_i \equiv 1 \pmod p,
+\]
+
+que se evalúa multiplicando y sumando coeficientes. El auditor **no vuelve a
+ejecutar Buchberger** para aceptar el certificado. La construcción interna usa
+`buchberger_con_filas`, una variante que asocia a cada elemento \(g_j\) de la
+base una fila \(r_j\) con
+
+\[
+g_j=\sum_{i=1}^m r_{j,i}\,f_i .
+\]
+
+Los generadores nulos conservan su índice (la fila inicial es la identidad de
+tamaño \(m\)), de modo que la correspondencia con la lista de entrada es
+exacta. La reducción de colas también resta múltiplos de fila, así que el
+cofactor de \(1\) que aparece al final sigue representando la identidad y no
+solo una combinación módulo la base.
+
+Los estados son mutuamente excluyentes:
+
+| Estado | Significado |
+|---|---|
+| `insatisfacible_clausura` | \(1\in I\) y la identidad se verifica |
+| `sin_solucion_fp_sin_certificado` | no hay raíz en \(\mathbb F_p\), pero \(1\notin I\) |
+| `presupuesto_agotado` | Buchberger no cerró dentro del límite |
+| `satisfacible` | se exhibe al menos una solución en \(\mathbb F_p\) |
+| `indeterminado` | el ideal no es cero-dimensional o no se pudo triangular |
+
+La frontera es asimétrica. \(1\in I\) implica que no hay solución ni en
+\(\mathbb F_p\) ni en ninguna extensión. El recíproco es falso:
+\(x^2-2\) sobre \(\mathbb F_{101}\) no tiene raíz en \(\mathbb F_{101}\), pero
+sí en \(\mathbb F_{101^2}\); su ideal no es \((1)\) y no admite cofactores.
+Ese caso se declara `sin_solucion_fp_sin_certificado`, no
+`insatisfacible_clausura`. Si se agota el presupuesto determinista, el estado
+es `presupuesto_agotado` y no se publica una base parcial como definitiva.
+
+## 13. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -281,13 +334,19 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
 * que las colisiones exhibidas son válidas y conservan el público;
 * los dos certificados de Hensel univariado;
 * la base de Gröbner, la unicidad algebraica y las colisiones curvas;
-* el levantamiento de Hensel multivariado y los testigos fantasma.
+* el levantamiento de Hensel multivariado y los testigos fantasma;
+* los certificados de Nullstellensatz: igual longitud positiva de generadores
+  y cofactores, dimensión uniforme, coeficientes reducidos y la identidad
+  \(\sum_i h_i f_i\equiv1\).
 
-El verificador acepta el esquema `v1` (`0.1.0`) y el esquema `v2`
-(`0.2.0`). En `v2` exige las secciones `algebra` y `hensel_multivariado`.
-Un cambio de un byte en el recibo invalida el hash y produce `RC 1`.
+El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`) y
+el esquema `v3` (`0.3.0`). En `v2` exige las secciones `algebra` y
+`hensel_multivariado`; en `v3`, además, `nullstellensatz`. Un cambio de un
+byte en el recibo invalida el hash y produce `RC 1`. Un cofactor alterado se
+detecta aunque el recibo se reselle con un `sha256` nuevo, porque la identidad
+se comprueba directamente.
 
-## 13. Hipótesis revisadas
+## 14. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -310,8 +369,14 @@ Un cambio de un byte en el recibo invalida el hash y produce `RC 1`.
   levantamiento único.” No: es suficiente para unicidad módulo \(p^e\), pero
   cuando el determinante se anula puede haber varias soluciones módulo
   \(p^2\), como los \(101\) testigos \((101t,101t)\) de \(x^2=0,\ y-x=0\).
+* **H_ZK_7 (certificada con frontera).** “La insatisfacibilidad de un sistema
+  R1CS puede certificarse sin re-ejecutar Buchberger.” Cierto cuando
+  \(1\in I\): basta exhibir \(h_i\) con \(\sum_i h_i f_i=1\). El recíproco
+  no vale; un sistema sin raíces en \(\mathbb F_p\) pero con raíces en una
+  extensión no tiene certificado de Nullstellensatz, como \(x^2-2\) sobre
+  \(\mathbb F_{101}\).
 
-## 14. Fronteras
+## 15. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

@@ -1142,6 +1142,215 @@ def verificar_algebra(entradas, fallos):
         fallos.append("algebra: faltan o sobran casos")
 
 
+NOMBRES_NULLSTELLENSATZ = {
+    "unsat_lineal_x0_x1",
+    "unsat_booleano_b2_b",
+    "unsat_gcd_x2_menos_1_x_menos_2",
+    "falso_unsat_x2_menos_2",
+    "unsat_circuito_publico",
+    "presupuesto_control",
+}
+
+
+def n_dimension(generadores):
+    for f in generadores:
+        if f:
+            return len(next(iter(f)))
+    return 0
+
+
+def n_deserializar_polinomio(datos, p):
+    if not isinstance(datos, list):
+        raise ValueError("polinomio invalido")
+    f = {}
+    for termino in datos:
+        if (not isinstance(termino, list) or len(termino) != 2
+                or not isinstance(termino[0], list)
+                or not isinstance(termino[1], int)
+                or isinstance(termino[1], bool)):
+            raise ValueError("termino invalido")
+        m = tuple(termino[0])
+        if any(not isinstance(e, int) or isinstance(e, bool) or e < 0
+               for e in m):
+            raise ValueError("exponente invalido")
+        if not 0 <= termino[1] < p:
+            raise ValueError("coeficiente fuera de rango")
+        f[m] = termino[1]
+    return f
+
+
+def n_deserializar_sistema(datos, p):
+    if not isinstance(datos, list):
+        raise ValueError("sistema invalido")
+    return [n_deserializar_polinomio(f, p) for f in datos]
+
+
+def n_verificar_identidad(generadores, cofactores, p):
+    if len(generadores) != len(cofactores) or not generadores:
+        raise ValueError("longitudes incompatibles")
+    k = None
+    for f in list(generadores) + list(cofactores):
+        for m, c in f.items():
+            if k is None:
+                k = len(m)
+            elif len(m) != k:
+                raise ValueError("dimensiones incompatibles")
+            if not 0 <= c < p:
+                raise ValueError("coeficiente fuera de rango")
+    if k is None:
+        k = 0
+    total = {}
+    for f, h in zip(generadores, cofactores):
+        total = p_sumar(total, p_multiplicar(f, h, p), p)
+    return total == {(0,) * k: 1}
+
+
+def n_es_uno(f, k):
+    return f == {(0,) * k: 1}
+
+
+def n_soluciones_fp(generadores, k, p, limite=10000):
+    G = p_buchberger(generadores, p)
+    if any(n_es_uno(g, k) for g in G):
+        return []
+    if k == 0:
+        return [[]]
+    eliminante = p_eliminante(G, k - 1)
+    if eliminante is None:
+        return None
+    raices = p_raices_fp(eliminante, p)
+    soluciones = []
+    for raiz in raices:
+        nuevos = p_sustituir(generadores, k - 1, raiz, p)
+        resto = n_soluciones_fp(nuevos, k - 1, p, limite)
+        if resto is None:
+            return None
+        for solucion in resto:
+            soluciones.append(solucion + [raiz])
+            if len(soluciones) > limite:
+                return None
+    return soluciones
+
+
+def verificar_nullstellensatz(entradas, fallos):
+    if not isinstance(entradas, list) or not entradas:
+        fallos.append("nullstellensatz ausente")
+        return
+    vistos = []
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("nullstellensatz: entrada no es objeto")
+            continue
+        nombre = entrada.get("nombre")
+        vistos.append(nombre)
+        etiqueta = "nullstellensatz %s" % nombre
+        p = entrada.get("p")
+        if not isinstance(p, int) or isinstance(p, bool) or not es_primo(p):
+            fallos.append("%s: p invalido" % etiqueta)
+            continue
+        try:
+            generadores = n_deserializar_sistema(entrada.get("generadores"), p)
+        except ValueError:
+            fallos.append("%s: generadores invalidos" % etiqueta)
+            continue
+        if "circuito" in entrada:
+            circuito = entrada["circuito"]
+            if not validar_circuito(circuito, etiqueta, fallos):
+                continue
+            orden = entrada.get("orden")
+            if not isinstance(orden, list) or not orden:
+                fallos.append("%s: orden invalido" % etiqueta)
+                continue
+            try:
+                esperados = p_construir_generadores(
+                    circuito, publico(circuito, circuito["witness"]), orden)
+            except (ValueError, KeyError, IndexError):
+                fallos.append("%s: circuito invalido" % etiqueta)
+                continue
+            if generadores != esperados:
+                fallos.append("%s: generadores no derivan del circuito"
+                              % etiqueta)
+        max_pasos = entrada.get("max_pasos")
+        if (not isinstance(max_pasos, int) or isinstance(max_pasos, bool)
+                or max_pasos < 0):
+            fallos.append("%s: max_pasos invalido" % etiqueta)
+            continue
+        resultado = entrada.get("resultado")
+        if not isinstance(resultado, dict):
+            fallos.append("%s: resultado invalido" % etiqueta)
+            continue
+        k = n_dimension(generadores)
+        if resultado.get("dimension") != k:
+            fallos.append("%s: dimension no coincide" % etiqueta)
+        if resultado.get("max_pasos") != max_pasos:
+            fallos.append("%s: max_pasos no coincide" % etiqueta)
+        estado = resultado.get("estado")
+        try:
+            if estado == "insatisfacible_clausura":
+                if resultado.get("identidad_verificada") is not True:
+                    fallos.append("%s: identidad no declarada" % etiqueta)
+                cofactores = n_deserializar_sistema(
+                    resultado.get("cofactores"), p)
+                if not n_verificar_identidad(generadores, cofactores, p):
+                    fallos.append("%s: la identidad no verifica" % etiqueta)
+                G = p_buchberger(generadores, p, max_pasos)
+                if resultado.get("base_reducida") != p_serializar_base(G):
+                    fallos.append("%s: base reducida no recomputa" % etiqueta)
+                if not any(n_es_uno(g, k) for g in G):
+                    fallos.append("%s: la base no contiene 1" % etiqueta)
+                if resultado.get("dimension_cociente") != 0:
+                    fallos.append("%s: dimension_cociente no es 0" % etiqueta)
+                if resultado.get("soluciones_fp") != []:
+                    fallos.append("%s: soluciones_fp no es vacia" % etiqueta)
+            elif estado == "sin_solucion_fp_sin_certificado":
+                if resultado.get("cofactores") is not None:
+                    fallos.append("%s: no debe haber cofactores" % etiqueta)
+                if resultado.get("identidad_verificada") is not None:
+                    fallos.append("%s: identidad debe ser nula" % etiqueta)
+                G = p_buchberger(generadores, p, max_pasos)
+                if resultado.get("base_reducida") != p_serializar_base(G):
+                    fallos.append("%s: base reducida no recomputa" % etiqueta)
+                if any(n_es_uno(g, k) for g in G):
+                    fallos.append("%s: la base no deberia contener 1"
+                                  % etiqueta)
+                dimension = p_dimension_cociente(G, k, p)
+                if (dimension is None
+                        or resultado.get("dimension_cociente") != dimension):
+                    fallos.append("%s: dimension_cociente no recomputa"
+                                  % etiqueta)
+                if n_soluciones_fp(generadores, k, p) != []:
+                    fallos.append("%s: hay solucion en F_p" % etiqueta)
+                if resultado.get("soluciones_fp") != []:
+                    fallos.append("%s: soluciones_fp no es vacia" % etiqueta)
+            elif estado == "presupuesto_agotado":
+                if resultado.get("cofactores") is not None:
+                    fallos.append("%s: no debe haber cofactores" % etiqueta)
+                if resultado.get("base_reducida") is not None:
+                    fallos.append("%s: no debe haber base" % etiqueta)
+                try:
+                    p_buchberger(generadores, p, max_pasos)
+                except ValueError:
+                    pass
+                else:
+                    fallos.append("%s: el presupuesto no se agoto" % etiqueta)
+            elif estado == "satisfacible":
+                if resultado.get("cofactores") is not None:
+                    fallos.append("%s: no debe haber cofactores" % etiqueta)
+                if n_soluciones_fp(generadores, k, p) is None:
+                    fallos.append("%s: no se pudo recomputar" % etiqueta)
+            elif estado == "indeterminado":
+                if resultado.get("cofactores") is not None:
+                    fallos.append("%s: no debe haber cofactores" % etiqueta)
+            else:
+                fallos.append("%s: estado desconocido %r" % (etiqueta, estado))
+        except (ValueError, ZeroDivisionError, IndexError):
+            fallos.append("%s: no recomputa" % etiqueta)
+    if len(set(vistos)) != len(vistos):
+        fallos.append("nullstellensatz: nombres repetidos")
+    if set(vistos) != NOMBRES_NULLSTELLENSATZ:
+        fallos.append("nullstellensatz: faltan o sobran casos")
+
+
 def mv_deserializar(sistema):
     if not isinstance(sistema, list) or not sistema:
         raise ValueError("sistema invalido")
@@ -1454,7 +1663,8 @@ def verificar(recibo):
     esquema = recibo.get("esquema")
     version = recibo.get("version")
     admitidos = (("auditoria-circuitos-fp/recibo-v1", "0.1.0"),
-                 ("auditoria-circuitos-fp/recibo-v2", "0.2.0"))
+                 ("auditoria-circuitos-fp/recibo-v2", "0.2.0"),
+                 ("auditoria-circuitos-fp/recibo-v3", "0.3.0"))
     if (esquema, version) not in admitidos:
         fallos.append("esquema o version desconocidos")
     declarado = recibo.get("sha256")
@@ -1474,9 +1684,12 @@ def verificar(recibo):
         if len(set(nombres)) != len(nombres):
             fallos.append("nombres de caso repetidos")
     verificar_hensel(recibo.get("hensel"), fallos)
-    if esquema == "auditoria-circuitos-fp/recibo-v2":
+    if esquema in ("auditoria-circuitos-fp/recibo-v2",
+                   "auditoria-circuitos-fp/recibo-v3"):
         verificar_algebra(recibo.get("algebra"), fallos)
         verificar_hensel_multivariado(recibo.get("hensel_multivariado"), fallos)
+    if esquema == "auditoria-circuitos-fp/recibo-v3":
+        verificar_nullstellensatz(recibo.get("nullstellensatz"), fallos)
     return fallos
 
 

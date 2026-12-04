@@ -44,8 +44,8 @@ class TestRecibo(unittest.TestCase):
         self.assertEqual(verificar_recibo(recibo), [])
         self.assertEqual(recibo["sha256"], sha256_canonico(recibo))
         self.assertTrue(_sin_float(recibo))
-        self.assertEqual(recibo["version"], "0.2.0")
-        self.assertEqual(recibo["esquema"], "auditoria-circuitos-fp/recibo-v2")
+        self.assertEqual(recibo["version"], "0.3.0")
+        self.assertEqual(recibo["esquema"], "auditoria-circuitos-fp/recibo-v3")
 
     def test_contenido_de_los_casos(self):
         recibo = construir_recibo()
@@ -143,6 +143,38 @@ class TestRecibo(unittest.TestCase):
         self.assertEqual(
             multivariado["singular"]["testigos_fantasma"]["cantidad"], 101)
 
+    def test_seccion_nullstellensatz(self):
+        from auditoria_fp.nullstellensatz import (deserializar_sistema,
+                                                  verificar_identidad)
+        recibo = construir_recibo()
+        seccion = {entrada["nombre"]: entrada
+                   for entrada in recibo["nullstellensatz"]}
+        self.assertEqual(set(seccion), {
+            "unsat_lineal_x0_x1", "unsat_booleano_b2_b",
+            "unsat_gcd_x2_menos_1_x_menos_2", "falso_unsat_x2_menos_2",
+            "unsat_circuito_publico", "presupuesto_control"})
+        for nombre in ("unsat_lineal_x0_x1", "unsat_booleano_b2_b",
+                       "unsat_gcd_x2_menos_1_x_menos_2",
+                       "unsat_circuito_publico"):
+            entrada = seccion[nombre]
+            resultado = entrada["resultado"]
+            self.assertEqual(resultado["estado"], "insatisfacible_clausura")
+            self.assertTrue(resultado["identidad_verificada"])
+            generadores = deserializar_sistema(
+                entrada["generadores"], entrada["p"])
+            cofactores = deserializar_sistema(
+                resultado["cofactores"], entrada["p"])
+            self.assertTrue(verificar_identidad(
+                generadores, cofactores, entrada["p"]))
+        negativo = seccion["falso_unsat_x2_menos_2"]["resultado"]
+        self.assertEqual(negativo["estado"],
+                         "sin_solucion_fp_sin_certificado")
+        self.assertIsNone(negativo["cofactores"])
+        self.assertEqual(negativo["soluciones_fp"], [])
+        control = seccion["presupuesto_control"]["resultado"]
+        self.assertEqual(control["estado"], "presupuesto_agotado")
+        self.assertIsNone(control["base_reducida"])
+
     def test_recibo_v1_sigue_siendo_aceptado(self):
         actual = construir_recibo()
         v1 = sellar({
@@ -162,6 +194,50 @@ class TestRecibo(unittest.TestCase):
                 f.write(TEXTO_VERIFICADOR_CIRCUITO)
             rc, salida = _rc(ruta_verificador, ruta_recibo)
             self.assertEqual(rc, 0, salida)
+
+    def test_recibo_v2_sigue_siendo_aceptado(self):
+        actual = construir_recibo()
+        v2 = sellar({
+            "esquema": "auditoria-circuitos-fp/recibo-v2",
+            "version": "0.2.0",
+            "p": actual["p"],
+            "casos": actual["casos"],
+            "algebra": actual["algebra"],
+            "hensel": actual["hensel"],
+            "hensel_multivariado": actual["hensel_multivariado"],
+        })
+        with tempfile.TemporaryDirectory() as temporal:
+            ruta_recibo = os.path.join(temporal, NOMBRE_RECIBO)
+            with open(ruta_recibo, "w", encoding="utf-8", newline="\n") as f:
+                f.write(json_canonico(v2))
+            ruta_verificador = os.path.join(temporal, NOMBRE_VERIFICADOR)
+            with open(ruta_verificador, "w", encoding="utf-8",
+                      newline="\n") as f:
+                f.write(TEXTO_VERIFICADOR_CIRCUITO)
+            rc, salida = _rc(ruta_verificador, ruta_recibo)
+            self.assertEqual(rc, 0, salida)
+
+    def test_mutacion_nullstellensatz_resellada_es_detectada(self):
+        recibo = json.loads(json.dumps(construir_recibo()))
+        entrada = next(e for e in recibo["nullstellensatz"]
+                       if e["nombre"] == "unsat_lineal_x0_x1")
+        entrada["resultado"]["cofactores"][0] = []
+        recibo = sellar(recibo)
+        fallos = verificar_recibo(recibo)
+        self.assertTrue(any("nullstellensatz" in fallo for fallo in fallos),
+                        fallos)
+        with tempfile.TemporaryDirectory() as temporal:
+            ruta_recibo = os.path.join(temporal, NOMBRE_RECIBO)
+            with open(ruta_recibo, "w", encoding="utf-8", newline="\n") as f:
+                f.write(json_canonico(recibo))
+            ruta_verificador = os.path.join(temporal, NOMBRE_VERIFICADOR)
+            with open(ruta_verificador, "w", encoding="utf-8",
+                      newline="\n") as f:
+                f.write(TEXTO_VERIFICADOR_CIRCUITO)
+            rc, salida = _rc(ruta_verificador, ruta_recibo)
+            self.assertEqual(rc, 1, salida)
+            self.assertIn("nullstellensatz", salida)
+            self.assertIn("identidad", salida)
 
     def test_mutacion_algebraica_resellada_es_detectada(self):
         recibo = json.loads(json.dumps(construir_recibo()))

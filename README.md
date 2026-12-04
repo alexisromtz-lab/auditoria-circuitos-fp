@@ -1,11 +1,12 @@
 # auditoria-circuitos-fp
 
 Auditoría exacta y reproducible de grados de libertad, colisiones de testigos,
-unicidad algebraica y obstrucciones nilpotentes en circuitos aritméticos R1CS
-sobre \(\mathbb F_p\), con un anexo de levantamiento de Hensel univariado y
-multivariado sobre \(\mathbb Z/p^k\mathbb Z\).
+unicidad algebraica, insatisfacibilidad por Nullstellensatz efectivo y
+obstrucciones nilpotentes en circuitos aritméticos R1CS sobre \(\mathbb F_p\),
+con un anexo de levantamiento de Hensel univariado y multivariado sobre
+\(\mathbb Z/p^k\mathbb Z\).
 
-Versión `0.2.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `0.3.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -19,6 +20,7 @@ El repositorio separa deliberadamente los niveles de evidencia. No los mezcla.
 | Unicidad algebraica | La base de Gröbner reducida es \( [x_1-a_1,\dots,x_k-a_k] \) | Buchberger `lex` reproducible |
 | Unicidad aritmética en \(\mathbb F_p\) | El eliminante tiene una sola raíz en \(\mathbb F_p \), aunque su grado algebraico sea mayor | \( \gcd(g(x),x^p-x) \) y extracción exacta de raíces |
 | Unicidad en un dominio | Una sola solución en un dominio declarado | Enumeración exhaustiva y acotada |
+| Insatisfacibilidad en la clausura | \(1\in I\) | Cofactores \(h_i\) con \(\sum_i h_i f_i=1\) |
 
 Un jacobiano de rango completo **no** se interpreta como unicidad global. Una
 dirección nula **no** se interpreta automáticamente como colisión. La unicidad
@@ -70,6 +72,45 @@ recta tangente no está contenida en la variedad. La colisión se obtiene
 cortando por \(u=0\): queda \(v^2-1\), con raíces \(\{1,100\}\), y el testigo
 exhibido es \((1,0,1,0,1)\).
 
+## Insatisfacibilidad `v0.3.0`: H_ZK_7
+
+Sea \(I=\langle f_1,\dots,f_m\rangle\subseteq\mathbb F_p[x_1,\dots,x_k]\).
+El teorema de los ceros de Hilbert da
+
+\[
+V(I)=\varnothing\ \text{en }\overline{\mathbb F_p}^{\,k}
+\iff 1\in I
+\iff \exists\,h_1,\dots,h_m:\ \sum_{i=1}^m h_i f_i=1.
+\]
+
+El recibo `v3` lleva los generadores \(f_i\), los cofactores \(h_i\) y la
+identidad. El auditor autónomo comprueba la identidad **directamente** por
+multiplicación y suma de polinomios; no necesita confiar en una nueva
+ejecución de Buchberger. La construcción interna sí usa una variante de
+Buchberger que arrastra una fila de representación por cada elemento de la
+base, incluyendo la reducción de colas y los generadores nulos.
+
+| Caso | Sistema | Estado |
+|---|---|---|
+| `unsat_lineal_x0_x1` | \(x=0,\ x-1=0\) | `insatisfacible_clausura` |
+| `unsat_booleano_b2_b` | \(b^2-b=0,\ b-2=0\) | `insatisfacible_clausura` |
+| `unsat_gcd_x2_menos_1_x_menos_2` | \(x^2-1=0,\ x-2=0\) | `insatisfacible_clausura` |
+| `falso_unsat_x2_menos_2` | \(x^2-2=0\) sobre \(\mathbb F_{101}\) | `sin_solucion_fp_sin_certificado` |
+| `unsat_circuito_publico` | R1CS con \(x=0\) y \(x-1=0\) para el mismo público | `insatisfacible_clausura` |
+| `presupuesto_control` | \(x^2-1,\ x^2-2\) con `max_pasos=0` | `presupuesto_agotado` |
+
+El cuarto caso es la frontera honesta: \(x^2-2\) no tiene raíz en
+\(\mathbb F_{101}\), pero sí en \(\mathbb F_{101^2}\); por tanto su ideal no
+es \((1)\) y **no existe** certificado de Nullstellensatz. El estado
+`sin_solucion_fp_sin_certificado` lo declara explícitamente en lugar de emitir
+un falso positivo. Si Buchberger agota `MAX_PASOS_GROEBNER`, el estado es
+`presupuesto_agotado` y no se publica una base parcial.
+
+En el verificador autónomo se exige `len(generadores) == len(cofactores) > 0`,
+dimensión uniforme \(k\), coeficientes reducidos en \([0,p-1]\) y
+\(\sum_i h_i f_i\equiv1\pmod p\). Un cofactor alterado se detecta aunque el
+recibo se reselle con un `sha256` nuevo.
+
 ## Uso
 
 ```sh
@@ -83,7 +124,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v2`.
+  esquema `auditoria-circuitos-fp/recibo-v3`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 
@@ -96,8 +137,9 @@ python3 -B verificar_circuito_autonomo.py otra_ruta/RECIBO_CIRCUITO_FP.json
 
 Devuelve `RC 0` si el recibo recomputa y todas las evidencias se sostienen.
 Un cambio de un solo byte en el recibo produce `RC 1`. El verificador acepta
-el esquema `v1` (`0.1.0`) para retrocompatibilidad y el esquema `v2`
-(`0.2.0`) con las secciones `algebra` y `hensel_multivariado`.
+el esquema `v1` (`0.1.0`) para retrocompatibilidad, el esquema `v2`
+(`0.2.0`) con las secciones `algebra` y `hensel_multivariado`, y el esquema
+`v3` (`0.3.0`) con la sección adicional `nullstellensatz`.
 
 ## Hensel univariado
 
@@ -141,8 +183,14 @@ Para \(F:\mathbb Z_p^k\to\mathbb Z_p^k\) con \(F(w^*)\equiv0\pmod p\):
 * La colisión curva exhibida es una colisión concreta; no se certifica que no
   existan otras componentes.
 * Buchberger tiene un presupuesto determinista de `MAX_PASOS_GROEBNER`
-  (20000). Si se agota, el certificado se rechaza con `no_decidido`; no se
-  emite una base parcial como si fuera completa.
+  (20000). Si se agota, el certificado se rechaza con `no_decidido` o
+  `presupuesto_agotado`; no se emite una base parcial como si fuera completa.
+* \(1\in I\) certifica insatisfacibilidad sobre \(\overline{\mathbb F_p}\) y,
+  por tanto, sobre \(\mathbb F_p\). El recíproco es falso: un sistema sin
+  raíces en \(\mathbb F_p\) puede tenerlas en una extensión y no admitir
+  cofactores. `x^2-2` sobre \(\mathbb F_{101}\) es el control negativo.
+* El certificado de Nullstellensatz es correcto pero puede ser grande: el
+  recibo no impone una cota de grado a los cofactores en familias generales.
 * No es un solver de sistemas polinomiales general ni una prueba de
   *soundness* de un zk-SNARK.
 * La unicidad por enumeración es relativa al dominio declarado. Enumerar
@@ -159,8 +207,9 @@ src/auditoria_fp/colisiones.py      decisión acotada y búsqueda de colisiones
 src/auditoria_fp/hensel.py          levantamiento univariado
 src/auditoria_fp/polinomios.py      Gröbner lex, división, gcd y raíces
 src/auditoria_fp/algebra.py         certificados algebraicos y colisión curva
+src/auditoria_fp/nullstellensatz.py  cofactores 1 = sum h_i f_i y estados
 src/auditoria_fp/hensel_mv.py       Hensel multivariado y testigos fantasma
-src/auditoria_fp/casos.py           circuitos canónicos y algebraicos
+src/auditoria_fp/casos.py           circuitos canónicos, algebraicos y UNSAT
 src/auditoria_fp/recibo.py          sellado y verificación en proceso
 src/auditoria_fp/verificador.py     texto del verificador autónomo
 src/auditoria_fp/cli.py             interfaz de línea de comandos

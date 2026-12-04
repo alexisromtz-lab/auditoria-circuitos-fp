@@ -6,13 +6,16 @@ import os
 
 from . import __version__
 from .algebra import certificar_caso
-from .casos import P, casos, casos_algebraicos
+from .casos import P, casos, casos_algebraicos, casos_unsat
 from .colisiones import decidir
 from .hensel import certificado_unico, contar_raices
 from .hensel_mv import (certificado_hensel_mv, testigos_fantasma_cuspide)
+from .nullstellensatz import (MAX_PASOS_GROEBNER,
+                              certificado_unitario, generadores_privados,
+                              serializar_sistema)
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v2"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v3"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -159,6 +162,32 @@ def construir_hensel_multivariado():
     }
 
 
+def construir_nullstellensatz():
+    """Certificados de ``1 in I`` y controles negativos de ``v0.3.0``."""
+    entradas = []
+    for caso in casos_unsat():
+        if "circuito" in caso:
+            generadores = generadores_privados(caso["circuito"],
+                                               caso["orden"])
+        else:
+            generadores = caso["generadores"]
+        max_pasos = caso.get("max_pasos", MAX_PASOS_GROEBNER)
+        resultado = certificado_unitario(generadores, caso["p"], max_pasos)
+        entrada = {
+            "nombre": caso["nombre"],
+            "descripcion": caso["descripcion"],
+            "p": caso["p"],
+            "generadores": serializar_sistema(generadores),
+            "max_pasos": max_pasos,
+            "resultado": resultado,
+        }
+        if "circuito" in caso:
+            entrada["circuito"] = caso["circuito"]
+            entrada["orden"] = caso["orden"]
+        entradas.append(entrada)
+    return entradas
+
+
 def construir_recibo():
     entradas = []
     for caso in casos():
@@ -176,6 +205,7 @@ def construir_recibo():
         "p": P,
         "casos": entradas,
         "algebra": construir_algebra(),
+        "nullstellensatz": construir_nullstellensatz(),
         "hensel": construir_hensel(),
         "hensel_multivariado": construir_hensel_multivariado(),
     }
@@ -226,6 +256,8 @@ def verificar_recibo(recibo):
         fallos.append("faltan o sobran casos")
     if recibo.get("algebra") != construir_algebra():
         fallos.append("algebra no recomputa")
+    if recibo.get("nullstellensatz") != construir_nullstellensatz():
+        fallos.append("nullstellensatz no recomputa")
     if recibo.get("hensel") != construir_hensel():
         fallos.append("hensel no recomputa")
     if recibo.get("hensel_multivariado") != construir_hensel_multivariado():

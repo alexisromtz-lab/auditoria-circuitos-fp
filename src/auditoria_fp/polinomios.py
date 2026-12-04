@@ -220,6 +220,162 @@ def reducida(G, p):
     return sorted(G, key=termino_principal)
 
 
+def _dimension_generadores(generadores):
+    for f in generadores:
+        if f:
+            return len(next(iter(f)))
+    return 0
+
+
+def _fila_escala(fila, c, p):
+    c %= p
+    if not c:
+        return [{} for _ in fila]
+    return [escala(h, c, p) for h in fila]
+
+
+def _fila_restar(a, b, p):
+    return [restar(x, y, p) for x, y in zip(a, b)]
+
+
+def _fila_multiplicar(fila, factor, p):
+    return [multiplicar(h, factor, p) for h in fila]
+
+
+def buchberger_con_filas(generadores, p, max_pasos=20000):
+    """Buchberger que conserva la representacion de cada elemento.
+
+    Devuelve ``(G, filas)`` con ``G[j] = sum_i filas[j][i] * f_i``. Los
+    generadores nulos se conservan como indices vacios para que las filas
+    mantengan correspondencia 1 a 1 con la lista de entrada. La reduccion de
+    colas tambien arrastra las filas, de modo que el cofactor de un ``1`` que
+    aparece al final sigue siendo exacto.
+    """
+    m = len(generadores)
+    n = _dimension_generadores(generadores)
+    entradas = []
+    for i, f in enumerate(generadores):
+        f = normalizar(f, p)
+        if not f:
+            continue
+        lm, lc = termino_principal(f)
+        inverso = inv_mod(lc, p)
+        g = escala(f, inverso, p)
+        fila = [{} for _ in range(m)]
+        fila[i] = constante(inverso, n, p)
+        entradas.append((g, fila))
+    vistos = set()
+    unicos = []
+    for g, fila in entradas:
+        clave = tuple(sorted(g.items()))
+        if clave not in vistos:
+            vistos.add(clave)
+            unicos.append((g, fila))
+    entradas = unicos
+    pares = [(i, j) for j in range(len(entradas)) for i in range(j)]
+    pasos = 0
+    while pares:
+        i, j = pares.pop(0)
+        pasos += 1
+        if pasos > max_pasos:
+            raise PresupuestoAgotado(
+                "Buchberger excedio %d pasos" % max_pasos)
+        gi, fi = entradas[i]
+        gj, fj = entradas[j]
+        mi = termino_principal(gi)[0]
+        mj = termino_principal(gj)[0]
+        if _coprimos(mi, mj):
+            continue
+        s = s_polinomio(gi, gj, p)
+        lcm = tuple(max(a, b) for a, b in zip(mi, mj))
+        factor_i = {cociente_monomios(lcm, mi): inv_mod(
+            termino_principal(gi)[1], p)}
+        factor_j = {cociente_monomios(lcm, mj): inv_mod(
+            termino_principal(gj)[1], p)}
+        fila_s = _fila_restar(
+            _fila_multiplicar(fi, factor_i, p),
+            _fila_multiplicar(fj, factor_j, p), p)
+        G = [g for g, _ in entradas]
+        cocientes, resto = dividir(s, G, p)
+        if resto:
+            fila_resto = fila_s
+            for k, cociente in enumerate(cocientes):
+                if cociente:
+                    fila_resto = _fila_restar(
+                        fila_resto,
+                        _fila_multiplicar(entradas[k][1], cociente, p), p)
+            inverso = inv_mod(termino_principal(resto)[1], p)
+            resto = escala(resto, inverso, p)
+            fila_resto = _fila_escala(fila_resto, inverso, p)
+            entradas.append((resto, fila_resto))
+            for k in range(len(entradas) - 1):
+                pares.append((k, len(entradas) - 1))
+    return reducida_con_filas(entradas, p)
+
+
+def reducida_con_filas(entradas, p):
+    """Version de ``reducida`` que arrastra las filas de representacion."""
+    monicas = []
+    for g, fila in entradas:
+        if not g:
+            continue
+        inverso = inv_mod(termino_principal(g)[1], p)
+        monicas.append((escala(g, inverso, p),
+                        _fila_escala(fila, inverso, p)))
+    vistos = set()
+    unicos = []
+    for g, fila in monicas:
+        clave = tuple(sorted(g.items()))
+        if clave not in vistos:
+            vistos.add(clave)
+            unicos.append((g, fila))
+    entradas = unicos
+    while True:
+        if not entradas:
+            return [], []
+        LMs = [termino_principal(g)[0] for g, _ in entradas]
+        conservar = []
+        for i, (g, fila) in enumerate(entradas):
+            redundante = False
+            for j in range(len(entradas)):
+                if i == j:
+                    continue
+                if divisible(LMs[i], LMs[j]):
+                    if LMs[i] != LMs[j] or j < i:
+                        redundante = True
+                        break
+            if not redundante:
+                conservar.append((g, fila))
+        if len(conservar) != len(entradas):
+            entradas = conservar
+            continue
+        nuevos = []
+        cambio = False
+        for i, (g, fila) in enumerate(entradas):
+            otros = [h for k, (h, _) in enumerate(entradas) if k != i]
+            otras_filas = [r for k, (_, r) in enumerate(entradas) if k != i]
+            cocientes, resto = dividir(g, otros, p)
+            fila_resto = fila
+            for k, cociente in enumerate(cocientes):
+                if cociente:
+                    fila_resto = _fila_restar(
+                        fila_resto,
+                        _fila_multiplicar(otras_filas[k], cociente, p), p)
+            if resto:
+                inverso = inv_mod(termino_principal(resto)[1], p)
+                resto = escala(resto, inverso, p)
+                fila_resto = _fila_escala(fila_resto, inverso, p)
+            if resto != g:
+                cambio = True
+            if resto:
+                nuevos.append((resto, fila_resto))
+        entradas = nuevos
+        if not cambio:
+            break
+    entradas = sorted(entradas, key=lambda par: termino_principal(par[0]))
+    return [g for g, _ in entradas], [fila for _, fila in entradas]
+
+
 def es_groebner(G, p):
     G = [g for g in G if g]
     for i in range(len(G)):
