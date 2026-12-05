@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `0.6.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `0.7.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -258,6 +258,80 @@ La mutación de un byte en `r1cs_hex` o `wtns_hex` se detecta por `sha256` y
 por reparseo, aunque el recibo se reselle. La prueba `--mutacion` cubre ambos
 campos.
 
+## Operadores de multiplicación `v0.7.0`: H_ZK_13
+
+La versión `0.7.0` abandona la enumeración del dominio para ideales
+cero-dimensionales y trabaja dentro del álgebra \(A=\mathbb F_p[x]/I\). Si
+\(B=(e_1,\dots,e_d)\) es la base estándar, cada variable define una matriz
+exacta \(M_{x_j}\) por
+
+\[
+x_j\,e_r=\sum_i (M_{x_j})_{i,r}\,e_i \pmod I .
+\]
+
+El certificado comprueba que las matrices conmutan, que el polinomio mínimo
+monico \(m_{x_j}(\lambda)\) anula \(M_{x_j}\), que su grado es minimal, y que
+\(\gcd(m_{x_j},\lambda^p-\lambda)\) separa las raíces en \(\mathbb F_p\)
+(grado y raíces explícitas). La variable de salida se clasifica sin enumerar
+\(\mathbb F_p^k\):
+
+| Condición sobre la salida | Estado |
+|---|---|
+| \(\dim A=1\) | `unico_algebraico_global` |
+| \(M_{out}=cI_d\) con \(d>1\) | `maleabilidad_benigna`: varias aperturas internas, una sola salida |
+| \(\deg\gcd(m_{out},\lambda^p-\lambda)\ge2\) | `ambiguedad_de_salida`: la salida toma al menos dos valores |
+| grado del gcd igual a 1 | `unico_en_fp_no_en_clausura` |
+| grado del gcd igual a 0 | `sin_punto_fp` |
+
+Los casos canónicos sobre BN254 son `maleabilidad_benigna_bn254`
+(\(out=0\), tres bits booleanos libres, \(\dim=8\), salida escalar) y
+`ambiguedad_salida_bn254` (\(out=b_0+2b_1+4b_2\), \(\dim=8\), mínimo de
+grado 8 con raíces \(0,\dots,7\), dos testigos con salidas distintas).
+
+Si el ideal no es cero-dimensional, la dimensión de Krull se calcula de forma
+exacta como
+
+\[
+\dim\mathbb F_p[x]/I=\max\{|U|:\mathrm{LM}(G)\cap\mathbb F_p[U]=\varnothing\},
+\]
+
+y el recibo publica un conjunto libre maximal explícito \(U\). Para los
+ideales privados de `Num2Bits(3)` y `LessThan(3)` con el público fijado, el
+resultado certificado es `dim_krull = 2` con \(U=[1,2]\).
+
+## Eliminación y reparación composicional `v0.7.0`: H_ZK_14
+
+El teorema de eliminación se aplica con un orden de bloques
+`internas > frontera`: se reordenan las coordenadas, se calcula una base de
+Gröbner y se extraen los polinomios que solo usan la frontera. Para cada
+\(g_{ext}=G\cap\mathbb F_p[X_{ext}]\) el certificado incluye cofactores
+explícitos y comprueba
+
+\[
+g_{ext}=\sum_i h_i f_i \pmod p .
+\]
+
+Dos composiciones sobre BN254 separan los fallos:
+
+* `less_than3_compuesto_bn254` blinda las entradas \(a,b\) con `Num2Bits(3)`
+  pero conserva el comparador vulnerable. La eliminación de los bits produce
+  exactamente los anuladores
+  \(\prod_{i=0}^{7}(a-i)\) y \(\prod_{i=0}^{7}(b-j)\). El público
+  \(a=p-8\) ya no satisface el anulador, así que el desbordamiento modular
+  queda refutado; sin embargo, la salida sigue siendo ambigua: los testigos
+  \(d=(1,1,1,0)\) y \(d=(p-1,0,0,1)\) dan \(out=1\) y \(out=0\) con el mismo
+  \((a,b)=(0,1)\). Los 64 pares de la frontera tienen dimensión positiva.
+* `less_than3_compuesto_blindado_bn254` blinda además el comparador con bits
+  booleanos. La eliminación simbólica completa no es tratable, así que la
+  unicidad se certifica con 64 especializaciones exactas: para cada
+  \((a,b)\in\{0,\dots,7\}^2\) el cociente tiene dimensión 1 y la única
+  salida cumple \(out=1\iff a<b\). El campo `unico_algebraico_global` solo se
+  reclama en esta variante.
+
+El verificador autónomo recalcula la base de bloques, la extracción y los
+cofactores, y repite las 64 especializaciones. Ningún resultado se acepta por
+la firma declarada.
+
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
 Sea \(w^*\) una solución de \(F\equiv0\pmod p\) con jacobiano \(J=\mathrm dF(w^*)\)
@@ -301,7 +375,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v6`.
+  esquema `auditoria-circuitos-fp/recibo-v7`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 
@@ -320,7 +394,9 @@ el esquema `v1` (`0.1.0`) para retrocompatibilidad, el esquema `v2`
 `v4` (`0.4.0`) con `implicacion` y `obstruccion_p_adica`, y el esquema
 `v5` (`0.5.0`) con `circuitos_binarios` y su parser `.r1cs`/`.sym` propio, y
 el esquema `v6` (`0.6.0`) que añade el cociente algebraico `H_ZK_11`, el
-`.wtns` v2 y la colisión modular del comparador `H_ZK_12`.
+`.wtns` v2 y la colisión modular del comparador `H_ZK_12`, y el esquema `v7`
+(`0.7.0`) con los operadores de multiplicación `H_ZK_13` y la eliminación
+composicional `H_ZK_14`.
 
 ## Hensel univariado
 
@@ -427,6 +503,8 @@ src/auditoria_fp/hensel_mv.py       Hensel multivariado y testigos fantasma
 src/auditoria_fp/obstruccion_p_adica.py  obstruccion p^2 y ramificacion p^3
 src/auditoria_fp/r1cs_binario.py    parser/serializador iden3 .r1cs v1, .sym y .wtns v2
 src/auditoria_fp/cociente.py        dimensión del cociente y base estándar (H_ZK_11)
+src/auditoria_fp/stickelberger.py   matrices de multiplicación y Krull (H_ZK_13)
+src/auditoria_fp/eliminacion.py     eliminación por bloques y cofactores (H_ZK_14)
 src/auditoria_fp/circuitos_binarios.py  gadgets BN254, colision y unicidad
 src/auditoria_fp/casos.py           circuitos canonicos, algebraicos y UNSAT
 src/auditoria_fp/recibo.py          sellado y verificación en proceso

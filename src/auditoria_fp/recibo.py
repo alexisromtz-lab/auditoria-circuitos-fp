@@ -8,7 +8,9 @@ from . import __version__
 from .algebra import certificar_caso
 from .casos import (P, casos, casos_algebraicos, casos_implicacion,
                     casos_obstruccion, casos_unsat)
-from .circuitos_binarios import construir_circuitos_binarios
+from .circuitos_binarios import (construir_circuitos_binarios,
+                                 construir_eliminacion,
+                                 construir_stickelberger)
 from .colisiones import decidir
 from .hensel import certificado_unico, contar_raices
 from .hensel_mv import (certificado_hensel_mv, testigos_fantasma_cuspide)
@@ -20,7 +22,7 @@ from .obstruccion_p_adica import certificado_obstruccion
 from .polinomios import normalizar as normalizar_polinomio
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v6"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v7"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -255,6 +257,8 @@ def construir_recibo():
         "implicacion": construir_implicacion(),
         "obstruccion_p_adica": construir_obstruccion_p_adica(),
         "circuitos_binarios": construir_circuitos_binarios(),
+        "stickelberger": construir_stickelberger(),
+        "eliminacion": construir_eliminacion(),
     }
     return sellar(recibo)
 
@@ -315,6 +319,10 @@ def verificar_recibo(recibo):
         fallos.append("obstruccion_p_adica no recomputa")
     if recibo.get("circuitos_binarios") != construir_circuitos_binarios():
         fallos.append("circuitos_binarios no recomputa")
+    if recibo.get("stickelberger") != construir_stickelberger():
+        fallos.append("stickelberger no recomputa")
+    if recibo.get("eliminacion") != construir_eliminacion():
+        fallos.append("eliminacion no recomputa")
     return fallos
 
 

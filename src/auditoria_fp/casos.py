@@ -12,6 +12,10 @@ jacobiano.
 P = 101
 P_GRANDE = 1000003
 
+# Primo real de BN254. Vive aqui para que las definiciones canonicas de
+# ``v0.7.0`` (H_ZK_13 y H_ZK_14) tengan un unico origen de verdad.
+P_BN254 = 21888242871839275222246405745257275088548364400416034343698204186575808495617
+
 
 def _restriccion(a, b, c, p=P):
     return {"A": [x % p for x in a],
@@ -425,3 +429,103 @@ def casos_algebraicos():
             "objetivo_pos": 1,
         },
     ]
+
+
+# ---------------------------------------------------------------------------
+# Casos canonicos de ``v0.7.0`` sobre el primo real de BN254.
+# ---------------------------------------------------------------------------
+#
+# Los ideales de H_ZK_13 se describen con exponentes densos (uno por
+# variable) y coeficientes enteros; el constructor de polinomios vive en
+# ``polinomios.py`` y se aplica en ``circuitos_binarios.py``. No hay
+# ``float``, red ni reloj.
+
+def ideales_stickelberger_bn254():
+    """Ideales cero-dimensionales canonicos de H_ZK_13 sobre BN254.
+
+    Los dos primeros son de dimension positiva y se usan para la dimension
+    de Krull; los dos ultimos son cero-dimensionales y separan la
+    maleabilidad benigna (salida escalar constante con varias aperturas)
+    de la ambiguedad de salida (la salida recorre varios valores de ``F_p``).
+    """
+    p = P_BN254
+    return [
+        {
+            "nombre": "num2bits3_vulnerable_bn254",
+            "descripcion": ("Ideal privado de Num2Bits(3) con in = 0 fijado: "
+                            "b0 + 2 b1 + 4 b2 = 0, dimension de Krull 2"),
+            "k": 3,
+            "salida": 0,
+            "generadores": [
+                [[[1, 0, 0], 1], [[0, 1, 0], 2], [[0, 0, 1], 4]],
+            ],
+            "testigos": None,
+        },
+        {
+            "nombre": "less_than3_vulnerable_bn254",
+            "descripcion": ("Ideal privado de LessThan(3) con publico "
+                            "(out,a,b) = (1,0,1) fijado: d3 = 0 y "
+                            "d0 + 2 d1 + 4 d2 = 7, dimension de Krull 2"),
+            "k": 4,
+            "salida": 0,
+            "generadores": [
+                [[[1, 0, 0, 0], 1], [[0, 1, 0, 0], 2],
+                 [[0, 0, 1, 0], 4], [[0, 0, 0, 1], 8],
+                 [[0, 0, 0, 0], (p - 7) % p]],
+                [[[0, 0, 0, 1], 1]],
+            ],
+            "testigos": None,
+        },
+        {
+            "nombre": "maleabilidad_benigna_bn254",
+            "descripcion": ("out = 0 con tres bits booleanos libres: ocho "
+                            "aperturas internas y una sola salida"),
+            "k": 4,
+            "salida": 0,
+            "generadores": [
+                [[[1, 0, 0, 0], 1]],
+                [[[0, 2, 0, 0], 1], [[0, 1, 0, 0], (p - 1) % p]],
+                [[[0, 0, 2, 0], 1], [[0, 0, 1, 0], (p - 1) % p]],
+                [[[0, 0, 0, 2], 1], [[0, 0, 0, 1], (p - 1) % p]],
+            ],
+            "testigos": [[0, 0, 0, 0], [0, 1, 1, 1]],
+        },
+        {
+            "nombre": "ambiguedad_salida_bn254",
+            "descripcion": ("out = b0 + 2 b1 + 4 b2 con bits booleanos: la "
+                            "salida recorre 0..7, gcd(out) de grado 8"),
+            "k": 4,
+            "salida": 0,
+            "generadores": [
+                [[[1, 0, 0, 0], 1], [[0, 1, 0, 0], (p - 1) % p],
+                 [[0, 0, 1, 0], (p - 2) % p], [[0, 0, 0, 1], (p - 4) % p]],
+                [[[0, 2, 0, 0], 1], [[0, 1, 0, 0], (p - 1) % p]],
+                [[[0, 0, 2, 0], 1], [[0, 0, 1, 0], (p - 1) % p]],
+                [[[0, 0, 0, 2], 1], [[0, 0, 0, 1], (p - 1) % p]],
+            ],
+            "testigos": [[0, 0, 0, 0], [1, 1, 0, 0]],
+        },
+    ]
+
+
+def pares_compuestos_bn254():
+    """Los 64 pares ``(a, b)`` de tres bits que certifica H_ZK_14."""
+    return [(a, b) for a in range(8) for b in range(8)]
+
+
+def testigos_compuestos_bn254():
+    """Testigo canonico y ambiguedad de salida de la composicion (a, b)=(0,1).
+
+    La diferencia ``a + 8 - b`` vale 7 en ambos. El testigo canonico usa
+    ``d = (1,1,1,0)`` y declara ``out = 1``. El testigo ambiguo usa
+    ``d = (p-1,0,0,1)``, que tambien suma 7 modulo ``p``, y declara
+    ``out = 0``: la variante vulnerable del comparador no fija la salida.
+    """
+    p = P_BN254
+    return {
+        "a": 0,
+        "b": 1,
+        "diferencia": 7,
+        "canonico": {"salida": 1, "bits_d": [1, 1, 1, 0]},
+        "ambiguo": {"salida": 0, "bits_d": [p - 1, 0, 0, 1]},
+    }

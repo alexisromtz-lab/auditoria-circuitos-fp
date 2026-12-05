@@ -1,4 +1,4 @@
-"""Gadgets binarios reales y auditoria end-to-end (H_ZK_10, H_ZK_11, H_ZK_12).
+"""Gadgets binarios reales y auditoria end-to-end (H_ZK_10 a H_ZK_14).
 
 Se construyen dos familias de circuitos sobre el primo real de BN254:
 
@@ -21,18 +21,22 @@ Cada circuito se serializa tambien como ``.wtns`` v2 de iden3. Todo es
 import hashlib
 
 from .aritmetica import es_primo
+from .casos import (P_BN254, ideales_stickelberger_bn254,
+                    pares_compuestos_bn254, testigos_compuestos_bn254)
 from .cociente import auditar_cociente
+from .eliminacion import (certificado_unicidad_por_pares, ideal_eliminacion)
 from .implicacion import certificado_membresia
 from .nullstellensatz import (MAX_PASOS_GROEBNER, generadores_privados,
                               serializar_polinomio, serializar_sistema)
-from .polinomios import normalizar
+from .polinomios import (constante, escala, multiplicar, normalizar, restar,
+                         sumar, variable)
 from .r1cs import dimension_tangente, es_valido, evaluar_restriccion, publico
 from .r1cs_binario import (a_circuito_interno, parsear_r1cs, parsear_sym,
                            serializar_r1cs, serializar_sym, serializar_wtns,
                            parsear_wtns, validar_binario,
                            validar_wtns_para_circuito)
 
-PRIMO_BN254 = 21888242871839275222246405745257275088548364400416034343698204186575808495617
+PRIMO_BN254 = P_BN254
 N_BITS = 3
 NOMBRES_BINARIOS = {
     "num2bits3_vulnerable_bn254",
@@ -149,6 +153,140 @@ def gadget_less_than3(blindado, n_bits=N_BITS, p=PRIMO_BN254):
     }
     validar_binario(binario)
     return binario, simbolos
+
+
+def gadget_less_than3_compuesto(blindado, n_bits=N_BITS, p=PRIMO_BN254):
+    """Composicion de dos ``Num2Bits`` blindados con ``LessThan``.
+
+    Cables: ``0=1``, ``1=out`` (salida publica), ``2=a`` y ``3=b`` (entradas
+    publicas), ``4..4+n_bits-1`` bits de ``a``, ``4+n_bits..4+2*n_bits-1``
+    bits de ``b`` y ``4+2*n_bits..4+3*n_bits`` bits de la diferencia
+    ``a + 2^n_bits - b``. Las entradas ``a`` y ``b`` siempre van blindadas
+    (bits booleanos); ``blindado`` decide si los bits de la diferencia
+    tambien lo estan. En la variante vulnerable esos bits siguen libres en
+    ``F_p`` y por eso ``out`` no queda determinado por ``(a, b)``.
+    """
+    if not isinstance(n_bits, int) or isinstance(n_bits, bool) or n_bits < 2:
+        raise ValueError("n_bits debe ser un entero >= 2")
+    if not es_primo(p):
+        raise ValueError("p debe ser primo")
+    field_size = _field_size(p)
+    inicio_a = 4
+    inicio_b = inicio_a + n_bits
+    inicio_d = inicio_b + n_bits
+    n_wires = inicio_d + n_bits + 1
+    restricciones = []
+    # a = sum 2^i a_i.
+    restricciones.append({
+        "A": [(2, 1)],
+        "B": [(0, 1)],
+        "C": [(inicio_a + i, 1 << i) for i in range(n_bits)],
+    })
+    for i in range(n_bits):
+        wire = inicio_a + i
+        restricciones.append({"A": [(wire, 1)],
+                              "B": [(wire, 1), (0, p - 1)],
+                              "C": []})
+    # b = sum 2^i b_i.
+    restricciones.append({
+        "A": [(3, 1)],
+        "B": [(0, 1)],
+        "C": [(inicio_b + i, 1 << i) for i in range(n_bits)],
+    })
+    for i in range(n_bits):
+        wire = inicio_b + i
+        restricciones.append({"A": [(wire, 1)],
+                              "B": [(wire, 1), (0, p - 1)],
+                              "C": []})
+    # a + 2^n_bits - b = sum 2^i d_i.
+    restricciones.append({
+        "A": _combinacion([(2, 1), (3, p - 1), (0, 1 << n_bits)], p),
+        "B": [(0, 1)],
+        "C": [(inicio_d + i, 1 << i) for i in range(n_bits + 1)],
+    })
+    # out + d_n_bits = 1.
+    restricciones.append({
+        "A": [(1, 1), (inicio_d + n_bits, 1)],
+        "B": [(0, 1)],
+        "C": [(0, 1)],
+    })
+    if blindado:
+        for i in range(n_bits + 1):
+            wire = inicio_d + i
+            restricciones.append({"A": [(wire, 1)],
+                                  "B": [(wire, 1), (0, p - 1)],
+                                  "C": []})
+    simbolos = [
+        {"id": 0, "wire": 0, "componente": 0, "nombre": "1"},
+        {"id": 1, "wire": 1, "componente": 0, "nombre": "main.out"},
+        {"id": 2, "wire": 2, "componente": 0, "nombre": "main.a"},
+        {"id": 3, "wire": 3, "componente": 0, "nombre": "main.b"},
+    ]
+    for i in range(n_bits):
+        simbolos.append({"id": inicio_a + i, "wire": inicio_a + i,
+                         "componente": 0, "nombre": "main.a_bits[%d]" % i})
+    for i in range(n_bits):
+        simbolos.append({"id": inicio_b + i, "wire": inicio_b + i,
+                         "componente": 0, "nombre": "main.b_bits[%d]" % i})
+    for i in range(n_bits + 1):
+        simbolos.append({"id": inicio_d + i, "wire": inicio_d + i,
+                         "componente": 0, "nombre": "main.d_bits[%d]" % i})
+    binario = {
+        "p": p,
+        "field_size": field_size,
+        "n_wires": n_wires,
+        "n_pub_out": 1,
+        "n_pub_in": 2,
+        "n_prv_in": 3 * n_bits + 1,
+        "n_labels": n_wires,
+        "n_constraints": len(restricciones),
+        "restricciones": restricciones,
+        "wire2label": list(range(n_wires)),
+    }
+    validar_binario(binario)
+    return binario, simbolos
+
+
+def _testigo_compuesto(a, b, n_bits, p, salida=None, bits_d=None):
+    """Testigo canonico de la composicion.
+
+    Con ``salida``/``bits_d`` explicitos se puede construir una apertura
+    alternativa de la diferencia (la que rompe el comparador vulnerable).
+    """
+    valor, bits_canonicos = _bits_diferencia(a, b, n_bits, p)
+    if bits_d is None:
+        bits_d = bits_canonicos
+    if len(bits_d) != n_bits + 1:
+        raise ValueError("bits de la diferencia con longitud incorrecta")
+    if salida is None:
+        salida = 1 - bits_d[n_bits]
+    return ([1, salida % p, a % p, b % p]
+            + bits_de(a, n_bits) + bits_de(b, n_bits) + list(bits_d))
+
+
+def _generadores_totales(circuito):
+    """Ideal R1CS en ``k = n_vars - 1`` variables (el cable 0 es la constante)."""
+    p = circuito["p"]
+    n = circuito["n_vars"]
+    k = n - 1
+
+    def lineal(coeficientes):
+        f = constante(coeficientes[0] % p, k, p)
+        for i in range(1, n):
+            coef = coeficientes[i] % p
+            if coef:
+                f = sumar(f, escala(variable(i - 1, k), coef, p), p)
+        return f
+
+    generadores = []
+    for restriccion in circuito["restricciones"]:
+        a = lineal(restriccion["A"])
+        b = lineal(restriccion["B"])
+        c = lineal(restriccion["C"])
+        f = normalizar(restar(multiplicar(a, b, p), c, p), p)
+        if f:
+            generadores.append(f)
+    return generadores
 
 
 def bits_de(entrada, n_bits):
@@ -535,3 +673,244 @@ def leer_witness(texto):
     if not valores:
         raise ValueError("testigo vacio")
     return valores
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_13: Stickelberger, polinomio minimo y dimension de Krull.
+# ---------------------------------------------------------------------------
+
+def _ideal_denso(k, terminos, p):
+    """Convierte ``[exponentes, coeficiente]`` en un polinomio lex."""
+    f = {}
+    for exponentes, coeficiente in terminos:
+        if len(exponentes) != k:
+            raise ValueError("exponentes de longitud incompatible")
+        clave = tuple(exponentes)
+        f[clave] = (f.get(clave, 0) + coeficiente) % p
+    return {m: c for m, c in f.items() if c}
+
+
+def construir_stickelberger():
+    """Casos canonicos de H_ZK_13 sobre BN254."""
+    from .stickelberger import auditar_stickelberger
+
+    entradas = []
+    for caso in ideales_stickelberger_bn254():
+        k = caso["k"]
+        p = P_BN254
+        generadores = [_ideal_denso(k, terminos, p)
+                       for terminos in caso["generadores"]]
+        resultado = auditar_stickelberger(
+            generadores, k, p, caso["salida"],
+            testigos=caso["testigos"])
+        entradas.append({
+            "nombre": caso["nombre"],
+            "descripcion": caso["descripcion"],
+            "p": p,
+            "resultado": resultado,
+        })
+    return entradas
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_14: eliminacion de ideales y reparacion composicional.
+# ---------------------------------------------------------------------------
+
+def _producto_lineal(variable_indice, cantidad, k, p):
+    """``prod_{i=0}^{cantidad-1} (x_variable_indice - i)`` en lex."""
+    f = {(0,) * k: 1}
+    monomio = tuple(1 if j == variable_indice else 0 for j in range(k))
+    for i in range(cantidad):
+        factor = {monomio: 1, (0,) * k: (p - i) % p}
+        factor = {m: c for m, c in factor.items() if c}
+        f = multiplicar(f, factor, p)
+    return normalizar(f, p)
+
+
+def _evaluar_polinomio(f, punto, p):
+    total = 0
+    for monomio, coeficiente in f.items():
+        termino = coeficiente % p
+        for valor, exponente in zip(punto, monomio):
+            if exponente:
+                termino = (termino * pow(valor, exponente, p)) % p
+        total = (total + termino) % p
+    return total
+
+
+def _sistema_compuesto(blindado):
+    """Circuito compuesto y su ideal total en ``k = n_vars - 1`` variables.
+
+    Cables: ``0=1``, ``1=out``, ``2=a``, ``3=b``, bits de ``a``, bits de
+    ``b`` y bits de la diferencia. En el ideal total la variable ``i`` es el
+    cable ``i + 1``, de modo que la frontera es ``(out, a, b) = (0, 1, 2)``
+    y las variables internas son ``3..12``.
+    """
+    binario, _simbolos = gadget_less_than3_compuesto(blindado)
+    testigo = _testigo_compuesto(0, 1, N_BITS, PRIMO_BN254)
+    circuito = a_circuito_interno(
+        parsear_r1cs(serializar_r1cs(binario)), testigo)
+    return circuito, _generadores_totales(circuito)
+
+
+def _entrada_eliminacion(nombre, descripcion, blindado):
+    p = PRIMO_BN254
+    k = 13
+    internas = list(range(3, 13))
+    frontera = [0, 1, 2]
+    circuito, generadores = _sistema_compuesto(blindado)
+    if not es_primo(p):
+        raise AssertionError("p debe ser primo")
+
+    if not blindado:
+        eliminacion = ideal_eliminacion(
+            generadores, k, internas, frontera, p, max_pasos=200000)
+        anulador_a = _producto_lineal(1, 1 << N_BITS, k, p)
+        anulador_b = _producto_lineal(2, 1 << N_BITS, k, p)
+        extraidos = [
+            {tuple(m): c for m, c in poly}
+            for poly in eliminacion["eliminacion"]]
+        if sorted(map(lambda f: tuple(sorted(f.items())), extraidos)) != sorted(
+                map(lambda f: tuple(sorted(f.items())),
+                    [anulador_a, anulador_b])):
+            raise AssertionError(
+                "la eliminacion no coincide con los anuladores de rango")
+        publico_invalido = (p - (1 << N_BITS)) % p
+        valor_a = _evaluar_polinomio(anulador_a, [0, publico_invalido, 0]
+                                     + [0] * 10, p)
+        valor_b = _evaluar_polinomio(anulador_b, [0, 0, publico_invalido]
+                                     + [0] * 10, p)
+        if valor_a == 0 or valor_b == 0:
+            raise AssertionError("el publico desbordado no se refuta")
+        amb = testigos_compuestos_bn254()
+        testigos = []
+        for clave in ("canonico", "ambiguo"):
+            datos = amb[clave]
+            testigos.append(_testigo_compuesto(
+                amb["a"], amb["b"], N_BITS, p,
+                salida=datos["salida"], bits_d=datos["bits_d"]))
+        for testigo in testigos:
+            if not es_valido(circuito, testigo):
+                raise AssertionError(
+                    "el testigo de ambiguedad no satisface el circuito")
+        if testigos[0][1] == testigos[1][1]:
+            raise AssertionError("los testigos no separan la salida")
+        pares = certificado_unicidad_por_pares(
+            generadores, k,
+            [{1: a, 2: b} for a, b in pares_compuestos_bn254()],
+            p, max_pasos=200000)
+        resumen = {
+            "pares": len(pares),
+            "dimension_uno": sum(1 for x in pares if x["unico"]),
+            "dimension_positiva": sum(
+                1 for x in pares if x["dimension_positiva"]),
+            "dimension_cero": sum(
+                1 for x in pares if x["dimension"] == 0),
+        }
+        entrada = {
+            "nombre": nombre,
+            "descripcion": descripcion,
+            "p": p,
+            "k": k,
+            "internas": internas,
+            "frontera": frontera,
+            "generadores": serializar_sistema(generadores),
+            "eliminacion": eliminacion,
+            "anuladores_rango": {
+                "a": serializar_polinomio(anulador_a),
+                "b": serializar_polinomio(anulador_b),
+                "publicos_validos": [0, (1 << N_BITS) - 1],
+            },
+            "desbordamiento": {
+                "variable": 1,
+                "publico_invalido": publico_invalido,
+                "evaluacion_a": valor_a,
+                "evaluacion_b": valor_b,
+                "refutado": True,
+            },
+            "ambiguedad_salida": {
+                "publico_fijo": [amb["a"], amb["b"]],
+                "testigos": testigos,
+                "salidas": [testigos[0][1], testigos[1][1]],
+                "salida_ambigua": True,
+            },
+            "por_pares": pares,
+            "resumen_pares": resumen,
+            "unico_algebraico_global": False,
+        }
+        return entrada
+
+    # Composicion blindada: la eliminacion simbolica de 10 variables con
+    # booleanos no termina en tiempo razonable, pero 64 certificados
+    # exactos por par prueban ``dim = 1`` en cada punto de la frontera.
+    pares = certificado_unicidad_por_pares(
+        generadores, k,
+        [{1: a, 2: b} for a, b in pares_compuestos_bn254()],
+        p, max_pasos=200000)
+    tabla = []
+    tabla_correcta = True
+    for (a, b), registro in zip(pares_compuestos_bn254(), pares):
+        if registro["solucion"] is None:
+            tabla_correcta = False
+            tabla.append([a, b, None])
+            continue
+        salida = registro["solucion"][0]
+        tabla.append([a, b, salida])
+        if salida != (1 if a < b else 0):
+            tabla_correcta = False
+    unico = all(x["unico"] for x in pares)
+    if not (unico and tabla_correcta):
+        raise AssertionError("la composicion blindada no es unica")
+    testigo = circuito["witness"]
+    if not es_valido(circuito, testigo):
+        raise AssertionError("el testigo canonico no satisface el circuito")
+    return {
+        "nombre": nombre,
+        "descripcion": descripcion,
+        "p": p,
+        "k": k,
+        "internas": internas,
+        "frontera": frontera,
+        "generadores": serializar_sistema(generadores),
+        "metodo_frontera": "certificado_exacto_por_pares",
+        "por_pares": pares,
+        "resumen_pares": {
+            "pares": len(pares),
+            "dimension_uno": sum(1 for x in pares if x["unico"]),
+            "dimension_positiva": sum(
+                1 for x in pares if x["dimension_positiva"]),
+            "dimension_cero": sum(
+                1 for x in pares if x["dimension"] == 0),
+        },
+        "tabla_salida": tabla,
+        "tabla_correcta": tabla_correcta,
+        "testigo_canonico": list(testigo),
+        "unico_algebraico_global": True,
+    }
+
+
+def construir_eliminacion():
+    """Casos canonicos de H_ZK_14 sobre BN254."""
+    return [
+        _entrada_eliminacion(
+            "less_than3_compuesto_bn254",
+            ("LessThan(3) vulnerable con entradas a y b blindadas por dos "
+             "Num2Bits(3): la eliminacion de los bits da los anuladores "
+             "prod(a-i) y prod(b-j), refuta el publico a = p-8, pero la "
+             "salida sigue siendo ambigua"),
+            False),
+        _entrada_eliminacion(
+            "less_than3_compuesto_blindado_bn254",
+            ("LessThan(3) blindado con entradas a y b blindadas: 64 "
+             "certificados exactos prueban dim = 1 por par y out = 1 si y "
+             "solo si a < b"),
+            True),
+    ]
+
+
+NOMBRES_STICKELBERGER = {caso["nombre"]
+                         for caso in ideales_stickelberger_bn254()}
+NOMBRES_ELIMINACION = {
+    "less_than3_compuesto_bn254",
+    "less_than3_compuesto_blindado_bn254",
+}

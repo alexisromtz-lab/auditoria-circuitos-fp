@@ -2903,6 +2903,705 @@ def verificar_circuitos_binarios(entradas, fallos, es_v6=False):
         fallos.append("circuitos_binarios: faltan o sobran casos")
 
 
+def s_monomios_estandar(G, k, limite=200000):
+    LMs = [p_termino_principal(g)[0] for g in G if g]
+    cotas = [None] * k
+    for lm in LMs:
+        soporte = [i for i, e in enumerate(lm) if e]
+        if len(soporte) == 1:
+            i = soporte[0]
+            if cotas[i] is None or lm[i] < cotas[i]:
+                cotas[i] = lm[i]
+    if any(c is None for c in cotas):
+        return None
+    total = 1
+    for c in cotas:
+        total *= c
+    if total > limite:
+        return None
+    base = []
+    for exponentes in p_producto_rango(cotas):
+        if not any(p_divisible(exponentes, lm) for lm in LMs):
+            base.append(list(exponentes))
+    return base
+
+
+def s_matriz_multiplicar(A, B, p):
+    d = len(A)
+    C = [[0] * d for _ in range(d)]
+    for i in range(d):
+        for k in range(d):
+            a = A[i][k] % p
+            if not a:
+                continue
+            for j in range(d):
+                C[i][j] = (C[i][j] + a * B[k][j]) % p
+    return C
+
+
+def s_matriz_horner(coeficientes, M, p):
+    d = len(M)
+    R = [[0] * d for _ in range(d)]
+    for coef in reversed(coeficientes):
+        R = s_matriz_multiplicar(R, M, p)
+        for i in range(d):
+            R[i][i] = (R[i][i] + coef) % p
+    return R
+
+
+def s_escalar(A, p):
+    d = len(A)
+    if not d:
+        return 0
+    c = A[0][0] % p
+    for i in range(d):
+        for j in range(d):
+            if A[i][j] % p != (c if i == j else 0):
+                return None
+    return c
+
+
+def s_rango(matriz, p):
+    A = [list(fila) for fila in matriz]
+    filas = len(A)
+    if not filas:
+        return 0
+    columnas = len(A[0])
+    fila = 0
+    for columna in range(columnas):
+        pivote = None
+        for i in range(fila, filas):
+            if A[i][columna] % p:
+                pivote = i
+                break
+        if pivote is None:
+            continue
+        A[fila], A[pivote] = A[pivote], A[fila]
+        inverso = inv_mod(A[fila][columna], p)
+        A[fila] = [(x * inverso) % p for x in A[fila]]
+        for i in range(filas):
+            if i != fila and A[i][columna] % p:
+                factor = A[i][columna]
+                A[i] = [(a - factor * b) % p
+                        for a, b in zip(A[i], A[fila])]
+        fila += 1
+        if fila == filas:
+            break
+    return fila
+
+
+def s_aplanar(M, p):
+    return [x % p for fila in M for x in fila]
+
+
+def s_matriz_multiplicacion(base, G, j, k, p):
+    d = len(base)
+    posicion = {tuple(m): i for i, m in enumerate(base)}
+    M = [[0] * d for _ in range(d)]
+    xj = p_variable(j, k)
+    for r, exponentes in enumerate(base):
+        monomio = {tuple(exponentes): 1}
+        _, resto = p_dividir(p_multiplicar(monomio, xj, p), G, p)
+        for m, c in resto.items():
+            clave = tuple(m)
+            if clave not in posicion:
+                raise ValueError("resto fuera de la base estandar")
+            M[posicion[clave]][r] = c % p
+    return M
+
+
+def s_estado(d, escalar, gcd_grado):
+    if d == 1:
+        return "unico_algebraico_global"
+    if escalar is not None:
+        return "maleabilidad_benigna"
+    if gcd_grado >= 2:
+        return "ambiguedad_de_salida"
+    if gcd_grado == 1:
+        return "unico_en_fp_no_en_clausura"
+    return "sin_punto_fp"
+
+
+def verificar_stickelberger(entradas, fallos):
+    if not isinstance(entradas, list) or not entradas:
+        fallos.append("stickelberger: faltan casos")
+        return
+    vistos = []
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("stickelberger: entrada invalida")
+            continue
+        nombre = entrada.get("nombre")
+        etiqueta = "stickelberger/%s" % (nombre,)
+        vistos.append(nombre)
+        p = entrada.get("p")
+        resultado = entrada.get("resultado")
+        if type(p) is not int or p < 3:
+            fallos.append("%s: primo invalido" % etiqueta)
+            continue
+        if not isinstance(resultado, dict):
+            fallos.append("%s: resultado ausente" % etiqueta)
+            continue
+        k = resultado.get("k")
+        if type(k) is not int or not 1 <= k <= 16:
+            fallos.append("%s: k invalido" % etiqueta)
+            continue
+        max_pasos = resultado.get("max_pasos")
+        if type(max_pasos) is not int or max_pasos < 1:
+            fallos.append("%s: max_pasos invalido" % etiqueta)
+            continue
+        try:
+            generadores = n_deserializar_sistema(
+                resultado.get("generadores"), p)
+            declarada = n_deserializar_sistema(
+                resultado.get("base_reducida"), p)
+        except ValueError:
+            fallos.append("%s: polinomios invalidos" % etiqueta)
+            continue
+        if any(len(m) != k for f in generadores + declarada for m in f):
+            fallos.append("%s: dimensiones incompatibles" % etiqueta)
+            continue
+        try:
+            G = p_reducida(p_buchberger(generadores, p, max_pasos), p)
+        except Exception:
+            fallos.append("%s: la base no recomputa" % etiqueta)
+            continue
+        if ({(tuple(sorted(g.items()))) for g in G if g}
+                != {(tuple(sorted(h.items()))) for h in declarada if h}):
+            fallos.append("%s: la base reducida no coincide" % etiqueta)
+        if not p_es_groebner(G, p):
+            fallos.append("%s: la base no es de Groebner" % etiqueta)
+        principales = [p_termino_principal(g)[0] for g in G if g]
+        declarados_lm = [tuple(m) for m in
+                         (resultado.get("monomios_principales") or [])]
+        if sorted(principales) != sorted(declarados_lm):
+            fallos.append("%s: monomios principales no coinciden" % etiqueta)
+        unitario = any(g == {(0,) * k: 1} for g in G)
+
+        # Dimension de Krull exacta por enumeracion de subconjuntos.
+        soportes = [frozenset(i for i, e in enumerate(lm) if e)
+                    for lm in principales]
+        mejor = 0
+        for mascara in range(1 << k):
+            U = frozenset(i for i in range(k) if (mascara >> i) & 1)
+            if not any(soporte.issubset(U) for soporte in soportes):
+                mejor = max(mejor, len(U))
+        krull = resultado.get("krull")
+        if not isinstance(krull, dict):
+            fallos.append("%s: krull ausente" % etiqueta)
+            continue
+        if krull.get("dimension") != mejor:
+            fallos.append("%s: dimension de Krull no recomputa" % etiqueta)
+        libres = krull.get("conjunto_maximal_libre")
+        if not isinstance(libres, list) or len(libres) != mejor:
+            fallos.append("%s: conjunto libre invalido" % etiqueta)
+        else:
+            U = frozenset(libres)
+            if any(soporte.issubset(U) for soporte in soportes):
+                fallos.append("%s: el conjunto libre no es libre" % etiqueta)
+            for i in range(k):
+                if i in U:
+                    continue
+                V = U | {i}
+                if not any(soporte.issubset(V) for soporte in soportes):
+                    fallos.append("%s: el conjunto libre no es maximal"
+                                  % etiqueta)
+                    break
+        if unitario:
+            if resultado.get("estado") != "ideal_unitario":
+                fallos.append("%s: estado de ideal unitario invalido"
+                              % etiqueta)
+            if resultado.get("dimension") != 0:
+                fallos.append("%s: dimension del ideal unitario invalida"
+                              % etiqueta)
+            continue
+
+        base = s_monomios_estandar(G, k)
+        if base is None:
+            if resultado.get("estado") != "dimension_positiva":
+                fallos.append("%s: no se marca dimension positiva"
+                              % etiqueta)
+            if resultado.get("dimension") is not None:
+                fallos.append("%s: dimension falsa en positivo" % etiqueta)
+            continue
+        d = len(base)
+        if resultado.get("dimension") != d:
+            fallos.append("%s: dimension del cociente no coincide" % etiqueta)
+        declarada_base = resultado.get("base_estandar")
+        if (not isinstance(declarada_base, list)
+                or [list(m) for m in declarada_base] != base):
+            fallos.append("%s: base estandar no coincide" % etiqueta)
+            continue
+        matrices = resultado.get("matrices")
+        if (not isinstance(matrices, list) or len(matrices) != k):
+            fallos.append("%s: matrices ausentes" % etiqueta)
+            continue
+        reconstruidas = [s_matriz_multiplicacion(base, G, j, k, p)
+                         for j in range(k)]
+        if matrices != reconstruidas:
+            fallos.append("%s: matrices de multiplicacion no coinciden"
+                          % etiqueta)
+            continue
+        conmutan = True
+        for i in range(k):
+            for j in range(i + 1, k):
+                if (s_matriz_multiplicar(matrices[i], matrices[j], p)
+                        != s_matriz_multiplicar(matrices[j], matrices[i], p)):
+                    conmutan = False
+        if resultado.get("conmutan") is not conmutan:
+            fallos.append("%s: conmutatividad mal declarada" % etiqueta)
+        if not conmutan:
+            fallos.append("%s: las matrices no conmutan" % etiqueta)
+            continue
+        minimos = resultado.get("minimos")
+        if not isinstance(minimos, list) or len(minimos) != k:
+            fallos.append("%s: polinomios minimos ausentes" % etiqueta)
+            continue
+        gcd_grados = []
+        gcd_pol = None
+        for j in range(k):
+            minimo = minimos[j]
+            if not isinstance(minimo, dict) or minimo.get("variable") != j:
+                fallos.append("%s: minimo %d mal formado" % (etiqueta, j))
+                continue
+            coefs = minimo.get("coeficientes")
+            if (not isinstance(coefs, list) or len(coefs) < 2
+                    or not all(type(c) is int and 0 <= c < p for c in coefs)
+                    or coefs[-1] != 1):
+                fallos.append("%s: coeficientes del minimo %d invalidos"
+                              % (etiqueta, j))
+                continue
+            grado = len(coefs) - 1
+            if minimo.get("grado") != grado:
+                fallos.append("%s: grado del minimo %d invalido"
+                              % (etiqueta, j))
+            if s_matriz_horner(coefs, matrices[j], p) != [
+                    [0] * d for _ in range(d)]:
+                fallos.append("%s: el minimo %d no anula la matriz"
+                              % (etiqueta, j))
+                continue
+            potencias = []
+            potencia = [[1 if a == b else 0 for b in range(d)]
+                        for a in range(d)]
+            for _ in range(grado):
+                potencias.append(s_aplanar(potencia, p))
+                potencia = s_matriz_multiplicar(potencia, matrices[j], p)
+            if s_rango(potencias, p) != grado:
+                fallos.append("%s: el minimo %d no es minimal"
+                              % (etiqueta, j))
+            g = p_gcd_con_xp_x(coefs, p)
+            grado_gcd = len(g) - 1
+            if minimo.get("gcd_grado") != grado_gcd:
+                fallos.append("%s: gcd_grado del minimo %d no coincide"
+                              % (etiqueta, j))
+            raices = minimo.get("raices")
+            if not isinstance(raices, list) or len(set(raices)) != len(raices):
+                fallos.append("%s: raices del minimo %d invalidas"
+                              % (etiqueta, j))
+            elif len(raices) != grado_gcd:
+                fallos.append("%s: numero de raices del minimo %d no coincide"
+                              % (etiqueta, j))
+            else:
+                for raiz in raices:
+                    if (type(raiz) is not int or not 0 <= raiz < p
+                            or p_evaluar_univariado(g, raiz, p) != 0):
+                        fallos.append("%s: raiz invalida en minimo %d"
+                                      % (etiqueta, j))
+                        break
+            if minimo.get("anula") is not True:
+                fallos.append("%s: minimo %d no declara anulacion"
+                              % (etiqueta, j))
+            gcd_grados.append(grado_gcd)
+            if j == resultado.get("salida"):
+                gcd_pol = g
+        salida = resultado.get("salida")
+        if type(salida) is not int or not 0 <= salida < k:
+            fallos.append("%s: salida invalida" % etiqueta)
+            continue
+        escalar = s_escalar(matrices[salida], p)
+        declarado = resultado.get("salida_escalar") or {}
+        if declarado.get("es_escalar") is not (escalar is not None):
+            fallos.append("%s: marca escalar no coincide" % etiqueta)
+        if declarado.get("constante") != escalar:
+            fallos.append("%s: constante escalar no coincide" % etiqueta)
+        grado_salida = gcd_grados[salida]
+        esperado = s_estado(d, escalar, grado_salida)
+        if resultado.get("estado") != esperado:
+            fallos.append("%s: estado %r no coincide con %r"
+                          % (etiqueta, resultado.get("estado"), esperado))
+        testigos = resultado.get("testigos")
+        if testigos is not None:
+            if not isinstance(testigos, list) or len(testigos) < 2:
+                fallos.append("%s: testigos invalidos" % etiqueta)
+            else:
+                for testigo in testigos:
+                    if (not isinstance(testigo, list) or len(testigo) != k
+                            or not all(type(x) is int and 0 <= x < p
+                                       for x in testigo)):
+                        fallos.append("%s: testigo mal formado" % etiqueta)
+                        break
+                    if any(e_evaluar(f, testigo, p) for f in generadores):
+                        fallos.append("%s: el testigo no anula el ideal"
+                                      % etiqueta)
+                        break
+    if len(set(vistos)) != len(vistos):
+        fallos.append("stickelberger: nombres repetidos")
+    if set(vistos) != {"num2bits3_vulnerable_bn254",
+                       "less_than3_vulnerable_bn254",
+                       "maleabilidad_benigna_bn254",
+                       "ambiguedad_salida_bn254"}:
+        fallos.append("stickelberger: faltan o sobran casos")
+
+
+def e_permutar(f, orden, p):
+    return p_normalizar({tuple(m[indice] for indice in orden): c
+                         for m, c in f.items()}, p)
+
+
+def e_despermutar(f, orden, k, p):
+    g = {}
+    for m, c in f.items():
+        original = [0] * k
+        for posicion, indice in enumerate(orden):
+            original[indice] = m[posicion]
+        g[tuple(original)] = (g.get(tuple(original), 0) + c) % p
+    return p_normalizar(g, p)
+
+
+def e_solo_frontera(f, n_internas):
+    return all(not any(m[i] for i in range(n_internas)) for m in f)
+
+
+def e_evaluar(f, punto, p):
+    total = 0
+    for monomio, coeficiente in f.items():
+        termino = coeficiente % p
+        for valor, exponente in zip(punto, monomio):
+            if exponente:
+                termino = (termino * pow(valor, exponente, p)) % p
+        total = (total + termino) % p
+    return total
+
+
+def e_especializar(generadores, k, asignaciones, p):
+    libres = [i for i in range(k) if i not in asignaciones]
+    posicion = {indice: c for c, indice in enumerate(libres)}
+    salida = []
+    for f in generadores:
+        g = {}
+        for monomio, coeficiente in f.items():
+            factor = coeficiente % p
+            exponentes = [0] * len(libres)
+            for i, exponente in enumerate(monomio):
+                if not exponente:
+                    continue
+                if i in asignaciones:
+                    factor = (factor * pow(asignaciones[i], exponente, p)) % p
+                else:
+                    exponentes[posicion[i]] = exponente
+            if factor:
+                clave = tuple(exponentes)
+                g[clave] = (g.get(clave, 0) + factor) % p
+        salida.append(p_normalizar(g, p))
+    return salida, libres
+
+
+def e_solucion_completa(asignaciones, libres, solucion, k, p):
+    if solucion is None or len(solucion) != len(libres):
+        return None
+    valores = [None] * k
+    for indice, valor in asignaciones.items():
+        valores[indice] = valor % p
+    for posicion, indice in enumerate(libres):
+        valores[indice] = solucion[posicion] % p
+    if any(valor is None for valor in valores):
+        return None
+    return valores
+
+
+def e_producto_lineal(variable_indice, cantidad, k, p):
+    f = {(0,) * k: 1}
+    monomio = tuple(1 if j == variable_indice else 0 for j in range(k))
+    for i in range(cantidad):
+        factor = {monomio: 1, (0,) * k: (p - i) % p}
+        factor = {m: c for m, c in factor.items() if c}
+        f = p_multiplicar(f, factor, p)
+    return p_normalizar(f, p)
+
+
+def e_misma_base(A, B, p):
+    return ({tuple(sorted(p_monico(g, p).items())) for g in A if g}
+            == {tuple(sorted(p_monico(h, p).items())) for h in B if h})
+
+
+def e_verificar_pares(entrada, generadores, k, p, etiqueta, fallos):
+    pares = entrada.get("por_pares")
+    if not isinstance(pares, list) or not pares:
+        fallos.append("%s: faltan pares" % etiqueta)
+        return None
+    max_pasos = entrada.get("max_pasos")
+    if type(max_pasos) is not int:
+        max_pasos = 200000
+    resumen = {"pares": len(pares), "dimension_uno": 0,
+               "dimension_positiva": 0, "dimension_cero": 0}
+    for registro in pares:
+        if not isinstance(registro, dict):
+            fallos.append("%s: par invalido" % etiqueta)
+            return None
+        asignacion = registro.get("asignacion")
+        if (not isinstance(asignacion, list)
+                or not all(isinstance(par, list) and len(par) == 2
+                           for par in asignacion)):
+            fallos.append("%s: asignacion invalida" % etiqueta)
+            return None
+        fijos = {}
+        for indice, valor in asignacion:
+            if (type(indice) is not int or not 0 <= indice < k
+                    or type(valor) is not int or not 0 <= valor < p):
+                fallos.append("%s: asignacion fuera de rango" % etiqueta)
+                return None
+            fijos[indice] = valor
+        especializados, libres = e_especializar(generadores, k, fijos, p)
+        try:
+            G = p_reducida(p_buchberger(
+                especializados, p, max_pasos), p)
+        except Exception:
+            fallos.append("%s: el par no recomputa" % etiqueta)
+            return None
+        dimension = p_dimension_cociente(G, len(libres), p)
+        positivo = dimension is None
+        declarado = registro.get("dimension")
+        if declarado != dimension:
+            fallos.append("%s: dimension por par no coincide" % etiqueta)
+        if registro.get("dimension_positiva") is not positivo:
+            fallos.append("%s: dimension_positiva por par no coincide"
+                          % etiqueta)
+        unico = (dimension == 1)
+        if registro.get("unico") is not unico:
+            fallos.append("%s: unico por par no coincide" % etiqueta)
+        if unico:
+            solucion = p_solucion_maximal(G, len(libres), p)
+            completa = e_solucion_completa(fijos, libres, solucion, k, p)
+            if completa is None:
+                fallos.append("%s: solucion por par invalida" % etiqueta)
+            elif registro.get("solucion") != completa:
+                fallos.append("%s: solucion por par no coincide" % etiqueta)
+        else:
+            if registro.get("solucion") is not None:
+                fallos.append("%s: solucion en par no unico" % etiqueta)
+        if dimension == 1:
+            resumen["dimension_uno"] += 1
+        elif positivo:
+            resumen["dimension_positiva"] += 1
+        elif dimension == 0:
+            resumen["dimension_cero"] += 1
+    if entrada.get("resumen_pares") != resumen:
+        fallos.append("%s: resumen de pares no coincide" % etiqueta)
+    return pares
+
+
+def verificar_eliminacion(entradas, fallos):
+    if not isinstance(entradas, list) or not entradas:
+        fallos.append("eliminacion: faltan casos")
+        return
+    vistos = []
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("eliminacion: entrada invalida")
+            continue
+        nombre = entrada.get("nombre")
+        etiqueta = "eliminacion/%s" % (nombre,)
+        vistos.append(nombre)
+        p = entrada.get("p")
+        k = entrada.get("k")
+        if type(p) is not int or p < 3 or type(k) is not int or k < 2:
+            fallos.append("%s: parametros invalidos" % etiqueta)
+            continue
+        internas = entrada.get("internas")
+        frontera = entrada.get("frontera")
+        if (not isinstance(internas, list) or not isinstance(frontera, list)
+                or not internas or not frontera
+                or set(internas) & set(frontera)
+                or set(internas) | set(frontera) != set(range(k))):
+            fallos.append("%s: bloques de variables invalidos" % etiqueta)
+            continue
+        try:
+            generadores = n_deserializar_sistema(
+                entrada.get("generadores"), p)
+        except ValueError:
+            fallos.append("%s: generadores invalidos" % etiqueta)
+            continue
+        if any(len(m) != k for f in generadores for m in f):
+            fallos.append("%s: dimensiones incompatibles" % etiqueta)
+            continue
+        orden = list(internas) + list(frontera)
+        permutados = [e_permutar(f, orden, p) for f in generadores]
+        eliminacion = entrada.get("eliminacion")
+        if eliminacion is not None:
+            if not isinstance(eliminacion, dict):
+                fallos.append("%s: eliminacion mal formada" % etiqueta)
+                continue
+            max_pasos = eliminacion.get("max_pasos")
+            if type(max_pasos) is not int or max_pasos < 1:
+                fallos.append("%s: max_pasos invalido" % etiqueta)
+                continue
+            if eliminacion.get("internas") != internas:
+                fallos.append("%s: internas no coinciden" % etiqueta)
+            if eliminacion.get("frontera") != frontera:
+                fallos.append("%s: frontera no coinciden" % etiqueta)
+            try:
+                G = p_reducida(p_buchberger(
+                    permutados, p, max_pasos), p)
+            except Exception:
+                fallos.append("%s: la eliminacion no recomputa" % etiqueta)
+                continue
+            if not p_es_groebner(G, p):
+                fallos.append("%s: la base de bloque no es de Groebner"
+                              % etiqueta)
+            declarada = n_deserializar_sistema(
+                eliminacion.get("base_reducida_bloque"), p)
+            if not e_misma_base(G, declarada, p):
+                fallos.append("%s: la base de bloque no coincide" % etiqueta)
+            extraidos = [g for g in G
+                         if g and e_solo_frontera(g, len(internas))]
+            esperados = [e_despermutar(g, orden, k, p) for g in extraidos]
+            try:
+                declarados = n_deserializar_sistema(
+                    eliminacion.get("eliminacion"), p)
+                cofactores = [n_deserializar_sistema(c, p)
+                              for c in (eliminacion.get("cofactores") or [])]
+            except ValueError:
+                fallos.append("%s: eliminadores invalidos" % etiqueta)
+                continue
+            if not e_misma_base(esperados, declarados, p):
+                fallos.append("%s: los eliminadores no coinciden" % etiqueta)
+                continue
+            if len(cofactores) != len(declarados):
+                fallos.append("%s: numero de cofactores invalido" % etiqueta)
+                continue
+            for g_ext, fila in zip(declarados, cofactores):
+                if len(fila) != len(generadores):
+                    fallos.append("%s: cofactores incompatibles" % etiqueta)
+                    break
+                total = {}
+                for f, h in zip(generadores, fila):
+                    total = p_sumar(total, p_multiplicar(f, h, p), p)
+                if total != g_ext:
+                    fallos.append("%s: la identidad de cofactores falla"
+                                  % etiqueta)
+                    break
+            anuladores = entrada.get("anuladores_rango") or {}
+            for clave, indice in (("a", 1), ("b", 2)):
+                try:
+                    f = n_deserializar_polinomio(anuladores.get(clave), p)
+                except ValueError:
+                    fallos.append("%s: anulador %s invalido"
+                                  % (etiqueta, clave))
+                    continue
+                esperado = e_producto_lineal(indice, 8, k, p)
+                if f != esperado:
+                    fallos.append("%s: anulador %s no coincide"
+                                  % (etiqueta, clave))
+            desbordamiento = entrada.get("desbordamiento") or {}
+            invalido = desbordamiento.get("publico_invalido")
+            if (type(invalido) is not int or not 0 <= invalido < p):
+                fallos.append("%s: publico desbordado invalido" % etiqueta)
+            elif 0 <= invalido < 8:
+                fallos.append("%s: el publico no desborda" % etiqueta)
+            else:
+                for clave, indice in (("evaluacion_a", 1),
+                                      ("evaluacion_b", 2)):
+                    punto = [0] * k
+                    punto[indice] = invalido
+                    valor = e_evaluar(
+                        n_deserializar_polinomio(
+                            anuladores.get("a" if indice == 1 else "b"), p),
+                        punto, p)
+                    if valor == 0:
+                        fallos.append("%s: %s anula el rango"
+                                      % (etiqueta, clave))
+                    if desbordamiento.get(clave) != valor:
+                        fallos.append("%s: %s no coincide"
+                                      % (etiqueta, clave))
+            ambiguedad = entrada.get("ambiguedad_salida")
+            if ambiguedad is not None:
+                if not isinstance(ambiguedad, dict):
+                    fallos.append("%s: ambiguedad mal formada" % etiqueta)
+                else:
+                    testigos = ambiguedad.get("testigos")
+                    if not isinstance(testigos, list) or len(testigos) != 2:
+                        fallos.append("%s: testigos de ambiguedad invalidos"
+                                      % etiqueta)
+                    else:
+                        valores = []
+                        for testigo in testigos:
+                            if (not isinstance(testigo, list)
+                                    or len(testigo) != k + 1
+                                    or not all(type(x) is int and 0 <= x < p
+                                               for x in testigo)):
+                                fallos.append("%s: testigo compuesto mal "
+                                              "formado" % etiqueta)
+                                valores = []
+                                break
+                            punto = testigo[1:]
+                            if any(e_evaluar(f, punto, p)
+                                   for f in generadores):
+                                fallos.append("%s: testigo compuesto no "
+                                              "satisface el ideal" % etiqueta)
+                                valores = []
+                                break
+                            valores.append(punto[0])
+                        if valores and len(set(valores)) < 2:
+                            fallos.append("%s: la salida no es ambigua"
+                                          % etiqueta)
+                        if valores and ambiguedad.get("salidas") != valores:
+                            fallos.append("%s: salidas ambiguas no coinciden"
+                                          % etiqueta)
+        pares = e_verificar_pares(
+            entrada, generadores, k, p, etiqueta, fallos)
+        if pares is None:
+            continue
+        unico = all(registro.get("unico") for registro in pares)
+        if entrada.get("unico_algebraico_global") is not unico:
+            fallos.append("%s: unico_algebraico_global no coincide"
+                          % etiqueta)
+        tabla = entrada.get("tabla_salida")
+        if tabla is not None:
+            if not isinstance(tabla, list) or len(tabla) != len(pares):
+                fallos.append("%s: tabla de salida invalida" % etiqueta)
+                continue
+            correcta = True
+            for fila, registro in zip(tabla, pares):
+                if not isinstance(fila, list) or len(fila) != 3:
+                    correcta = False
+                    break
+                a, b, salida = fila
+                esperado = (1 if a < b else 0)
+                if registro.get("solucion") is None:
+                    correcta = False
+                    break
+                if (salida != esperado
+                        or registro["solucion"][0] != esperado):
+                    correcta = False
+            if entrada.get("tabla_correcta") is not correcta:
+                fallos.append("%s: tabla_correcta no coincide" % etiqueta)
+            if not correcta:
+                fallos.append("%s: la tabla out = (a<b) falla" % etiqueta)
+        testigo = entrada.get("testigo_canonico")
+        if testigo is not None:
+            if (not isinstance(testigo, list) or len(testigo) != k + 1
+                    or not all(type(x) is int and 0 <= x < p
+                               for x in testigo)):
+                fallos.append("%s: testigo canonico invalido" % etiqueta)
+            elif any(e_evaluar(f, testigo[1:], p) for f in generadores):
+                fallos.append("%s: testigo canonico no satisface el ideal"
+                              % etiqueta)
+    if len(set(vistos)) != len(vistos):
+        fallos.append("eliminacion: nombres repetidos")
+    if set(vistos) != {"less_than3_compuesto_bn254",
+                       "less_than3_compuesto_blindado_bn254"}:
+        fallos.append("eliminacion: faltan o sobran casos")
+
 def verificar(recibo):
     fallos = []
     if not isinstance(recibo, dict):
@@ -2915,7 +3614,8 @@ def verificar(recibo):
                  ("auditoria-circuitos-fp/recibo-v3", "0.3.0"),
                  ("auditoria-circuitos-fp/recibo-v4", "0.4.0"),
                  ("auditoria-circuitos-fp/recibo-v5", "0.5.0"),
-                 ("auditoria-circuitos-fp/recibo-v6", "0.6.0"))
+                 ("auditoria-circuitos-fp/recibo-v6", "0.6.0"),
+                 ("auditoria-circuitos-fp/recibo-v7", "0.7.0"))
     if (esquema, version) not in admitidos:
         fallos.append("esquema o version desconocidos")
     declarado = recibo.get("sha256")
@@ -2939,24 +3639,32 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v3",
                    "auditoria-circuitos-fp/recibo-v4",
                    "auditoria-circuitos-fp/recibo-v5",
-                   "auditoria-circuitos-fp/recibo-v6"):
+                   "auditoria-circuitos-fp/recibo-v6",
+                   "auditoria-circuitos-fp/recibo-v7"):
         verificar_algebra(recibo.get("algebra"), fallos)
         verificar_hensel_multivariado(recibo.get("hensel_multivariado"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v3",
                    "auditoria-circuitos-fp/recibo-v4",
                    "auditoria-circuitos-fp/recibo-v5",
-                   "auditoria-circuitos-fp/recibo-v6"):
+                   "auditoria-circuitos-fp/recibo-v6",
+                   "auditoria-circuitos-fp/recibo-v7"):
         verificar_nullstellensatz(recibo.get("nullstellensatz"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v4",
                    "auditoria-circuitos-fp/recibo-v5",
-                   "auditoria-circuitos-fp/recibo-v6"):
+                   "auditoria-circuitos-fp/recibo-v6",
+                   "auditoria-circuitos-fp/recibo-v7"):
         verificar_implicacion(recibo.get("implicacion"), fallos)
         verificar_obstruccion(recibo.get("obstruccion_p_adica"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v5",
-                   "auditoria-circuitos-fp/recibo-v6"):
+                   "auditoria-circuitos-fp/recibo-v6",
+                   "auditoria-circuitos-fp/recibo-v7"):
         verificar_circuitos_binarios(
             recibo.get("circuitos_binarios"), fallos,
-            es_v6=(esquema == "auditoria-circuitos-fp/recibo-v6"))
+            es_v6=(esquema in ("auditoria-circuitos-fp/recibo-v6",
+                               "auditoria-circuitos-fp/recibo-v7")))
+    if esquema == "auditoria-circuitos-fp/recibo-v7":
+        verificar_stickelberger(recibo.get("stickelberger"), fallos)
+        verificar_eliminacion(recibo.get("eliminacion"), fallos)
     return fallos
 
 

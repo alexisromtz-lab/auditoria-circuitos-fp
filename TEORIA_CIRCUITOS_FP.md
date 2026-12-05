@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `0.6.0`.
+certifica y las fronteras que el código no cruza. La versión es `0.7.0`.
 
 ## 1. Circuito y testigo
 
@@ -682,7 +682,127 @@ booleanos. Con \(out=1\) el cociente tiene dimensión uno y el testigo es
 único; con \(out=0,a=8,b=0\) la ecuación pide \(16\), fuera del rango
 \(0,\dots,15\), y \(1\in I\).
 
-## 18. Recibo y verificación
+## 18. Operadores de multiplicación y dimensión de Krull (H_ZK_13)
+
+La versión `0.7.0` sustituye, para ideales cero-dimensionales, la búsqueda de
+soluciones por el álgebra del cociente \(A=\mathbb F_p[x]/I\). Sea
+\(B=(e_1,\dots,e_d)\) la base estándar de \(A\). Para cada variable \(x_j\)
+se define la matriz \(M_{x_j}\in\mathbb F_p^{d\times d}\) por
+
+\[
+x_j\,e_r=\sum_{i=1}^{d}(M_{x_j})_{i,r}\,e_i\pmod I .
+\]
+
+La matriz se obtiene reduciendo \(x_j e_r\) por la base de Gröbner; no se
+enumeran puntos. El certificado comprueba:
+
+* \(M_{x_i}M_{x_j}=M_{x_j}M_{x_i}\) para todo \(i,j\);
+* el polinomio mínimo monico \(m_{x_j}(\lambda)\) calculado por el método de
+  Krylov (rango creciente de \(I,M,\dots,M^{d-1}\)), con
+  \(m_{x_j}(M_{x_j})=0\);
+* el grado minimal, comprobando que las potencias anteriores son linealmente
+  independientes;
+* \(g_j=\gcd(m_{x_j},\lambda^p-\lambda)\), cuyo grado es el número de raíces
+  distintas de \(m_{x_j}\) en \(\mathbb F_p\), y las raíces explícitas,
+  obtenidas separando factores por gcd con \((x+a)^{(p-1)/2}-1\) y resolviendo
+  los grados 1 y 2; nunca se enumera \(\mathbb F_p\).
+
+La variable de salida se clasifica sin enumerar el dominio:
+
+| Condición | Estado |
+|---|---|
+| \(d=1\) | `unico_algebraico_global` |
+| \(M_{out}=cI_d\), \(d>1\) | `maleabilidad_benigna` |
+| \(\deg g_{out}\ge2\) | `ambiguedad_de_salida` |
+| \(\deg g_{out}=1\) | `unico_en_fp_no_en_clausura` |
+| \(\deg g_{out}=0\) | `sin_punto_fp` |
+
+La maleabilidad benigna significa que hay varias aperturas internas pero una
+sola salida sobre todo \(\mathbb F_p^k\); la ambigüedad de salida exige al
+menos dos valores distintos y el recibo exhibe testigos que los realizan.
+
+### 18.1 Dimensión de Krull exacta
+
+Si el criterio de potencias puras falla, no se declara «no decidido»: se
+calcula la dimensión de Krull
+
+\[
+\dim\mathbb F_p[x]/I=\max\{|U|:\mathrm{LM}(G)\cap\mathbb F_p[U]=\varnothing\},
+\]
+
+enumerando subconjuntos \(U\) de variables por tamaño creciente. El
+certificado publica un conjunto libre maximal \(U\), comprueba que ningún
+monomio principal vive solo en \(U\) y que añadir cualquier variable fuera de
+\(U\) rompe la libertad. Para \(k\le20\) la enumeración es exacta y acotada.
+
+### 18.2 Casos BN254
+
+* `maleabilidad_benigna_bn254`: \(out=0\) y tres bits booleanos libres.
+  \(\dim A=8\), \(M_{out}=0\), mínimo \(m_{out}=\lambda\), estado
+  `maleabilidad_benigna`; los dos testigos comparten la salida y difieren en
+  los bits.
+* `ambiguedad_salida_bn254`: \(out=b_0+2b_1+4b_2\) con bits booleanos.
+  \(\dim A=8\), \(m_{out}=\prod_{i=0}^{7}(\lambda-i)\), gcd de grado 8 con
+  raíces \(0,\dots,7\), estado `ambiguedad_de_salida`; los testigos dan
+  salidas distintas.
+* Los ideales privados de `Num2Bits(3)` y `LessThan(3)` con el público fijado
+  tienen `dim_krull = 2` y conjunto libre maximal \([1,2]\).
+
+## 19. Eliminación y reparación composicional (H_ZK_14)
+
+Para un ideal \(I\subseteq\mathbb F_p[x_0,\dots,x_{k-1}]\) y una partición
+\(X=X_{int}\sqcup X_{ext}\) se usa el orden de bloques
+`internas > frontera`, que en `polinomios.py` se realiza reordenando las
+coordenadas. Si \(G\) es la base de Gröbner reducida en ese orden, el teorema
+de eliminación garantiza que
+
+\[
+G_{ext}=G\cap\mathbb F_p[X_{ext}]
+\]
+
+es una base de Gröbner de \(I\cap\mathbb F_p[X_{ext}]\). Para cada
+\(g\in G_{ext}\) el certificado incluye los cofactores \(h_i\) respecto de
+los generadores originales y comprueba, con aritmética entera,
+
+\[
+g=\sum_i h_i f_i\pmod p .
+\]
+
+También se certifica la unicidad por pares: fijada la frontera en un valor
+\((a,b)\), se especializa el ideal, se calcula la dimensión exacta del cociente
+de las variables libres y, si es 1, se reconstruye la solución completa.
+
+### 19.1 Comparador vulnerable con entradas blindadas
+
+`less_than3_compuesto_bn254` compone dos `Num2Bits(3)` sobre las entradas con
+el comparador `LessThan(3)` vulnerable. Las variables internas son los bits y
+la frontera es \((out,a,b)\). La eliminación simbólica termina y devuelve
+exactamente dos polinomios,
+
+\[
+\prod_{i=0}^{7}(a-i),\qquad \prod_{j=0}^{7}(b-j),
+\]
+
+que refutan el desbordamiento público \(a=p-8\) (o \(b=p-8\)) porque el
+anulador no se anula allí. Sin embargo, la frontera no impone ninguna relación
+sobre \(out\): los 64 pares \((a,b)\in\{0,\dots,7\}^2\) tienen dimensión
+positiva. Para \((a,b)=(0,1)\) los testigos
+\(d=(1,1,1,0)\) y \(d=(p-1,0,0,1)\) satisfacen el circuito con \(out=1\) y
+\(out=0\). Por tanto el blindaje de las entradas elimina el desbordamiento
+modular pero no la maleabilidad de la salida; `unico_algebraico_global` es
+`False`.
+
+### 19.2 Comparador blindado
+
+`less_than3_compuesto_blindado_bn254` añade las restricciones booleanas al
+comparador. La eliminación simbólica de las diez variables internas no es
+tratable, así que la unicidad se certifica con 64 especializaciones exactas:
+para cada \((a,b)\) el cociente de las variables libres tiene dimensión 1 y la
+solución reconstruida cumple \(out=1\iff a<b\). Es un certificado por pares,
+no una base de eliminación global; el recibo lo declara con
+`metodo_frontera = certificado_exacto_por_pares`.
+
+## 20. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -720,21 +840,31 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
   sustituye la solución única en los generadores, y cuando \(1\in I\) lo
   verifica por reducción;
 * la colisión modular del comparador: evalúa ambos testigos sobre el circuito
-  y comprueba que comparten `out` pero no el vector público.
+  y comprueba que comparten `out` pero no el vector público;
+* los operadores `H_ZK_13`: recomputa la base estándar, cada matriz
+  \(M_{x_j}\) por reducción de \(x_j e_r\), la conmutatividad, el polinomio
+  mínimo por rango de potencias, su anulación, el gcd con \(\lambda^p-\lambda\)
+  y las raíces; recalcula la dimensión de Krull y comprueba que el conjunto
+  libre es maximal;
+* la eliminación `H_ZK_14`: reordena por bloques, recomputa la base de
+  Gröbner, extrae \(G_{ext}\), verifica cada identidad de cofactores, evalúa
+  los anuladores de rango en el público desbordado y repite las 64
+  especializaciones con su dimensión y solución.
 
 El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
 el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
-(`0.5.0`) y el esquema `v6` (`0.6.0`). En `v2` exige las secciones `algebra`
-y `hensel_multivariado`; en `v3`, además, `nullstellensatz`; en `v4`, además,
-`implicacion` y `obstruccion_p_adica`; en `v5`, además, `circuitos_binarios`;
-en `v6`, además, el certificado `cociente` y el `.wtns` dentro de cada entrada
-binaria.
+(`0.5.0`), el esquema `v6` (`0.6.0`) y el esquema `v7` (`0.7.0`). En `v2`
+exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
+`nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`; en
+`v5`, además, `circuitos_binarios`; en `v6`, además, el certificado `cociente`
+y el `.wtns` dentro de cada entrada binaria; en `v7`, además, las secciones
+`stickelberger` y `eliminacion`.
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 19. Hipótesis revisadas
+## 21. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -802,8 +932,23 @@ las congruencias y la reparseación se comprueban directamente.
   la comprobación es estructural y de satisfacción, no una prueba de
   *soundness* del protocolo; y la colisión es una instancia concreta, no una
   caracterización de todos los desbordamientos posibles.
+* **H_ZK_13 (certificada con frontera).** “Los operadores de multiplicación
+  clasifican la salida de un ideal cero-dimensional sin enumerar
+  \(\mathbb F_p^k\).” Cierto: las matrices \(M_{x_j}\), su conmutatividad, el
+  polinomio mínimo y el gcd con \(\lambda^p-\lambda\) determinan si la salida
+  es constante, única o ambigua, y la dimensión de Krull exacta cubre el caso
+  positivo-dimensional. La frontera es el tamaño de la base estándar y el
+  grado máximo 8 para extraer raíces; por encima, el certificado se detiene
+  con presupuesto agotado en lugar de inventar raíces.
+* **H_ZK_14 (certificada con frontera).** “La eliminación por bloques
+  certifica qué parte del fallo sobrevive al blindaje de las entradas.”
+  Cierto para las dos composiciones: la variante vulnerable elimina los bits
+  y deja los anuladores de rango junto con la ambigüedad de `out`; la
+  blindada fija `out = (a < b)` en los 64 pares. La frontera es que la
+  variante blindada se certifica por especializaciones exactas, no por una
+  base de eliminación global, y que 64 pares cubren solo tres bits.
 
-## 20. Fronteras
+## 22. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.
@@ -833,3 +978,12 @@ el parser pero fallaría la satisfacción. Nada de esto demuestra que el
 `.r1cs` provenga de un programa Circom correcto. La colisión del comparador
 es una instancia explícita de desbordamiento modular, no una clasificación
 completa de todos los testigos maliciosos.
+
+La dimensión de Krull se enumera para \(k\le20\) variables y la extracción de
+raíces se limita a grado 8; ambos límites son cotas de presupuesto, no
+afirmaciones matemáticas. La eliminación por bloques depende de que
+Buchberger termine dentro de `max_pasos = 200000`; si no, el estado es
+`presupuesto_agotado`. En la composición blindada no se publica una base de
+eliminación global: la unicidad es un certificado por pares sobre
+\(\{0,\dots,7\}^2\), y no se extrapola a enteros mayores ni a otros
+comparadores.

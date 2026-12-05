@@ -44,8 +44,8 @@ class TestRecibo(unittest.TestCase):
         self.assertEqual(verificar_recibo(recibo), [])
         self.assertEqual(recibo["sha256"], sha256_canonico(recibo))
         self.assertTrue(_sin_float(recibo))
-        self.assertEqual(recibo["version"], "0.6.0")
-        self.assertEqual(recibo["esquema"], "auditoria-circuitos-fp/recibo-v6")
+        self.assertEqual(recibo["version"], "0.7.0")
+        self.assertEqual(recibo["esquema"], "auditoria-circuitos-fp/recibo-v7")
 
     def test_contenido_de_los_casos(self):
         recibo = construir_recibo()
@@ -217,14 +217,16 @@ class TestRecibo(unittest.TestCase):
             rc, salida = _rc(ruta_verificador, ruta_recibo)
             self.assertEqual(rc, 0, salida)
 
-    def test_recibo_declara_esquema_v6(self):
+    def test_recibo_declara_esquema_v7(self):
         recibo = construir_recibo()
         self.assertEqual(recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v6")
-        self.assertEqual(recibo["version"], "0.6.0")
+                         "auditoria-circuitos-fp/recibo-v7")
+        self.assertEqual(recibo["version"], "0.7.0")
         self.assertIn("implicacion", recibo)
         self.assertIn("obstruccion_p_adica", recibo)
         self.assertIn("circuitos_binarios", recibo)
+        self.assertIn("stickelberger", recibo)
+        self.assertIn("eliminacion", recibo)
         nombres = {e["nombre"] for e in recibo["circuitos_binarios"]}
         self.assertEqual(nombres, {
             "num2bits3_vulnerable_bn254",
@@ -333,6 +335,34 @@ class TestRecibo(unittest.TestCase):
             ruta_recibo = os.path.join(temporal, NOMBRE_RECIBO)
             with open(ruta_recibo, "w", encoding="utf-8", newline="\n") as f:
                 f.write(json_canonico(v5))
+            ruta_verificador = os.path.join(temporal, NOMBRE_VERIFICADOR)
+            with open(ruta_verificador, "w", encoding="utf-8",
+                      newline="\n") as f:
+                f.write(TEXTO_VERIFICADOR_CIRCUITO)
+            rc, salida = _rc(ruta_verificador, ruta_recibo)
+            self.assertEqual(rc, 0, salida)
+
+    def test_recibo_v6_sigue_siendo_aceptado(self):
+        actual = construir_recibo()
+        v6 = sellar({
+            "esquema": "auditoria-circuitos-fp/recibo-v6",
+            "version": "0.6.0",
+            "p": actual["p"],
+            "casos": actual["casos"],
+            "algebra": actual["algebra"],
+            "nullstellensatz": actual["nullstellensatz"],
+            "hensel": actual["hensel"],
+            "hensel_multivariado": actual["hensel_multivariado"],
+            "implicacion": actual["implicacion"],
+            "obstruccion_p_adica": actual["obstruccion_p_adica"],
+            "circuitos_binarios": actual["circuitos_binarios"],
+        })
+        self.assertNotIn("stickelberger", v6)
+        self.assertNotIn("eliminacion", v6)
+        with tempfile.TemporaryDirectory() as temporal:
+            ruta_recibo = os.path.join(temporal, NOMBRE_RECIBO)
+            with open(ruta_recibo, "w", encoding="utf-8", newline="\n") as f:
+                f.write(json_canonico(v6))
             ruta_verificador = os.path.join(temporal, NOMBRE_VERIFICADOR)
             with open(ruta_verificador, "w", encoding="utf-8",
                       newline="\n") as f:
@@ -544,6 +574,63 @@ class TestRecibo(unittest.TestCase):
             rc, salida = _rc(ruta_verificador, ruta_recibo)
             self.assertEqual(rc, 1, salida)
             self.assertIn("testigo_b no satisface", salida)
+
+
+    def test_recibo_v7_es_aceptado_por_el_verificador_autonomo(self):
+        recibo = construir_recibo()
+        with tempfile.TemporaryDirectory() as temporal:
+            ruta_recibo = os.path.join(temporal, NOMBRE_RECIBO)
+            with open(ruta_recibo, "w", encoding="utf-8", newline="\n") as f:
+                f.write(json_canonico(recibo))
+            ruta_verificador = os.path.join(temporal, NOMBRE_VERIFICADOR)
+            with open(ruta_verificador, "w", encoding="utf-8",
+                      newline="\n") as f:
+                f.write(TEXTO_VERIFICADOR_CIRCUITO)
+            rc, salida = _rc(ruta_verificador, ruta_recibo)
+            self.assertEqual(rc, 0, salida)
+            self.assertIn("RC 0", salida)
+
+    def test_mutacion_stickelberger_resellada_es_detectada(self):
+        recibo = json.loads(json.dumps(construir_recibo()))
+        benigno = next(e for e in recibo["stickelberger"]
+                       if e["nombre"] == "maleabilidad_benigna_bn254")
+        benigno["resultado"]["salida_escalar"]["constante"] = 1
+        recibo = sellar(recibo)
+        fallos = verificar_recibo(recibo)
+        self.assertTrue(any("stickelberger" in fallo for fallo in fallos),
+                        fallos)
+        with tempfile.TemporaryDirectory() as temporal:
+            ruta_recibo = os.path.join(temporal, NOMBRE_RECIBO)
+            with open(ruta_recibo, "w", encoding="utf-8", newline="\n") as f:
+                f.write(json_canonico(recibo))
+            ruta_verificador = os.path.join(temporal, NOMBRE_VERIFICADOR)
+            with open(ruta_verificador, "w", encoding="utf-8",
+                      newline="\n") as f:
+                f.write(TEXTO_VERIFICADOR_CIRCUITO)
+            rc, salida = _rc(ruta_verificador, ruta_recibo)
+            self.assertEqual(rc, 1, salida)
+            self.assertIn("stickelberger", salida)
+
+    def test_mutacion_eliminacion_resellada_es_detectada(self):
+        recibo = json.loads(json.dumps(construir_recibo()))
+        compuesto = next(e for e in recibo["eliminacion"]
+                         if e["nombre"] == "less_than3_compuesto_blindado_bn254")
+        compuesto["tabla_salida"][0][2] = 1 - compuesto["tabla_salida"][0][2]
+        recibo = sellar(recibo)
+        fallos = verificar_recibo(recibo)
+        self.assertTrue(any("eliminacion" in fallo for fallo in fallos),
+                        fallos)
+        with tempfile.TemporaryDirectory() as temporal:
+            ruta_recibo = os.path.join(temporal, NOMBRE_RECIBO)
+            with open(ruta_recibo, "w", encoding="utf-8", newline="\n") as f:
+                f.write(json_canonico(recibo))
+            ruta_verificador = os.path.join(temporal, NOMBRE_VERIFICADOR)
+            with open(ruta_verificador, "w", encoding="utf-8",
+                      newline="\n") as f:
+                f.write(TEXTO_VERIFICADOR_CIRCUITO)
+            rc, salida = _rc(ruta_verificador, ruta_recibo)
+            self.assertEqual(rc, 1, salida)
+            self.assertIn("eliminacion", salida)
 
 
 if __name__ == "__main__":

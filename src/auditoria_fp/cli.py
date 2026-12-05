@@ -9,7 +9,9 @@ import sys
 import tempfile
 
 from .casos import casos
-from .circuitos_binarios import (casos_binarios, construir_circuitos_binarios,
+from .circuitos_binarios import (NOMBRES_ELIMINACION, NOMBRES_STICKELBERGER,
+                                 casos_binarios,
+                                 construir_circuitos_binarios,
                                  leer_witness, resumen_inspeccion)
 from .colisiones import decidir
 from .recibo import (NOMBRE_RECIBO, NOMBRE_VERIFICADOR, construir_recibo,
@@ -292,6 +294,42 @@ def self_test(directorio):
         if blindado_lt["cociente"]["chequeos"][0][
                 "certificado"]["dimension"] != 1:
             fallos.append("H_ZK_11 no certifica dim = 1 en LessThan")
+    stickelberger = {entrada["nombre"]: entrada["resultado"]
+                     for entrada in recibo["stickelberger"]}
+    if set(stickelberger) != NOMBRES_STICKELBERGER:
+        fallos.append("faltan o sobran casos de Stickelberger")
+    else:
+        for nombre in ("num2bits3_vulnerable_bn254",
+                       "less_than3_vulnerable_bn254"):
+            if stickelberger[nombre]["krull"]["dimension"] != 2:
+                fallos.append("H_ZK_13 no certifica Krull 2 en %s" % nombre)
+        benigno = stickelberger["maleabilidad_benigna_bn254"]
+        if benigno["estado"] != "maleabilidad_benigna":
+            fallos.append("H_ZK_13 no clasifica la maleabilidad benigna")
+        if benigno["salida_escalar"]["constante"] != 0:
+            fallos.append("H_ZK_13 no fija la salida constante")
+        ambiguo = stickelberger["ambiguedad_salida_bn254"]
+        if ambiguo["estado"] != "ambiguedad_de_salida":
+            fallos.append("H_ZK_13 no detecta la ambiguedad de salida")
+        if ambiguo["minimos"][ambiguo["salida"]]["raices"] != list(range(8)):
+            fallos.append("H_ZK_13 no enumera las raices de salida")
+    eliminacion = {entrada["nombre"]: entrada
+                   for entrada in recibo["eliminacion"]}
+    if set(eliminacion) != NOMBRES_ELIMINACION:
+        fallos.append("faltan o sobran casos de eliminacion")
+    else:
+        vulnerable_comp = eliminacion["less_than3_compuesto_bn254"]
+        if len(vulnerable_comp["eliminacion"]["eliminacion"]) != 2:
+            fallos.append("H_ZK_14 no extrae los dos anuladores")
+        if not vulnerable_comp["desbordamiento"]["refutado"]:
+            fallos.append("H_ZK_14 no refuta el publico desbordado")
+        if not vulnerable_comp["ambiguedad_salida"]["salida_ambigua"]:
+            fallos.append("H_ZK_14 no exhibe ambiguedad de salida")
+        blindado_comp = eliminacion["less_than3_compuesto_blindado_bn254"]
+        if not blindado_comp["unico_algebraico_global"]:
+            fallos.append("H_ZK_14 no certifica la composicion blindada")
+        if not blindado_comp["tabla_correcta"]:
+            fallos.append("H_ZK_14 no certifica out = (a < b)")
     with tempfile.TemporaryDirectory() as uno:
         with tempfile.TemporaryDirectory() as dos:
             recibo_uno = escribir_artefactos(uno)
