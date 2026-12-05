@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `1.4.0`.
+certifica y las fronteras que el código no cruza. La versión es `1.5.0`.
 
 ## 1. Circuito y testigo
 
@@ -1844,7 +1844,175 @@ Devuelve `RC 0` para `seguro_unico`, `RC 2` para `vulnerable_forjable` y
 `RC 1` si la frontera es inconsistente, faltan módulos o un artefacto es
 inválido.
 
-## 34. Recibo y verificación
+## 34. Cono tangente, multiplicidad de Samuel y ramificación diferencial (H_ZK_29)
+
+### 34.1 Traslación exacta y componente inicial
+
+Sea \(I=\langle f_1,\dots,f_m\rangle\subseteq\mathbb F_p[x_0,\dots,x_{n-1}]\)
+y \(x\in\mathbb F_p^n\) un punto racional. Se traslada cada generador
+exactamente,
+
+\[
+f_i(x+h)=\sum_{\alpha} c_{i,\alpha}(x)\,h^{\alpha},
+\]
+
+donde la suma se calcula sobre \(\mathbb F_p\) con el desarrollo binomial
+completo (sin truncar y sin `float`). Si \(f_i(x)\neq0\), el punto está
+`fuera_de_variedad`. Si \(f_i(x)=0\) para todo \(i\), se toma la componente
+homogénea de menor grado \(\operatorname{in}_x f_i\) y se define el **cono
+tangente**
+
+\[
+\operatorname{in}_x I=\langle \operatorname{in}_x f_1,\dots,
+\operatorname{in}_x f_m\rangle .
+\]
+
+El cono es un ideal homogéneo; su dimensión de Krull y su función de Hilbert
+se calculan con las rutinas exactas `auditar_hilbert` y `p_dimension_krull`.
+En dimensión \(0\) el grado del cono es la **multiplicidad de Samuel**
+\(\mu_x(I)=e(R/\operatorname{in}_x I)\), que coincide con
+\(\dim_{\mathbb F_p}R/\operatorname{in}_x I\). En dimensión positiva se
+publica la multiplicidad como grado de Hilbert–Samuel y no como número de
+puntos, porque el cono es entonces una variedad positiva.
+
+### 34.2 Ramas y clasificación
+
+Si el cono es cero-dimensional, el número de ramas se certifica como el
+grado del radical:
+
+\[
+\#\text{ramas}=\dim_{\mathbb F_p}R/\sqrt{\operatorname{in}_x I},
+\]
+
+recalculado con `radical_ideal` y `auditar_hilbert`; el campo
+`num_ramas_certificado` queda en `True`. En dimensión positiva no se cuenta
+un grado de radical cero-dimensional; se publica la multiplicidad del cono y
+`num_ramas_certificado = False`, sin presentar el valor como recuento de
+ramas.
+
+Cada testigo se clasifica en uno de estos estados:
+
+* `fuera_de_variedad`: algún \(f_i(x)\neq0\);
+* `inconsistente`: el testigo no satisface el sistema declarado;
+* `singular_ramas`: \(\dim T_x>\dim I\) y el cono positivo tiene más de una
+  rama;
+* `singular`: \(\dim T_x>\dim I\) sin descomposición de ramas certificada;
+* `liso_reducido`: \(\dim T_x=\dim I\) y el cono es reducido de grado \(1\);
+* `engrosamiento_nilpotente`: \(\dim T_x>\dim I\) con cono de una sola rama
+  y multiplicidad mayor que uno.
+
+### 34.3 Proyección diferencial
+
+Sea \(\pi:\mathbb A^n\to\mathbb A^{|B|}\) la proyección a las coordenadas
+\(B\subseteq\{x_0,\dots,x_{n-1}\}\). El diferencial en \(x\) es
+
+\[
+d\pi_x:\ker J_F(x)\longrightarrow \mathbb F_p^{B},\qquad
+h\longmapsto (h_b)_{b\in B}.
+\]
+
+Se publican `rango_diferencial`, `dimension_nucleo_diferencial` y una base
+`base_nucleo_diferencial`. La proyección es `etale` cuando
+\(\dim\ker J_F(x)=\dim\ker d\pi_x\) y
+\(\dim T_x=|B|\); es `ramificado_vertical` cuando
+\(\ker d\pi_x\neq0\). Con \(B=\varnothing\) la proyección es al punto
+\(\operatorname{Spec}\mathbb F_p\) y cualquier dirección tangente es vertical,
+de modo que `etale` es falso salvo que \(\dim T_x=0\).
+
+### 34.4 Fixtures y resultados medidos
+
+| Fixture | \(\dim\) | \(\mu\) | Ramas | Clasificación | Rango / núcleo | Etale |
+|---|---|---|---|---|---|---|
+| `num2bits3_podado_cono_bn254` | 0 | 1 | 1 | `liso_reducido` (8 puntos) | — | sí |
+| `raiz_doble_cono_bn254` | 0 | 2 | 1 | `engrosamiento_nilpotente` | 0 / 1 | no |
+| `cruce_nodal_cono_bn254` | 1 | 2 | 2 | `singular_ramas` | 1 / 1 | no |
+| `is_zero_blindado_cono_bn254` | 1 | 1 | — | `liso_reducido` / `singular` | 1/0 y 0/1 | \(T,F\) |
+
+En `raiz_doble_cono_bn254`, \(I=\langle(x-1)^2\rangle\) tiene cono
+\(\langle h^2\rangle\): dimensión \(0\), multiplicidad \(2\), una sola rama
+y jacobiano nulo, luego `engrosamiento_nilpotente`. En
+`cruce_nodal_cono_bn254`, \(I=\langle xy\rangle\) tiene cono
+\(\langle h_xh_y\rangle\): dimensión \(1\), multiplicidad \(2\), dos ramas
+\(h_x=0\) y \(h_y=0\), y proyección a \(x\) con núcleo vertical
+\(\langle\partial_y\rangle\). En `is_zero_blindado_cono_bn254` el primer
+testigo admite proyección etale y el segundo no, lo que muestra que la
+propiedad es local al punto.
+
+## 35. DAG R1CS con abanico y corte mínimo de blindaje (H_ZK_30)
+
+### 35.1 Composición de un DAG
+
+Un DAG de módulos R1CS es una tupla \((M_1,\dots,M_r,E,s,P)\), donde
+\(E\subseteq (\text{módulo},\text{cable})^2\) son las fronteras dirigidas.
+Se usa un union-find sobre pares \((\text{módulo},\text{cable})\) que fusiona
+cada origen con su destino. Se permiten **fuentes repetidas** (un cable que
+alimenta varios módulos), pero se rechazan:
+
+* dos enlaces con el mismo destino, porque un cable no puede tener dos
+  fuentes;
+* enlaces de un módulo consigo mismo;
+* enlaces redundantes que repiten un par ya fusionado;
+* el cable constante \(w_0=1\) en la frontera;
+* ciclos en el grafo de módulos, que se detectan con un orden topológico.
+
+El compuesto coloca la salida declarada en el cable \(1\), las variables
+públicas a continuación y el resto de cables según el orden topológico. El
+testigo se fusiona cable a cable; si dos módulos dan valores distintos al
+mismo cable, se lanza `FronteraInconsistente` y la composición se rechaza con
+`RC 1`. Se publican `orden_topologico`, `aristas`, `n_wires`,
+`fuentes_con_abanico` y `grados_salida`.
+
+### 35.2 Culpables locales y corte mínimo
+
+`diagnosticar_culpables_dag` audita cada módulo de forma aislada, con su
+salida en el cable \(1\) y sus públicas en \(2,\dots\), y marca en
+`culpables` los módulos con clasificación local `vulnerable_forjable`. No
+propaga una vulnerabilidad global: un módulo puede ser localmente vulnerable
+y no ser explotable en el DAG completo.
+
+Sobre el conjunto de culpables se enumeran los subconjuntos por cardinalidad
+creciente y, dentro de cada cardinalidad, en orden lexicográfico. Para cada
+subconjunto se aplica el blindaje
+
+\[
+w_{\mathrm{out}}=w_{\mathrm{testigo}}
+\]
+
+al módulo correspondiente y se vuelve a auditar el DAG completo. El primer
+subconjunto que produce `seguro_unico` es el `corte_minimo`. Los culpables
+que no pertenecen al corte se publican en `enmascarados`. Los estados son:
+
+* `sellado`: hay corte no vacío y el DAG enmascarado es `seguro_unico`;
+* `seguro_sin_corte`: el DAG ya es `seguro_unico` sin máscaras, aunque haya
+  culpables locales;
+* `vulnerable_forjable`: ningún subconjunto probado sella el DAG.
+
+### 35.3 Fixtures y resultados medidos
+
+| DAG diamante | Salida | Forjas | Culpables | Corte | Enmascarados | Estado |
+|---|---|---|---|---|---|---|
+| `dag_diamante_cero_vulnerable_bn254` | \(\{0,1\}\) | 1 | \(\{2\}\) | \(\{2\}\) | \(\varnothing\) | `sellado` |
+| `dag_diamante_siete_seguro_bn254` | \(\{0\}\) | 0 | \(\{3\}\) | \(\varnothing\) | \(\{3\}\) | `seguro_sin_corte` |
+
+En el primer diamante, `1:out` alimenta a la vez al `IsZero` central y al
+módulo «distinto de siete»; el `IsZero` central es localmente vulnerable y su
+máscara sella el DAG, que pasa de una forja a cero. En el segundo, el módulo
+«distinto de siete» sigue siendo localmente vulnerable, pero la entrada
+pública \(7\) fuerza la salida única: no se necesita máscara y el culpable
+queda `enmascarado` por la restricción pública.
+
+```sh
+python3 -B auditoria_fp.py --componer-dag-r1cs a.r1cs,b.r1cs,c.r1cs,d.r1cs \
+    --sym-dag a.sym,b.sym,c.sym,d.sym --wtns-dag a.wtns,b.wtns,c.wtns,d.wtns \
+    --frontera "1:out=2:in,1:out=3:in,2:out=4:in,3:out=4:in" \
+    --salida "4:out" --publicas "1:in" [--salida-r1cs prefijo] [--json]
+```
+
+Devuelve `RC 0` cuando el DAG enmascarado es `seguro_unico`, `RC 2` si sigue
+siendo `vulnerable_forjable` y `RC 1` si la frontera, el DAG o un artefacto
+es inválido.
+
+## 36. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -1982,13 +2150,25 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
   públicas después), reconstruye las restricciones fusionadas, verifica que
   el testigo satisface el `.r1cs`, recalcula la salida y, en el caso
   vulnerable, reparsea y valida el `.wtns` forjado completo.
+* el cono tangente `H_ZK_29`: rehace la traslación exacta de cada generador,
+  extrae la componente inicial, recalcula la dimensión y la multiplicidad de
+  Samuel con la función de Hilbert, certifica el número de ramas como grado
+  del radical solo cuando el cono es cero-dimensional, y rehace la proyección
+  \(d\pi_x\) con su rango, núcleo y base, comprobando `etale` y
+  `ramificado_vertical` en cada testigo.
+* el DAG `H_ZK_30`: reparsea los módulos y el compuesto, repite el union-find
+  de la frontera, reconstruye el orden topológico y las restricciones
+  fusionadas, audita cada módulo localmente, recalcula los `culpables`,
+  enumera los subconjuntos en el mismo orden y reaplica las máscaras
+  \(w_{\mathrm{out}}=w_{\mathrm{testigo}}\) para verificar el
+  `corte_minimo`, los `enmascarados` y el estado final.
 
 El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
 el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
 (`0.5.0`), el esquema `v6` (`0.6.0`), el esquema `v7` (`0.7.0`), el esquema
 `v8` (`0.8.0`), el esquema `v9` (`0.9.0`), el esquema `v10` (`1.0.0`), el
 esquema `v11` (`1.1.0`), el esquema `v12` (`1.2.0`), el esquema `v13`
-(`1.3.0`) y el esquema `v14` (`1.4.0`). En
+(`1.3.0`), el esquema `v14` (`1.4.0`) y el esquema `v15` (`1.5.0`). En
 `v2` exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
 `nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`; en
 `v5`, además, `circuitos_binarios`; en `v6`, además, el certificado `cociente`
@@ -1998,13 +2178,14 @@ y el `.wtns` dentro de cada entrada binaria; en `v7`, además, las secciones
 `radical` y `sizigias`; en `v11`, además, `primaria`, `resolucion` y
 `poda_binaria`; en `v12`, además, `koszul`, `fibra_noether` y
 `auditoria_binaria`; en `v13`, además, `discriminante`, `blindaje_r1cs` y
-`composicion_r1cs`; en `v14`, además, `jacobiana` y `cadena_r1cs`.
+`composicion_r1cs`; en `v14`, además, `jacobiana` y `cadena_r1cs`; en `v15`,
+además, `cono_tangente` y `dag_r1cs`.
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 35. Hipótesis revisadas
+## 37. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -2217,8 +2398,30 @@ las congruencias y la reparseación se comprueban directamente.
   cadenas son homogéneas y lineales, que la forja es una demostración
   controlada sobre fixtures propios, y que la composición no prueba
   *soundness* del circuito fuente ni de un zk-SNARK.
+* **H_ZK_29 (certificada con frontera).** “El cono tangente exacto da la
+  multiplicidad de Samuel y distingue el engrosamiento nilpotente de la
+  singularidad con varias ramas, y el diferencial decide si la proyección es
+  etale o verticalmente ramificada.” Cierto en los cuatro fixtures: el
+  `IsZero` podado tiene cono trivial (\(\mu=1\), 1 rama, etale); la raíz
+  doble tiene \(\mu=2\), 1 rama y jacobiano nulo
+  (`engrosamiento_nilpotente`); el cruce nodal tiene \(\mu=2\), 2 ramas y
+  núcleo vertical de dimensión 1; el `IsZero` blindado separa un punto etale
+  de uno no etale. La frontera es que el cono se calcula en puntos racionales
+  y para la base de generadores declarada; la multiplicidad es grado de
+  Hilbert–Samuel en dimensión positiva; y el recuento de ramas solo se
+  certifica como grado del radical en dimensión 0.
+* **H_ZK_30 (certificada con frontera).** “Un DAG R1CS con abanico puede
+  componerse de forma determinista, diagnosticarse por módulo y sellarse con
+  un corte mínimo de máscaras.” Cierto en los dos diamantes: el vulnerable
+  tiene culpables \(\{2\}\), corte \(\{2\}\) y estado `sellado`; el seguro
+  tiene culpable local \(\{3\}\) pero corte vacío, culpable `enmascarado` y
+  estado `seguro_sin_corte`. La frontera es que los culpables son
+  vulnerabilidades locales del módulo aislado, que el corte se busca con la
+  semántica \(w_{\mathrm{out}}=w_{\mathrm{testigo}}\), que el abanico solo se
+  admite en las fuentes y que un ciclo o un destino repetido se rechazan en
+  lugar de repararse.
 
-## 36. Fronteras
+## 38. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.
@@ -2344,3 +2547,25 @@ exige que los testigos coincidan en la frontera y coloca la salida en el
 cable 1. Su clasificación es relativa a esa salida y a las públicas
 declaradas; hereda el presupuesto de Buchberger del auditor binario y no es
 una prueba de *soundness* del R1CS ni de un zk-SNARK.
+
+El cono tangente `H_ZK_29` se calcula en el punto racional medido y con los
+generadores declarados; otro punto exige recalcular la traslación. La
+multiplicidad de Samuel es el grado del cono solo en dimensión 0; en
+dimensión positiva se publica como crecimiento asintótico y no como número
+de puntos. El recuento de ramas se certifica como grado del radical
+únicamente cuando el cono es cero-dimensional; en otro caso se marca
+`num_ramas_certificado = False` y no se presenta como exacto. La lectura
+`etale` o `ramificado_vertical` es relativa a la proyección declarada en
+`vars_base`, no una propiedad global del morfismo ni una equivalencia de
+esquemas.
+
+El DAG `H_ZK_30` fusiona cables por nombre o índice dentro de cada módulo y
+exige una sola fuente por cable de destino; el abanico solo se admite en las
+fuentes. Un destino repetido, una autoreferencia, un cable constante en la
+frontera o un ciclo de módulos se rechazan; no se reordena el DAG para
+repararlos. Los `culpables` son vulnerabilidades locales del módulo aislado
+y no una propagación de la explotabilidad global. El `corte_minimo` se busca
+sobre esos culpables con la semántica \(w_{\mathrm{out}}=w_{\mathrm{testigo}}\),
+así que puede no ser mínimo para otra familia de blindajes. Un culpable
+puede quedar `enmascarado` porque las variables públicas ya fijan la salida,
+no porque el módulo se haya parcheado.

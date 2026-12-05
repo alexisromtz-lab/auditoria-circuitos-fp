@@ -21,7 +21,8 @@ Cada circuito se serializa tambien como ``.wtns`` v2 de iden3. Todo es
 import hashlib
 
 from .aritmetica import es_primo
-from .casos import (P_BN254, cadenas_r1cs_bn254, discriminante_bn254,
+from .casos import (P_BN254, cadenas_r1cs_bn254, cono_tangente_bn254,
+                    dag_r1cs_bn254, discriminante_bn254,
                     equivalencias_bn254, fibras_noether_bn254, hilbert_bn254,
                     jacobiana_bn254,
                     ideales_jacobson_bn254, ideales_stickelberger_bn254,
@@ -1899,3 +1900,248 @@ def construir_cadena_r1cs():
 
 
 NOMBRES_CADENA_R1CS = {caso["nombre"] for caso in cadenas_r1cs_bn254()}
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_29: cono tangente, multiplicidad de Samuel y ramificacion.
+# ---------------------------------------------------------------------------
+
+def construir_cono_tangente():
+    """Casos canonicos de H_ZK_29 sobre BN254."""
+    from .jacobiana import auditar_cono_tangente_y_ramificacion
+
+    entradas = []
+    for caso in cono_tangente_bn254():
+        k = caso["k"]
+        p = P_BN254
+        generadores = [_ideal_denso(k, terminos, p)
+                       for terminos in caso["generadores"]]
+        resultado = auditar_cono_tangente_y_ramificacion(
+            generadores, k, caso["variables_base"], caso["testigos"], p)
+        auditorias = resultado["auditorias"]
+        if not auditorias:
+            raise AssertionError("sin auditorias en %s" % caso["nombre"])
+        clasificaciones = [auditoria["clasificacion"]
+                           for auditoria in auditorias]
+        if clasificaciones != caso["clasificaciones_esperadas"]:
+            raise AssertionError(
+                "clasificacion inesperada en %s" % caso["nombre"])
+        dimensiones = [auditoria["dimension_cono"]
+                       for auditoria in auditorias]
+        if dimensiones != caso["dimensiones_cono_esperadas"]:
+            raise AssertionError(
+                "dimension del cono inesperada en %s" % caso["nombre"])
+        multiplicidades = [auditoria["multiplicidad_cono"]
+                           for auditoria in auditorias]
+        if multiplicidades != caso["multiplicidades_esperadas"]:
+            raise AssertionError(
+                "multiplicidad inesperada en %s" % caso["nombre"])
+        ramas = [auditoria["num_ramas"] for auditoria in auditorias]
+        if ramas != caso["ramas_esperadas"]:
+            raise AssertionError(
+                "numero de ramas inesperado en %s" % caso["nombre"])
+        etale = [auditoria["etale"] for auditoria in auditorias]
+        if etale != caso["etale_esperado"]:
+            raise AssertionError(
+                "etale inesperado en %s" % caso["nombre"])
+        rangos = [auditoria["rango_diferencial"] for auditoria in auditorias]
+        if rangos != caso["rango_diferencial_esperado"]:
+            raise AssertionError(
+                "rango diferencial inesperado en %s" % caso["nombre"])
+        nucleos = [auditoria["dimension_nucleo_diferencial"]
+                   for auditoria in auditorias]
+        if nucleos != caso["nucleo_diferencial_esperado"]:
+            raise AssertionError(
+                "nucleo diferencial inesperado en %s" % caso["nombre"])
+        if "ramificado_vertical_esperado" in caso:
+            verticales = [auditoria["ramificado_vertical"]
+                          for auditoria in auditorias]
+            if verticales != caso["ramificado_vertical_esperado"]:
+                raise AssertionError(
+                    "ramificacion vertical inesperada en %s"
+                    % caso["nombre"])
+        entradas.append({
+            "nombre": caso["nombre"],
+            "descripcion": caso["descripcion"],
+            "p": p,
+            "resultado": resultado,
+            "verificado": True,
+        })
+    return entradas
+
+
+NOMBRES_CONO_TANGENTE = {caso["nombre"] for caso in cono_tangente_bn254()}
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_30: composicion de un DAG R1CS con abanico y corte minimo.
+# ---------------------------------------------------------------------------
+
+def _modulo_r1cs_dag(n_wires, n_pub_in, n_prv_in, restricciones, testigo,
+                     nombres, p=PRIMO_BN254):
+    """Modulo .r1cs minimo con la convencion ``0=one``, ``1=out``."""
+    binario = {
+        "field_size": _field_size(p),
+        "p": p,
+        "n_wires": n_wires,
+        "n_pub_out": 1,
+        "n_pub_in": n_pub_in,
+        "n_prv_in": n_prv_in,
+        "n_labels": n_wires,
+        "n_constraints": len(restricciones),
+        "restricciones": restricciones,
+        "wire2label": list(range(n_wires)),
+    }
+    validar_binario(binario)
+    simbolos = [{"id": i, "wire": i, "componente": 0, "nombre": nombre}
+                for i, nombre in enumerate(nombres)]
+    return {
+        "r1cs_hex": serializar_r1cs(binario).hex(),
+        "sym": serializar_sym(simbolos),
+        "wtns_hex": serializar_wtns(
+            p, binario["field_size"], testigo).hex(),
+        "n_wires": n_wires,
+        "testigo": testigo,
+    }
+
+
+def _modulo_dag_paso(valor, p=PRIMO_BN254):
+    """``out = in`` en tres cables."""
+    return _modulo_r1cs_dag(
+        3, 1, 0,
+        [{"A": [[1, 1]], "B": [[0, 1]], "C": [[2, 1]]}],
+        [1, valor % p, valor % p],
+        ["one", "out", "in"], p)
+
+
+def _modulo_dag_is_zero(valor, salida=None, p=PRIMO_BN254):
+    """IsZero vulnerable en tres cables."""
+    modulo = _modulo_is_zero_binario(False, valor, salida, p)
+    return {
+        "r1cs_hex": modulo["r1cs_hex"],
+        "sym": modulo["sym"],
+        "wtns_hex": modulo["wtns_hex"],
+        "n_wires": modulo["n_wires"],
+        "testigo": modulo["testigo"],
+    }
+
+
+def _modulo_dag_distinto_de_siete(valor, auxiliar=0, p=PRIMO_BN254):
+    """``out = 1 - IsZero(in - 7)`` con una variable privada ``z``."""
+    z = auxiliar % p
+    out = (1 - z) % p
+    return _modulo_r1cs_dag(
+        4, 1, 1,
+        [
+            {"A": [[2, 1], [0, (p - 7) % p]], "B": [[3, 1]], "C": []},
+            {"A": [[3, 1]], "B": [[3, 1]], "C": [[3, 1]]},
+            {"A": [[1, 1], [3, 1]], "B": [[0, 1]], "C": [[0, 1]]},
+        ],
+        [1, out, valor % p, z],
+        ["one", "out", "in", "z"], p)
+
+
+def _modulo_dag_and(a, b, p=PRIMO_BN254):
+    """``out = a b`` con dos entradas publicas."""
+    return _modulo_r1cs_dag(
+        4, 2, 0,
+        [{"A": [[2, 1]], "B": [[3, 1]], "C": [[1, 1]]}],
+        [1, (a * b) % p, a % p, b % p],
+        ["one", "out", "a", "b"], p)
+
+
+def _modulo_desde_caso_dag(modulo, p=PRIMO_BN254):
+    """Traduce una receta de ``dag_r1cs_bn254`` a un modulo .r1cs."""
+    tipo = modulo["tipo"]
+    if tipo == "paso":
+        return _modulo_dag_paso(modulo["valor"], p)
+    if tipo == "is_zero":
+        return _modulo_dag_is_zero(
+            modulo["valor"], modulo.get("salida"), p)
+    if tipo == "distinto_de_siete":
+        return _modulo_dag_distinto_de_siete(
+            modulo["valor"], modulo.get("auxiliar", 0), p)
+    if tipo == "and":
+        return _modulo_dag_and(modulo["a"], modulo["b"], p)
+    raise ValueError("tipo de modulo DAG desconocido: %r" % (tipo,))
+
+
+def construir_dag_r1cs():
+    """Casos canonicos de H_ZK_30 sobre BN254."""
+    from .r1cs_binario import (componer_dag_r1cs,
+                               diagnosticar_culpables_dag)
+
+    entradas = []
+    for caso in dag_r1cs_bn254():
+        p = PRIMO_BN254
+        modulos = [_modulo_desde_caso_dag(modulo, p)
+                   for modulo in caso["modulos"]]
+        argumentos = [
+            {"r1cs": bytes.fromhex(modulo["r1cs_hex"]),
+             "sym": modulo["sym"].encode("utf-8"),
+             "wtns": bytes.fromhex(modulo["wtns_hex"])}
+            for modulo in modulos]
+        resultado = componer_dag_r1cs(
+            argumentos, caso["enlaces"], caso["salida"], caso["publicas"])
+        if resultado["n_modulos"] != caso["n_modulos"]:
+            raise AssertionError("numero de modulos inesperado")
+        if resultado["n_aristas"] != len(caso["enlaces"]):
+            raise AssertionError("numero de aristas inesperado")
+        if resultado["clasificacion"] != caso["clasificacion_esperada"]:
+            raise AssertionError(
+                "clasificacion inesperada en %s" % caso["nombre"])
+        if resultado["valores_salida"] != caso["valores_esperados"]:
+            raise AssertionError(
+                "valores de salida inesperados en %s" % caso["nombre"])
+        if (resultado["num_testigos_forjados"]
+                != caso["forjas_esperadas"]):
+            raise AssertionError(
+                "recuento de forjas inesperado en %s" % caso["nombre"])
+        if resultado["n_wires"] != caso["n_wires_esperado"]:
+            raise AssertionError(
+                "numero de cables inesperado en %s" % caso["nombre"])
+        if (resultado["orden_topologico"]
+                != caso["orden_topologico_esperado"]):
+            raise AssertionError(
+                "orden topologico inesperado en %s" % caso["nombre"])
+        if resultado["cable_salida"] != 1:
+            raise AssertionError("la salida no esta en el cable 1")
+        if not resultado["fuentes_con_abanico"]:
+            raise AssertionError(
+                "el abanico del DAG no se detecto en %s" % caso["nombre"])
+
+        diagnostico = diagnosticar_culpables_dag(
+            argumentos, caso["enlaces"], caso["salida"], caso["publicas"])
+        if diagnostico["culpables"] != caso["culpables_esperados"]:
+            raise AssertionError(
+                "culpables inesperados en %s" % caso["nombre"])
+        if diagnostico["corte_minimo"] != caso["corte_esperado"]:
+            raise AssertionError(
+                "corte minimo inesperado en %s" % caso["nombre"])
+        if diagnostico["enmascarados"] != caso["enmascarados_esperados"]:
+            raise AssertionError(
+                "enmascarados inesperados en %s" % caso["nombre"])
+        if diagnostico["estado"] != caso["estado_esperado"]:
+            raise AssertionError(
+                "estado de diagnostico inesperado en %s" % caso["nombre"])
+        if (diagnostico["clasificacion_sin_corte"]
+                != caso["clasificacion_esperada"]):
+            raise AssertionError(
+                "clasificacion sin corte inesperada en %s" % caso["nombre"])
+        entradas.append({
+            "nombre": caso["nombre"],
+            "descripcion": caso["descripcion"],
+            "p": p,
+            "n_modulos": caso["n_modulos"],
+            "enlaces": caso["enlaces"],
+            "salida": caso["salida"],
+            "publicas": caso["publicas"],
+            "modulos": modulos,
+            "resultado": resultado,
+            "diagnostico": diagnostico,
+            "verificado": True,
+        })
+    return entradas
+
+
+NOMBRES_DAG_R1CS = {caso["nombre"] for caso in dag_r1cs_bn254()}

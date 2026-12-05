@@ -672,6 +672,114 @@ def componer_cadena_r1cs(rutas_r1cs, rutas_sym, rutas_wtns, frontera, salida,
     return codigo
 
 
+def componer_dag_r1cs(rutas_r1cs, rutas_sym, rutas_wtns, frontera, salida,
+                      publicas=None, ruta_base=None, como_json=False):
+    """H_ZK_30: compone un DAG R1CS y calcula el corte minimo de blindaje."""
+    from .r1cs_binario import (FronteraInconsistente, FormatoR1CSInvalido,
+                               FormatoWtnsInvalido, _componer_dag_r1cs,
+                               diagnosticar_culpables_dag as _diagnosticar,
+                               parsear_wtns)
+
+    try:
+        rutas_r1cs = [p.strip() for p in rutas_r1cs.split(",") if p.strip()]
+        rutas_wtns = [p.strip() for p in rutas_wtns.split(",") if p.strip()]
+        if len(rutas_r1cs) < 2:
+            raise ValueError("hacen falta al menos dos modulos .r1cs")
+        if len(rutas_wtns) != len(rutas_r1cs):
+            raise ValueError("el numero de .wtns no coincide con los .r1cs")
+        if rutas_sym:
+            rutas_sym = [p.strip() for p in rutas_sym.split(",") if p.strip()]
+        else:
+            rutas_sym = [None] * len(rutas_r1cs)
+        if len(rutas_sym) != len(rutas_r1cs):
+            raise ValueError("el numero de .sym no coincide con los .r1cs")
+        modulos = []
+        testigos = []
+        for ruta_r1cs, ruta_sym, ruta_wtns in zip(rutas_r1cs, rutas_sym,
+                                                  rutas_wtns):
+            with open(ruta_r1cs, "rb") as f:
+                r1cs = f.read()
+            with open(ruta_wtns, "rb") as f:
+                wtns = f.read()
+            sym = None
+            if ruta_sym is not None:
+                with open(ruta_sym, "rb") as f:
+                    sym = f.read()
+            modulos.append({"r1cs": r1cs, "sym": sym, "wtns": wtns})
+            testigos.append(parsear_wtns(wtns)["witness"])
+        pares = [] if not frontera else _parsear_frontera_cadena(frontera)
+        referencia_salida = _parsear_referencia(salida)
+        referencias_publicas = (None if publicas is None
+                                else _parsear_lista_referencias(publicas))
+        diagnostico = _diagnosticar(
+            modulos, pares, referencia_salida, referencias_publicas)
+        corte = diagnostico["corte_minimo"]
+        mascaras = ([(modulo, 1, testigos[modulo - 1][1])
+                     for modulo in corte] if corte else [])
+        resultado = _componer_dag_r1cs(
+            modulos, pares, referencia_salida, referencias_publicas,
+            mascaras=mascaras)
+        rutas = []
+        if ruta_base is not None:
+            rutas = _escribir_artefactos_binarios(
+                ruta_base, resultado["r1cs_hex"], resultado["sym"],
+                resultado["wtns_hex"])
+    except (OSError, ValueError, FormatoR1CSInvalido,
+            FormatoWtnsInvalido, FronteraInconsistente) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    codigo = 2 if resultado["clasificacion"] == "vulnerable_forjable" else 0
+    resumen = {
+        "metodo": resultado["metodo"],
+        "p": resultado["p"],
+        "n_modulos": resultado["n_modulos"],
+        "n_aristas": resultado["n_aristas"],
+        "n_wires": resultado["n_wires"],
+        "n_pub_out": resultado["n_pub_out"],
+        "n_pub_in": resultado["n_pub_in"],
+        "n_prv_in": resultado["n_prv_in"],
+        "n_constraints": resultado["n_constraints"],
+        "n_mascaras": resultado["n_mascaras"],
+        "orden_topologico": resultado["orden_topologico"],
+        "frontera": resultado["frontera"],
+        "publicas": resultado["publicas"],
+        "clasificacion": resultado["clasificacion"],
+        "valores_salida": resultado["valores_salida"],
+        "num_valores_salida": resultado["num_valores_salida"],
+        "num_testigos_forjados": resultado["num_testigos_forjados"],
+        "auditorias_locales": diagnostico["auditorias_locales"],
+        "culpables": diagnostico["culpables"],
+        "corte_minimo": diagnostico["corte_minimo"],
+        "corte_minimo_tamano": diagnostico["corte_minimo_tamano"],
+        "enmascarados": diagnostico["enmascarados"],
+        "estado": diagnostico["estado"],
+        "clasificacion_sin_corte": diagnostico["clasificacion_sin_corte"],
+        "r1cs_hex": resultado["r1cs_hex"],
+        "sym": resultado["sym"],
+        "wtns_hex": resultado["wtns_hex"],
+    }
+    if como_json:
+        sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
+                                    ensure_ascii=False) + "\n")
+        return codigo
+    _salida("DAG R1CS: %s (estado %s)"
+            % (resultado["clasificacion"], diagnostico["estado"]))
+    _salida("  modulos %d; aristas %d; cables %d (out 1, publicas %d, "
+            "privadas %d); mascaras %d"
+            % (resultado["n_modulos"], resultado["n_aristas"],
+               resultado["n_wires"], resultado["n_pub_in"],
+               resultado["n_prv_in"], resultado["n_mascaras"]))
+    _salida("  culpables: %s; corte minimo: %s; enmascarados: %s"
+            % (diagnostico["culpables"], diagnostico["corte_minimo"],
+               diagnostico["enmascarados"]))
+    _salida("  valores de salida: %s; forjas: %d"
+            % (resultado["valores_salida"],
+               resultado["num_testigos_forjados"]))
+    for ruta in rutas:
+        _salida("generado: %s" % ruta)
+    return codigo
+
+
 def self_test(directorio):
     fallos = []
     recibo = construir_recibo()
@@ -1346,6 +1454,9 @@ def main(argv):
     grupo.add_argument("--componer-cadena-r1cs", metavar="LISTA",
                        help="compone k >= 2 modulos .r1cs (lista separada "
                             "por comas) y audita la cadena (H_ZK_28)")
+    grupo.add_argument("--componer-dag-r1cs", metavar="LISTA",
+                       help="compone un DAG de modulos .r1cs con abanico y "
+                            "calcula el corte minimo de blindaje (H_ZK_30)")
     parser.add_argument("--salida", metavar="WIRE",
                        help="cable de salida para --auditar-r1cs (indice o "
                             "nombre del .sym) o para --componer-r1cs "
@@ -1365,10 +1476,16 @@ def main(argv):
     parser.add_argument("--sym-cadena", metavar="LISTA",
                        help=".sym por modulo (separados por comas) para "
                             "--componer-cadena-r1cs")
+    parser.add_argument("--wtns-dag", metavar="LISTA",
+                       help=".wtns por modulo (separados por comas) para "
+                            "--componer-dag-r1cs")
+    parser.add_argument("--sym-dag", metavar="LISTA",
+                       help=".sym por modulo (separados por comas) para "
+                            "--componer-dag-r1cs")
     parser.add_argument("--frontera", metavar="PARES",
                        help="frontera m:cable,m:cable (o "
-                            "m1:c1=m2:c2,...) para --componer-r1cs y "
-                            "--componer-cadena-r1cs")
+                            "m1:c1=m2:c2,...) para --componer-r1cs, "
+                            "--componer-cadena-r1cs y --componer-dag-r1cs")
     parser.add_argument("--publicas", metavar="LISTA",
                        help="variables publicas separadas por comas para "
                             "--auditar-r1cs")
@@ -1394,7 +1511,8 @@ def main(argv):
                 or args.auditar_r1cs is not None
                 or args.blindar_is_zero is not None
                 or args.componer_r1cs is not None
-                or args.componer_cadena_r1cs is not None or args.json)
+                or args.componer_cadena_r1cs is not None
+                or args.componer_dag_r1cs is not None or args.json)
     if not acciones:
         parser.error("se requiere una accion")
     if args.generar:
@@ -1440,6 +1558,14 @@ def main(argv):
                          "--frontera y --salida")
         return componer_cadena_r1cs(
             args.componer_cadena_r1cs, args.sym_cadena, args.wtns_cadena,
+            args.frontera, args.salida, args.publicas,
+            args.salida_r1cs, args.json)
+    if args.componer_dag_r1cs is not None:
+        if args.wtns_dag is None or args.salida is None:
+            parser.error("--componer-dag-r1cs requiere --wtns-dag y "
+                         "--salida")
+        return componer_dag_r1cs(
+            args.componer_dag_r1cs, args.sym_dag, args.wtns_dag,
             args.frontera, args.salida, args.publicas,
             args.salida_r1cs, args.json)
     if args.exportar_fixtures:

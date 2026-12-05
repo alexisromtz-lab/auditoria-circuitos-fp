@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `1.4.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `1.5.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -876,6 +876,75 @@ Devuelve `RC 0` para `seguro_unico`, `RC 2` para `vulnerable_forjable` y
 `RC 1` si la frontera es inconsistente, faltan módulos o un artefacto es
 inválido. Los cables pueden darse por índice o por nombre del `.sym`.
 
+## Cono tangente y ramificación diferencial `v1.5.0`: H_ZK_29
+
+Para \(I=\langle f_1,\dots,f_m\rangle\subseteq\mathbb F_p[x_0,\dots,x_{n-1}]\)
+y un punto racional \(x\in\mathbb F_p^n\), se traslada cada generador
+exactamente, \(f_i(x+h)\), y se toma su componente homogénea de menor grado.
+El ideal \(\operatorname{in}_x I=\langle \operatorname{in}_x f_1,\dots\rangle\)
+es el **cono tangente**; su dimensión y su grado en dimensión \(0\) son la
+multiplicidad de Samuel \(\mu_x(I)\). Si el cono es cero-dimensional se
+cuenta el número de ramas como el grado de su radical, certificado con
+`radical_ideal`; en dimensión positiva se publica la multiplicidad y se
+marca `num_ramas_certificado = False`.
+
+La proyección diferencial a una base `vars_base` se calcula como
+\(d\pi_x=\ker J_F(x)\to \mathbb F_p^{\text{base}}\). La proyección es
+`etale` cuando \(\dim\ker J_F(x)=\dim\ker d\pi_x\) y
+\(\dim T_x=\#\text{vars\_base}\); es `ramificado_vertical` cuando
+\(\ker d\pi_x\neq0\). Cada testigo se clasifica además como
+`fuera_de_variedad`, `inconsistente`, `singular_ramas`, `singular`,
+`liso_reducido` o `engrosamiento_nilpotente`.
+
+| Fixture | \(\dim\) | \(\mu\) | Ramas | Clasificación | \(\ker d\pi\) |
+|---|---|---|---|---|---|
+| `num2bits3_podado_cono_bn254` | 0 | 1 | 1 | `liso_reducido` (8 puntos) | 0 (etale) |
+| `raiz_doble_cono_bn254` | 0 | 2 | 1 | `engrosamiento_nilpotente` | 1 |
+| `cruce_nodal_cono_bn254` | 1 | 2 | 2 | `singular_ramas` | 1 |
+| `is_zero_blindado_cono_bn254` | 1 | 1 | 1 | `liso_reducido` / `singular` | 0 / 1 |
+
+```sh
+python3 -B auditoria_fp.py --json   # sección cono_tangente del recibo
+```
+
+## DAG R1CS con abanico y corte mínimo `v1.5.0`: H_ZK_30
+
+`componer_dag_r1cs` fusiona un DAG arbitrario de módulos `.r1cs` con
+union-find sobre pares \((\text{módulo},\text{cable})\). Se permiten fuentes
+repetidas (abanico), pero se rechazan destinos repetidos, autoreferencias,
+enlaces redundantes, cables constantes en la frontera y ciclos en el grafo de
+módulos. El resultado publica `orden_topologico`, `aristas`,
+`fuentes_con_abanico` y `grados_salida`; el compuesto se audita con el
+eliminador de salida `v13`.
+
+`diagnosticar_culpables_dag` audita cada módulo localmente y marca como
+`culpables` los que son `vulnerable_forjable`. Después enumera subconjuntos
+por cardinalidad y orden lexicográfico; el primero que vuelve `seguro_unico`
+al DAG completo es el `corte_minimo`. El blindaje se aplica añadiendo
+`out = witness_out` al módulo. Los culpables que no hace falta enmascarar se
+publican en `enmascarados`.
+
+| DAG diamante | Salida | Forjas | Culpables | Corte | Estado |
+|---|---|---|---|---|---|
+| `dag_diamante_cero_vulnerable_bn254` | \(\{0,1\}\) | 1 | \(\{2\}\) | \(\{2\}\) | `sellado` |
+| `dag_diamante_siete_seguro_bn254` | \(\{0\}\) | 0 | \(\{3\}\) | \(\varnothing\) | `seguro_sin_corte` |
+
+En el primer diamante el `IsZero` central es vulnerable y su máscara sella el
+DAG. En el segundo el módulo «distinto de siete» es localmente vulnerable,
+pero la entrada pública \(7\) hace que la salida sea única sin máscara: el
+culpable queda `enmascarado` por la restricción pública, no por un corte.
+
+```sh
+python3 -B auditoria_fp.py --componer-dag-r1cs a.r1cs,b.r1cs,c.r1cs,d.r1cs \
+    --sym-dag a.sym,b.sym,c.sym,d.sym --wtns-dag a.wtns,b.wtns,c.wtns,d.wtns \
+    --frontera "1:out=2:in,1:out=3:in,2:out=4:in,3:out=4:in" \
+    --salida "4:out" --publicas "1:in" [--salida-r1cs prefijo] [--json]
+```
+
+Devuelve `RC 0` cuando el DAG enmascarado es `seguro_unico`, `RC 2` si sigue
+siendo `vulnerable_forjable` y `RC 1` si la frontera, el DAG o un artefacto
+es inválido.
+
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
 Sea \(w^*\) una solución de \(F\equiv0\pmod p\) con jacobiano \(J=\mathrm dF(w^*)\)
@@ -919,7 +988,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v14`.
+  esquema `auditoria-circuitos-fp/recibo-v15`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 
@@ -955,7 +1024,9 @@ esquema `v13` (`1.3.0`) con el lugar discriminante de Noether `H_ZK_25` y el
 blindaje constructivo de `IsZero` y la composición de dos módulos `H_ZK_26`,
 y el esquema `v14` (`1.4.0`) con el jacobiano formal y el criterio de
 suavidad de Zariski `H_ZK_27` y la composición de cadenas de `k >= 2`
-módulos `H_ZK_28`.
+módulos `H_ZK_28`, y el esquema `v15` (`1.5.0`) con el cono tangente, la
+multiplicidad de Samuel y la ramificación diferencial `H_ZK_29` y el DAG
+R1CS con abanico, culpables locales y corte mínimo de blindaje `H_ZK_30`.
 
 ## Hensel univariado
 
@@ -1122,6 +1193,22 @@ Para \(F:\mathbb Z_p^k\to\mathbb Z_p^k\) con \(F(w^*)\equiv0\pmod p\):
   rechaza con `RC 1`. La clasificación del compuesto es relativa a la salida
   en el cable 1 y a las públicas declaradas, y hereda el presupuesto de
   Buchberger del auditor binario.
+* El cono tangente `H_ZK_29` se calcula en el punto racional medido y con la
+  base de generadores declarada; otro punto exige recalcular la traslación.
+  La multiplicidad de Samuel es el grado del cono solo en dimensión \(0\); en
+  dimensión positiva se publica como crecimiento asintótico. El número de
+  ramas se certifica como grado del radical únicamente cuando el cono es
+  cero-dimensional; en otro caso se marca `num_ramas_certificado = False` y
+  no se presenta como recuento exacto. La lectura `etale` se refiere a la
+  proyección declarada en `vars_base`, no a una propiedad global del morfismo.
+* El DAG `H_ZK_30` fusiona cables por nombre o índice dentro de cada módulo y
+  exige que cada cable de destino tenga una sola fuente; el abanico solo se
+  admite en las fuentes. No se reordenan módulos para romper un ciclo: un
+  ciclo se rechaza. Los `culpables` son vulnerabilidades locales del módulo
+  aislado; el `corte_minimo` se busca sobre esos culpables con la semántica
+  `out = witness_out`, así que puede no ser mínimo para otra familia de
+  blindajes. Un culpable puede quedar `enmascarado` porque las públicas ya
+  fijan la salida, no porque se haya parcheado el módulo.
 * No hay formalización en Lean 4 en esta versión.
 
 ## Estructura
@@ -1152,6 +1239,7 @@ src/auditoria_fp/primaria.py        descomposición primaria por la salida (H_ZK
 src/auditoria_fp/koszul.py          homología de Koszul y fibra de Noether (H_ZK_23)
 src/auditoria_fp/discriminante.py   lugar discriminante de Noether y fibras planas (H_ZK_25)
 src/auditoria_fp/jacobiana.py       jacobiano formal, dimension tangente y Sing(I) (H_ZK_27)
+src/auditoria_fp/r1cs_binario.py    parser/serializador .r1cs, cadenas y DAG (H_ZK_28, H_ZK_30)
 src/auditoria_fp/circuitos_binarios.py  gadgets BN254, colision y unicidad
 src/auditoria_fp/casos.py           circuitos canonicos, algebraicos y UNSAT
 src/auditoria_fp/recibo.py          sellado y verificación en proceso

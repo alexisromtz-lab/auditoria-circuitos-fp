@@ -27,13 +27,16 @@ bases de nucleo y bases de Groebner. Sin ``float``, sin red y sin reloj.
 """
 
 import itertools
+import math
 
 from .aritmetica import rango as rango_matriz
 from .aritmetica import resolver
-from .nullstellensatz import (MAX_PASOS_GROEBNER, serializar_polinomio,
-                              serializar_sistema)
-from .polinomios import (buchberger, escala, multiplicar, normalizar,
-                         reducida, sumar)
+from .hilbert import auditar_hilbert
+from .nullstellensatz import (MAX_PASOS_GROEBNER, deserializar_sistema,
+                              serializar_polinomio, serializar_sistema)
+from .polinomios import (PresupuestoAgotado, buchberger, escala, multiplicar,
+                         normalizar, reducida, sumar)
+from .radical import radical_ideal
 from .stickelberger import certificado_krull
 
 
@@ -300,5 +303,265 @@ def auditar_suavidad_zariski(generadores, vars_, testigos, p,
         "sing_ideal_unitario": sing_unitario,
         "sing_locus_vacio": locus_vacio,
         "sing_verificado": True,
+        "verificado": True,
+    }
+
+
+def _grado_total(monomio):
+    """Grado total de un monomio."""
+    return sum(monomio)
+
+
+def _trasladar_polinomio(f, punto, p):
+    """Devuelve ``g(h) = f(x + h)`` sobre ``F_p`` por binomio exacto.
+
+    ``punto`` es ``x``; el resultado vive en las mismas ``len(punto)``
+    variables ``h_j``. La expansion es exacta y determinista.
+    """
+    n = len(punto)
+    resultado = {}
+    for monomio, coeficiente in f.items():
+        terminos = {(0,) * n: coeficiente % p}
+        for variable, exponente in enumerate(monomio):
+            if not exponente:
+                continue
+            valor = punto[variable] % p
+            nuevo = {}
+            for grado in range(exponente + 1):
+                factor = (math.comb(exponente, grado)
+                          * pow(valor, exponente - grado, p)) % p
+                if not factor:
+                    continue
+                for mono, coef in terminos.items():
+                    desplazado = list(mono)
+                    desplazado[variable] += grado
+                    clave = tuple(desplazado)
+                    nuevo[clave] = (nuevo.get(clave, 0) + coef * factor) % p
+            terminos = nuevo
+            if not terminos:
+                break
+        for mono, coef in terminos.items():
+            resultado[mono] = (resultado.get(mono, 0) + coef) % p
+    return {mono: coef for mono, coef in resultado.items() if coef}
+
+
+def _componente_inicial(f):
+    """Componente homogenea de menor grado de ``f`` (o ``{}``)."""
+    if not f:
+        return {}
+    grado = min(_grado_total(monomio) for monomio in f)
+    return {monomio: coeficiente for monomio, coeficiente in f.items()
+            if _grado_total(monomio) == grado}
+
+
+def _nucleo_proyeccion(base_nucleo, indices, p):
+    """Nucleo de la proyeccion de ``ker J`` sobre las variables base.
+
+    Devuelve ``(dimension, base_vertical, rango_proyeccion)``. La base
+    vertical son vectores tangentes con coordenadas nulas fuera de
+    ``indices``, es decir, direcciones que no se ven en la base.
+    """
+    columnas = len(base_nucleo)
+    if not columnas:
+        return 0, [], 0
+    if not indices:
+        return columnas, [list(vector) for vector in base_nucleo], 0
+    matriz = [[vector[indice] % p for vector in base_nucleo]
+              for indice in indices]
+    rango = rango_matriz(matriz, p)
+    solucion = resolver(matriz, [0] * len(matriz), p)
+    if solucion is None:
+        raise AssertionError("el nucleo de una matriz homogenea no es vacio")
+    coeficientes = solucion[1]
+    base_vertical = []
+    for combinacion in coeficientes:
+        vector = [0] * len(base_nucleo[0])
+        for escalar, generador in zip(combinacion, base_nucleo):
+            for j in range(len(vector)):
+                vector[j] = (vector[j] + escalar * generador[j]) % p
+        base_vertical.append(vector)
+    return columnas - rango, base_vertical, rango
+
+
+def _ramas_del_cono(componentes, dimension_cono, multiplicidad, n, p,
+                    max_pasos):
+    """Numero de ramas del cono tangente con su certificado.
+
+    Si el cono es cero-dimensional se toma el grado del radical exacto
+    (numero de puntos distintos, certificado). En dimension positiva se
+    usa la multiplicidad como cota de ramas y se marca ``certificado`` a
+    ``False``: el dato es determinista pero no separa ramas de espesor.
+    """
+    if dimension_cono == 0 and componentes:
+        try:
+            radical = radical_ideal(componentes, n, p, max_pasos)
+            base = deserializar_sistema(radical["base_radical"], p)
+            if base:
+                hilbert = auditar_hilbert(base, n, p, max_pasos)
+                grado = hilbert["dimension_cociente"]
+                if grado is not None and grado > 0:
+                    return grado, True, "grado_radical_cono_dim0"
+        except (ValueError, PresupuestoAgotado):
+            pass
+    return multiplicidad, False, "multiplicidad_cono"
+
+
+def auditar_cono_tangente_y_ramificacion(generadores, vars_, vars_base,
+                                         testigos, p,
+                                         max_pasos=MAX_PASOS_GROEBNER):
+    """H_ZK_29: cono tangente, multiplicidad de Samuel y ramificacion.
+
+    Para cada testigo racional ``x`` se traslada el sistema, ``f(x + h)``,
+    y se toma la componente homogenea de menor grado de cada generador.
+    Esos componentes generan el ideal del cono tangente ``gr_m(R/I)``. La
+    ``auditar_hilbert`` del cono da ``dimension_cono`` y su
+    ``multiplicidad``, que es la multiplicidad de Samuel ``e(R/I)`` en el
+    punto. Con el jacobiano evaluado se obtiene ``dim T_x`` y una base de
+    ``ker J_F(x)``.
+
+    ``vars_base`` selecciona las coordenadas de la proyeccion. El nucleo
+    de ``d pi`` restringido a ``ker J_F(x)`` mide la ramificacion vertical:
+    si es nulo y ``dim T_x == len(vars_base)`` la proyeccion es etale en el
+    punto (``etale = True``); si no, hay direcciones tangentes invisibles en
+    la base y se marca ``ramificado_vertical``.
+
+    Cada testigo se clasifica como ``liso_reducido`` (misma dimension y
+    multiplicidad 1), ``engrosamiento_nilpotente`` (misma dimension y
+    multiplicidad > 1), ``singular_ramas`` (varias ramas), ``singular`` o
+    ``fuera_de_variedad``. Todo es ``int`` exacto, sin red ni reloj.
+    """
+    n, indices = _dimension_ambiental(vars_)
+    if not isinstance(vars_base, (list, tuple)):
+        raise JacobianaInvalida("vars_base debe ser una lista de indices")
+    base = []
+    for indice in vars_base:
+        if type(indice) is not int or isinstance(indice, bool):
+            raise JacobianaInvalida("vars_base debe contener indices")
+        if not 0 <= indice < n:
+            raise JacobianaInvalida("indice de vars_base fuera de rango")
+        if indice in base:
+            raise JacobianaInvalida("vars_base no puede repetir indices")
+        base.append(indice)
+    generadores = [normalizar(f, p) for f in generadores]
+    aridad = _aridad(generadores)
+    if aridad is not None and aridad != n:
+        raise JacobianaInvalida(
+            "los generadores viven en %d variables y se pidieron %d"
+            % (aridad, n))
+    jacobiana = jacobiana_formal(generadores, indices, p)
+    krull = certificado_krull(generadores, n, p, max_pasos)
+    dimension = krull["dimension"]
+
+    auditorias = []
+    for testigo in testigos:
+        if not isinstance(testigo, (list, tuple)) or len(testigo) != n:
+            raise JacobianaInvalida(
+                "cada testigo debe tener %d coordenadas" % n)
+        punto = [int(valor) % p for valor in testigo]
+        en_variedad = all(evaluar_polinomio(f, punto, p) == 0
+                          for f in generadores)
+        jacobiana_valorada = [
+            [evaluar_polinomio(entrada, punto, p) for entrada in fila]
+            for fila in jacobiana]
+        rango = rango_matriz(jacobiana_valorada, p)
+        dimension_tangente = n - rango
+        base_nucleo = _base_nucleo(jacobiana_valorada, n, p)
+
+        trasladados = [_trasladar_polinomio(f, punto, p)
+                       for f in generadores]
+        componentes = []
+        for trasladado in trasladados:
+            inicial = _componente_inicial(trasladado)
+            if inicial:
+                componentes.append(inicial)
+        cono = auditar_hilbert(componentes, n, p, max_pasos)
+        dimension_cono = cono["dimension_krull"]
+        multiplicidad = cono["multiplicidad"]
+        num_ramas, ramas_certificado, ramas_metodo = _ramas_del_cono(
+            componentes, dimension_cono, multiplicidad, n, p, max_pasos)
+
+        dimension_nucleo, base_vertical, rango_diferencial = (
+            _nucleo_proyeccion(base_nucleo, base, p))
+        etale = (dimension_tangente == len(base)
+                 and dimension_nucleo == 0)
+        ramificado_vertical = dimension_nucleo > 0
+
+        if not en_variedad:
+            clasificacion = "fuera_de_variedad"
+        elif dimension < 0:
+            clasificacion = "inconsistente"
+        elif dimension_cono > dimension:
+            clasificacion = ("singular_ramas" if num_ramas > 1
+                             else "singular")
+        elif dimension_cono == dimension:
+            if multiplicidad == 1:
+                clasificacion = "liso_reducido"
+            elif dimension == 0:
+                clasificacion = "engrosamiento_nilpotente"
+            elif num_ramas > 1:
+                clasificacion = "singular_ramas"
+            else:
+                clasificacion = "engrosamiento_nilpotente"
+        else:
+            clasificacion = "inconsistente"
+
+        auditorias.append({
+            "punto": punto,
+            "en_variedad": en_variedad,
+            "jacobiano_evaluado": jacobiana_valorada,
+            "rango_jacobiano": rango,
+            "dimension_tangente": dimension_tangente,
+            "base_nucleo": base_nucleo,
+            "generadores_trasladados": [
+                serializar_polinomio(f) for f in trasladados],
+            "componentes_iniciales": [
+                serializar_polinomio(f) for f in componentes],
+            "cono": {
+                "dimension_krull": dimension_cono,
+                "dimension_cociente": cono["dimension_cociente"],
+                "multiplicidad": multiplicidad,
+                "ideal_unitario": cono["ideal_unitario"],
+                "base_reducida_grlex": cono["base_reducida_grlex"],
+            },
+            "dimension_cono": dimension_cono,
+            "multiplicidad_cono": multiplicidad,
+            "num_ramas": num_ramas,
+            "num_ramas_certificado": ramas_certificado,
+            "ramas_metodo": ramas_metodo,
+            "clasificacion": clasificacion,
+            "rango_diferencial": rango_diferencial,
+            "dimension_nucleo_diferencial": dimension_nucleo,
+            "base_nucleo_diferencial": base_vertical,
+            "etale": etale,
+            "ramificado_vertical": ramificado_vertical,
+        })
+
+    num_lisos = sum(1 for auditoria in auditorias
+                    if auditoria["clasificacion"] == "liso_reducido")
+    num_engrosamientos = sum(
+        1 for auditoria in auditorias
+        if auditoria["clasificacion"] == "engrosamiento_nilpotente")
+    num_singulares = sum(
+        1 for auditoria in auditorias
+        if auditoria["clasificacion"] in ("singular", "singular_ramas"))
+    return {
+        "metodo": "cono_tangente_multiplicidad_samuel_y_ramificacion",
+        "p": p,
+        "k": n,
+        "variables": indices,
+        "vars_base": base,
+        "generadores": serializar_sistema(generadores),
+        "dimension_krull": dimension,
+        "codimension": n - dimension if dimension >= 0 else None,
+        "num_testigos": len(auditorias),
+        "num_lisos_reducidos": num_lisos,
+        "num_engrosamientos_nilpotentes": num_engrosamientos,
+        "num_singulares": num_singulares,
+        "num_ramificados_verticales": sum(
+            1 for auditoria in auditorias
+            if auditoria["ramificado_vertical"]),
+        "num_etale": sum(1 for auditoria in auditorias
+                         if auditoria["etale"]),
+        "auditorias": auditorias,
         "verificado": True,
     }

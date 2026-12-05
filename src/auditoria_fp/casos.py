@@ -1597,3 +1597,195 @@ def cadenas_r1cs_bn254():
             **comunes
         },
     ]
+
+
+# ---------------------------------------------------------------------------
+# Casos canonicos de v1.5.0: H_ZK_29 (cono tangente y ramificacion) y
+# H_ZK_30 (composicion de un DAG R1CS con abanico y corte minimo).
+# ---------------------------------------------------------------------------
+
+def cono_tangente_bn254():
+    """Fixtures medidos de H_ZK_29 sobre el primo real de BN254.
+
+    * ``num2bits3_podado_cono_bn254``: ocho puntos booleanos lisos; el cono
+      tangente es el origen, ``e(R/I) = 1`` y la proyeccion a ``Spec F_p``
+      es etale.
+    * ``raiz_doble_cono_bn254``: ``(x - 1)^2`` en ``x = 1``. El cono es
+      ``<h^2>``, cero-dimensional y de multiplicidad 2: un engrosamiento
+      nilpotente con una sola rama.
+    * ``cruce_nodal_cono_bn254``: ``<xy>`` en el origen. El cono tiene
+      dimension 1, multiplicidad 2 y dos ramas; la proyeccion a ``x`` es
+      verticalmente ramificada.
+    * ``is_zero_blindado_cono_bn254``: dos puntos lisos. En ``in = 7`` la
+      proyeccion a ``in`` es etale; en ``in = 0`` aparece una direccion
+      tangente vertical ``d/d inv`` y la proyeccion deja de ser etale.
+    """
+    p = P_BN254
+    koszul = {caso["nombre"]: caso for caso in koszul_bn254()}
+    hilbert = {caso["nombre"]: caso for caso in hilbert_bn254()}
+    jacobson = {caso["nombre"]: caso for caso in ideales_jacobson_bn254()}
+
+    num2bits = koszul["num2bits3_podado_bn254"]
+    testigos_num2bits = []
+    for b0 in (0, 1):
+        for b1 in (0, 1):
+            for b2 in (0, 1):
+                testigos_num2bits.append(
+                    [b0 + 2 * b1 + 4 * b2, b0, b1, b2])
+
+    is_zero = hilbert["is_zero_blindado_bn254"]
+    inverso_7 = pow(7, p - 2, p)
+    raiz = jacobson["raiz_doble_nilpotente_bn254"]
+
+    return [
+        {
+            "nombre": "num2bits3_podado_cono_bn254",
+            "descripcion": (
+                "Num2Bits(3) con la entrada como cable: los 8 puntos "
+                "booleanos tienen cono <h> de multiplicidad 1, una rama y "
+                "proyeccion etale"),
+            "k": num2bits["k"],
+            "generadores": num2bits["generadores"],
+            "variables_base": [],
+            "testigos": testigos_num2bits,
+            "clasificaciones_esperadas": ["liso_reducido"] * 8,
+            "dimensiones_cono_esperadas": [0] * 8,
+            "multiplicidades_esperadas": [1] * 8,
+            "ramas_esperadas": [1] * 8,
+            "etale_esperado": [True] * 8,
+            "rango_diferencial_esperado": [0] * 8,
+            "nucleo_diferencial_esperado": [0] * 8,
+        },
+        {
+            "nombre": "raiz_doble_cono_bn254",
+            "descripcion": (
+                "(x - 1)^2 = 0 en x = 1: cono <h^2> cero-dimensional de "
+                "multiplicidad 2; una rama y engrosamiento nilpotente"),
+            "k": raiz["k"],
+            "generadores": raiz["generadores"],
+            "variables_base": [],
+            "testigos": [[1]],
+            "clasificaciones_esperadas": ["engrosamiento_nilpotente"],
+            "dimensiones_cono_esperadas": [0],
+            "multiplicidades_esperadas": [2],
+            "ramas_esperadas": [1],
+            "etale_esperado": [False],
+            "rango_diferencial_esperado": [0],
+            "nucleo_diferencial_esperado": [1],
+        },
+        {
+            "nombre": "cruce_nodal_cono_bn254",
+            "descripcion": (
+                "<xy> en el origen: cono de dimension 1 y multiplicidad 2 "
+                "con dos ramas; dim T = 2 y la proyeccion a x es "
+                "verticalmente ramificada"),
+            "k": 2,
+            "generadores": [[[[1, 1], 1]]],
+            "variables_base": [0],
+            "testigos": [[0, 0]],
+            "clasificaciones_esperadas": ["singular_ramas"],
+            "dimensiones_cono_esperadas": [1],
+            "multiplicidades_esperadas": [2],
+            "ramas_esperadas": [2],
+            "etale_esperado": [False],
+            "rango_diferencial_esperado": [1],
+            "nucleo_diferencial_esperado": [1],
+            "ramificado_vertical_esperado": [True],
+        },
+        {
+            "nombre": "is_zero_blindado_cono_bn254",
+            "descripcion": (
+                "IsZero blindado <in out, in inv + out - 1, w - out>: dos "
+                "puntos lisos; en in = 7 la proyeccion a in es etale y en "
+                "in = 0 hay una direccion vertical d/d inv"),
+            "k": is_zero["k"],
+            "generadores": is_zero["generadores"],
+            "variables_base": [0],
+            "testigos": [
+                [7, 0, inverso_7, 0],
+                [0, 1, 0, 1],
+            ],
+            "clasificaciones_esperadas": ["liso_reducido", "liso_reducido"],
+            "dimensiones_cono_esperadas": [1, 1],
+            "multiplicidades_esperadas": [1, 1],
+            "ramas_esperadas": [1, 1],
+            "etale_esperado": [True, False],
+            "rango_diferencial_esperado": [1, 0],
+            "nucleo_diferencial_esperado": [0, 1],
+            "ramificado_vertical_esperado": [False, True],
+        },
+    ]
+
+
+def dag_r1cs_bn254():
+    """Recetas de H_ZK_30: un diamante con abanico y corte minimo.
+
+    ``M0`` es el paso lineal ``out = in``; ``M1`` es un IsZero vulnerable;
+    ``M2`` calcula ``out = 1 - IsZero(in - 7)`` (un IsZero desplazado); y
+    ``M3`` recombina ``out = a b``. El cable de ``M0`` alimenta a ``M1`` y
+    ``M2`` (abanico) y ambos alimentan a ``M3``.
+
+    * Con ``in = 0``: ``M1`` es vulnerable (``out in {0,1}``), ``M2`` queda
+      fijado a ``1`` y la salida del diamante hereda la ambiguedad. El
+      corte minimo es ``{M1}``.
+    * Con ``in = 7``: ``M1`` queda fijado a ``0`` y aunque ``M2`` sea
+      vulnerable, ``a b = 0`` para todo ``b``: el diamante ya es seguro y
+      ``M2`` queda enmascarado por el contexto.
+    """
+    enlaces = [[[1, "out"], [2, "in"]],
+               [[1, "out"], [3, "in"]],
+               [[2, "out"], [4, "a"]],
+               [[3, "out"], [4, "b"]]]
+    comunes = {
+        "n_modulos": 4,
+        "enlaces": enlaces,
+        "salida": [4, "out"],
+        "publicas": [[1, "in"]],
+    }
+    return [
+        {
+            "nombre": "dag_diamante_cero_vulnerable_bn254",
+            "descripcion": (
+                "Diamante con in = 0: M1 vulnerable, M2 fijado a 1 y la "
+                "salida admite 0 y 1; el corte minimo es {M1}"),
+            "modulos": [
+                {"tipo": "paso", "valor": 0},
+                {"tipo": "is_zero", "valor": 0, "salida": 0},
+                {"tipo": "distinto_de_siete", "valor": 0, "auxiliar": 0},
+                {"tipo": "and", "a": 0, "b": 1},
+            ],
+            "clasificacion_esperada": "vulnerable_forjable",
+            "valores_esperados": [0, 1],
+            "forjas_esperadas": 1,
+            "n_wires_esperado": 7,
+            "orden_topologico_esperado": [1, 2, 3, 4],
+            "culpables_esperados": [2],
+            "corte_esperado": [2],
+            "enmascarados_esperados": [],
+            "estado_esperado": "sellado",
+            **comunes
+        },
+        {
+            "nombre": "dag_diamante_siete_seguro_bn254",
+            "descripcion": (
+                "Diamante con in = 7: M1 fijado a 0, M2 vulnerable pero "
+                "aniquilado por a b = 0; la salida es unica y M2 queda "
+                "enmascarado"),
+            "modulos": [
+                {"tipo": "paso", "valor": 7},
+                {"tipo": "is_zero", "valor": 7, "salida": 0},
+                {"tipo": "distinto_de_siete", "valor": 7, "auxiliar": 0},
+                {"tipo": "and", "a": 0, "b": 1},
+            ],
+            "clasificacion_esperada": "seguro_unico",
+            "valores_esperados": [0],
+            "forjas_esperadas": 0,
+            "n_wires_esperado": 7,
+            "orden_topologico_esperado": [1, 2, 3, 4],
+            "culpables_esperados": [3],
+            "corte_esperado": [],
+            "enmascarados_esperados": [3],
+            "estado_esperado": "seguro_sin_corte",
+            **comunes
+        },
+    ]

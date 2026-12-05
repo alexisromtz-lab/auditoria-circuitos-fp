@@ -13,6 +13,8 @@ from .circuitos_binarios import (construir_auditoria_binaria,
                                  construir_cadena_r1cs,
                                  construir_circuitos_binarios,
                                  construir_composicion_r1cs,
+                                 construir_cono_tangente,
+                                 construir_dag_r1cs,
                                  construir_discriminante,
                                  construir_jacobiana,
                                  construir_eliminacion,
@@ -38,7 +40,7 @@ from .obstruccion_p_adica import certificado_obstruccion
 from .polinomios import normalizar as normalizar_polinomio
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v14"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v15"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -292,6 +294,8 @@ def construir_recibo():
         "composicion_r1cs": construir_composicion_r1cs(),
         "jacobiana": construir_jacobiana(),
         "cadena_r1cs": construir_cadena_r1cs(),
+        "cono_tangente": construir_cono_tangente(),
+        "dag_r1cs": construir_dag_r1cs(),
     }
     return sellar(recibo)
 
@@ -390,6 +394,10 @@ def verificar_recibo(recibo):
         fallos.append("jacobiana no recomputa")
     if recibo.get("cadena_r1cs") != construir_cadena_r1cs():
         fallos.append("cadena_r1cs no recomputa")
+    if recibo.get("cono_tangente") != construir_cono_tangente():
+        fallos.append("cono_tangente no recomputa")
+    if recibo.get("dag_r1cs") != construir_dag_r1cs():
+        fallos.append("dag_r1cs no recomputa")
     return fallos
 
 
