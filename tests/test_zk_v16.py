@@ -6,7 +6,7 @@ de Krull 1, energia fantasma), la simetria ``Z/3Z`` de corrientes
 equilibradas, el colapso de tension con multiplicidad de Samuel 2 y
 ramificacion vertical, la micro-red de energia en ``.r1cs`` binario con
 forja de potencia, las rutas de linea de comandos y la verificacion
-independiente del recibo ``recibo-v16``.
+independiente del recibo ``recibo-v17``.
 """
 
 import copy
@@ -534,19 +534,19 @@ class TestCLIEnergiaR1CS(unittest.TestCase):
 
 
 class TestReciboV16(unittest.TestCase):
-    """Recibo ``recibo-v16``, compatibilidad y verificador autonomo."""
+    """Recibo ``recibo-v17``, compatibilidad y verificador autonomo."""
 
     @classmethod
     def setUpClass(cls):
         cls.recibo = construir_recibo()
 
     def test_version_global(self):
-        self.assertEqual(__version__, "1.6.0")
+        self.assertEqual(__version__, "1.7.0")
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "1.6.0")
+        self.assertEqual(self.recibo["version"], "1.7.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v16")
+                         "auditoria-circuitos-fp/recibo-v17")
 
     def test_recibo_verifica(self):
         self.assertEqual(verificar_recibo(self.recibo), [])

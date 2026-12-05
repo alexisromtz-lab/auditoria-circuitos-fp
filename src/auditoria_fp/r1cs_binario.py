@@ -2820,3 +2820,372 @@ def auditar_energia_r1cs(r1cs_bytes, sym_bytes, wtns_bytes, max_pasos=None):
         "rc": codigo,
         "verificado": True,
     }
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_34: flujo de malla Thomson sobre R1CS binario.
+# ---------------------------------------------------------------------------
+
+NOMBRES_MALLA_THOMSON = (
+    ["one", "P"]
+    + ["I_%d" % arista for arista in range(5)]
+    + ["S_%d" % arista for arista in range(5)]
+)
+
+CABLE_P_MALLA = 1
+CABLES_I_MALLA = [2 + arista for arista in range(5)]
+CABLES_S_MALLA = [7 + arista for arista in range(5)]
+
+
+def _restriccion_lineal(terminos, n_wires, p):
+    """Codifica ``sum a_i w_i = 0`` como ``(A . w)(one) = 0``."""
+    coeficientes = {}
+    for cable, valor in terminos:
+        if cable < 0 or cable >= n_wires:
+            raise FormatoR1CSInvalido("cable fuera de rango en la malla")
+        coeficientes[cable] = (coeficientes.get(cable, 0) + valor) % p
+    A = [[cable, valor] for cable, valor in sorted(coeficientes.items())
+         if valor % p]
+    return {"A": A, "B": [[0, 1]], "C": []}
+
+
+def _malla_thomson_binario(blindada):
+    """Construye el R1CS de la malla Thomson (sellado o sin KVL)."""
+    from .thomson_malla import (ARISTAS_MALLA, CICLOS_MALLA,
+                                INYECCIONES_MALLA, NUDOS_MALLA,
+                                RESISTENCIAS_MALLA, _resolver_corrientes,
+                                construir_malla_thomson)
+
+    p = PRIMO_MICRORED_BN254
+    red = construir_malla_thomson(p, RESISTENCIAS_MALLA, INYECCIONES_MALLA)
+    R = red["resistencias"]
+    J = red["inyecciones"]
+    n_wires = len(NOMBRES_MALLA_THOMSON)
+
+    restricciones = []
+    for arista in range(5):
+        restricciones.append({
+            "A": [[CABLES_I_MALLA[arista], 1]],
+            "B": [[CABLES_I_MALLA[arista], 1]],
+            "C": [[CABLES_S_MALLA[arista], 1]],
+        })
+    for nudo in range(NUDOS_MALLA):
+        terminos = [(0, -J[nudo])]
+        for arista in range(5):
+            if red["incidencia"][nudo][arista]:
+                terminos.append((CABLES_I_MALLA[arista],
+                                 red["incidencia"][nudo][arista]))
+        restricciones.append(_restriccion_lineal(terminos, n_wires, p))
+    terminos = [(CABLE_P_MALLA, 1)]
+    for arista in range(5):
+        terminos.append((CABLES_S_MALLA[arista], -R[arista]))
+    restricciones.append(_restriccion_lineal(terminos, n_wires, p))
+    if blindada:
+        for ciclo in CICLOS_MALLA:
+            restricciones.append(_restriccion_lineal(
+                [(CABLES_I_MALLA[arista], R[arista]) for arista in ciclo],
+                n_wires, p))
+
+    binario = {
+        "field_size": (p.bit_length() + 7) // 8,
+        "p": p,
+        "n_wires": n_wires,
+        "n_pub_out": 1,
+        "n_pub_in": 0,
+        "n_prv_in": n_wires - 2,
+        "n_labels": n_wires,
+        "n_constraints": len(restricciones),
+        "restricciones": restricciones,
+        "wire2label": list(range(n_wires)),
+    }
+    validar_binario(binario)
+
+    estado = _resolver_corrientes(red, p)
+    corrientes = list(estado["I"])
+    testigo = [1, estado["P"]]
+    testigo.extend(corrientes)
+    testigo.extend([(corriente * corriente) % p for corriente in corrientes])
+    return binario, testigo
+
+
+def construir_malla_thomson_r1cs_bn254(blindada=True):
+    """H_ZK_34: serializa la malla Thomson como ``.r1cs/.sym/.wtns``."""
+    binario, testigo = _malla_thomson_binario(bool(blindada))
+    simbolos = [{"id": i, "wire": i, "componente": 0, "nombre": nombre}
+                for i, nombre in enumerate(NOMBRES_MALLA_THOMSON)]
+    return {
+        "blindada": bool(blindada),
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_MALLA_THOMSON),
+        "testigo": testigo,
+        "r1cs_hex": serializar_r1cs(binario).hex(),
+        "sym": serializar_sym(simbolos),
+        "wtns_hex": serializar_wtns(
+            binario["p"], binario["field_size"], testigo).hex(),
+    }
+
+
+def _residuos_malla(cables, testigo, p):
+    """Residuos exactos de KCL, Joule y KVL del testigo de malla."""
+    from .thomson_malla import (ARISTAS_MALLA, CICLOS_MALLA,
+                                INYECCIONES_MALLA, NUDOS_MALLA,
+                                RESISTENCIAS_MALLA)
+
+    uno = testigo[0] % p
+    if uno != 1:
+        raise FormatoWtnsInvalido("el cable constante no vale 1")
+    corrientes = [testigo[cables["I_%d" % arista]] % p for arista in range(5)]
+    cuadrados = [testigo[cables["S_%d" % arista]] % p for arista in range(5)]
+    potencia = testigo[cables["P"]] % p
+    incidencia = [[0] * 5 for _ in range(NUDOS_MALLA)]
+    for arista, (u, v) in enumerate(ARISTAS_MALLA):
+        incidencia[u][arista] = 1
+        incidencia[v][arista] = -1
+    kcl = []
+    for nudo in range(NUDOS_MALLA):
+        residuo = (-INYECCIONES_MALLA[nudo]) % p
+        for arista in range(5):
+            residuo = (residuo
+                       + incidencia[nudo][arista] * corrientes[arista]) % p
+        kcl.append(residuo)
+    joule = (potencia
+             - sum(RESISTENCIAS_MALLA[arista] * cuadrados[arista]
+                   for arista in range(5))) % p
+    kvl = []
+    for ciclo in CICLOS_MALLA:
+        kvl.append(sum(RESISTENCIAS_MALLA[arista] * corrientes[arista]
+                       for arista in ciclo) % p)
+    potencia_fisica = sum(RESISTENCIAS_MALLA[arista]
+                          * corrientes[arista] * corrientes[arista]
+                          for arista in range(5)) % p
+    return {
+        "kcl": kcl,
+        "joule": joule,
+        "kvl": kvl,
+        "corrientes": corrientes,
+        "cuadrados": cuadrados,
+        "potencia": potencia,
+        "potencia_fisica": potencia_fisica,
+        "cuadrados_validos": all(
+            cuadrados[arista] == corrientes[arista] * corrientes[arista] % p
+            for arista in range(5)),
+    }
+
+
+def _corriente_circulante(corrientes, delta, p):
+    """Comprueba que ``delta`` es un ciclo no nulo: ``B delta = 0``."""
+    from .thomson_malla import ARISTAS_MALLA, NUDOS_MALLA
+
+    incidencia = [[0] * 5 for _ in range(NUDOS_MALLA)]
+    for arista, (u, v) in enumerate(ARISTAS_MALLA):
+        incidencia[u][arista] = 1
+        incidencia[v][arista] = -1
+    return {
+        "delta": delta,
+        "no_nulo": any(valor % p for valor in delta),
+        "kcl": [
+            sum(incidencia[nudo][arista] * delta[arista]
+                for arista in range(5)) % p
+            for nudo in range(NUDOS_MALLA)
+        ],
+    }
+
+
+def _sintetizar_corriente_circulante(binario, testigo, p):
+    """Anade un ciclo ``delta`` al testigo y recalcula ``S_e`` y ``P``."""
+    from .thomson_malla import CICLOS_MALLA, RESISTENCIAS_MALLA
+
+    corrientes = [testigo[cable] % p for cable in CABLES_I_MALLA]
+    potencia = testigo[CABLE_P_MALLA] % p
+    for ciclo in CICLOS_MALLA:
+        delta = [0] * 5
+        for arista in ciclo:
+            delta[arista] = 1
+        nuevas = [(corrientes[arista] + delta[arista]) % p
+                  for arista in range(5)]
+        cuadrados = [(valor * valor) % p for valor in nuevas]
+        potencia_nueva = sum(RESISTENCIAS_MALLA[arista] * cuadrados[arista]
+                             for arista in range(5)) % p
+        if potencia_nueva == potencia:
+            continue
+        candidato = list(testigo)
+        for arista in range(5):
+            candidato[CABLES_I_MALLA[arista]] = nuevas[arista]
+            candidato[CABLES_S_MALLA[arista]] = cuadrados[arista]
+        candidato[CABLE_P_MALLA] = potencia_nueva
+        if _verificar_satisfaccion(binario, candidato):
+            return candidato
+    return None
+
+
+def auditar_flujo_malla_r1cs(r1cs_bytes, sym_bytes, wtns_bytes,
+                             max_pasos=None):
+    """H_ZK_34: audita el flujo de malla Thomson de un R1CS binario.
+
+    Localiza por nombre los cables ``P``, ``I_e`` y ``S_e``, comprueba los
+    residuos de KCL, la definicion de Joule y las ecuaciones de ciclo (KVL)
+    del testigo original. Despues calcula, con la base de Groebner del ideal
+    R1CS, si cada forma de ciclo ``sum R_e I_e`` pertenece al ideal: eso
+    decide si el modelo sella KVL o no.
+
+    Si el modelo omite KVL, el ideal admite una corriente circulante
+    ``delta in ker(B) \\ {0}``: se sintetiza un testigo forjado ``w'`` que
+    respeta el 100 % de las restricciones y todas las inyecciones nodales
+    externas, reparsea como ``.wtns`` v2, pero disipa mas potencia. Se
+    clasifica ``vulnerable_forjable`` (RC 2) y se documenta el ciclo fantasma.
+    Si el modelo esta sellado, ``P`` es unica y se clasifica
+    ``seguro_unico`` (RC 0).
+    """
+    from .hilbert import auditar_hilbert
+    from .nullstellensatz import MAX_PASOS_GROEBNER, serializar_polinomio
+    from .polinomios import buchberger, dividir
+    from .thomson_malla import CICLOS_MALLA, RESISTENCIAS_MALLA
+
+    binario = parsear_r1cs(r1cs_bytes)
+    p = binario["p"]
+    wtns = parsear_wtns(wtns_bytes)
+    validar_wtns_para_circuito(wtns, binario)
+    testigo = list(wtns["witness"])
+
+    if sym_bytes is None:
+        raise FormatoR1CSInvalido("la auditoria de malla exige un .sym")
+    texto = sym_bytes
+    if isinstance(texto, (bytes, bytearray)):
+        texto = bytes(texto).decode("utf-8")
+    simbolos = parsear_sym(texto)
+    cables = {nombre: _cable_por_nombre(simbolos, nombre)
+              for nombre in NOMBRES_MALLA_THOMSON}
+
+    if not _verificar_satisfaccion(binario, testigo):
+        raise FormatoWtnsInvalido(
+            "el testigo original no satisface la malla Thomson")
+
+    residuos = _residuos_malla(cables, testigo, p)
+    flujo_original_valido = bool(
+        all(residuo == 0 for residuo in residuos["kcl"])
+        and residuos["joule"] == 0
+        and residuos["cuadrados_validos"])
+
+    if max_pasos is None:
+        max_pasos = MAX_PASOS_GROEBNER
+    n_wires = binario["n_wires"]
+    generadores = [_restriccion_a_polinomio(restriccion, n_wires, p)
+                   for restriccion in binario["restricciones"]]
+    constante = _ecuacion_constante(n_wires, p)
+    base = buchberger([constante] + generadores, p, max_pasos)
+
+    formas_ciclo = []
+    for ciclo in CICLOS_MALLA:
+        forma = _restriccion_a_polinomio(
+            _restriccion_lineal([(CABLES_I_MALLA[arista],
+                                  RESISTENCIAS_MALLA[arista])
+                                 for arista in ciclo], n_wires, p),
+            n_wires, p)
+        resto = dividir(forma, base, p)[1]
+        formas_ciclo.append({
+            "ciclo": list(ciclo),
+            "forma_normal": serializar_polinomio(resto),
+            "kvl_sellada": not resto,
+        })
+    kvl_sellada = all(forma["kvl_sellada"] for forma in formas_ciclo)
+
+    hilbert = auditar_hilbert([constante] + generadores, n_wires, p,
+                              max_pasos)
+    dimension_krull = hilbert["dimension_krull"]
+    multiplicidad = hilbert["multiplicidad"]
+
+    testigo_forjado = None
+    if not kvl_sellada:
+        testigo_forjado = _sintetizar_corriente_circulante(
+            binario, testigo, p)
+        if testigo_forjado is None:
+            raise AssertionError(
+                "un modelo sin KVL debe admitir corriente circulante")
+
+    corriente_forjada = None
+    corriente_circulante = None
+    potencia_forjada = None
+    disipacion_extra = None
+    flujo_forjado_valido = None
+    wtns_forjado_hex = None
+    wtns_forjado_sha256 = None
+    forjado_reparsea = False
+    forjado_satisface = False
+    if testigo_forjado is not None:
+        wtns_forjado = serializar_wtns(
+            p, binario["field_size"], testigo_forjado)
+        wtns_forjado_hex = wtns_forjado.hex()
+        wtns_forjado_sha256 = hashlib.sha256(wtns_forjado).hexdigest()
+        reparseado = parsear_wtns(wtns_forjado)
+        validar_wtns_para_circuito(reparseado, binario)
+        forjado_reparsea = reparseado["witness"] == testigo_forjado
+        forjado_satisface = _verificar_satisfaccion(binario, testigo_forjado)
+        residuos_forjados = _residuos_malla(cables, testigo_forjado, p)
+        potencia_forjada = residuos_forjados["potencia"]
+        corriente_forjada = residuos_forjados["corrientes"]
+        flujo_forjado_valido = bool(
+            all(residuo == 0 for residuo in residuos_forjados["kcl"])
+            and residuos_forjados["joule"] == 0
+            and residuos_forjados["cuadrados_validos"])
+        delta = [(corriente_forjada[arista]
+                  - residuos["corrientes"][arista]) % p
+                 for arista in range(5)]
+        corriente_circulante = _corriente_circulante(delta, delta, p)
+        corriente_circulante["kvl_forjada"] = residuos_forjados["kvl"]
+        disipacion_extra = (potencia_forjada
+                            - residuos["potencia_fisica"]) % p
+
+    hay_fantasma = bool(
+        testigo_forjado is not None
+        and forjado_satisface
+        and flujo_forjado_valido
+        and corriente_circulante is not None
+        and corriente_circulante["no_nulo"]
+        and all(residuo == 0 for residuo in corriente_circulante["kcl"])
+        and disipacion_extra)
+
+    clasificacion = ("seguro_unico" if kvl_sellada
+                     else "vulnerable_forjable")
+    codigo = 0 if kvl_sellada else 2
+    valores_salida = [residuos["potencia"]] if kvl_sellada else None
+    num_valores_salida = 1 if kvl_sellada else p
+
+    return {
+        "metodo": "auditoria_flujo_malla_thomson_r1cs",
+        "p": p,
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_MALLA_THOMSON),
+        "cables": cables,
+        "witness_original": testigo,
+        "residuos": {clave: valor for clave, valor in residuos.items()
+                     if clave not in ("corrientes", "cuadrados")},
+        "corrientes_originales": residuos["corrientes"],
+        "potencia_original": residuos["potencia"],
+        "flujo_original_valido": flujo_original_valido,
+        "formas_ciclo": formas_ciclo,
+        "kvl_sellada": kvl_sellada,
+        "var_salida": cables["P"],
+        "valores_salida": valores_salida,
+        "num_valores_salida": num_valores_salida,
+        "ambiguedad_de_salida": not kvl_sellada,
+        "dimension_krull": dimension_krull,
+        "multiplicidad": multiplicidad,
+        "testigo_forjado": testigo_forjado,
+        "corriente_forjada": corriente_forjada,
+        "potencia_forjada": potencia_forjada,
+        "disipacion_extra": disipacion_extra,
+        "corriente_circulante": corriente_circulante,
+        "flujo_forjado_valido": flujo_forjado_valido,
+        "wtns_forjado_hex": wtns_forjado_hex,
+        "wtns_forjado_sha256": wtns_forjado_sha256,
+        "forjado_reparsea": forjado_reparsea,
+        "forjado_satisface_r1cs": forjado_satisface,
+        "hay_corriente_circulante": hay_fantasma,
+        "num_testigos_forjados": (0 if testigo_forjado is None else 1),
+        "resistencias": list(RESISTENCIAS_MALLA),
+        "clasificacion": clasificacion,
+        "rc": codigo,
+        "verificado": True,
+    }

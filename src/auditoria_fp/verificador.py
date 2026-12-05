@@ -6939,7 +6939,8 @@ def verificar(recibo):
                  ("auditoria-circuitos-fp/recibo-v13", "1.3.0"),
                  ("auditoria-circuitos-fp/recibo-v14", "1.4.0"),
                  ("auditoria-circuitos-fp/recibo-v15", "1.5.0"),
-                 ("auditoria-circuitos-fp/recibo-v16", "1.6.0"))
+                 ("auditoria-circuitos-fp/recibo-v16", "1.6.0"),
+                 ("auditoria-circuitos-fp/recibo-v17", "1.7.0"))
     if (esquema, version) not in admitidos:
         fallos.append("esquema o version desconocidos")
     declarado = recibo.get("sha256")
@@ -6971,7 +6972,7 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
         verificar_algebra(recibo.get("algebra"), fallos)
         verificar_hensel_multivariado(recibo.get("hensel_multivariado"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v3",
@@ -6985,7 +6986,7 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
         verificar_nullstellensatz(recibo.get("nullstellensatz"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v4",
                    "auditoria-circuitos-fp/recibo-v5",
@@ -6997,7 +6998,7 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
         verificar_implicacion(recibo.get("implicacion"), fallos)
         verificar_obstruccion(recibo.get("obstruccion_p_adica"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v5",
@@ -7009,7 +7010,7 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
         verificar_circuitos_binarios(
             recibo.get("circuitos_binarios"), fallos,
             es_v6=(esquema in ("auditoria-circuitos-fp/recibo-v6",
@@ -7022,7 +7023,8 @@ def verificar(recibo):
                                "auditoria-circuitos-fp/recibo-v13",
                                "auditoria-circuitos-fp/recibo-v14",
                                "auditoria-circuitos-fp/recibo-v15",
-                               "auditoria-circuitos-fp/recibo-v16")))
+                               "auditoria-circuitos-fp/recibo-v16",
+                               "auditoria-circuitos-fp/recibo-v17")))
     if esquema in ("auditoria-circuitos-fp/recibo-v7",
                    "auditoria-circuitos-fp/recibo-v8",
                    "auditoria-circuitos-fp/recibo-v9",
@@ -7030,7 +7032,7 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
         verificar_stickelberger(recibo.get("stickelberger"), fallos)
         verificar_eliminacion(recibo.get("eliminacion"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v8",
@@ -7039,7 +7041,7 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
         verificar_jacobson(recibo.get("jacobson"), fallos)
         verificar_equivalencia(recibo.get("equivalencia"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v9",
@@ -7047,46 +7049,52 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
         verificar_saturacion(recibo.get("saturacion"), fallos)
         verificar_hilbert(recibo.get("hilbert"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v10",
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
         verificar_radical(recibo.get("radical"), fallos)
         verificar_sizigias(recibo.get("sizigias"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
         v11_verificar_primaria(recibo.get("primaria"), fallos)
         v11_verificar_resolucion(recibo.get("resolucion"), fallos)
         v11_verificar_poda_binaria(recibo.get("poda_binaria"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
         v12_verificar_koszul(recibo.get("koszul"), fallos)
         v12_verificar_fibra_noether(recibo.get("fibra_noether"), fallos)
         v12_verificar_auditoria_binaria(recibo.get("auditoria_binaria"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
         v13_verificar_discriminante(recibo.get("discriminante"), fallos)
         v13_verificar_blindaje_r1cs(recibo.get("blindaje_r1cs"), fallos)
         v13_verificar_composicion_r1cs(recibo.get("composicion_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v14",
                    "auditoria-circuitos-fp/recibo-v15",
-                   "auditoria-circuitos-fp/recibo-v16"):
+                   "auditoria-circuitos-fp/recibo-v16",
+                   "auditoria-circuitos-fp/recibo-v17"):
         v14_verificar_jacobiana(recibo.get("jacobiana"), fallos)
         v14_verificar_cadena_r1cs(recibo.get("cadena_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v15",
-                   "auditoria-circuitos-fp/recibo-v16"):
+                   "auditoria-circuitos-fp/recibo-v16",
+                   "auditoria-circuitos-fp/recibo-v17"):
         v15_verificar_cono_tangente(recibo.get("cono_tangente"), fallos)
         v15_verificar_dag_r1cs(recibo.get("dag_r1cs"), fallos)
-    if esquema == "auditoria-circuitos-fp/recibo-v16":
+    if esquema in ("auditoria-circuitos-fp/recibo-v16",
+                   "auditoria-circuitos-fp/recibo-v17"):
         v16_verificar_energia_red(recibo.get("energia_red"), fallos)
         v16_verificar_energia_r1cs(recibo.get("energia_r1cs"), fallos)
+    if esquema == "auditoria-circuitos-fp/recibo-v17":
+        v17_verificar_thomson_malla(recibo.get("thomson_malla"), fallos)
+        v17_verificar_flujo_malla(recibo.get("flujo_malla"), fallos)
     return fallos
 
 
@@ -10509,6 +10517,537 @@ def v16_verificar_energia_r1cs(entradas, fallos):
             fallos.append("%s: falta la marca final" % sub)
     if nombres != {"microred_energia_sellada_bn254",
                    "microred_energia_vulnerable_bn254"}:
+        fallos.append("%s: faltan o sobran casos" % etiqueta)
+
+
+V17_ARISTAS_MALLA = ((0, 1), (1, 2), (2, 3), (3, 0), (0, 2))
+V17_CICLOS_MALLA = ((0, 1, 2, 3), (4, 2, 3))
+V17_RESISTENCIAS_MALLA = (1, 2, 3, 4, 5)
+V17_INYECCIONES_MALLA = (6, -2, -1, -3)
+V17_SILLA_NODO = {
+    "silla_nodo_regular_bn254": (5, 1, 0, 4, 0, (1, 16)),
+    "silla_nodo_reactivo_regular_bn254": (
+        5, 3, 4, 1, 2,
+        (14520659455743933151036798462006464613531189538466739841988689041051470434786,
+         7367583416095342071209607283250810475017174861949294501709515145524338060834)),
+    "silla_nodo_critico_bn254": (6, 1, 0, 9, 0, (9,)),
+    "silla_nodo_reactivo_critico_bn254": (6, 1, 0, 8, 6, (10,)),
+}
+
+
+def v17_incidencia_malla():
+    incidencia = [[0] * 5 for _ in range(4)]
+    for arista, (u, v) in enumerate(V17_ARISTAS_MALLA):
+        incidencia[u][arista] = 1
+        incidencia[v][arista] = -1
+    return incidencia
+
+
+def v17_verificar_thomson_malla(resultado, fallos):
+    etiqueta = "thomson_malla"
+    if not isinstance(resultado, dict):
+        fallos.append("%s: bloque ausente" % etiqueta)
+        return
+    p = resultado.get("p")
+    if type(p) is not int or p < 3 or not es_primo(p):
+        fallos.append("%s: primo invalido" % etiqueta)
+        return
+    if p != R1CS_PRIMO_BN254:
+        fallos.append("%s: el primo no es el de BN254" % etiqueta)
+    malla = resultado.get("malla")
+    if not isinstance(malla, dict):
+        fallos.append("%s: falta la malla" % etiqueta)
+        return
+    if malla.get("nudos") != 4 or malla.get("aristas") != 5:
+        fallos.append("%s: topologia incorrecta" % etiqueta)
+    if malla.get("aristas_lista") != [list(a) for a in V17_ARISTAS_MALLA]:
+        fallos.append("%s: aristas incorrectas" % etiqueta)
+    if malla.get("ciclos") != [list(c) for c in V17_CICLOS_MALLA]:
+        fallos.append("%s: ciclos incorrectos" % etiqueta)
+    if malla.get("resistencias") != list(V17_RESISTENCIAS_MALLA):
+        fallos.append("%s: resistencias incorrectas" % etiqueta)
+    if malla.get("inyecciones") != [j % p for j in V17_INYECCIONES_MALLA]:
+        fallos.append("%s: inyecciones incorrectas" % etiqueta)
+    if malla.get("variables") != ["I_0", "I_1", "I_2", "I_3", "I_4", "P"]:
+        fallos.append("%s: variables incorrectas" % etiqueta)
+    incidencia = v17_incidencia_malla()
+    if malla.get("incidencia") != incidencia:
+        fallos.append("%s: la incidencia no recomputa" % etiqueta)
+    if sum(malla.get("inyecciones") or []) % p != 0:
+        fallos.append("%s: las inyecciones no suman cero" % etiqueta)
+
+    thomson = resultado.get("thomson")
+    if not isinstance(thomson, dict):
+        fallos.append("%s: falta Thomson" % etiqueta)
+        return
+    corrientes = thomson.get("corrientes")
+    tensiones = thomson.get("tensiones")
+    if (not isinstance(corrientes, list) or len(corrientes) != 5
+            or not all(type(x) is int and 0 <= x < p for x in corrientes)):
+        fallos.append("%s: corrientes invalidas" % etiqueta)
+        return
+    if (not isinstance(tensiones, list) or len(tensiones) != 4
+            or not all(type(x) is int and 0 <= x < p for x in tensiones)):
+        fallos.append("%s: tensiones invalidas" % etiqueta)
+        return
+    J = [j % p for j in V17_INYECCIONES_MALLA]
+    R = list(V17_RESISTENCIAS_MALLA)
+    for nudo in range(4):
+        residuo = sum(incidencia[nudo][e] * corrientes[e]
+                      for e in range(5)) % p
+        if residuo != J[nudo]:
+            fallos.append("%s: KCL del nudo %d no se satisface"
+                          % (etiqueta, nudo))
+    for arista, (u, v) in enumerate(V17_ARISTAS_MALLA):
+        if (tensiones[u] - tensiones[v]
+                - R[arista] * corrientes[arista]) % p != 0:
+            fallos.append("%s: Ohm no se satisface en la arista %d"
+                          % (etiqueta, arista))
+    potencia = sum(R[e] * corrientes[e] * corrientes[e]
+                   for e in range(5)) % p
+    if thomson.get("potencia_minima") != potencia:
+        fallos.append("%s: la potencia minima no recomputa" % etiqueta)
+    if thomson.get("testigo_optimo") != corrientes + [potencia]:
+        fallos.append("%s: el testigo optimo no coincide" % etiqueta)
+    Bt = [[incidencia[nudo][arista] for nudo in range(4)]
+          for arista in range(5)]
+    aumentada = [Bt[arista] + [2 * R[arista] * corrientes[arista]]
+                 for arista in range(5)]
+    rango_base = v16_rango_mod(Bt, 4, p)
+    rango_aumentado = v16_rango_mod(aumentada, 5, p)
+    if thomson.get("rango_incidencia") != rango_base:
+        fallos.append("%s: el rango de incidencia no coincide" % etiqueta)
+    if thomson.get("rango_incidencia_aumentada") != rango_aumentado:
+        fallos.append("%s: el rango aumentado no coincide" % etiqueta)
+    if rango_base != rango_aumentado:
+        fallos.append("%s: el gradiente no vive en el espacio fila"
+                      % etiqueta)
+    if thomson.get("kkt_estacionario") is not True:
+        fallos.append("%s: el optimo no es estacionario" % etiqueta)
+    if thomson.get("thomson_kvl_identico") is not True:
+        fallos.append("%s: Thomson no coincide con KVL" % etiqueta)
+    if thomson.get("residuos_ciclo") != [[], []]:
+        fallos.append("%s: los residuos de ciclo no se anulan" % etiqueta)
+
+    conservacion = resultado.get("conservacion")
+    if not isinstance(conservacion, dict):
+        fallos.append("%s: falta la conservacion" % etiqueta)
+        return
+    sellado = conservacion.get("sellado")
+    sin_kvl = conservacion.get("sin_kvl")
+    if not isinstance(sellado, dict) or not isinstance(sin_kvl, dict):
+        fallos.append("%s: faltan las ramas de conservacion" % etiqueta)
+        return
+    if sellado.get("dimension_krull") != 0:
+        fallos.append("%s: la malla sellada no es cero-dimensional"
+                      % etiqueta)
+    if sellado.get("cero_dim") is not True:
+        fallos.append("%s: la malla sellada no es cero-dimensional"
+                      % etiqueta)
+    if sellado.get("multiplicidad") != 1:
+        fallos.append("%s: la malla sellada no tiene multiplicidad 1"
+                      % etiqueta)
+    if sellado.get("tellegen_kvl") is not True:
+        fallos.append("%s: Tellegen no es identico en la malla sellada"
+                      % etiqueta)
+    if sellado.get("corrientes") != corrientes:
+        fallos.append("%s: las corrientes selladas no coinciden" % etiqueta)
+    if sellado.get("potencia_minima") != potencia:
+        fallos.append("%s: la potencia sellada no coincide" % etiqueta)
+    if sellado.get("numero_corrientes_circulantes") != 0:
+        fallos.append("%s: la malla sellada admite circulantes" % etiqueta)
+
+    if sin_kvl.get("dimension_krull") != 2:
+        fallos.append("%s: la malla sin KVL no tiene dimension 2" % etiqueta)
+    if sin_kvl.get("dimension_circulante") != sin_kvl.get("dimension_krull"):
+        fallos.append("%s: la dimension circulante no coincide" % etiqueta)
+    if sin_kvl.get("cero_dim") is not False:
+        fallos.append("%s: la malla sin KVL se declara cero-dimensional"
+                      % etiqueta)
+    if sin_kvl.get("multiplicidad") != 2:
+        fallos.append("%s: la malla sin KVL no tiene multiplicidad 2"
+                      % etiqueta)
+    if sin_kvl.get("testigo_fisico") != corrientes + [potencia]:
+        fallos.append("%s: el testigo fisico no coincide" % etiqueta)
+    ciclos = sin_kvl.get("corrientes_circulantes")
+    if (not isinstance(ciclos, list) or len(ciclos) != 2
+            or sin_kvl.get("numero_corrientes_circulantes") != 2):
+        fallos.append("%s: faltan las corrientes circulantes" % etiqueta)
+        return
+    for posicion, ciclo in enumerate(ciclos):
+        if not isinstance(ciclo, dict):
+            fallos.append("%s: corriente circulante invalida" % etiqueta)
+            continue
+        esperado = list(V17_CICLOS_MALLA[posicion])
+        if ciclo.get("ciclo") != esperado:
+            fallos.append("%s: ciclo circulante incorrecto" % etiqueta)
+            continue
+        delta = ciclo.get("delta")
+        if (not isinstance(delta, list) or len(delta) != 5
+                or not all(type(x) is int and 0 <= x < p for x in delta)):
+            fallos.append("%s: delta invalido" % etiqueta)
+            continue
+        if any(sum(incidencia[nudo][e] * delta[e] for e in range(5)) % p
+               for nudo in range(4)):
+            fallos.append("%s: delta no respeta KCL" % etiqueta)
+        if not any(valor % p for valor in delta):
+            fallos.append("%s: delta es nulo" % etiqueta)
+        nuevas = [(corrientes[e] + delta[e]) % p for e in range(5)]
+        potencia_fantasma = sum(R[e] * nuevas[e] * nuevas[e]
+                                for e in range(5)) % p
+        if ciclo.get("testigo_fantasma") != nuevas + [potencia_fantasma]:
+            fallos.append("%s: el testigo fantasma no recomputa" % etiqueta)
+        if ciclo.get("potencia_fantasma") != potencia_fantasma:
+            fallos.append("%s: la potencia fantasma no recomputa" % etiqueta)
+        derivada = (2 * sum(R[e] * corrientes[e] * delta[e]
+                            for e in range(5))) % p
+        if ciclo.get("derivada_primera") != derivada:
+            fallos.append("%s: la derivada primera no recomputa" % etiqueta)
+        if derivada != 0:
+            fallos.append("%s: el optimo no anula la derivada primera"
+                          % etiqueta)
+        derivada_fantasma = (2 * sum(R[e] * nuevas[e] * delta[e]
+                                     for e in range(5))) % p
+        if ciclo.get("derivada_en_fantasma") != derivada_fantasma:
+            fallos.append("%s: la derivada fantasma no recomputa" % etiqueta)
+        extra = sum(R[e] * delta[e] * delta[e] for e in range(5)) % p
+        if ciclo.get("disipacion_extra") != extra:
+            fallos.append("%s: la disipacion extra no recomputa" % etiqueta)
+        if extra == 0:
+            fallos.append("%s: la disipacion extra es nula" % etiqueta)
+
+    silla = resultado.get("silla_nodo")
+    if not isinstance(silla, list):
+        fallos.append("%s: falta la silla-nodo" % etiqueta)
+        return
+    vistos = set()
+    for caso in silla:
+        if not isinstance(caso, dict):
+            fallos.append("%s: caso de silla-nodo invalido" % etiqueta)
+            continue
+        nombre = caso.get("nombre")
+        if nombre not in V17_SILLA_NODO or nombre in vistos:
+            fallos.append("%s: nombre de silla-nodo invalido" % etiqueta)
+            continue
+        vistos.add(nombre)
+        sub = "%s/%s" % (etiqueta, nombre)
+        v_src, R_c, X_c, P_c, Q_c, raices_esperadas = V17_SILLA_NODO[nombre]
+        for campo, valor in (("v_src", v_src), ("R", R_c), ("X", X_c),
+                             ("P", P_c), ("Q", Q_c)):
+            if caso.get(campo) != valor % p:
+                fallos.append("%s: el parametro %s no coincide"
+                              % (sub, campo))
+        b = (v_src * v_src - 2 * (R_c * P_c + X_c * Q_c)) % p
+        c = ((R_c * R_c + X_c * X_c) * (P_c * P_c + Q_c * Q_c)) % p
+        discriminante = (b * b - 4 * c) % p
+        if caso.get("b") != b or caso.get("c") != c:
+            fallos.append("%s: los coeficientes de la fibra no coinciden"
+                          % sub)
+        if caso.get("discriminante") != discriminante:
+            fallos.append("%s: el discriminante no recomputa" % sub)
+        regimen = "regular" if discriminante else "silla_nodo"
+        if caso.get("regimen") != regimen:
+            fallos.append("%s: el regimen no coincide" % sub)
+        raices = caso.get("raices")
+        if (not isinstance(raices, list)
+                or len(raices) != len(raices_esperadas)):
+            fallos.append("%s: el numero de raices no coincide" % sub)
+            continue
+        for posicion, raiz in enumerate(raices):
+            if not isinstance(raiz, dict):
+                fallos.append("%s: raiz invalida" % sub)
+                continue
+            V_r = raiz.get("raiz")
+            if type(V_r) is not int or V_r % p != raices_esperadas[posicion]:
+                fallos.append("%s: la raiz no coincide" % sub)
+                continue
+            if (V_r * V_r - b * V_r + c) % p != 0:
+                fallos.append("%s: la raiz no anula la fibra" % sub)
+            familia = raiz.get("familia")
+            fibra = raiz.get("fibra")
+            if not isinstance(familia, dict) or not isinstance(fibra, dict):
+                fallos.append("%s: falta la clasificacion de la raiz" % sub)
+                continue
+            if familia.get("etale") != (familia.get(
+                    "dimension_nucleo_diferencial") == 0):
+                fallos.append("%s: etale no coincide con el nucleo" % sub)
+            if familia.get("ramificado_vertical") != (familia.get(
+                    "dimension_nucleo_diferencial") > 0):
+                fallos.append("%s: ramificacion vertical incoherente" % sub)
+            if fibra.get("multiplicidad_samuel") != raiz.get(
+                    "multiplicidad_samuel"):
+                fallos.append("%s: la multiplicidad de la fibra no coincide"
+                              % sub)
+            if regimen == "regular":
+                if (raiz.get("multiplicidad_samuel") != 1
+                        or raiz.get("etale") is not True
+                        or raiz.get("ramificado_vertical") is not False):
+                    fallos.append("%s: una raiz regular no es simple" % sub)
+                if fibra.get("num_ramas") != 1:
+                    fallos.append("%s: una raiz regular no tiene una rama"
+                                  % sub)
+            else:
+                if (raiz.get("multiplicidad_samuel") != 2
+                        or raiz.get("etale") is not False
+                        or raiz.get("ramificado_vertical") is not True):
+                    fallos.append("%s: la silla-nodo no es doble" % sub)
+                if familia.get("dimension_nucleo_diferencial") != 1:
+                    fallos.append("%s: el nucleo de la silla-nodo no es 1"
+                                  % sub)
+                if (2 * V_r - b) % p != 0:
+                    fallos.append("%s: la raiz doble no es b/2" % sub)
+    if vistos != set(V17_SILLA_NODO):
+        fallos.append("%s: faltan o sobran casos de silla-nodo" % etiqueta)
+    if resultado.get("verificado") is not True:
+        fallos.append("%s: falta la marca final" % etiqueta)
+
+
+def v17_forma_ciclo(cables, ciclo, n_wires, p):
+    forma = {}
+    for arista in ciclo:
+        forma = p_sumar(
+            forma,
+            p_escala(p_variable(cables["I_%d" % arista], n_wires),
+                     V17_RESISTENCIAS_MALLA[arista], p), p)
+    return forma
+
+
+def v17_verificar_flujo_malla(entradas, fallos):
+    etiqueta = "flujo_malla"
+    if not isinstance(entradas, list) or len(entradas) != 2:
+        fallos.append("%s: faltan casos" % etiqueta)
+        return
+    nombres = set()
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("%s: caso no es objeto" % etiqueta)
+            continue
+        nombre = entrada.get("nombre")
+        if not isinstance(nombre, str) or nombre in nombres:
+            fallos.append("%s: nombre invalido o repetido" % etiqueta)
+            continue
+        nombres.add(nombre)
+        sub = "%s/%s" % (etiqueta, nombre)
+        blindada = entrada.get("blindada")
+        if not isinstance(blindada, bool):
+            fallos.append("%s: blindada invalida" % sub)
+            continue
+        if blindada != (nombre == "malla_thomson_sellada_bn254"):
+            fallos.append("%s: la etiqueta de blindaje no coincide" % sub)
+        modulo = entrada.get("modulo")
+        if not isinstance(modulo, dict):
+            fallos.append("%s: falta el modulo" % sub)
+            continue
+        resultado = entrada.get("resultado")
+        if not isinstance(resultado, dict):
+            fallos.append("%s: falta el resultado" % sub)
+            continue
+        try:
+            binario = rb_parsear(bytes.fromhex(modulo["r1cs_hex"]))
+            simbolos = rb_parsear_sym(modulo.get("sym"))
+            wtns = rb_parsear_wtns(bytes.fromhex(modulo["wtns_hex"]))
+        except (KeyError, TypeError, ValueError):
+            fallos.append("%s: el modulo no reparsea" % sub)
+            continue
+        p = binario["p"]
+        if p != R1CS_PRIMO_BN254:
+            fallos.append("%s: el primo no es el de BN254" % sub)
+            continue
+        n_wires = binario["n_wires"]
+        if n_wires != 12:
+            fallos.append("%s: el modulo no tiene 12 cables" % sub)
+            continue
+        testigo = wtns["witness"]
+        if len(testigo) != n_wires:
+            fallos.append("%s: el testigo no cubre los cables" % sub)
+            continue
+        cables = {simbolo["nombre"]: simbolo["wire"] for simbolo in simbolos}
+        esperados = (["one", "P"] + ["I_%d" % e for e in range(5)]
+                     + ["S_%d" % e for e in range(5)])
+        if sorted(cables) != sorted(esperados):
+            fallos.append("%s: faltan cables con nombre" % sub)
+            continue
+        if resultado.get("cables") != cables:
+            fallos.append("%s: el mapa de cables no coincide" % sub)
+        if resultado.get("nombres") != esperados:
+            fallos.append("%s: los nombres declarados no coinciden" % sub)
+        if resultado.get("n_wires") != n_wires:
+            fallos.append("%s: n_wires no coincide" % sub)
+        if resultado.get("n_constraints") != binario["n_constraints"]:
+            fallos.append("%s: n_constraints no coincide" % sub)
+
+        sistema = [v11_restriccion_r1cs(r, n_wires, p)
+                   for r in binario["restricciones"]]
+        sistema.append(p_restar(p_variable(0, n_wires),
+                                p_constante(1, n_wires, p), p))
+        if any(v11_evaluar(f, testigo, p) != 0 for f in sistema):
+            fallos.append("%s: el testigo no satisface el .r1cs" % sub)
+            continue
+        I = [testigo[cables["I_%d" % e]] % p for e in range(5)]
+        S = [testigo[cables["S_%d" % e]] % p for e in range(5)]
+        P = testigo[cables["P"]] % p
+        incidencia = v17_incidencia_malla()
+        J = [j % p for j in V17_INYECCIONES_MALLA]
+        kcl = [sum(incidencia[nudo][e] * I[e] for e in range(5)) % p
+               - J[nudo] for nudo in range(4)]
+        kcl = [valor % p for valor in kcl]
+        joule = (P - sum(V17_RESISTENCIAS_MALLA[e] * S[e]
+                         for e in range(5))) % p
+        kvl = [sum(V17_RESISTENCIAS_MALLA[e] * I[e]
+                   for e in ciclo) % p for ciclo in V17_CICLOS_MALLA]
+        cuadrados = all(S[e] == I[e] * I[e] % p for e in range(5))
+        potencia_fisica = sum(V17_RESISTENCIAS_MALLA[e] * I[e] * I[e]
+                              for e in range(5)) % p
+        residuos = resultado.get("residuos")
+        if not isinstance(residuos, dict):
+            fallos.append("%s: faltan los residuos" % sub)
+            continue
+        if residuos.get("kcl") != kcl:
+            fallos.append("%s: los residuos de KCL no coinciden" % sub)
+        if residuos.get("joule") != joule:
+            fallos.append("%s: el residuo de Joule no coincide" % sub)
+        if residuos.get("kvl") != kvl:
+            fallos.append("%s: los residuos de KVL no coinciden" % sub)
+        if residuos.get("potencia") != P:
+            fallos.append("%s: la potencia declarada no coincide" % sub)
+        if residuos.get("potencia_fisica") != potencia_fisica:
+            fallos.append("%s: la potencia fisica no coincide" % sub)
+        if residuos.get("cuadrados_validos") != cuadrados:
+            fallos.append("%s: la validez de los cuadrados no coincide"
+                          % sub)
+        if resultado.get("corrientes_originales") != I:
+            fallos.append("%s: las corrientes originales no coinciden" % sub)
+        if resultado.get("potencia_original") != P:
+            fallos.append("%s: la potencia original no coincide" % sub)
+        valido = all(valor == 0 for valor in kcl) and joule == 0 and cuadrados
+        if resultado.get("flujo_original_valido") != valido:
+            fallos.append("%s: la validez fisica no coincide" % sub)
+
+        generadores = [f for f in sistema if f]
+        G = p_buchberger(generadores, p, 20000)
+        selladas = []
+        formas = resultado.get("formas_ciclo")
+        if not isinstance(formas, list) or len(formas) != 2:
+            fallos.append("%s: faltan las formas de ciclo" % sub)
+            continue
+        for posicion, ciclo in enumerate(V17_CICLOS_MALLA):
+            forma = v17_forma_ciclo(cables, ciclo, n_wires, p)
+            resto = p_dividir(forma, G, p)[1]
+            selladas.append(not resto)
+            registro = formas[posicion]
+            if not isinstance(registro, dict):
+                fallos.append("%s: forma de ciclo invalida" % sub)
+                continue
+            if registro.get("ciclo") != list(ciclo):
+                fallos.append("%s: el ciclo declarado no coincide" % sub)
+            if registro.get("kvl_sellada") != (not resto):
+                fallos.append("%s: la KVL declarada no coincide" % sub)
+            if not resto:
+                if registro.get("forma_normal") != []:
+                    fallos.append("%s: la forma normal no se anula" % sub)
+            elif not registro.get("forma_normal"):
+                fallos.append("%s: la forma normal no es positiva" % sub)
+        kvl_sellada = all(selladas)
+        if resultado.get("kvl_sellada") != kvl_sellada:
+            fallos.append("%s: el sellado de KVL no coincide" % sub)
+        dimension = p_dimension_krull(G, n_wires, p)
+        if resultado.get("dimension_krull") != dimension:
+            fallos.append("%s: la dimension de Krull no coincide" % sub)
+        multiplicidad = 1 if kvl_sellada else 4
+        if resultado.get("multiplicidad") != multiplicidad:
+            fallos.append("%s: la multiplicidad no coincide" % sub)
+        if binario["n_constraints"] != (12 if kvl_sellada else 10):
+            fallos.append("%s: el numero de restricciones no coincide" % sub)
+
+        clasificacion = ("seguro_unico" if kvl_sellada
+                         else "vulnerable_forjable")
+        if resultado.get("clasificacion") != clasificacion:
+            fallos.append("%s: la clasificacion no coincide" % sub)
+        if resultado.get("rc") != (0 if kvl_sellada else 2):
+            fallos.append("%s: el RC declarado no coincide" % sub)
+        if resultado.get("ambiguedad_de_salida") != (not kvl_sellada):
+            fallos.append("%s: la ambiguedad no coincide" % sub)
+        if kvl_sellada:
+            if resultado.get("valores_salida") != [P]:
+                fallos.append("%s: los valores de salida no coinciden" % sub)
+            if resultado.get("num_valores_salida") != 1:
+                fallos.append("%s: el numero de salidas no coincide" % sub)
+            if resultado.get("testigo_forjado") is not None:
+                fallos.append("%s: un modelo sellado declara forja" % sub)
+            if resultado.get("num_testigos_forjados") != 0:
+                fallos.append("%s: el recuento de forjas no es cero" % sub)
+            if resultado.get("hay_corriente_circulante") is not False:
+                fallos.append("%s: un modelo sellado declara circulante"
+                              % sub)
+        else:
+            if resultado.get("valores_salida") is not None:
+                fallos.append("%s: un modelo forjable declara salida unica"
+                              % sub)
+            if resultado.get("num_valores_salida") != p:
+                fallos.append("%s: el numero de salidas no coincide" % sub)
+            if resultado.get("num_testigos_forjados") != 1:
+                fallos.append("%s: el recuento de forjas no coincide" % sub)
+            if resultado.get("hay_corriente_circulante") is not True:
+                fallos.append("%s: no se declara corriente circulante" % sub)
+            forjado = resultado.get("testigo_forjado")
+            if not isinstance(forjado, list) or len(forjado) != n_wires:
+                fallos.append("%s: falta el testigo forjado" % sub)
+                continue
+            try:
+                wf = rb_parsear_wtns(
+                    bytes.fromhex(resultado.get("wtns_forjado_hex")))
+            except (TypeError, ValueError):
+                fallos.append("%s: el .wtns forjado no reparsea" % sub)
+                continue
+            if wf["witness"] != forjado:
+                fallos.append("%s: el .wtns forjado no coincide" % sub)
+            if any(v11_evaluar(f, forjado, p) != 0 for f in sistema):
+                fallos.append("%s: el testigo forjado no satisface el "
+                              ".r1cs" % sub)
+            if resultado.get("forjado_satisface_r1cs") is not True:
+                fallos.append("%s: la marca de forja no coincide" % sub)
+            if resultado.get("forjado_reparsea") is not True:
+                fallos.append("%s: la marca de reparseo no coincide" % sub)
+            If = [forjado[cables["I_%d" % e]] % p for e in range(5)]
+            Sf = [forjado[cables["S_%d" % e]] % p for e in range(5)]
+            Pf = forjado[cables["P"]] % p
+            delta = [(If[e] - I[e]) % p for e in range(5)]
+            if resultado.get("corriente_forjada") != If:
+                fallos.append("%s: las corrientes forjadas no coinciden"
+                              % sub)
+            if resultado.get("potencia_forjada") != Pf:
+                fallos.append("%s: la potencia forjada no coincide" % sub)
+            circulante = resultado.get("corriente_circulante")
+            if not isinstance(circulante, dict):
+                fallos.append("%s: falta el certificado circulante" % sub)
+                continue
+            if circulante.get("delta") != delta:
+                fallos.append("%s: el delta circulante no coincide" % sub)
+            if circulante.get("no_nulo") is not True or not any(delta):
+                fallos.append("%s: el delta circulante es nulo" % sub)
+            if circulante.get("kcl") != [0, 0, 0, 0]:
+                fallos.append("%s: el delta no respeta KCL" % sub)
+            extra = (Pf - P) % p
+            if resultado.get("disipacion_extra") != extra:
+                fallos.append("%s: la disipacion extra no coincide" % sub)
+            esperado_extra = sum(V17_RESISTENCIAS_MALLA[e] * delta[e] * delta[e]
+                                 for e in range(5)) % p
+            if extra != esperado_extra:
+                fallos.append("%s: la disipacion extra no es cuadratica"
+                              % sub)
+            if extra == 0:
+                fallos.append("%s: la disipacion extra es nula" % sub)
+            if not all(Sf[e] == If[e] * If[e] % p for e in range(5)):
+                fallos.append("%s: los cuadrados forjados no coinciden"
+                              % sub)
+            if Pf != sum(V17_RESISTENCIAS_MALLA[e] * Sf[e]
+                         for e in range(5)) % p:
+                fallos.append("%s: la potencia forjada no cierra Joule"
+                              % sub)
+        if entrada.get("verificado") is not True:
+            fallos.append("%s: falta la marca final" % sub)
+    if nombres != {"malla_thomson_sellada_bn254",
+                   "malla_thomson_sin_kvl_bn254"}:
         fallos.append("%s: faltan o sobran casos" % etiqueta)
 
 

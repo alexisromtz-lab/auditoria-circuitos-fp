@@ -438,6 +438,76 @@ def auditar_energia_r1cs(ruta_r1cs, ruta_sym, ruta_wtns, como_json=False):
     return resultado["rc"]
 
 
+def auditar_flujo_malla_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
+                             como_json=False):
+    """H_ZK_34: audita el flujo de malla Thomson de un R1CS binario."""
+    from .r1cs_binario import auditar_flujo_malla_r1cs as _auditar
+
+    try:
+        with open(ruta_r1cs, "rb") as f:
+            datos = f.read()
+        if ruta_sym is None:
+            raise ValueError("la auditoria de malla exige --sym")
+        with open(ruta_sym, "rb") as f:
+            sym_datos = f.read()
+        with open(ruta_wtns, "rb") as f:
+            wtns_datos = f.read()
+        resultado = _auditar(datos, sym_datos, wtns_datos)
+    except (OSError, ValueError, FormatoR1CSInvalido,
+            FormatoWtnsInvalido) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    resumen = {
+        "metodo": resultado["metodo"],
+        "p": resultado["p"],
+        "n_wires": resultado["n_wires"],
+        "n_constraints": resultado["n_constraints"],
+        "cables": resultado["cables"],
+        "residuos": resultado["residuos"],
+        "corrientes_originales": resultado["corrientes_originales"],
+        "potencia_original": resultado["potencia_original"],
+        "flujo_original_valido": resultado["flujo_original_valido"],
+        "kvl_sellada": resultado["kvl_sellada"],
+        "formas_ciclo": resultado["formas_ciclo"],
+        "dimension_krull": resultado["dimension_krull"],
+        "multiplicidad": resultado["multiplicidad"],
+        "testigo_forjado": resultado["testigo_forjado"],
+        "corriente_forjada": resultado["corriente_forjada"],
+        "potencia_forjada": resultado["potencia_forjada"],
+        "disipacion_extra": resultado["disipacion_extra"],
+        "corriente_circulante": resultado["corriente_circulante"],
+        "hay_corriente_circulante": resultado["hay_corriente_circulante"],
+        "forjado_satisface_r1cs": resultado["forjado_satisface_r1cs"],
+        "num_testigos_forjados": resultado["num_testigos_forjados"],
+        "clasificacion": resultado["clasificacion"],
+        "rc": resultado["rc"],
+    }
+    if como_json:
+        sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
+                                    ensure_ascii=False) + "\n")
+        return resultado["rc"]
+    _salida("auditoria de flujo de malla: %s (RC %d)"
+            % (resultado["clasificacion"], resultado["rc"]))
+    _salida("  KCL: %s; Joule: %d; KVL: %s"
+            % (resultado["residuos"]["kcl"], resultado["residuos"]["joule"],
+               resultado["residuos"]["kvl"]))
+    _salida("  corrientes originales: %s; P = %d"
+            % (resultado["corrientes_originales"],
+               resultado["potencia_original"]))
+    _salida("  KVL sellada por el ideal: %s; dim Krull %d; mult %s"
+            % (resultado["kvl_sellada"], resultado["dimension_krull"],
+               resultado["multiplicidad"]))
+    if resultado["hay_corriente_circulante"]:
+        _salida("  ciclo fantasma: %s"
+                % resultado["corriente_circulante"]["delta"])
+        _salida("  corrientes forjadas: %s; P = %d (+%d)"
+                % (resultado["corriente_forjada"],
+                   resultado["potencia_forjada"],
+                   resultado["disipacion_extra"]))
+        _salida("  .wtns forjado: %s" % resultado["wtns_forjado_hex"])
+    return resultado["rc"]
+
+
 def _parsear_referencia(texto):
     """Convierte ``mod:cable`` en ``(mod, cable)`` o devuelve el texto."""
     if isinstance(texto, str) and ":" in texto:
@@ -1519,6 +1589,9 @@ def main(argv):
     grupo.add_argument("--auditar-energia-r1cs", metavar="R1CS",
                        help="audita la conservacion de energia de una "
                             "micro-red .r1cs (requiere --sym y --wtns)")
+    grupo.add_argument("--auditar-flujo-malla-r1cs", metavar="R1CS",
+                       help="audita el flujo de malla Thomson de un .r1cs y "
+                            "detecta corrientes circulantes (H_ZK_34)")
     grupo.add_argument("--componer-dag-r1cs", metavar="LISTA",
                        help="compone un DAG de modulos .r1cs con abanico y "
                             "calcula el corte minimo de blindaje (H_ZK_30)")
@@ -1578,7 +1651,8 @@ def main(argv):
                 or args.componer_r1cs is not None
                 or args.componer_cadena_r1cs is not None
                 or args.componer_dag_r1cs is not None
-                or args.auditar_energia_r1cs is not None or args.json)
+                or args.auditar_energia_r1cs is not None
+                or args.auditar_flujo_malla_r1cs is not None or args.json)
     if not acciones:
         parser.error("se requiere una accion")
     if args.generar:
@@ -1639,6 +1713,12 @@ def main(argv):
             parser.error("--auditar-energia-r1cs requiere --sym y --wtns")
         return auditar_energia_r1cs(
             args.auditar_energia_r1cs, args.sym, args.wtns, args.json)
+    if args.auditar_flujo_malla_r1cs is not None:
+        if args.sym is None or args.wtns is None:
+            parser.error(
+                "--auditar-flujo-malla-r1cs requiere --sym y --wtns")
+        return auditar_flujo_malla_r1cs(
+            args.auditar_flujo_malla_r1cs, args.sym, args.wtns, args.json)
     if args.exportar_fixtures:
         return exportar_fixtures(args.directorio)
     if args.json:

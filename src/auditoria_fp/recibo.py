@@ -30,7 +30,9 @@ from .circuitos_binarios import (construir_auditoria_binaria,
                                  construir_resolucion,
                                  construir_saturacion,
                                  construir_sizigias,
-                                 construir_stickelberger)
+                                 construir_stickelberger,
+                                 construir_thomson_malla,
+                                 construir_flujo_malla_r1cs)
 from .colisiones import decidir
 from .hensel import certificado_unico, contar_raices
 from .hensel_mv import (certificado_hensel_mv, testigos_fantasma_cuspide)
@@ -42,7 +44,7 @@ from .obstruccion_p_adica import certificado_obstruccion
 from .polinomios import normalizar as normalizar_polinomio
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v16"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v17"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -300,6 +302,8 @@ def construir_recibo():
         "dag_r1cs": construir_dag_r1cs(),
         "energia_red": construir_energia_red(),
         "energia_r1cs": construir_energia_r1cs(),
+        "thomson_malla": construir_thomson_malla(),
+        "flujo_malla": construir_flujo_malla_r1cs(),
     }
     return sellar(recibo)
 
@@ -406,6 +410,10 @@ def verificar_recibo(recibo):
         fallos.append("energia_red no recomputa")
     if recibo.get("energia_r1cs") != construir_energia_r1cs():
         fallos.append("energia_r1cs no recomputa")
+    if recibo.get("thomson_malla") != construir_thomson_malla():
+        fallos.append("thomson_malla no recomputa")
+    if recibo.get("flujo_malla") != construir_flujo_malla_r1cs():
+        fallos.append("flujo_malla no recomputa")
     return fallos
 
 

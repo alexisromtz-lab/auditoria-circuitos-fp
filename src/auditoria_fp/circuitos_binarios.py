@@ -2258,3 +2258,129 @@ NOMBRES_ENERGIA_R1CS = {
     "microred_energia_sellada_bn254",
     "microred_energia_vulnerable_bn254",
 }
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_33: principio de Thomson, mallas y silla-nodo (P, Q).
+# ---------------------------------------------------------------------------
+
+def construir_thomson_malla():
+    """Certificados de H_ZK_33 sobre BN254: Thomson y silla-nodo."""
+    from .thomson_malla import auditar_variacional_thomson_malla
+
+    resultado = auditar_variacional_thomson_malla(P_BN254)
+    thomson = resultado["thomson"]
+    if not thomson["thomson_kvl_identico"]:
+        raise AssertionError("Thomson no coincide con KVL")
+    if not thomson["kkt_estacionario"]:
+        raise AssertionError("el optimo no es estacionario")
+    if thomson["rango_incidencia"] != thomson["rango_incidencia_aumentada"]:
+        raise AssertionError("el gradiente no vive en el espacio fila")
+    if thomson["corrientes"] != [3, 1, 1, P_BN254 - 2, 1]:
+        raise AssertionError("las corrientes fisicas no son canonicas")
+    if thomson["potencia_minima"] != 35:
+        raise AssertionError("la potencia minima no es 35")
+    sellado = resultado["conservacion"]["sellado"]
+    sin_kvl = resultado["conservacion"]["sin_kvl"]
+    if sellado["dimension_krull"] != 0 or sellado["multiplicidad"] != 1:
+        raise AssertionError("la malla sellada no tiene un unico punto")
+    if sellado["numero_corrientes_circulantes"] != 0:
+        raise AssertionError("la malla sellada admite circulantes")
+    if sin_kvl["dimension_krull"] < 1:
+        raise AssertionError("la malla sin KVL no es positiva")
+    if sin_kvl["numero_corrientes_circulantes"] != 2:
+        raise AssertionError("la malla sin KVL no exhibe dos ciclos")
+    for ciclo in sin_kvl["corrientes_circulantes"]:
+        if ciclo["derivada_primera"] % P_BN254 != 0:
+            raise AssertionError("el optimo no anula la derivada primera")
+        if ciclo["disipacion_extra"] % P_BN254 == 0:
+            raise AssertionError("el ciclo fantasma no disipa de mas")
+    for caso in resultado["silla_nodo"]:
+        if caso["regimen"] == "regular":
+            if caso["discriminante"] == 0:
+                raise AssertionError("el regimen regular anula el "
+                                     "discriminante")
+            if len(caso["raices"]) != 2:
+                raise AssertionError("el regimen regular no tiene dos raices")
+            for raiz in caso["raices"]:
+                if not raiz["etale"] or raiz["ramificado_vertical"]:
+                    raise AssertionError("una raiz regular no es etale")
+                if raiz["multiplicidad_samuel"] != 1:
+                    raise AssertionError("una raiz regular no es simple")
+        elif caso["regimen"] == "silla_nodo":
+            if caso["discriminante"] != 0:
+                raise AssertionError("la silla-nodo no anula el "
+                                     "discriminante")
+            if len(caso["raices"]) != 1:
+                raise AssertionError("la silla-nodo no tiene raiz doble")
+            raiz = caso["raices"][0]
+            if raiz["multiplicidad_samuel"] != 2:
+                raise AssertionError("la silla-nodo no tiene multiplicidad 2")
+            if not raiz["ramificado_vertical"]:
+                raise AssertionError("la silla-nodo no ramifica vertical")
+            if raiz["familia"]["dimension_nucleo_diferencial"] != 1:
+                raise AssertionError("el nucleo diferencial no es 1")
+        else:
+            raise AssertionError("regimen de silla-nodo desconocido")
+    resultado["verificado"] = True
+    return resultado
+
+
+def construir_flujo_malla_r1cs():
+    """Casos sellado y vulnerable de H_ZK_34 sobre BN254."""
+    from .r1cs_binario import (auditar_flujo_malla_r1cs,
+                               construir_malla_thomson_r1cs_bn254)
+
+    entradas = []
+    for blindada in (True, False):
+        modulo = construir_malla_thomson_r1cs_bn254(blindada)
+        resultado = auditar_flujo_malla_r1cs(
+            bytes.fromhex(modulo["r1cs_hex"]),
+            modulo["sym"].encode("utf-8"),
+            bytes.fromhex(modulo["wtns_hex"]))
+        if not resultado["flujo_original_valido"]:
+            raise AssertionError("el testigo fisico no respeta la malla")
+        if blindada:
+            if resultado["clasificacion"] != "seguro_unico":
+                raise AssertionError("la malla sellada no es unica")
+            if resultado["rc"] != 0 or resultado["num_testigos_forjados"]:
+                raise AssertionError("la malla sellada admite forjas")
+            if not resultado["kvl_sellada"]:
+                raise AssertionError("la malla sellada no contiene KVL")
+            if resultado["hay_corriente_circulante"]:
+                raise AssertionError("la malla sellada admite circulantes")
+        else:
+            if resultado["clasificacion"] != "vulnerable_forjable":
+                raise AssertionError("la malla sin KVL no es forjable")
+            if resultado["rc"] != 2:
+                raise AssertionError("la malla sin KVL no da RC 2")
+            if resultado["kvl_sellada"]:
+                raise AssertionError("la malla sin KVL contiene KVL")
+            if not resultado["forjado_satisface_r1cs"]:
+                raise AssertionError("la forja no satisface el .r1cs")
+            if not resultado["hay_corriente_circulante"]:
+                raise AssertionError("la forja no exhibe un circulante")
+            if resultado["disipacion_extra"] % P_BN254 == 0:
+                raise AssertionError("la forja no disipa de mas")
+        entradas.append({
+            "nombre": ("malla_thomson_sellada_bn254" if blindada
+                       else "malla_thomson_sin_kvl_bn254"),
+            "descripcion": (
+                "malla Thomson con KVL sellada: flujo unico" if blindada
+                else "malla Thomson sin KVL: corriente circulante forjable"),
+            "blindada": blindada,
+            "modulo": {
+                "r1cs_hex": modulo["r1cs_hex"],
+                "sym": modulo["sym"],
+                "wtns_hex": modulo["wtns_hex"],
+            },
+            "resultado": resultado,
+            "verificado": True,
+        })
+    return entradas
+
+
+NOMBRES_FLUJO_MALLA = {
+    "malla_thomson_sellada_bn254",
+    "malla_thomson_sin_kvl_bn254",
+}

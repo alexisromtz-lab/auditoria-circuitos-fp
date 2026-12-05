@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `1.6.0`.
+certifica y las fronteras que el código no cruza. La versión es `1.7.0`.
 
 ## 1. Circuito y testigo
 
@@ -2132,7 +2132,126 @@ python3 -B auditoria_fp.py --auditar-energia-r1cs micro.r1cs \
     --sym micro.sym --wtns micro.wtns [--json]
 ```
 
-## 38. Recibo y verificación
+## 38. Mallas de Thomson, corrientes circulantes y silla-nodo (H_ZK_33)
+
+### 38.1 Malla, incidencia y mínima disipación
+
+La malla tiene cuatro nudos \(0..3\) y cinco aristas
+\(e=(0,1),(1,2),(2,3),(3,0),(0,2)\). Con la matriz de incidencia
+\(B\in\mathbb F_p^{4\times5}\), resistencias \(R_e\neq0\), corrientes
+\(I_e\), tensiones nodales \(V_v\) e inyecciones \(J_v\) con
+\(\sum_vJ_v=0\), el ideal físico está generado por
+
+\[
+  V_u-V_v-R_eI_e=0,\qquad BI=J,\qquad
+  P-\sum_eR_eI_e^2=0 .
+\]
+
+El principio de Thomson afirma que, entre todas las corrientes que
+satisfacen \(BI=J\), la que minimiza la disipación
+\(P(I)=\sum_eR_eI_e^2\) es la que además satisface KVL. En el certificado
+esto se comprueba por KKT: el gradiente \(2RI\) pertenece al espacio fila de
+\(B^{\mathsf T}\), de modo que el rango de \(B^{\mathsf T}\) coincide con el
+de \([B^{\mathsf T}\mid 2RI]\). Un multiplicador \(\mu\) con
+\(B^{\mathsf T}\mu=2RI\) no es otra cosa que el vector de tensiones
+nodales, y la ecuación resultante es exactamente la ley de Kirchhoff de
+tensiones: por eso el óptimo de Joule y KVL son el mismo objeto.
+
+### 38.2 Conservación sellada y corrientes circulantes
+
+Con \(R=(1,2,3,4,5)\) y \(J=(6,-2,-1,-3)\), la solución física es
+\(I=(3,1,1,-2,1)\), \(V=(0,-3,-5,-8)\) y \(P=35\).
+
+| Rama | Ecuación de ciclo | \(\dim\) de Krull | \(\mu\) | Circulantes |
+|---|---|---|---|---|
+| `malla_thomson_sellada_bn254` | incluida | 0 | 1 | 0 |
+| `malla_thomson_sin_kvl_bn254` | omitida | 2 | 2 | 2 |
+
+La malla sellada tiene forma normal nula para las dos ecuaciones de ciclo
+\((0,1,2,3)\) y \((4,2,3)\) respecto de su base de Gröbner. Sin ellas, el
+ideal contiene las dos familias de corrientes circulantes
+\(\delta\in\ker B\):
+
+| Ciclo | \(\delta\) | \(P_{\text{fantasma}}\) | \(\Delta P\) |
+|---|---|---|---|
+| \((0,1,2,3)\) | \((1,1,1,1,0)\) | 45 | 10 |
+| \((4,2,3)\) | \((0,0,1,1,1)\) | 47 | 12 |
+
+Cada \(\delta\) satisface \(B\delta=0\), es no nulo, anula la derivada
+primera \(2I^{\mathsf T}R\delta\) en el óptimo y aumenta la potencia en
+\(2I^{\mathsf T}R\delta+\delta^{\mathsf T}R\delta
+=\delta^{\mathsf T}R\delta\). Los dos testigos
+\((I,P)\) y \((I+\delta,P+\delta^{\mathsf T}R\delta)\) satisfacen KCL y
+Joule, pero el segundo disipa más: la omisión de KVL equivale a admitir
+circulaciones internas que no cambian los nudos pero sí la potencia.
+
+### 38.3 Bifurcación silla-nodo de la curva de carga
+
+La carga reactiva \(P+\mathrm iQ\) a tensión \(V\) sobre una impedancia
+\(R+\mathrm iX\) satisface \(V_{\text{src}}V=V^2+RP+XQ\). Reordenada,
+
+\[
+  V^2-bV+c=0,\qquad
+  b=V_{\text{src}}^2-2(RP+XQ),\qquad
+  c=(R^2+X^2)(P^2+Q^2),
+\]
+
+con discriminante \(\Delta=b^2-4c\).
+
+| Fixture | \(V_{\text{src}}\) | \(R\) | \(X\) | \(P\) | \(Q\) | \(\Delta\) | Raíces | \(\mu\) | Proyección |
+|---|---|---|---|---|---|---|---|---|---|
+| `silla_nodo_regular_bn254` | 5 | 1 | 0 | 4 | 0 | 225 | 1, 16 | 1, 1 | `etale` |
+| `silla_nodo_reactivo_regular_bn254` | 5 | 3 | 4 | 1 | 2 | \(-491\) | dos simples | 1, 1 | `etale` |
+| `silla_nodo_critico_bn254` | 6 | 1 | 0 | 9 | 0 | 0 | 9 (doble) | 2 | `ramificado_vertical` |
+| `silla_nodo_reactivo_critico_bn254` | 6 | 1 | 0 | 8 | 6 | 0 | 10 (doble) | 2 | `ramificado_vertical` |
+
+Si \(\Delta\neq0\), las dos raíces son simples, \(\dim\ker d\pi=0\) y la
+proyección a \((P,Q)\) es `etale`. Si \(\Delta=0\), la raíz doble es
+\(b/2\), la multiplicidad de Samuel de la fibra es 2,
+\(\dim\ker d\pi=1\) y la proyección es `ramificado_vertical`: cerca del
+punto crítico la tensión no se despeja localmente y la fibra engrosa. La
+curva deja de ser localmente una gráfica y aparece la silla-nodo.
+
+## 39. Flujo de malla Thomson en R1CS binario (H_ZK_34)
+
+`construir_malla_thomson_r1cs_bn254(blindada)` emite doce cables
+`one, P, I_0..I_4, S_0..S_4` y el testigo
+\([1,35,3,1,1,-2,1,9,1,1,4,1]\). Las restricciones comunes son
+
+\[
+  I_e\cdot I_e=S_e\ (5),\qquad BI=J\ (4),\qquad
+  P-\sum_eR_eS_e=0\ (1).
+\]
+
+La variante blindada añade las dos ecuaciones de ciclo
+\(\sum_{e\in c}R_eI_e=0\), que sellan KVL y fijan la potencia. La variante
+vulnerable las omite y deja \(P\) libre.
+
+| Variante | Restricciones | \(P\) | \(\dim\) de Krull | \(\mu\) | Clasificación | RC |
+|---|---|---|---|---|---|---|
+| `malla_thomson_sellada_bn254` | 12 | \(\{35\}\) | 0 | 1 | `seguro_unico` | 0 |
+| `malla_thomson_sin_kvl_bn254` | 10 | \(p\) valores | 2 | 4 | `vulnerable_forjable` | 2 |
+
+La corriente circulante \(\delta=(1,1,1,1,0)\) produce el testigo forjado
+\([1,45,4,2,2,-1,1,16,4,4,1,1]\), que satisface el 100 % de las
+restricciones, conserva KCL y los cuadrados, y sube la potencia de 35 a 45
+con disipación extra 10. El auditor resuelve los cables por nombre en el
+`.sym`, verifica que el testigo satisface el `.r1cs`, reduce cada forma de
+ciclo módulo la base de Gröbner para decidir si KVL está sellada, mide la
+dimensión de Krull del cociente y la multiplicidad de Samuel, y publica el
+`.wtns` forjado con su `sha256` y su reparseo. La multiplicidad 4 del modelo
+vulnerable, frente a la 2 de la malla sin auxiliares, es la que imponen las
+cinco variables \(S_e\) acopladas por \(S_e=I_e^2\).
+
+```sh
+python3 -B auditoria_fp.py --auditar-flujo-malla-r1cs malla.r1cs \
+    --sym malla.sym --wtns malla.wtns [--json]
+```
+
+Devuelve `RC 0` para una malla sellada con flujo único, `RC 2` para una
+malla con corriente circulante forjable y `RC 1` si un artefacto es inválido.
+
+## 40. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -2292,14 +2411,27 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
   elimina \(P_{\text{load}}\), reparsea el `.wtns` forjado, comprueba que
   satisface el circuito y que cambia la salida sin tocar las entradas
   públicas, y exige balance fantasma no nulo.
+* la malla de Thomson `H_ZK_33`: reconstruye la incidencia, verifica KCL,
+  Ohm y Joule, recalcula los rangos de \(B^{\mathsf T}\) y
+  \([B^{\mathsf T}\mid2RI]\) para certificar KKT, reduce las dos formas de
+  ciclo y comprueba que los dos fantasma respetan KCL, anulan la derivada
+  primera y aumentan la potencia; además rehace los coeficientes
+  \(b,c,\Delta\), las raíces y la multiplicidad y ramificación de cada
+  silla-nodo.
+* el flujo de malla `H_ZK_34`: reparsea `.r1cs`, `.sym` y `.wtns`, resuelve
+  los doce cables, verifica cuadrados, KCL, Joule y KVL, reduce cada forma
+  de ciclo módulo la base de Gröbner, mide la dimensión de Krull y la
+  multiplicidad, reparsea el `.wtns` forjado, comprueba que satisface el
+  circuito y que \(\delta\) respeta KCL, y exige disipación extra
+  \(\delta^{\mathsf T}R\delta>0\).
 
 El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
 el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
 (`0.5.0`), el esquema `v6` (`0.6.0`), el esquema `v7` (`0.7.0`), el esquema
 `v8` (`0.8.0`), el esquema `v9` (`0.9.0`), el esquema `v10` (`1.0.0`), el
 esquema `v11` (`1.1.0`), el esquema `v12` (`1.2.0`), el esquema `v13`
-(`1.3.0`), el esquema `v14` (`1.4.0`), el esquema `v15` (`1.5.0`) y el
-esquema `v16` (`1.6.0`). En
+(`1.3.0`), el esquema `v14` (`1.4.0`), el esquema `v15` (`1.5.0`), el
+esquema `v16` (`1.6.0`) y el esquema `v17` (`1.7.0`). En
 `v2` exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
 `nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`; en
 `v5`, además, `circuitos_binarios`; en `v6`, además, el certificado `cociente`
@@ -2311,13 +2443,13 @@ y el `.wtns` dentro de cada entrada binaria; en `v7`, además, las secciones
 `auditoria_binaria`; en `v13`, además, `discriminante`, `blindaje_r1cs` y
 `composicion_r1cs`; en `v14`, además, `jacobiana` y `cadena_r1cs`; en `v15`,
 además, `cono_tangente` y `dag_r1cs`; en `v16`, además, `energia_red` y
-`energia_r1cs`.
+`energia_r1cs`; en `v17`, además, `thomson_malla` y `flujo_malla`.
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 39. Hipótesis revisadas
+## 41. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -2569,8 +2701,27 @@ las congruencias y la reparseación se comprueban directamente.
   variante blindada es `seguro_unico`. La frontera es que la forja se busca
   con el eliminador de salida y el testigo físico declarado, no se prueba
   *soundness* del circuito ni del SNARK que lo envuelva.
+* **H_ZK_33 (certificada con frontera).** “Minimizar la disipación de Joule
+  bajo KCL equivale a imponer KVL; omitir KVL abre corrientes circulantes y
+  la curva de carga reactiva bifurca en silla-nodo.” Cierto en la malla de
+  cuatro nudos: el rango de \(B^{\mathsf T}\) y el aumentado coinciden, la
+  malla sellada es cero-dimensional de multiplicidad 1 y sin KVL aparecen
+  dos circulantes que suben la potencia a 45 y 47. La curva regular tiene
+  dos raíces simples y la crítica una raíz doble con \(\mu=2\) y núcleo
+  vertical 1. La frontera es que la malla es lineal y de cinco aristas, los
+  circulantes se exhiben para dos ciclos concretos y la bifurcación se mide
+  en los cuatro puntos declarados, no en toda la curva.
+* **H_ZK_34 (certificada con frontera).** “Un flujo de malla R1CS que omite
+  las ecuaciones de ciclo permite forjar la potencia con una corriente
+  circulante que respeta KCL y los cuadrados.” Cierto: la variante
+  vulnerable admite \(\delta=(1,1,1,1,0)\) con el 100 % de las
+  restricciones satisfechas, potencia 45 y disipación extra 10; la blindada
+  es `seguro_unico` con salida 35. La frontera es que el testigo forjado es
+  el que encuentra el auditor con los cables declarados y el presupuesto de
+  Buchberger, no se prueba *soundness* del circuito y la multiplicidad 4
+  depende de las variables auxiliares \(S_e\).
 
-## 40. Fronteras
+## 42. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

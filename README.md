@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `1.6.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `1.7.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -1016,6 +1016,87 @@ python3 -B auditoria_fp.py --auditar-energia-r1cs micro.r1cs \
 Devuelve `RC 0` para una micro-red conservativa y única, `RC 2` para una
 micro-red con energía fantasma forjable y `RC 1` si un artefacto es inválido.
 
+## Mallas de Thomson, corrientes circulantes y silla-nodo `v1.7.0`: H_ZK_33
+
+La malla de cuatro nudos `0–3` y cinco aristas
+\((0,1),(1,2),(2,3),(3,0),(0,2)\) tiene matriz de incidencia \(B\), con
+resistencia \(R_e\), corriente \(I_e\), tensión nodal \(V_v\) e inyección
+\(J_v\). El flujo físico impone Ohm (\(V_u-V_v-R_eI_e=0\)), las ecuaciones
+de nudo (\(BI=J\)) y la identidad de Joule \(P=\sum_eR_eI_e^2\). El
+principio variacional de Thomson dice que el reparto de corrientes que
+satisface KCL y disipa el mínimo de Joule es exactamente el que cumple KVL:
+el gradiente \(2RI\) vive en el espacio fila de \(B\), y el multiplicador
+\(\mu\) satisface \(B^{\mathsf T}\mu=2RI\), que es KVL.
+
+| Rama | Ecuación de ciclo | \(\dim\) de Krull | \(\mu\) | Circulantes | Potencia |
+|---|---|---|---|---|---|
+| `malla_thomson_sellada_bn254` | incluida | 0 | 1 | 0 | 35, única |
+| `malla_thomson_sin_kvl_bn254` | omitida | 2 | 2 | 2 | 35 + 10 o 35 + 12 |
+
+Con \(R=(1,2,3,4,5)\) y \(J=(6,-2,-1,-3)\), la solución sellada es
+\(I=(3,1,1,-2,1)\), \(V=(0,-3,-5,-8)\) y \(P=35\). La forma normal de cada
+ecuación de ciclo respecto de la base de Gröbner sellada es nula. Sin las
+dos ecuaciones de ciclo, el ideal admite dos familias de corrientes
+circulantes \(\delta\) con \(B\delta=0\), \(\delta\neq0\):
+
+| Ciclo | \(\delta\) | \(P_{\text{fantasma}}\) | \(\Delta P\) |
+|---|---|---|---|
+| \((0,1,2,3)\) | \((1,1,1,1,0)\) | 45 | 10 |
+| \((4,2,3)\) | \((0,0,1,1,1)\) | 47 | 12 |
+
+La primera derivada \(2I^{\mathsf T}R\delta\) se anula en el óptimo, pero la
+segunda variación \(2\delta^{\mathsf T}R\delta\) es positiva: los dos
+testigos satisfacen KCL y Joule con la misma topología y difieren solo en la
+disipación.
+
+La curva de carga reactiva \(V_{\text{src}}V=V^2+RP+XQ\) se escribe
+\(V^2-bV+c=0\) con \(b=V_{\text{src}}^2-2(RP+XQ)\) y
+\(c=(R^2+X^2)(P^2+Q^2)\); su discriminante es \(\Delta=b^2-4c\).
+
+| Fixture | \(V_{\text{src}}\) | \(R\) | \(X\) | \(P\) | \(Q\) | \(\Delta\) | Raíces | \(\mu\) | Proyección |
+|---|---|---|---|---|---|---|---|---|---|
+| `silla_nodo_regular_bn254` | 5 | 1 | 0 | 4 | 0 | 225 | 1, 16 | 1, 1 | `etale` |
+| `silla_nodo_reactivo_regular_bn254` | 5 | 3 | 4 | 1 | 2 | \(-491\) | dos simples | 1, 1 | `etale` |
+| `silla_nodo_critico_bn254` | 6 | 1 | 0 | 9 | 0 | 0 | 9 (doble) | 2 | `ramificado_vertical` |
+| `silla_nodo_reactivo_critico_bn254` | 6 | 1 | 0 | 8 | 6 | 0 | 10 (doble) | 2 | `ramificado_vertical` |
+
+En el régimen crítico la raíz doble es \(b/2\), la fibra engrosa con
+multiplicidad de Samuel 2 y \(\dim\ker d\pi=1\): la tensión no se despeja
+localmente de \((P,Q)\).
+
+## Flujo de malla Thomson en R1CS `v1.7.0`: H_ZK_34
+
+`construir_malla_thomson_r1cs_bn254(blindada)` serializa doce cables
+`one, P, I_0..I_4, S_0..S_4` y el testigo físico
+\([1,35,3,1,1,-2,1,9,1,1,4,1]\), que satisface las cinco ecuaciones de
+cuadrado \(S_e=I_e^2\), las cuatro de nudo \(BI=J\) y la de Joule
+\(P=\sum_eR_eS_e\). La variante blindada añade las dos ecuaciones de ciclo
+\(\sum_{e\in c}R_eI_e=0\) que sellan KVL; la vulnerable las omite y deja
+\(P\) libre.
+
+| Variante | Restricciones | Salidas \(P\) | \(\dim\) de Krull | \(\mu\) | Clasificación | RC |
+|---|---|---|---|---|---|---|
+| `malla_thomson_sellada_bn254` | 12 | \(\{35\}\) | 0 | 1 | `seguro_unico` | 0 |
+| `malla_thomson_sin_kvl_bn254` | 10 | libres (\(p\) valores) | 2 | 4 | `vulnerable_forjable` | 2 |
+
+La forja \(\delta=(1,1,1,1,0)\) produce el testigo
+\([1,45,4,2,2,-1,1,16,4,4,1,1]\), que satisface el 100 % de las
+restricciones, respeta KCL y los cuadrados, y cambia la potencia de 35 a 45
+con una disipación extra de 10. La multiplicidad 4 del modelo vulnerable
+proviene de las variables auxiliares \(S_e\) acopladas por los cuadrados,
+frente a la multiplicidad 2 de la malla sin auxiliares. El auditor reduce
+cada forma de ciclo módulo la base de Gröbner, decide si KVL está sellada,
+publica el `.wtns` forjado con su `sha256` y exige que el testigo original
+satisfaga todos los residuos.
+
+```sh
+python3 -B auditoria_fp.py --auditar-flujo-malla-r1cs malla.r1cs \
+    --sym malla.sym --wtns malla.wtns [--json]
+```
+
+Devuelve `RC 0` para una malla sellada con flujo único, `RC 2` para una
+malla con corriente circulante forjable y `RC 1` si un artefacto es inválido.
+
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
 Sea \(w^*\) una solución de \(F\equiv0\pmod p\) con jacobiano \(J=\mathrm dF(w^*)\)
@@ -1059,7 +1140,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v16`.
+  esquema `auditoria-circuitos-fp/recibo-v17`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 
@@ -1100,7 +1181,10 @@ multiplicidad de Samuel y la ramificación diferencial `H_ZK_29` y el DAG
 R1CS con abanico, culpables locales y corte mínimo de blindaje `H_ZK_30`, y
 el esquema `v16` (`1.6.0`) con la conservación de energía Tellegen–Joule, la
 simetría trifásica y el colapso de tensión `H_ZK_31` y la micro-red de
-energía en R1CS binario `H_ZK_32`.
+energía en R1CS binario `H_ZK_32`, y el esquema `v17` (`1.7.0`) con el
+principio variacional de Thomson, las corrientes circulantes y la
+bifurcación silla-nodo `H_ZK_33` y el flujo de malla Thomson en R1CS binario
+`H_ZK_34`.
 
 ## Hensel univariado
 
@@ -1283,6 +1367,18 @@ Para \(F:\mathbb Z_p^k\to\mathbb Z_p^k\) con \(F(w^*)\equiv0\pmod p\):
   `out = witness_out`, así que puede no ser mínimo para otra familia de
   blindajes. Un culpable puede quedar `enmascarado` porque las públicas ya
   fijan la salida, no porque se haya parcheado el módulo.
+* La malla de Thomson `H_ZK_33` es lineal y de cuatro nudos y cinco aristas;
+  los circulantes se exhiben para los dos ciclos declarados y la equivalencia
+  Thomson–KVL se certifica por rangos en \(\mathbb F_p\), no sobre los reales.
+  La bifurcación silla-nodo se mide en los cuatro puntos \((P,Q)\)
+  declarados; no se recorre la curva entera ni se decide la estabilidad
+  dinámica del punto de operación.
+* El flujo de malla `H_ZK_34` certifica la forja con el testigo que encuentra
+  el auditor dentro del presupuesto de Buchberger sobre los cables
+  declarados; no prueba *soundness* del circuito. La multiplicidad de Samuel
+  4 depende de las cinco variables auxiliares \(S_e\); sin ellas la malla sin
+  KVL tiene multiplicidad 2. El `.wtns` forjado se valida por forma,
+  reparseo y satisfacción, no por procedencia Circom.
 * No hay formalización en Lean 4 en esta versión.
 
 ## Estructura
@@ -1313,6 +1409,8 @@ src/auditoria_fp/primaria.py        descomposición primaria por la salida (H_ZK
 src/auditoria_fp/koszul.py          homología de Koszul y fibra de Noether (H_ZK_23)
 src/auditoria_fp/discriminante.py   lugar discriminante de Noether y fibras planas (H_ZK_25)
 src/auditoria_fp/jacobiana.py       jacobiano formal, dimension tangente y Sing(I) (H_ZK_27)
+src/auditoria_fp/energia_red.py     Tellegen-Joule, trifasico y colapso de tension (H_ZK_31)
+src/auditoria_fp/thomson_malla.py   Thomson, circulantes y silla-nodo de carga (H_ZK_33)
 src/auditoria_fp/r1cs_binario.py    parser/serializador .r1cs, cadenas y DAG (H_ZK_28, H_ZK_30)
 src/auditoria_fp/circuitos_binarios.py  gadgets BN254, colision y unicidad
 src/auditoria_fp/casos.py           circuitos canonicos, algebraicos y UNSAT

@@ -5,7 +5,7 @@ Cubren el discriminante de Noether ``Delta(U)`` de un ideal de dimension
 constante) y singulares (rotura exacta de planitud), el blindaje
 constructivo de ``IsZero`` con el cable ``inv`` y la composicion de dos
 modulos ``.r1cs`` por una frontera, incluidas sus rutas de linea de comandos
-y la verificacion independiente del recibo ``recibo-v16``.
+y la verificacion independiente del recibo ``recibo-v17``.
 """
 
 import json
@@ -504,9 +504,9 @@ class TestReciboV13(unittest.TestCase):
         cls.recibo = construir_recibo()
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "1.6.0")
+        self.assertEqual(self.recibo["version"], "1.7.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v16")
+                         "auditoria-circuitos-fp/recibo-v17")
 
     def test_recibo_verifica(self):
         self.assertEqual(verificar_recibo(self.recibo), [])

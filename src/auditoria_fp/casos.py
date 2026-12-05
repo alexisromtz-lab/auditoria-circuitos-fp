@@ -1904,3 +1904,137 @@ def energia_r1cs_bn254():
             "forjas_esperadas": 1,
         },
     ]
+
+
+# ---------------------------------------------------------------------------
+# Casos canonicos de v1.7.0: H_ZK_33 (Thomson, mallas y silla-nodo) y
+# H_ZK_34 (flujo de malla Thomson en R1CS binario).
+# ---------------------------------------------------------------------------
+
+def thomson_malla_bn254():
+    """Fixtures medidos de H_ZK_33 sobre el primo real de BN254.
+
+    La malla de cuatro nudos usa ``R = (1, 2, 3, 4, 5)`` e inyecciones
+    ``J = (6, -2, -1, -3)``. La solucion fisica es
+    ``I = (3, 1, 1, -2, 1)`` con ``P = 35`` y tensiones
+    ``V = (0, -3, -5, -8)``. El reparto minimiza Joule y satisface KVL
+    (Thomson identico a KKT). Sin las ecuaciones de ciclo, los dos ciclos
+    ``(0,1,2,3)`` y ``(4,2,3)`` admiten corrientes circulantes que suben la
+    potencia a 45 y 47. La curva ``(P, Q)`` reproduce el regimen regular
+    (dos raices simples) y la bifurcacion silla-nodo (raiz doble,
+    multiplicidad de Samuel 2 y ramificacion vertical).
+    """
+    return {
+        "resistencias": [1, 2, 3, 4, 5],
+        "inyecciones": [6, -2, -1, -3],
+        "corrientes": [3, 1, 1, -2, 1],
+        "tensiones": [0, -3, -5, -8],
+        "potencia_minima": 35,
+        "conservacion": [
+            {
+                "nombre": "malla_thomson_sellada_bn254",
+                "dimension_krull_esperada": 0,
+                "multiplicidad_esperada": 1,
+                "numero_circulantes_esperado": 0,
+            },
+            {
+                "nombre": "malla_thomson_sin_kvl_bn254",
+                "dimension_krull_esperada": 2,
+                "multiplicidad_esperada": 2,
+                "numero_circulantes_esperado": 2,
+            },
+        ],
+        "circulantes": [
+            {
+                "ciclo": [0, 1, 2, 3],
+                "delta": [1, 1, 1, 1, 0],
+                "potencia_fantasma": 45,
+                "disipacion_extra": 10,
+            },
+            {
+                "ciclo": [4, 2, 3],
+                "delta": [0, 0, 1, 1, 1],
+                "potencia_fantasma": 47,
+                "disipacion_extra": 12,
+            },
+        ],
+        "silla_nodo": [
+            {
+                "nombre": "silla_nodo_regular_bn254",
+                "regimen_esperado": "regular",
+                "discriminante_esperado": 225,
+                "raices_esperadas": [1, 16],
+                "multiplicidades_esperadas": [1, 1],
+                "etale_esperado": [True, True],
+            },
+            {
+                "nombre": "silla_nodo_reactivo_regular_bn254",
+                "regimen_esperado": "regular",
+                "raices_esperadas": [
+                    14520659455743933151036798462006464613531189538466739841988689041051470434786,
+                    7367583416095342071209607283250810475017174861949294501709515145524338060834,
+                ],
+                "multiplicidades_esperadas": [1, 1],
+                "etale_esperado": [True, True],
+            },
+            {
+                "nombre": "silla_nodo_critico_bn254",
+                "regimen_esperado": "silla_nodo",
+                "discriminante_esperado": 0,
+                "raices_esperadas": [9],
+                "multiplicidades_esperadas": [2],
+                "etale_esperado": [False],
+            },
+            {
+                "nombre": "silla_nodo_reactivo_critico_bn254",
+                "regimen_esperado": "silla_nodo",
+                "discriminante_esperado": 0,
+                "raices_esperadas": [10],
+                "multiplicidades_esperadas": [2],
+                "etale_esperado": [False],
+            },
+        ],
+    }
+
+
+def flujo_malla_r1cs_bn254():
+    """Fixtures de H_ZK_34: flujo de malla R1CS sellado y vulnerable.
+
+    Ambas variantes comparten el testigo fisico
+    ``[1, 35, 3, 1, 1, -2, 1, 9, 1, 1, 4, 1]`` (``one, P, I_0..I_4,
+    S_0..S_4``). La variante blindada anade las dos ecuaciones de ciclo
+    (KVL) y fija la potencia; la variante sin KVL admite la corriente
+    circulante ``delta = (1, 1, 1, 1, 0)`` que respeta KCL pero disipa 10
+    unidades mas: ``P = 45`` con corrientes ``(4, 2, 2, -1, 1)``.
+    """
+    return [
+        {
+            "nombre": "malla_thomson_sellada_bn254",
+            "descripcion": ("malla Thomson con KVL sellada: flujo unico y "
+                            "KCL/Joule/KVL satisfechos"),
+            "blindada": True,
+            "testigo": [1, 35, 3, 1, 1, P_BN254 - 2, 1,
+                        9, 1, 1, 4, 1],
+            "clasificacion_esperada": "seguro_unico",
+            "rc_esperado": 0,
+            "n_constraints_esperado": 12,
+            "forjas_esperadas": 0,
+        },
+        {
+            "nombre": "malla_thomson_sin_kvl_bn254",
+            "descripcion": ("malla Thomson sin KVL: corriente circulante "
+                            "forjable con potencia 45"),
+            "blindada": False,
+            "testigo": [1, 35, 3, 1, 1, P_BN254 - 2, 1,
+                        9, 1, 1, 4, 1],
+            "testigo_forjado": [1, 45, 4, 2, 2, P_BN254 - 1, 1,
+                                16, 4, 4, 1, 1],
+            "corriente_circulante": [1, 1, 1, 1, 0],
+            "potencia_forjada": 45,
+            "disipacion_extra": 10,
+            "clasificacion_esperada": "vulnerable_forjable",
+            "rc_esperado": 2,
+            "n_constraints_esperado": 10,
+            "forjas_esperadas": 1,
+        },
+    ]
