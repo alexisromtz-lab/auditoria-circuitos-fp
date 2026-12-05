@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `0.5.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `0.6.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -178,8 +178,85 @@ python3 -B auditoria_fp.py --inspeccionar circuito.r1cs --json
 ```
 
 `--inspeccionar` valida el archivo, resume cables, restricciones y `.sym` y,
-si se aporta `--witness`, calcula validez, rango jacobiano y dimensión
-tangente. No exige Circom ni snarkjs.
+si se aporta `--witness` o `--wtns`, calcula validez, rango jacobiano y
+dimensión tangente. Devuelve `RC 1` si el testigo no satisface el sistema o si
+el `.wtns` es incompatible con el `.r1cs` (por ejemplo, tras corromper un
+byte de un fixture). No exige Circom ni snarkjs.
+
+## Dimensión del cociente `v0.6.0`: H_ZK_11
+
+La versión `0.6.0` amplía la unicidad enumerada del caso blindado con una
+certificación algebraica global sobre \(\mathbb F_p^k\). Para un ideal
+\(I=\langle G\rangle\) con base de Gröbner \(G\), el algoritmo comprueba que
+cada variable tiene una potencia pura en el ideal inicial
+\((\mathrm{LM}(G))\). Si existen cotas \(d_j\) con \(x_j^{d_j}\in
+(\mathrm{LM}(G))\), entonces el cociente \(A=\mathbb F_p[x]/I\) es de
+dimensión finita y la base estándar es el conjunto de monomios
+\(\prod_jx_j^{e_j}\) con \(0\le e_j<d_j\), contando solo los que no son
+divisibles por ningún \(\mathrm{LM}(G)\).
+
+El certificado `cociente` publica esas cotas, la base estándar explícita y
+`dimension = |base_estandar|`. Cuando `dimension = 1`, el cociente es un
+cuerpo y el ideal es maximal: existe un único punto algebraico global en
+\(\overline{\mathbb F_p}^k\), y por tanto un único testigo en
+\(\mathbb F_p^k\) para el vector público fijado. El campo
+`unico_algebraico_global` se activa solo en ese caso. Si falta alguna
+potencia pura, el estado es `dimension_positiva` (variedad de dimensión
+positiva o no acotada), que se distingue del simple agotamiento de
+presupuesto.
+
+Aplicado a los gadgets de BN254:
+
+| Caso | Público | Cociente | Resultado |
+|---|---|---|---|
+| `num2bits3_blindado_bn254` | \(in=0,\dots,7\) | \(d=(2,2,2)\), \(\dim=1\) | único testigo global |
+| `num2bits3_blindado_bn254` | \(in=8\) y \(in=p-1\) | \(1\in I\), \(\dim=0\) | insatisfacible (`uno_en_ideal`) |
+| `num2bits3_vulnerable_bn254` | cualquiera | sin cotas puras | `dimension_positiva` |
+| `less_than3_blindado_bn254` | \(out=1,a=0,b=1\) | \(\dim=1\), solución \((1,1,1,0)\) | único testigo booleano global |
+| `less_than3_blindado_bn254` | \(out=0,a=8,b=0\) | \(1\in I\), \(\dim=0\) | insatisfacible |
+
+El verificador autónomo recalcula el ideal inicial, la base estándar y el
+recuento; además, cuando \(\dim=1\), sustituye la solución candidata en los
+generadores. No acepta el número de dimensión declarado sin recomputarlo.
+
+## Testigo iden3 `.wtns` y desbordamiento modular `v0.6.0`: H_ZK_12
+
+El recibo `v6` añade el formato binario `.wtns` v2 de iden3
+(`wtns\x02\x00\x00\x00`), el mismo que produce snarkjs. Consta de una sección
+de cabecera `field_size` + primo + `nWitness` y una sección de datos con los
+valores del testigo en little-endian. El parser rechaza magic o versión
+incorrectos, truncamientos, secciones desconocidas o repetidas, `field_size`
+incompatible con el primo, valores \(\ge p\), `nWitness` nulo y bytes
+sobrantes. El serializador es determinista y exige `witness[0]=1`.
+
+La inspección cruza el `.wtns` con el `.r1cs`: exige que `nWitness` coincida
+con `nWires`, que el primo sea el mismo y que el testigo satisfaga
+\((Aw)\circ(Bw)=Cw\pmod p\). El CLI incorpora `--wtns`:
+
+```sh
+python3 -B auditoria_fp.py --exportar-fixtures --directorio fixtures
+python3 -B auditoria_fp.py --inspeccionar fixtures/less_than3_blindado_bn254.r1cs \
+    --sym fixtures/less_than3_blindado_bn254.sym \
+    --wtns fixtures/less_than3_blindado_bn254.wtns
+```
+
+El segundo resultado de `H_ZK_12` es una auditoría del comparador
+`LessThan(3)` sobre BN254. El gadget impone
+\(a+2^3-b=\sum_{i=0}^{3}2^ib_i\) y ata la salida con \(out+b_3=1\); la
+variante vulnerable no restringe los bits a \(\{0,1\}\). Entonces \(out=1\)
+no distingue la declaración honesta \((a,b)=(0,1)\), con bits \((1,1,1,0)\),
+de la declaración forjada \((a,b)=(p-8,0)\), con bits \((0,0,0,0)\): ambas
+satisfacen las dos ecuaciones módulo \(p\). El recibo exhibe los dos testigos
+completos, verifica la ecuación por evaluación y comprueba que los vectores
+públicos son distintos. En el comparador blindado, las restricciones
+\(b_i(b_i-1)=0\) hacen que el cociente con \(out=1\) tenga dimensión uno, de
+modo que el desbordamiento modular queda descartado algebraicamente; con
+\(out=0,a=8,b=0\) el ideal es unitario porque
+\(a+8-b=16>15\) excede la suma máxima de cuatro bits.
+
+La mutación de un byte en `r1cs_hex` o `wtns_hex` se detecta por `sha256` y
+por reparseo, aunque el recibo se reselle. La prueba `--mutacion` cubre ambos
+campos.
 
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
@@ -224,7 +301,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v5`.
+  esquema `auditoria-circuitos-fp/recibo-v6`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 
@@ -241,7 +318,9 @@ el esquema `v1` (`0.1.0`) para retrocompatibilidad, el esquema `v2`
 (`0.2.0`) con las secciones `algebra` y `hensel_multivariado`, el esquema
 `v3` (`0.3.0`) con la sección adicional `nullstellensatz`, el esquema
 `v4` (`0.4.0`) con `implicacion` y `obstruccion_p_adica`, y el esquema
-`v5` (`0.5.0`) con `circuitos_binarios` y su parser `.r1cs`/`.sym` propio.
+`v5` (`0.5.0`) con `circuitos_binarios` y su parser `.r1cs`/`.sym` propio, y
+el esquema `v6` (`0.6.0`) que añade el cociente algebraico `H_ZK_11`, el
+`.wtns` v2 y la colisión modular del comparador `H_ZK_12`.
 
 ## Hensel univariado
 
@@ -314,6 +393,22 @@ Para \(F:\mathbb Z_p^k\to\mathbb Z_p^k\) con \(F(w^*)\equiv0\pmod p\):
   circuito incorrecto.
 * La colisión y la unicidad se certifican sobre el modelo binario parseado y
   su primo; no son una prueba de *soundness* del protocolo zk-SNARK completo.
+* La dimensión del cociente se certifica desde \(\mathrm{LM}(G)\) y una base
+  estándar explícita. La cota `LIMITE_BASE_ESTANDAR = 200000` acota el coste;
+  si se supera, el estado es `presupuesto_agotado`, no una dimensión fingida.
+  `dimension_positiva` significa que falta una potencia pura y el cociente no
+  es finito; no se confunde con no haber terminado.
+* La unicidad `unico_algebraico_global` con \(\dim=1\) es sobre
+  \(\overline{\mathbb F_p}^k\). Es más fuerte que enumerar \(\{0,1\}^n\), pero
+  presupone que la base de Gröbner publicada es completa y que el modelo
+  R1CS captura el circuito.
+* El parser `.wtns` valida estructura y compatibilidad con el `.r1cs`, no la
+  procedencia del archivo. Un `.wtns` bien formado puede ser de otro circuito
+  si coincide el número de cables y el primo; la comprobación
+  \((Aw)\circ(Bw)=Cw\) es la que detecta ese caso.
+* La colisión modular del comparador es una instancia explícita de
+  desbordamiento; no se afirma que todo `LessThan` vulnerable tenga
+  exactamente ese par de testigos.
 * No hay formalización en Lean 4 en esta versión.
 
 ## Estructura
@@ -330,7 +425,8 @@ src/auditoria_fp/nullstellensatz.py  cofactores 1 = sum h_i f_i y estados
 src/auditoria_fp/implicacion.py     ideal, radical y contraejemplo (H_ZK_8)
 src/auditoria_fp/hensel_mv.py       Hensel multivariado y testigos fantasma
 src/auditoria_fp/obstruccion_p_adica.py  obstruccion p^2 y ramificacion p^3
-src/auditoria_fp/r1cs_binario.py    parser/serializador iden3 .r1cs v1 y .sym
+src/auditoria_fp/r1cs_binario.py    parser/serializador iden3 .r1cs v1, .sym y .wtns v2
+src/auditoria_fp/cociente.py        dimensión del cociente y base estándar (H_ZK_11)
 src/auditoria_fp/circuitos_binarios.py  gadgets BN254, colision y unicidad
 src/auditoria_fp/casos.py           circuitos canonicos, algebraicos y UNSAT
 src/auditoria_fp/recibo.py          sellado y verificación en proceso
@@ -348,8 +444,9 @@ python3 -B auditoria_fp.py --self-test
 python3 -B auditoria_fp.py --generar
 python3 -B auditoria_fp.py --verificar
 python3 -B auditoria_fp.py --exportar-fixtures --directorio fixtures
-python3 -B auditoria_fp.py --inspeccionar fixtures/num2bits3_blindado_bn254.r1cs \
-    --sym fixtures/num2bits3_blindado_bn254.sym --witness 1,0,0,0,0
+python3 -B auditoria_fp.py --inspeccionar fixtures/less_than3_blindado_bn254.r1cs \
+    --sym fixtures/less_than3_blindado_bn254.sym \
+    --wtns fixtures/less_than3_blindado_bn254.wtns
 python3 -B auditoria_fp.py --generar --directorio /tmp/segunda
 cmp RECIBO_CIRCUITO_FP.json /tmp/segunda/RECIBO_CIRCUITO_FP.json
 cmp verificar_circuito_autonomo.py /tmp/segunda/verificar_circuito_autonomo.py

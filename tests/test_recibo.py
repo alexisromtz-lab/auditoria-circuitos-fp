@@ -44,8 +44,8 @@ class TestRecibo(unittest.TestCase):
         self.assertEqual(verificar_recibo(recibo), [])
         self.assertEqual(recibo["sha256"], sha256_canonico(recibo))
         self.assertTrue(_sin_float(recibo))
-        self.assertEqual(recibo["version"], "0.5.0")
-        self.assertEqual(recibo["esquema"], "auditoria-circuitos-fp/recibo-v5")
+        self.assertEqual(recibo["version"], "0.6.0")
+        self.assertEqual(recibo["esquema"], "auditoria-circuitos-fp/recibo-v6")
 
     def test_contenido_de_los_casos(self):
         recibo = construir_recibo()
@@ -217,14 +217,23 @@ class TestRecibo(unittest.TestCase):
             rc, salida = _rc(ruta_verificador, ruta_recibo)
             self.assertEqual(rc, 0, salida)
 
-    def test_recibo_declara_esquema_v5(self):
+    def test_recibo_declara_esquema_v6(self):
         recibo = construir_recibo()
         self.assertEqual(recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v5")
-        self.assertEqual(recibo["version"], "0.5.0")
+                         "auditoria-circuitos-fp/recibo-v6")
+        self.assertEqual(recibo["version"], "0.6.0")
         self.assertIn("implicacion", recibo)
         self.assertIn("obstruccion_p_adica", recibo)
         self.assertIn("circuitos_binarios", recibo)
+        nombres = {e["nombre"] for e in recibo["circuitos_binarios"]}
+        self.assertEqual(nombres, {
+            "num2bits3_vulnerable_bn254",
+            "num2bits3_blindado_bn254",
+            "less_than3_vulnerable_bn254",
+            "less_than3_blindado_bn254"})
+        for entrada in recibo["circuitos_binarios"]:
+            self.assertIn("wtns_hex", entrada)
+            self.assertIn("cociente", entrada)
 
     def test_secciones_implicacion_y_obstruccion(self):
         recibo = construir_recibo()
@@ -302,6 +311,109 @@ class TestRecibo(unittest.TestCase):
                 f.write(TEXTO_VERIFICADOR_CIRCUITO)
             rc, salida = _rc(ruta_verificador, ruta_recibo)
             self.assertEqual(rc, 0, salida)
+
+    def test_recibo_v5_sigue_siendo_aceptado(self):
+        actual = construir_recibo()
+        v5 = sellar({
+            "esquema": "auditoria-circuitos-fp/recibo-v5",
+            "version": "0.5.0",
+            "p": actual["p"],
+            "casos": actual["casos"],
+            "algebra": actual["algebra"],
+            "nullstellensatz": actual["nullstellensatz"],
+            "hensel": actual["hensel"],
+            "hensel_multivariado": actual["hensel_multivariado"],
+            "implicacion": actual["implicacion"],
+            "obstruccion_p_adica": actual["obstruccion_p_adica"],
+            "circuitos_binarios": [
+                entrada for entrada in actual["circuitos_binarios"]
+                if entrada["nombre"].startswith("num2bits3_")],
+        })
+        with tempfile.TemporaryDirectory() as temporal:
+            ruta_recibo = os.path.join(temporal, NOMBRE_RECIBO)
+            with open(ruta_recibo, "w", encoding="utf-8", newline="\n") as f:
+                f.write(json_canonico(v5))
+            ruta_verificador = os.path.join(temporal, NOMBRE_VERIFICADOR)
+            with open(ruta_verificador, "w", encoding="utf-8",
+                      newline="\n") as f:
+                f.write(TEXTO_VERIFICADOR_CIRCUITO)
+            rc, salida = _rc(ruta_verificador, ruta_recibo)
+            self.assertEqual(rc, 0, salida)
+
+    def test_mutacion_wtns_resellada_es_detectada(self):
+        recibo = json.loads(json.dumps(construir_recibo()))
+        entrada = recibo["circuitos_binarios"][0]
+        original = entrada["wtns_hex"]
+        indice = len(original) // 2
+        sustituto = "0" if original[indice] != "0" else "1"
+        entrada["wtns_hex"] = (
+            original[:indice] + sustituto + original[indice + 1:])
+        recibo = sellar(recibo)
+        fallos = verificar_recibo(recibo)
+        self.assertTrue(any("circuitos_binarios" in fallo for fallo in fallos),
+                        fallos)
+        with tempfile.TemporaryDirectory() as temporal:
+            ruta_recibo = os.path.join(temporal, NOMBRE_RECIBO)
+            with open(ruta_recibo, "w", encoding="utf-8", newline="\n") as f:
+                f.write(json_canonico(recibo))
+            ruta_verificador = os.path.join(temporal, NOMBRE_VERIFICADOR)
+            with open(ruta_verificador, "w", encoding="utf-8",
+                      newline="\n") as f:
+                f.write(TEXTO_VERIFICADOR_CIRCUITO)
+            rc, salida = _rc(ruta_verificador, ruta_recibo)
+            self.assertEqual(rc, 1, salida)
+
+    def test_mutacion_r1cs_resellada_es_detectada(self):
+        recibo = json.loads(json.dumps(construir_recibo()))
+        entrada = recibo["circuitos_binarios"][0]
+        original = entrada["r1cs_hex"]
+        indice = len(original) // 2
+        sustituto = "0" if original[indice] != "0" else "1"
+        entrada["r1cs_hex"] = (
+            original[:indice] + sustituto + original[indice + 1:])
+        recibo = sellar(recibo)
+        fallos = verificar_recibo(recibo)
+        self.assertTrue(any("circuitos_binarios" in fallo for fallo in fallos),
+                        fallos)
+        with tempfile.TemporaryDirectory() as temporal:
+            ruta_recibo = os.path.join(temporal, NOMBRE_RECIBO)
+            with open(ruta_recibo, "w", encoding="utf-8", newline="\n") as f:
+                f.write(json_canonico(recibo))
+            ruta_verificador = os.path.join(temporal, NOMBRE_VERIFICADOR)
+            with open(ruta_verificador, "w", encoding="utf-8",
+                      newline="\n") as f:
+                f.write(TEXTO_VERIFICADOR_CIRCUITO)
+            rc, salida = _rc(ruta_verificador, ruta_recibo)
+            self.assertEqual(rc, 1, salida)
+
+    def test_mutacion_cociente_resellada_es_detectada(self):
+        recibo = json.loads(json.dumps(construir_recibo()))
+        entrada = recibo["circuitos_binarios"][1]
+        entrada["cociente"]["chequeos"][0]["certificado"]["dimension"] = 7
+        recibo = sellar(recibo)
+        fallos = verificar_recibo(recibo)
+        self.assertTrue(any("circuitos_binarios" in fallo for fallo in fallos),
+                        fallos)
+
+    def test_mutacion_colision_modular_resellada_es_detectada(self):
+        recibo = json.loads(json.dumps(construir_recibo()))
+        entrada = next(e for e in recibo["circuitos_binarios"]
+                       if e["nombre"] == "less_than3_vulnerable_bn254")
+        entrada["colision_modular"]["declaracion_b"]["publico"][1] = 0
+        recibo = sellar(recibo)
+        fallos = verificar_recibo(recibo)
+        self.assertTrue(any("circuitos_binarios" in fallo for fallo in fallos),
+                        fallos)
+        with tempfile.TemporaryDirectory() as temporal:
+            ruta_recibo = os.path.join(temporal, NOMBRE_RECIBO)
+            with open(ruta_recibo, "w", encoding="utf-8", newline="\n") as f:
+                f.write(json_canonico(recibo))
+            ruta_verificador = os.path.join(temporal, NOMBRE_VERIFICADOR)
+            with open(ruta_verificador, "w", encoding="utf-8",
+                      newline="\n") as f:
+                f.write(TEXTO_VERIFICADOR_CIRCUITO)
+            rc, salida = _rc(ruta_verificador, ruta_recibo)
+            self.assertEqual(rc, 1, salida)
 
     def test_mutacion_implicacion_resellada_es_detectada(self):
         recibo = json.loads(json.dumps(construir_recibo()))

@@ -2461,10 +2461,219 @@ def rb_resultado(generadores, objetivo, k, resultado, p, etiqueta, fallos):
         fallos.append("%s: no recomputa" % etiqueta)
 
 
-def verificar_circuitos_binarios(entradas, fallos):
+def rb_potencias_puras(G, k):
+    cotas = [None] * k
+    for g in G:
+        lm = p_termino_principal(g)[0]
+        soporte = [i for i, e in enumerate(lm) if e]
+        if len(soporte) == 1:
+            i = soporte[0]
+            if cotas[i] is None or lm[i] < cotas[i]:
+                cotas[i] = lm[i]
+    return cotas
+
+
+def rb_base_estandar(G, k, limite=200000):
+    cotas = rb_potencias_puras(G, k)
+    if any(c is None for c in cotas):
+        return None
+    total = 1
+    for c in cotas:
+        total *= c
+    if total > limite:
+        raise ValueError("base estandar excedida")
+    LMs = [p_termino_principal(g)[0] for g in G]
+    base = []
+    for exponentes in p_producto_rango(cotas):
+        if not any(p_divisible(exponentes, lm) for lm in LMs):
+            base.append(list(exponentes))
+    return base
+
+
+def rb_parsear_wtns(datos):
+    if not isinstance(datos, (bytes, bytearray)) or len(datos) < 12:
+        raise ValueError("wtns truncado")
+    datos = bytes(datos)
+    if datos[:4] != b"wtns":
+        raise ValueError("magic wtns invalido")
+    if rb_u32(datos, 4) != 2:
+        raise ValueError("version wtns invalida")
+    n_sec = rb_u32(datos, 8)
+    if not 1 <= n_sec <= 16:
+        raise ValueError("secciones wtns invalidas")
+    pos = 12
+    directorio = {}
+    for _ in range(n_sec):
+        tipo = rb_u32(datos, pos)
+        pos += 4
+        tam = rb_u64(datos, pos)
+        pos += 8
+        if tipo not in (1, 2) or tipo in directorio:
+            raise ValueError("seccion wtns invalida")
+        if tam > len(datos) - pos:
+            raise ValueError("seccion wtns excede el archivo")
+        directorio[tipo] = (pos, tam)
+        pos += tam
+    if pos != len(datos) or 1 not in directorio or 2 not in directorio:
+        raise ValueError("directorio wtns invalido")
+    ini, tam = directorio[1]
+    cab = datos[ini:ini + tam]
+    if len(cab) < 8:
+        raise ValueError("cabecera wtns truncada")
+    n8 = rb_u32(cab, 0)
+    if not 1 <= n8 <= 256 or len(cab) != 4 + n8 + 4:
+        raise ValueError("field_size wtns invalido")
+    p = rb_campo(cab, 4, n8)
+    if p < 2 or p % 2 == 0 or not es_primo(p):
+        raise ValueError("primo wtns invalido")
+    if p >= 1 << (8 * n8) or p < 1 << (8 * (n8 - 1)):
+        raise ValueError("primo wtns incompatible con field_size")
+    n_witness = rb_u32(cab, 4 + n8)
+    if n_witness < 1:
+        raise ValueError("nWitness wtns invalido")
+    ini, tam = directorio[2]
+    if tam != n8 * n_witness:
+        raise ValueError("seccion de datos wtns con tamano invalido")
+    cuerpo = datos[ini:ini + tam]
+    testigo = []
+    for i in range(n_witness):
+        valor = rb_campo(cuerpo, i * n8, n8)
+        if valor >= p:
+            raise ValueError("valor wtns no reducido")
+        testigo.append(valor)
+    if testigo[0] % p != 1:
+        raise ValueError("constante wtns distinta de 1")
+    return {
+        "field_size": n8,
+        "p": p,
+        "n_witness": n_witness,
+        "witness": testigo,
+        "sha256": hashlib.sha256(datos).hexdigest(),
+    }
+
+
+def rb_verificar_cociente(cociente, circuito, p, etiqueta, fallos):
+    if not isinstance(cociente, dict):
+        fallos.append("%s: cociente ausente" % etiqueta)
+        return
+    orden = cociente.get("orden")
+    esperado = list(range(circuito["n_pub"], circuito["n_vars"]))
+    if orden != esperado:
+        fallos.append("%s: orden del cociente invalido" % etiqueta)
+        return
+    k = len(orden)
+    chequeos = cociente.get("chequeos")
+    if not isinstance(chequeos, list) or not chequeos:
+        fallos.append("%s: chequeos de cociente ausentes" % etiqueta)
+        return
+    for chequeo in chequeos:
+        if not isinstance(chequeo, dict):
+            fallos.append("%s: chequeo de cociente invalido" % etiqueta)
+            continue
+        publico_fijo = chequeo.get("publico_fijo")
+        if (not isinstance(publico_fijo, list)
+                or len(publico_fijo) != circuito["n_pub"]
+                or not all(type(x) is int and 0 <= x < p
+                           for x in publico_fijo)):
+            fallos.append("%s: publico_fijo del cociente invalido" % etiqueta)
+            continue
+        cert = chequeo.get("certificado")
+        if not isinstance(cert, dict):
+            fallos.append("%s: certificado de cociente invalido" % etiqueta)
+            continue
+        try:
+            generadores = rb_generadores(circuito, publico_fijo, orden)
+            if n_deserializar_sistema(
+                    cert.get("generadores"), p) != generadores:
+                fallos.append("%s: los generadores del cociente no recomputan"
+                              % etiqueta)
+                continue
+            G = p_reducida(p_buchberger(generadores, p), p)
+            if n_deserializar_sistema(
+                    cert.get("base_reducida"), p) != G:
+                fallos.append("%s: la base reducida del cociente no recomputa"
+                              % etiqueta)
+                continue
+        except (ValueError, ZeroDivisionError, IndexError, KeyError):
+            fallos.append("%s: el cociente no recomputa" % etiqueta)
+            continue
+        lms = [list(p_termino_principal(g)[0]) for g in G]
+        if cert.get("monomios_principales") != lms:
+            fallos.append("%s: monomios principales del cociente no coinciden"
+                          % etiqueta)
+            continue
+        cotas = rb_potencias_puras(G, k)
+        if cert.get("criterio_potencias_puras") != cotas:
+            fallos.append("%s: criterio de finitud no coincide" % etiqueta)
+            continue
+        uno = any(g == {(0,) * k: 1} for g in G)
+        base = rb_base_estandar(G, k) if not uno else []
+        finito = bool(uno) or base is not None
+        dimension = 0 if uno else (len(base) if base is not None else None)
+        if cert.get("uno_en_ideal") != uno:
+            fallos.append("%s: uno_en_ideal no coincide" % etiqueta)
+        if cert.get("finito") != finito:
+            fallos.append("%s: finitud del cociente no coincide" % etiqueta)
+        if cert.get("dimension_positiva") != (not finito):
+            fallos.append("%s: dimension_positiva no coincide" % etiqueta)
+        if cert.get("dimension") != dimension:
+            fallos.append("%s: dimension del cociente no coincide" % etiqueta)
+        if cert.get("base_estandar") != base:
+            fallos.append("%s: base estandar no coincide" % etiqueta)
+        unico = bool(finito and dimension == 1)
+        if cert.get("unico_algebraico_global") != unico:
+            fallos.append("%s: unico_algebraico_global no coincide" % etiqueta)
+        if unico:
+            solucion = p_solucion_maximal(G, k, p)
+            if cert.get("solucion_unica") != solucion:
+                fallos.append("%s: solucion_unica no coincide" % etiqueta)
+
+
+def rb_verificar_colision_modular(colision, circuito, p, etiqueta, fallos):
+    if not isinstance(colision, dict):
+        fallos.append("%s: colision modular ausente" % etiqueta)
+        return
+    salida = colision.get("salida_compartida")
+    declaraciones = (colision.get("declaracion_a"),
+                     colision.get("declaracion_b"))
+    valores = []
+    for sufijo, declaracion in zip(("a", "b"), declaraciones):
+        if not isinstance(declaracion, dict):
+            fallos.append("%s: declaracion %s invalida" % (etiqueta, sufijo))
+            return
+        testigo = declaracion.get("testigo")
+        if (not isinstance(testigo, list)
+                or len(testigo) != circuito["n_vars"]
+                or not all(type(x) is int and 0 <= x < p for x in testigo)):
+            fallos.append("%s: testigo de declaracion %s invalido"
+                          % (etiqueta, sufijo))
+            return
+        if not es_valido(circuito, testigo):
+            fallos.append("%s: declaracion %s no satisface" % (etiqueta, sufijo))
+            return
+        if publico(circuito, testigo) != declaracion.get("publico"):
+            fallos.append("%s: publico de declaracion %s no coincide"
+                          % (etiqueta, sufijo))
+            return
+        if declaracion.get("publico")[1] != salida:
+            fallos.append("%s: la declaracion %s no comparte salida"
+                          % (etiqueta, sufijo))
+        valores.append(testigo)
+    if publico(circuito, valores[0]) == publico(circuito, valores[1]):
+        fallos.append("%s: la colision modular comparte vector publico"
+                      % etiqueta)
+    if valores[0] == valores[1]:
+        fallos.append("%s: la colision modular no separa testigos" % etiqueta)
+
+
+def verificar_circuitos_binarios(entradas, fallos, es_v6=False):
     if not isinstance(entradas, list) or not entradas:
         fallos.append("circuitos_binarios ausente")
         return
+    esperados = set(NOMBRES_CIRCUITOS_BINARIOS)
+    if es_v6:
+        esperados |= {"less_than3_vulnerable_bn254",
+                      "less_than3_blindado_bn254"}
     vistos = []
     for entrada in entradas:
         if not isinstance(entrada, dict):
@@ -2520,6 +2729,32 @@ def verificar_circuitos_binarios(entradas, fallos):
             continue
         if simbolos != entrada.get("simbolos"):
             fallos.append("%s: el .sym no recomputa" % etiqueta)
+        if es_v6:
+            try:
+                datos_wtns = bytes.fromhex(entrada.get("wtns_hex"))
+            except (TypeError, ValueError):
+                fallos.append("%s: wtns_hex invalido" % etiqueta)
+                datos_wtns = None
+            if datos_wtns is not None:
+                if (hashlib.sha256(datos_wtns).hexdigest()
+                        != entrada.get("wtns_sha256")):
+                    fallos.append(
+                        "%s: el sha256 del .wtns no recomputa" % etiqueta)
+                try:
+                    wtns = rb_parsear_wtns(datos_wtns)
+                except ValueError:
+                    fallos.append("%s: el .wtns no reparsea" % etiqueta)
+                else:
+                    if (wtns["p"] != p
+                            or wtns["field_size"] != binario["field_size"]):
+                        fallos.append(
+                            "%s: el .wtns no coincide con el .r1cs" % etiqueta)
+                    if wtns["n_witness"] != circuito["n_vars"]:
+                        fallos.append(
+                            "%s: nWitness no coincide con nWires" % etiqueta)
+                    if wtns["witness"] != circuito["witness"]:
+                        fallos.append(
+                            "%s: el .wtns no conserva el testigo" % etiqueta)
         auditoria = entrada.get("auditoria")
         if not isinstance(auditoria, dict):
             fallos.append("%s: auditoria ausente" % etiqueta)
@@ -2607,6 +2842,23 @@ def verificar_circuitos_binarios(entradas, fallos):
                     or not es_valido(circuito, testigo)
                     or publico(circuito, testigo) != [1, 0]):
                 fallos.append("%s: testigo_canonico invalido" % etiqueta)
+        elif tipo == "unico_cociente":
+            publico_fijo = auditoria.get("publico")
+            testigo = auditoria.get("testigo")
+            if (not isinstance(publico_fijo, list)
+                    or len(publico_fijo) != circuito["n_pub"]
+                    or not all(type(x) is int and 0 <= x < p
+                               for x in publico_fijo)):
+                fallos.append("%s: publico del cociente invalido" % etiqueta)
+                continue
+            if (not isinstance(testigo, list)
+                    or len(testigo) != circuito["n_vars"]
+                    or not es_valido(circuito, testigo)
+                    or publico(circuito, testigo) != publico_fijo):
+                fallos.append("%s: testigo del cociente invalido" % etiqueta)
+                continue
+            if auditoria.get("solucion_unica") != testigo[circuito["n_pub"]:]:
+                fallos.append("%s: solucion_unica no coincide" % etiqueta)
         else:
             fallos.append("%s: tipo de auditoria desconocido" % etiqueta)
         implicacion = entrada.get("implicacion")
@@ -2638,9 +2890,16 @@ def verificar_circuitos_binarios(entradas, fallos):
             continue
         rb_resultado(generadores, objetivo, k,
                      implicacion.get("resultado"), p, etiqueta, fallos)
+        if es_v6:
+            rb_verificar_cociente(
+                entrada.get("cociente"), circuito, p, etiqueta, fallos)
+            if entrada.get("colision_modular") is not None:
+                rb_verificar_colision_modular(
+                    entrada.get("colision_modular"), circuito, p,
+                    etiqueta, fallos)
     if len(set(vistos)) != len(vistos):
         fallos.append("circuitos_binarios: nombres repetidos")
-    if set(vistos) != NOMBRES_CIRCUITOS_BINARIOS:
+    if set(vistos) != esperados:
         fallos.append("circuitos_binarios: faltan o sobran casos")
 
 
@@ -2655,7 +2914,8 @@ def verificar(recibo):
                  ("auditoria-circuitos-fp/recibo-v2", "0.2.0"),
                  ("auditoria-circuitos-fp/recibo-v3", "0.3.0"),
                  ("auditoria-circuitos-fp/recibo-v4", "0.4.0"),
-                 ("auditoria-circuitos-fp/recibo-v5", "0.5.0"))
+                 ("auditoria-circuitos-fp/recibo-v5", "0.5.0"),
+                 ("auditoria-circuitos-fp/recibo-v6", "0.6.0"))
     if (esquema, version) not in admitidos:
         fallos.append("esquema o version desconocidos")
     declarado = recibo.get("sha256")
@@ -2678,19 +2938,25 @@ def verificar(recibo):
     if esquema in ("auditoria-circuitos-fp/recibo-v2",
                    "auditoria-circuitos-fp/recibo-v3",
                    "auditoria-circuitos-fp/recibo-v4",
-                   "auditoria-circuitos-fp/recibo-v5"):
+                   "auditoria-circuitos-fp/recibo-v5",
+                   "auditoria-circuitos-fp/recibo-v6"):
         verificar_algebra(recibo.get("algebra"), fallos)
         verificar_hensel_multivariado(recibo.get("hensel_multivariado"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v3",
                    "auditoria-circuitos-fp/recibo-v4",
-                   "auditoria-circuitos-fp/recibo-v5"):
+                   "auditoria-circuitos-fp/recibo-v5",
+                   "auditoria-circuitos-fp/recibo-v6"):
         verificar_nullstellensatz(recibo.get("nullstellensatz"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v4",
-                   "auditoria-circuitos-fp/recibo-v5"):
+                   "auditoria-circuitos-fp/recibo-v5",
+                   "auditoria-circuitos-fp/recibo-v6"):
         verificar_implicacion(recibo.get("implicacion"), fallos)
         verificar_obstruccion(recibo.get("obstruccion_p_adica"), fallos)
-    if esquema == "auditoria-circuitos-fp/recibo-v5":
-        verificar_circuitos_binarios(recibo.get("circuitos_binarios"), fallos)
+    if esquema in ("auditoria-circuitos-fp/recibo-v5",
+                   "auditoria-circuitos-fp/recibo-v6"):
+        verificar_circuitos_binarios(
+            recibo.get("circuitos_binarios"), fallos,
+            es_v6=(esquema == "auditoria-circuitos-fp/recibo-v6"))
     return fallos
 
 

@@ -491,6 +491,170 @@ def a_circuito_interno(binario, witness=None):
     }
 
 
+WTNS_MAGIC = b"wtns"
+WTNS_VERSION = 2
+SECCION_WTNS_CABECERA = 1
+SECCION_WTNS_DATOS = 2
+SECCIONES_WTNS_ADMITIDAS = (SECCION_WTNS_CABECERA, SECCION_WTNS_DATOS)
+
+
+class FormatoWtnsInvalido(ValueError):
+    """El archivo no cumple el formato iden3 ``.wtns`` v2."""
+
+
+def _parsear_cabecera_wtns(datos):
+    if len(datos) < 4:
+        raise FormatoWtnsInvalido("cabecera .wtns truncada")
+    field_size = _leer_u32(datos, 0)
+    if not 1 <= field_size <= MAX_FIELD_SIZE:
+        raise FormatoWtnsInvalido("field_size fuera de rango")
+    if len(datos) != 4 + field_size + 4:
+        raise FormatoWtnsInvalido(
+            "la seccion de cabecera .wtns tiene un tamano inesperado")
+    p = _campo(datos, 4, field_size)
+    _verificar_primo(p, "el primo del .wtns")
+    _validar_field_size(p, field_size)
+    n_witness = _leer_u32(datos, 4 + field_size)
+    if n_witness < 1:
+        raise FormatoWtnsInvalido("nWitness debe incluir la constante")
+    return field_size, p, n_witness
+
+
+def _parsear_wtns(datos):
+    """Implementacion interna; normaliza errores a ``FormatoWtnsInvalido``."""
+    if not isinstance(datos, (bytes, bytearray)):
+        raise FormatoWtnsInvalido("se esperaban bytes")
+    datos = bytes(datos)
+    if len(datos) < 12:
+        raise FormatoWtnsInvalido("archivo demasiado corto")
+    if datos[:4] != WTNS_MAGIC:
+        raise FormatoWtnsInvalido("magic distinto de b'wtns'")
+    version = _leer_u32(datos, 4)
+    if version != WTNS_VERSION:
+        raise FormatoWtnsInvalido("version no soportada: %d" % version)
+    n_secciones = _leer_u32(datos, 8)
+    if not 1 <= n_secciones <= MAX_SECCIONES:
+        raise FormatoWtnsInvalido("numero de secciones fuera de rango")
+    pos = 12
+    directorio = {}
+    for _ in range(n_secciones):
+        tipo = _leer_u32(datos, pos)
+        pos += 4
+        tamano = _leer_u64(datos, pos)
+        pos += 8
+        if tipo not in SECCIONES_WTNS_ADMITIDAS:
+            raise FormatoWtnsInvalido("tipo de seccion desconocido: %d" % tipo)
+        if tipo in directorio:
+            raise FormatoWtnsInvalido("seccion %d repetida" % tipo)
+        if tamano > len(datos) - pos:
+            raise FormatoWtnsInvalido("la seccion %d excede el archivo" % tipo)
+        directorio[tipo] = (pos, tamano)
+        pos += tamano
+    if pos != len(datos):
+        raise FormatoWtnsInvalido("bytes sobrantes tras las secciones")
+    if SECCION_WTNS_CABECERA not in directorio:
+        raise FormatoWtnsInvalido("falta la seccion de cabecera")
+    if SECCION_WTNS_DATOS not in directorio:
+        raise FormatoWtnsInvalido("falta la seccion de datos")
+    inicio, tamano = directorio[SECCION_WTNS_CABECERA]
+    field_size, p, n_witness = _parsear_cabecera_wtns(
+        datos[inicio:inicio + tamano])
+    inicio, tamano = directorio[SECCION_WTNS_DATOS]
+    if tamano != field_size * n_witness:
+        raise FormatoWtnsInvalido(
+            "la seccion de datos no mide field_size * nWitness")
+    testigo = []
+    for i in range(n_witness):
+        valor = _campo(datos[inicio:inicio + tamano], i * field_size,
+                       field_size)
+        if valor >= p:
+            raise FormatoWtnsInvalido(
+                "el testigo contiene un valor no reducido")
+        testigo.append(valor)
+    return {
+        "formato": "iden3-wtns-v2",
+        "version": WTNS_VERSION,
+        "field_size": field_size,
+        "p": p,
+        "n_witness": n_witness,
+        "witness": testigo,
+        "bytes": len(datos),
+        "sha256": hashlib.sha256(datos).hexdigest(),
+    }
+
+
+def parsear_wtns(datos):
+    """Parsea bytes ``iden3 .wtns`` v2 y devuelve el testigo completo.
+
+    Se rechazan magic/version incorrectos, truncamientos, secciones
+    desconocidas o repetidas, tamanos incoherentes, bytes sobrantes y
+    valores fuera de ``[0, p)``.
+    """
+    try:
+        return _parsear_wtns(datos)
+    except FormatoR1CSInvalido as error:
+        raise FormatoWtnsInvalido(str(error))
+
+
+def serializar_wtns(p, field_size, testigo):
+    """Serializa un testigo a bytes ``.wtns`` v2 deterministas."""
+    try:
+        return _serializar_wtns(p, field_size, testigo)
+    except FormatoR1CSInvalido as error:
+        raise FormatoWtnsInvalido(str(error))
+
+
+def _serializar_wtns(p, field_size, testigo):
+    """Implementacion interna de ``serializar_wtns``."""
+    _verificar_primo(p)
+    _validar_field_size(p, field_size)
+    if not isinstance(testigo, list) or not testigo:
+        raise FormatoWtnsInvalido("el testigo debe ser una lista no vacia")
+    for valor in testigo:
+        if not isinstance(valor, int) or isinstance(valor, bool):
+            raise FormatoWtnsInvalido("el testigo contiene un valor no entero")
+        if not 0 <= valor < p:
+            raise FormatoWtnsInvalido(
+                "el testigo contiene un valor fuera de F_p")
+    if testigo[0] % p != 1:
+        raise FormatoWtnsInvalido("el cable constante debe valer 1")
+    cabecera = b"".join([
+        struct.pack("<I", field_size),
+        p.to_bytes(field_size, "little"),
+        struct.pack("<I", len(testigo)),
+    ])
+    cuerpo = b"".join(
+        valor.to_bytes(field_size, "little") for valor in testigo)
+    secciones = ((SECCION_WTNS_CABECERA, cabecera),
+                 (SECCION_WTNS_DATOS, cuerpo))
+    partes = [WTNS_MAGIC, struct.pack("<I", WTNS_VERSION),
+              struct.pack("<I", len(secciones))]
+    for tipo, datos in secciones:
+        partes.append(struct.pack("<I", tipo))
+        partes.append(struct.pack("<Q", len(datos)))
+        partes.append(datos)
+    return b"".join(partes)
+
+
+def validar_wtns_para_circuito(wtns, binario):
+    """Comprueba que un ``.wtns`` es compatible con un ``.r1cs``.
+
+    Exige mismo primo, mismo ``field_size``, un valor por cable y la
+    constante inicial igual a 1.
+    """
+    if wtns["p"] != binario["p"]:
+        raise FormatoWtnsInvalido("el primo del .wtns no coincide")
+    if wtns["field_size"] != binario["field_size"]:
+        raise FormatoWtnsInvalido("field_size del .wtns no coincide")
+    if wtns["n_witness"] != binario["n_wires"]:
+        raise FormatoWtnsInvalido(
+            "nWitness (%d) no coincide con nWires (%d)"
+            % (wtns["n_witness"], binario["n_wires"]))
+    if wtns["witness"][0] % binario["p"] != 1:
+        raise FormatoWtnsInvalido("el cable constante del .wtns no vale 1")
+    return True
+
+
 def lectura_de_archivo(ruta):
     with open(ruta, "rb") as f:
         return f.read()

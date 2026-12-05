@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `0.4.0`.
+certifica y las fronteras que el código no cruza. La versión es `0.6.0`.
 
 ## 1. Circuito y testigo
 
@@ -566,7 +566,123 @@ generadores, y comprueba el `sha256`. Una mutación de un byte en `r1cs_hex`
 se detecta por hash; un testigo alterado se detecta por evaluación, aunque
 el recibo se reselle.
 
-## 16. Recibo y verificación
+## 16. Dimensión del cociente (H_ZK_11)
+
+La versión `0.6.0` certifica unicidad algebraica global sin enumerar el dominio
+finito. Sea \(I=\langle G\rangle\subseteq\mathbb F_p[x_1,\dots,x_k]\) y sea
+\(\mathrm{LM}(G)\) el ideal monomial generado por los monomios principales de
+una base de Gröbner reducida \(G\).
+
+### 16.1 Criterio de finitud
+
+El álgebra cociente \(A=\mathbb F_p[x]/I\) es un \(\mathbb F_p\)-espacio
+vectorial de dimensión finita si y solo si para cada \(j\) existe \(d_j\ge1\)
+con \(x_j^{d_j}\in\mathrm{LM}(G)\). Como \(\mathrm{LM}(G)\) está generado por
+los propios \(\mathrm{LM}(g)\), esto ocurre si y solo si alguna potencia pura
+\(x_j^{a}\) es uno de esos monomios principales. El algoritmo lee esos
+exponentes directamente de \(G\) y no enumera \(\mathbb F_p^k\).
+
+Si el criterio falla para alguna variable, el estado es
+`dimension_positiva`: la variedad tiene dimensión positiva o el ideal no es
+cero-dimensional. Esto se distingue de `presupuesto_agotado`, que solo indica
+que el cálculo excedió una cota.
+
+### 16.2 Base estándar y dimensión
+
+Con cotas \(a_j\) mínimas, la base estándar es
+
+\[
+\mathcal B=\left\{x_1^{e_1}\cdots x_k^{e_k}:\ 0\le e_j<a_j,\
+x^e\notin\mathrm{LM}(G)\right\}.
+\]
+
+Por el teorema de la base de Hilbert, las clases de \(\mathcal B\) forman una
+\(\mathbb F_p\)-base de \(A\); por tanto
+
+\[
+\dim_{\mathbb F_p} A=|\mathcal B|.
+\]
+
+El certificado publica las cotas, los monomios principales, la base explícita
+y el recuento. Si el producto \(\prod_j a_j\) excede
+`LIMITE_BASE_ESTANDAR = 200000`, se lanza `PresupuestoAgotado`; no se emite
+una dimensión inventada.
+
+### 16.3 Dimensión uno y unicidad global
+
+Si \(|\mathcal B|=1\), entonces \(A\cong\mathbb F_p\) como álgebra, el ideal
+\(I\) es maximal y su variedad en \(\overline{\mathbb F_p}\) es un único
+punto. Ese punto es necesariamente racional porque \(A\) es un cociente de
+\(\mathbb F_p[x]\) de grado uno: el certificado calcula la solución
+\(a\in\mathbb F_p^k\) y activa `unico_algebraico_global`. Esto es más fuerte
+que enumerar \(\{0,1\}^n\), porque cubre todo \(\mathbb F_p^k\).
+
+Si \(|\mathcal B|=0\), entonces \(1\in I\) y el sistema es insatisfacible
+sobre \(\overline{\mathbb F_p}\) y sobre \(\mathbb F_p\). El certificado marca
+`uno_en_ideal`.
+
+### 16.4 Aplicación a los gadgets BN254
+
+Para `num2bits3_blindado_bn254` las restricciones booleanas aportan
+\(b_i^2\in\mathrm{LM}(G)\) y la ecuación de entrada, con \(in\) fijo, aporta
+\(b_0\) (su coeficiente \(1\) es invertible). Las cotas son \((2,2,2)\), la
+base estándar es \(\{1\}\) y \(\dim=1\) para \(in=0,\dots,7\). Para \(in=8\) y
+\(in=p-1\) el sistema booleano no tiene solución: la reducción produce
+\(1\in I\), \(\dim=0\). El caso vulnerable solo tiene la ecuación lineal; las
+variables \(b_1,b_2\) no tienen potencia pura en \(\mathrm{LM}(G)\), luego
+`dimension_positiva`.
+
+Para `less_than3_blindado_bn254`, con \(out=1,a=0,b=1\), las cotas booleanas
+más la ecuación lineal dan \(\dim=1\) y solución única \((b_0,b_1,b_2,b_3)=
+(1,1,1,0)\). Con \(out=0,a=8,b=0\), la ecuación exige
+\(\sum 2^ib_i=16\), imposible con cuatro bits, y el ideal es unitario.
+
+## 17. Testigo `.wtns` y comparador (H_ZK_12)
+
+### 17.1 Formato `.wtns` v2
+
+Un archivo `.wtns` v2 empieza por `wtns` y la versión `02 00 00 00`, seguida
+de un directorio de secciones `(tipo uint32, tamaño uint64)`:
+
+* sección `1`: `field_size` (uint32), primo en `field_size` bytes
+  little-endian, `nWitness` (uint32);
+* sección `2`: `nWitness` valores del testigo, cada uno en `field_size` bytes
+  little-endian.
+
+El parser exige exactamente dos secciones, sin bytes sobrantes ni
+truncamientos, `field_size` coherente con el primo, primo primo, valores en
+\([0,p)\), `nWitness\ge1\) y \(w_0=1\). El serializador es determinista y
+rechaza testigos vacíos, no enteros, booleanos, valores \(\ge p\) o constante
+distinta de uno.
+
+La validación contra un `.r1cs` exige el mismo primo, `nWitness == nWires` y
+\((Aw)\circ(Bw)=Cw\pmod p\) para todas las filas. El CLI `--inspeccionar`
+acepta `--r1cs`, `--sym` y `--wtns`; con `--wtns` reparsea ambos binarios y
+comprueba la satisfacción.
+
+### 17.2 Comparador `LessThan(3)` y desbordamiento modular
+
+El gadget tiene cables \((1,out,a,b,b_0,\dots,b_3)\), con \(out,a,b\)
+públicos y cuatro bits privados. Las restricciones son
+
+\[
+a+2^3-b=\sum_{i=0}^{3}2^ib_i,\qquad out+b_3=1.
+\]
+
+En la variante vulnerable no se impone \(b_i\in\{0,1\}\). La declaración
+honesta \((out,a,b)=(1,0,1)\) tiene bits \((1,1,1,0)\). La declaración
+forjada \((out,a,b)=(1,p-8,0)\) tiene bits \((0,0,0,0)\): ambas satisfacen
+las dos ecuaciones módulo \(p\). El recibo exhibe los dos testigos completos,
+verifica la satisfacción por evaluación y comprueba que los vectores públicos
+difieren. Es una colisión por desbordamiento modular: el término \(a+8-b\)
+se reduce a cero módulo \(p\) y los bits se eligen en consecuencia.
+
+En la variante blindada, las restricciones \(b_i(b_i-1)=0\) fuerzan bits
+booleanos. Con \(out=1\) el cociente tiene dimensión uno y el testigo es
+único; con \(out=0,a=8,b=0\) la ecuación pide \(16\), fuera del rango
+\(0,\dots,15\), y \(1\in I\).
+
+## 18. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -596,21 +712,29 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
   \(\lambda^{\mathsf T}J=0\), \(\lambda^{\mathsf T}c\neq0\), y para cada rama
   \(w=w^*+pu+p^2v\) comprueba \(F(w)\equiv0\pmod{p^3}\) y enumera por su
   cuenta los parámetros admisibles;
-* los circuitos binarios: reparsea `.r1cs` y `.sym`, reconstruye el circuito
-  denso, recomputa los generadores, verifica la colisión o enumera el dominio
-  booleano, y comprueba la identidad de implicación.
+* los circuitos binarios: reparsea `.r1cs`, `.sym` y `.wtns`, reconstruye el
+  circuito denso, recomputa los generadores, verifica la colisión o enumera el
+  dominio booleano, y comprueba la identidad de implicación;
+* el certificado de cociente: recalcula \(\mathrm{LM}(G)\), el criterio de
+  potencias puras, la base estándar y el recuento; cuando \(\dim=1\)
+  sustituye la solución única en los generadores, y cuando \(1\in I\) lo
+  verifica por reducción;
+* la colisión modular del comparador: evalúa ambos testigos sobre el circuito
+  y comprueba que comparten `out` pero no el vector público.
 
 El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
-el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`) y el esquema `v5`
-(`0.5.0`). En `v2` exige las secciones `algebra` y `hensel_multivariado`; en
-`v3`, además, `nullstellensatz`; en `v4`, además, `implicacion` y
-`obstruccion_p_adica`; en `v5`, además, `circuitos_binarios`.
+el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
+(`0.5.0`) y el esquema `v6` (`0.6.0`). En `v2` exige las secciones `algebra`
+y `hensel_multivariado`; en `v3`, además, `nullstellensatz`; en `v4`, además,
+`implicacion` y `obstruccion_p_adica`; en `v5`, además, `circuitos_binarios`;
+en `v6`, además, el certificado `cociente` y el `.wtns` dentro de cada entrada
+binaria.
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
-cofactor o una rama alterados se detectan aunque el recibo se reselle con un
-`sha256` nuevo, porque las identidades y las congruencias se comprueban
-directamente.
+cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
+aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
+las congruencias y la reparseación se comprueban directamente.
 
-## 17. Hipótesis revisadas
+## 19. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -661,8 +785,25 @@ directamente.
   valida la forma, no la semántica del programa fuente; y la unicidad
   booleana enumerada no se extiende a \(\mathbb F_p^n\). Las colisiones sobre
   BN254 se exhiben, no se buscan por enumeración.
+* **H_ZK_11 (certificada con frontera).** “La dimensión de
+  \(\mathbb F_p[x]/I\) certifica unicidad global sin enumerar.” Cierto: el
+  criterio de potencias puras decide si el cociente es finito, la base
+  estándar da su dimensión exacta y \(\dim=1\) implica que el ideal es
+  maximal con un único punto racional. La frontera es el coste de la base
+  estándar (`LIMITE_BASE_ESTANDAR`) y la necesidad de que \(G\) sea una base
+  de Gröbner completa; `dimension_positiva` no es una dimensión contada, sino
+  el fallo del criterio de finitud.
+* **H_ZK_12 (certificada con frontera).** “Un testigo `.wtns` v2 puede
+  auditarse contra el `.r1cs` sin confiar en snarkjs, y `LessThan` sin
+  restricciones booleanas admite una colisión por desbordamiento modular.”
+  Cierto: el parser estricto más \(w_0=1\), `nWitness == nWires`,
+  \((Aw)\circ(Bw)=Cw\pmod p\) valida el testigo; el par
+  \((out,a,b)=(1,0,1)\) y \((1,p-8,0)\) exhibe la colisión. La frontera es que
+  la comprobación es estructural y de satisfacción, no una prueba de
+  *soundness* del protocolo; y la colisión es una instancia concreta, no una
+  caracterización de todos los desbordamientos posibles.
 
-## 18. Fronteras
+## 20. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.
@@ -677,3 +818,18 @@ primer orden desde \(w^*\). La ramificación en \(p^3\) se enumera para
 inventado. La pertenencia al radical certificada por Rabinowitsch puede
 requerir polinomios grandes, y el recibo no impone una cota de grado en
 familias generales.
+
+La dimensión del cociente se certifica a partir de una base de Gröbner
+completa. Si el cálculo de Buchberger agota `MAX_PASOS_GROEBNER`, no hay
+dimensión que publicar: el estado es `presupuesto_agotado`. Si la base es
+completa pero falta una potencia pura, el estado es `dimension_positiva`; no
+es una dimensión contada ni una negación de unicidad, sino el fallo del
+criterio de finitud. La cota de la base estándar es 200000 monomios.
+
+El `.wtns` se valida estructuralmente y contra el `.r1cs`: primo, número de
+cables, constante \(w_0=1\) y satisfacción \((Aw)\circ(Bw)=Cw\). Un archivo
+bien formado de otro circuito con el mismo número de cables y primo pasaría
+el parser pero fallaría la satisfacción. Nada de esto demuestra que el
+`.r1cs` provenga de un programa Circom correcto. La colisión del comparador
+es una instancia explícita de desbordamiento modular, no una clasificación
+completa de todos los testigos maliciosos.

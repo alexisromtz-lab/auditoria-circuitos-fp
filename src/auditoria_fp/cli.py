@@ -9,15 +9,15 @@ import sys
 import tempfile
 
 from .casos import casos
-from .circuitos_binarios import (casos_binarios, gadget_num2bits,
+from .circuitos_binarios import (casos_binarios, construir_circuitos_binarios,
                                  leer_witness, resumen_inspeccion)
 from .colisiones import decidir
 from .recibo import (NOMBRE_RECIBO, NOMBRE_VERIFICADOR, construir_recibo,
                      escribir_artefactos, json_canonico, leer_recibo,
-                     verificar_recibo)
+                     sellar, verificar_recibo)
 from .r1cs import es_valido
-from .r1cs_binario import (FormatoR1CSInvalido, serializar_r1cs,
-                           serializar_sym)
+from .r1cs_binario import (FormatoR1CSInvalido, FormatoWtnsInvalido,
+                           parsear_r1cs, parsear_wtns)
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
 
@@ -122,21 +122,25 @@ def mutacion(directorio):
 
 def exportar_fixtures(directorio):
     os.makedirs(directorio, exist_ok=True)
-    for caso in casos_binarios():
-        binario, simbolos = gadget_num2bits(caso["blindado"])
-        ruta_r1cs = os.path.join(directorio, caso["nombre"] + ".r1cs")
-        ruta_sym = os.path.join(directorio, caso["nombre"] + ".sym")
+    for entrada in construir_circuitos_binarios():
+        nombre = entrada["nombre"]
+        ruta_r1cs = os.path.join(directorio, nombre + ".r1cs")
+        ruta_sym = os.path.join(directorio, nombre + ".sym")
+        ruta_wtns = os.path.join(directorio, nombre + ".wtns")
         with open(ruta_r1cs, "wb") as f:
-            f.write(serializar_r1cs(binario))
+            f.write(bytes.fromhex(entrada["r1cs_hex"]))
         with open(ruta_sym, "w", encoding="utf-8", newline="\n") as f:
-            f.write(serializar_sym(simbolos))
+            f.write(entrada["sym"])
+        with open(ruta_wtns, "wb") as f:
+            f.write(bytes.fromhex(entrada["wtns_hex"]))
         _salida("generado: %s" % ruta_r1cs)
         _salida("generado: %s" % ruta_sym)
+        _salida("generado: %s" % ruta_wtns)
     return 0
 
 
 def inspeccionar(ruta_r1cs, ruta_sym=None, texto_witness=None,
-                 como_json=False):
+                 como_json=False, ruta_wtns=None):
     try:
         with open(ruta_r1cs, "rb") as f:
             datos = f.read()
@@ -148,14 +152,21 @@ def inspeccionar(ruta_r1cs, ruta_sym=None, texto_witness=None,
         if ruta_sym is not None:
             with open(ruta_sym, "r", encoding="utf-8") as f:
                 texto_sym = f.read()
+        wtns_datos = None
+        if ruta_wtns is not None:
+            with open(ruta_wtns, "rb") as f:
+                wtns_datos = f.read()
         witness = leer_witness(texto_witness)
-        resumen = resumen_inspeccion(datos, texto_sym, witness)
-    except (OSError, ValueError, FormatoR1CSInvalido) as error:
+        resumen = resumen_inspeccion(datos, texto_sym, witness, wtns_datos)
+    except (OSError, ValueError, FormatoR1CSInvalido,
+            FormatoWtnsInvalido) as error:
         _salida("RC 1: %s" % error)
         return 1
     if como_json:
         sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
                                     ensure_ascii=False) + "\n")
+        if resumen["witness"] is not None and not resumen["witness"]["valido"]:
+            return 1
         return 0
     _salida("formato: %s (version %d)" % (resumen["formato"],
                                           resumen["version"]))
@@ -173,6 +184,11 @@ def inspeccionar(ruta_r1cs, ruta_sym=None, texto_witness=None,
         for simbolo in resumen["simbolos"]:
             _salida("    %d -> cable %d: %s"
                     % (simbolo["id"], simbolo["wire"], simbolo["nombre"]))
+    if resumen["wtns"] is not None:
+        _salida("  wtns: %s (%d valores, sha256 %s)"
+                % (resumen["wtns"]["formato"],
+                   resumen["wtns"]["n_witness"],
+                   resumen["wtns"]["sha256"]))
     if resumen["witness"] is not None:
         _salida("  witness valido: %s" % resumen["witness"]["valido"])
         _salida("  rango jacobiano: %d" % resumen["rango_jacobiano"])
@@ -180,6 +196,9 @@ def inspeccionar(ruta_r1cs, ruta_sym=None, texto_witness=None,
                 % resumen["dimension_tangente"])
     else:
         _salida("  witness: no provisto (sin rango tangente)")
+    if resumen["witness"] is not None and not resumen["witness"]["valido"]:
+        _salida("RC 1: el testigo no satisface el circuito")
+        return 1
     return 0
 
 
@@ -243,6 +262,36 @@ def self_test(directorio):
             reparseado = parsear_r1cs(bytes.fromhex(entrada["r1cs_hex"]))
             if reparseado["sha256"] != entrada["r1cs_sha256"]:
                 fallos.append("el .r1cs de %s no reparsea" % entrada["nombre"])
+            wtns = parsear_wtns(bytes.fromhex(entrada["wtns_hex"]))
+            if wtns["witness"] != entrada["circuito"]["witness"]:
+                fallos.append("el .wtns de %s no conserva el testigo"
+                              % entrada["nombre"])
+            if wtns["n_witness"] != entrada["n_wires"]:
+                fallos.append("el .wtns de %s tiene un numero de cables "
+                              "incompatible" % entrada["nombre"])
+            chequeos = entrada["cociente"]["chequeos"]
+            if not chequeos:
+                fallos.append("el cociente de %s no tiene chequeos"
+                              % entrada["nombre"])
+        blindado = binarios["num2bits3_blindado_bn254"]
+        if any(chequeo["certificado"]["dimension"] != 1
+               for chequeo in blindado["cociente"]["chequeos"]
+               if chequeo["publico_fijo"][1] < 8):
+            fallos.append("H_ZK_11 no certifica dim = 1 para el blindado")
+        if binarios["num2bits3_vulnerable_bn254"]["cociente"][
+                "chequeos"][0]["certificado"]["dimension_positiva"] is not True:
+            fallos.append("H_ZK_11 no marca dimension positiva en el vulnerable")
+        colision = binarios["less_than3_vulnerable_bn254"]["colision_modular"]
+        for declaracion in ("declaracion_a", "declaracion_b"):
+            if colision[declaracion]["publico"][1] != 1:
+                fallos.append("H_ZK_12 no comparte la salida out = 1")
+        if (colision["declaracion_a"]["publico"]
+                == colision["declaracion_b"]["publico"]):
+            fallos.append("H_ZK_12 no separa las declaraciones")
+        blindado_lt = binarios["less_than3_blindado_bn254"]
+        if blindado_lt["cociente"]["chequeos"][0][
+                "certificado"]["dimension"] != 1:
+            fallos.append("H_ZK_11 no certifica dim = 1 en LessThan")
     with tempfile.TemporaryDirectory() as uno:
         with tempfile.TemporaryDirectory() as dos:
             recibo_uno = escribir_artefactos(uno)
@@ -285,6 +334,26 @@ def self_test(directorio):
                 if not any("sha256" in fallo
                            for fallo in verificar_recibo(json.loads(mutado))):
                     fallos.append("la mutacion no rompe el sha256")
+            for campo in ("r1cs_hex", "wtns_hex"):
+                copia = json.loads(texto_uno)
+                original = copia["circuitos_binarios"][0][campo]
+                indice = len(original) // 2
+                sustituto = "0" if original[indice] != "0" else "1"
+                copia["circuitos_binarios"][0][campo] = (
+                    original[:indice] + sustituto + original[indice + 1:])
+                copia = sellar(copia)
+                if not any("circuitos_binarios" in fallo
+                           for fallo in verificar_recibo(copia)):
+                    fallos.append("la mutacion de %s no se detecta" % campo)
+                ruta_copia = os.path.join(uno, "mutado_%s.json" % campo)
+                with open(ruta_copia, "w", encoding="utf-8",
+                          newline="\n") as f:
+                    f.write(json_canonico(copia))
+                rc_copia, _ = _ejecutar_verificador(
+                    os.path.join(uno, NOMBRE_VERIFICADOR), ruta_copia)
+                if rc_copia != 1:
+                    fallos.append(
+                        "el verificador no rechazo la mutacion de %s" % campo)
     if fallos:
         _salida("RC 1: self-test con %d fallo(s)" % len(fallos))
         for fallo in fallos:
@@ -317,6 +386,8 @@ def main(argv):
                         help="mapa de senales .sym para --inspeccionar")
     parser.add_argument("--witness", metavar="LISTA",
                         help="testigo separado por comas para --inspeccionar")
+    parser.add_argument("--wtns", metavar="WTNS",
+                        help="testigo iden3 .wtns v2 para --inspeccionar")
     parser.add_argument("--json", action="store_true",
                         help="salida JSON (recibo canonico o inspeccion)")
     parser.add_argument("--directorio", default=".",
@@ -335,7 +406,7 @@ def main(argv):
         return mutacion(args.directorio)
     if args.inspeccionar is not None:
         return inspeccionar(args.inspeccionar, args.sym, args.witness,
-                            args.json)
+                            args.json, args.wtns)
     if args.exportar_fixtures:
         return exportar_fixtures(args.directorio)
     if args.json:
