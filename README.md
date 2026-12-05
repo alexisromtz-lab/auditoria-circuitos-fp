@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `0.8.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `0.9.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -385,6 +385,85 @@ estado de ambos cocientes.
   fuerza \(out=1\) con `maleabilidad_benigna` en `inv`; por eso
   `difieren = True` aunque `equivalentes = True`.
 
+## Saturación exacta con cofactores `v0.9.0`: H_ZK_17
+
+Para un ideal \(I=\langle f_1,\dots,f_m\rangle\subseteq
+\mathbb F_p[x_1,\dots,x_k]\) y \(f\in\mathbb F_p[x]\), la saturación
+
+\[
+I:f^\infty=\{g\in\mathbb F_p[x]: f^r g\in I\text{ para algún }r\ge0\}
+\]
+
+se calcula con la variable de Rabinowitsch \(t\):
+
+\[
+I:f^\infty=(I+\langle1-tf\rangle)\cap\mathbb F_p[x].
+\]
+
+El certificado construye la base de Gröbner reducida del ideal aumentado
+respecto del orden de bloques \(t>x_1>\dots>x_k\) (lex con \(t\) en la
+coordenada más significativa), extrae los elementos sin \(t\), y para cada
+\(g\) de la base saturada busca el exponente mínimo \(r\ge1\) y exhibe
+cofactores explícitos \(h_i\) con
+
+\[
+f^r g=\sum_i h_i f_i \pmod p.
+\]
+
+El verificador autónomo multiplica y suma los cofactores, sin confiar en la
+base declarada, y comprueba la minimalidad dividiendo \(f^{r-1}g\) por la
+base del ideal original.
+
+Sobre BN254 se comparan la rama genérica \(I:in^\infty\) (`in != 0`) y la
+fibra \(I+\langle in\rangle\) (`in = 0`):
+
+| Caso | Rama genérica | Fibra `in = 0` | Estado |
+|---|---|---|---|
+| `is_zero_vulnerable_saturacion_bn254` | \(\langle out\rangle\), \(\dim=1\) | \(\langle in,\ out^2-out\rangle\), \(\dim=0\), \(out\in\{0,1\}\) | `fibra_anade_puntos` |
+| `is_zero_blindado_saturacion_bn254` | \(\langle out\rangle\), \(\dim=1\) | \(\langle in,\ out-1,\ w-1\rangle\), \(\dim=0\), \(out=1\) | `fibra_anade_y_excluye_puntos` |
+
+El esquema blindado no solo añade el punto \(out=1\): también excluye el
+punto genérico \(out=0\), por eso el estado es
+`fibra_anade_y_excluye_puntos`.
+
+## Función y polinomio de Hilbert afines `v0.9.0`: H_ZK_18
+
+Con la filtración por grado total \(R_{\le s}\), la función de Hilbert afín
+es
+
+\[
+HF_{R/I}(s)=\dim_{\mathbb F_p}\bigl(R_{\le s}/(I\cap R_{\le s})\bigr).
+\]
+
+Si \(G\) es la base de Gröbner reducida respecto de `grlex` (grado total y
+desempate lexicográfico), entonces
+
+\[
+HF_{R/I}(s)=\#\{m:\deg m\le s,\ m\notin\langle LM(G)\rangle\}.
+\]
+
+La función se estabiliza en un polinomio \(HP_{R/I}(s)\in\mathbb Q[s]\) de
+grado \(\dim(R/I)\). El certificado interpola por diferencias finitas con
+`Fraction`, localiza el índice \(s_0\) comprobando \(HP(s)=HF(s)\) para
+\(s_0\le s\le s_{\max}\), y calcula la multiplicidad de Hilbert–Samuel
+
+\[
+e(R/I)=(\dim R/I)!\cdot\operatorname{lc}(HP)\in\mathbb Z_{\ge1}.
+\]
+
+En dimensión \(0\) esto coincide con \(\dim_{\mathbb F_p}R/I\). La base
+`grlex` y la base `lex` tienen el mismo número de monomios estándar.
+
+| Caso BN254 | \(\dim\) | \(HP(s)\) | \(e\) | \(s_0\) |
+|---|---|---|---|---|
+| `num2bits3_blindado_bn254` | 0 | \(1\) | 1 | 0 |
+| `raiz_doble_nilpotente_bn254` | 0 | \(2\) | 2 | 1 |
+| `bifurcacion_semisimple_bn254` | 0 | \(2\) | 2 | 1 |
+| `is_zero_blindado_bn254` | 1 | \(3s+1\) | 3 | 0 |
+| `num2bits3_vulnerable_bn254` | 2 | \(\tfrac12s^2+\tfrac32s+1\) | 1 | 0 |
+| `mux1_aritmetico_bn254` | 2 | \(s^2+3s+2\) | 2 | 1 |
+| `mux1_aritmetico_sin_booleano_bn254` | 3 | \(\tfrac12s^3+2s^2+\tfrac52s+1\) | 3 | 0 |
+
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
 Sea \(w^*\) una solución de \(F\equiv0\pmod p\) con jacobiano \(J=\mathrm dF(w^*)\)
@@ -428,7 +507,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v8`.
+  esquema `auditoria-circuitos-fp/recibo-v9`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 
@@ -451,7 +530,9 @@ el esquema `v6` (`0.6.0`) que añade el cociente algebraico `H_ZK_11`, el
 (`0.7.0`) con los operadores de multiplicación `H_ZK_13` y la eliminación
 composicional `H_ZK_14`, y el esquema `v8` (`0.8.0`) con el radical de
 Jacobson por traza de Dickson `H_ZK_15` y la equivalencia bilateral de
-frontera `H_ZK_16`.
+frontera `H_ZK_16`, y el esquema `v9` (`0.9.0`) con la saturación exacta y
+sus cofactores `H_ZK_17` y la función, polinomio y multiplicidad de
+Hilbert–Samuel afines `H_ZK_18`.
 
 ## Hensel univariado
 
@@ -540,6 +621,19 @@ Para \(F:\mathbb Z_p^k\to\mathbb Z_p^k\) con \(F(w^*)\equiv0\pmod p\):
 * La colisión modular del comparador es una instancia explícita de
   desbordamiento; no se afirma que todo `LessThan` vulnerable tenga
   exactamente ese par de testigos.
+* La saturación `H_ZK_17` certifica \(I:f^\infty\) con exponente mínimo y
+  cofactores buscados hasta `LIMITE_EXPONENTE_SATURACION` (64). Si no aparece
+  un exponente dentro de esa cota, el caso se rechaza con
+  `presupuesto_agotado`; no se publica una saturación parcial.
+* El exponente mínimo y los cofactores son relativos a los generadores
+  declarados de \(I\); otra base del mismo ideal puede requerir otros
+  cofactores.
+* La multiplicidad de Hilbert–Samuel `H_ZK_18` se calcula a partir de la base
+  `grlex` y de la ventana de estabilización medida. La cota
+  `LIMITE_MONOMIOS_HILBERT` (400000) y `LIMITE_GRADO_HILBERT` (64) acotan el
+  coste; al superarlas el estado es `presupuesto_agotado`.
+* `e(R/I)` coincide con \(\dim_{\mathbb F_p}R/I\) solo en dimensión \(0\); en
+  dimensión positiva mide el crecimiento asintótico y no el número de puntos.
 * No hay formalización en Lean 4 en esta versión.
 
 ## Estructura
@@ -562,6 +656,8 @@ src/auditoria_fp/stickelberger.py   matrices de multiplicación y Krull (H_ZK_13
 src/auditoria_fp/eliminacion.py     eliminación por bloques y cofactores (H_ZK_14)
 src/auditoria_fp/jacobson.py        traza de Dickson, radical e idempotentes (H_ZK_15)
 src/auditoria_fp/equivalencia.py    equivalencia bilateral de frontera (H_ZK_16)
+src/auditoria_fp/saturacion.py      saturación de Rabinowitsch y cofactores (H_ZK_17)
+src/auditoria_fp/hilbert.py         Hilbert afín, polinomio y multiplicidad (H_ZK_18)
 src/auditoria_fp/circuitos_binarios.py  gadgets BN254, colision y unicidad
 src/auditoria_fp/casos.py           circuitos canonicos, algebraicos y UNSAT
 src/auditoria_fp/recibo.py          sellado y verificación en proceso

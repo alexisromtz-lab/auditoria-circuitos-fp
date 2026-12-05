@@ -10,7 +10,8 @@ import tempfile
 
 from .casos import casos
 from .circuitos_binarios import (NOMBRES_ELIMINACION, NOMBRES_EQUIVALENCIA,
-                                 NOMBRES_JACOBSON, NOMBRES_STICKELBERGER,
+                                 NOMBRES_HILBERT, NOMBRES_JACOBSON,
+                                 NOMBRES_SATURACION, NOMBRES_STICKELBERGER,
                                  casos_binarios,
                                  construir_circuitos_binarios,
                                  leer_witness, resumen_inspeccion)
@@ -376,6 +377,60 @@ def self_test(directorio):
             if (especializacion["sistema_2"]["estado"]
                     != "maleabilidad_benigna"):
                 fallos.append("H_ZK_16 no detecta la maleabilidad blindada")
+    saturacion = {entrada["nombre"]: entrada["resultado"]
+                  for entrada in recibo["saturacion"]}
+    if set(saturacion) != NOMBRES_SATURACION:
+        fallos.append("faltan o sobran casos de saturacion")
+    else:
+        vulnerable_sat = saturacion["is_zero_vulnerable_saturacion_bn254"]
+        if vulnerable_sat["comparacion"]["salidas_generico"] != [0]:
+            fallos.append("H_ZK_17 no aisla la rama generica vulnerable")
+        if vulnerable_sat["comparacion"]["salidas_fibra"] != [0, 1]:
+            fallos.append("H_ZK_17 no expone la ambiguedad en la fibra")
+        if (vulnerable_sat["comparacion"]["estado"]
+                != "fibra_anade_puntos"):
+            fallos.append("H_ZK_17 no clasifica la fibra vulnerable")
+        blindado_sat = saturacion["is_zero_blindado_saturacion_bn254"]
+        if blindado_sat["comparacion"]["salidas_generico"] != [0]:
+            fallos.append("H_ZK_17 no aisla la rama generica blindada")
+        if blindado_sat["comparacion"]["salidas_fibra"] != [1]:
+            fallos.append("H_ZK_17 no fija out = 1 en la fibra blindada")
+        if (blindado_sat["comparacion"]["estado"]
+                != "fibra_anade_y_excluye_puntos"):
+            fallos.append("H_ZK_17 no separa los esquemas saturados")
+        for resultado in saturacion.values():
+            if resultado["saturacion"]["exponente_global"] < 1:
+                fallos.append("H_ZK_17 no exhibe exponente de saturacion")
+            for registro in resultado["saturacion"]["generadores_saturados"]:
+                if not registro["identidad_verificada"]:
+                    fallos.append("H_ZK_17 no certifica los cofactores")
+    hilbert = {entrada["nombre"]: entrada["resultado"]
+               for entrada in recibo["hilbert"]}
+    if set(hilbert) != NOMBRES_HILBERT:
+        fallos.append("faltan o sobran casos de Hilbert")
+    else:
+        if hilbert["num2bits3_blindado_bn254"]["multiplicidad"] != 1:
+            fallos.append("H_ZK_18 no certifica multiplicidad 1")
+        if hilbert["raiz_doble_nilpotente_bn254"]["multiplicidad"] != 2:
+            fallos.append("H_ZK_18 no certifica multiplicidad 2 en la raiz")
+        if hilbert["bifurcacion_semisimple_bn254"]["multiplicidad"] != 2:
+            fallos.append("H_ZK_18 no certifica multiplicidad 2 en la "
+                          "bifurcacion")
+        for nombre, grado in (
+                ("is_zero_blindado_bn254", 1),
+                ("num2bits3_vulnerable_bn254", 2),
+                ("mux1_aritmetico_bn254", 2),
+                ("mux1_aritmetico_sin_booleano_bn254", 3)):
+            if hilbert[nombre]["grado_polinomio"] != grado:
+                fallos.append("H_ZK_18 no mide el grado %d en %s"
+                              % (grado, nombre))
+        for nombre, resultado in hilbert.items():
+            if (resultado["tamano_base_lex"]
+                    != resultado["tamano_base_grlex"]):
+                fallos.append("H_ZK_18 no iguala las bases en %s" % nombre)
+            if resultado["grado_polinomio"] != resultado["dimension_krull"]:
+                fallos.append("H_ZK_18 no iguala grado y dimension en %s"
+                              % nombre)
     with tempfile.TemporaryDirectory() as uno:
         with tempfile.TemporaryDirectory() as dos:
             recibo_uno = escribir_artefactos(uno)

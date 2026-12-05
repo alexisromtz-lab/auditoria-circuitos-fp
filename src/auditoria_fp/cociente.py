@@ -45,7 +45,7 @@ def _producto_rango(cotas):
             return
 
 
-def criterio_potencias_puras(G, k):
+def criterio_potencias_puras(G, k, orden="lex"):
     """Cotas ``a_i`` con ``x_i^{a_i} in LM(G)`` o ``None`` si no existe.
 
     Devuelve la lista de cotas minimas (una por variable). Un ``None`` en la
@@ -55,7 +55,7 @@ def criterio_potencias_puras(G, k):
     for g in G:
         if not g:
             continue
-        lm = termino_principal(g)[0]
+        lm = termino_principal(g, orden)[0]
         soporte = [i for i, exponente in enumerate(lm) if exponente]
         if len(soporte) == 1:
             i = soporte[0]
@@ -64,13 +64,15 @@ def criterio_potencias_puras(G, k):
     return cotas
 
 
-def base_estandar(G, k, p, limite=LIMITE_BASE_ESTANDAR):
+def base_estandar(G, k, p, limite=LIMITE_BASE_ESTANDAR, orden="lex"):
     """Monimios estandar de ``F_p[x]/I`` o ``None`` si es positivo-dimensional.
 
     ``G`` debe ser una base de Groebner (idealmente reducida). El resultado se
-    devuelve como lista de listas de exponentes en orden lexicografico.
+    devuelve como lista de listas de exponentes en orden lexicografico. La
+    ``orden`` monomial debe coincidir con aquella en la que ``G`` es base de
+    Groebner.
     """
-    cotas = criterio_potencias_puras(G, k)
+    cotas = criterio_potencias_puras(G, k, orden)
     if any(cota is None for cota in cotas):
         return None
     total = 1
@@ -79,7 +81,7 @@ def base_estandar(G, k, p, limite=LIMITE_BASE_ESTANDAR):
     if total > limite:
         raise PresupuestoAgotado(
             "la base estandar excede %d monomios" % limite)
-    principales = [termino_principal(g)[0] for g in G if g]
+    principales = [termino_principal(g, orden)[0] for g in G if g]
     base = []
     for exponentes in _producto_rango(cotas):
         if not any(divisible(exponentes, lm) for lm in principales):

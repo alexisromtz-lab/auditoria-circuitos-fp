@@ -673,3 +673,175 @@ def equivalencias_bn254():
             ],
         },
     ]
+
+
+# ---------------------------------------------------------------------------
+# Casos canonicos de ``v0.9.0`` sobre el primo real de BN254.
+# ---------------------------------------------------------------------------
+#
+# H_ZK_17: saturacion exacta ``I : in^infinito`` con cofactores. Se comparan
+# la rama generica ``in != 0`` y la fibra de frontera ``in = 0`` del mismo
+# circuito IsZero.
+# H_ZK_18: funcion y polinomio de Hilbert afin, indice de estabilizacion y
+# multiplicidad de Hilbert-Samuel sobre ideales de dimension 0, 1, 2 y 3.
+
+def saturaciones_bn254():
+    """Casos canonicos de H_ZK_17 sobre BN254.
+
+    El saturante es la variable de entrada ``in``. La rama generica
+    ``I : in^infinito`` describe el circuito con ``in != 0``; la fibra
+    ``I + <in>`` describe la frontera ``in = 0``.
+    """
+    p = P_BN254
+    comun = {
+        "k": 4,
+        "internas": [2, 3],
+        "frontera": [0, 1],
+        "variable_saturante": 0,
+        "salida": 1,
+    }
+    return [
+        {
+            "nombre": "is_zero_vulnerable_saturacion_bn254",
+            "descripcion": ("IsZero vulnerable: I = <in out, out^2 - out, "
+                            "w - out>. La rama generica es <out> y la fibra "
+                            "in = 0 es <in, out^2 - out> con out en {0, 1}"),
+            "generadores": [
+                [[[1, 1, 0, 0], 1]],
+                [[[0, 2, 0, 0], 1], [[0, 1, 0, 0], (p - 1) % p]],
+                [[[0, 0, 0, 1], 1], [[0, 1, 0, 0], (p - 1) % p]],
+            ],
+            **comun
+        },
+        {
+            "nombre": "is_zero_blindado_saturacion_bn254",
+            "descripcion": ("IsZero blindado: I = <in out, in inv + out - 1, "
+                            "w - out>. La rama generica es <out> y la fibra "
+                            "in = 0 es <in, out - 1, w - 1> con out = 1"),
+            "generadores": [
+                [[[1, 1, 0, 0], 1]],
+                [[[1, 0, 1, 0], 1], [[0, 0, 0, 0], (p - 1) % p],
+                 [[0, 1, 0, 0], 1]],
+                [[[0, 0, 0, 1], 1], [[0, 1, 0, 0], (p - 1) % p]],
+            ],
+            **comun
+        },
+    ]
+
+
+def hilbert_bn254():
+    """Casos canonicos de H_ZK_18 sobre BN254.
+
+    Incluye ideales cero-dimensionales de dimension de cociente 1 y 2, y
+    ideales de dimension positiva 1, 2 y 3 para medir el grado del polinomio
+    de Hilbert y la multiplicidad de Hilbert-Samuel.
+    """
+    p = P_BN254
+    return [
+        {
+            "nombre": "num2bits3_blindado_bn254",
+            "descripcion": ("Num2Bits(3) blindado con in = 1: bits booleanos "
+                            "y b0 + 2 b1 + 4 b2 = 1; dimension 0 y "
+                            "dim F_p[b]/I = 1"),
+            "k": 3,
+            "dimension_esperada": 0,
+            "multiplicidad_esperada": 1,
+            "generadores": [
+                [[[0, 0, 0], 1], [[1, 0, 0], (p - 1) % p],
+                 [[0, 1, 0], (p - 2) % p], [[0, 0, 1], (p - 4) % p]],
+                [[[2, 0, 0], 1], [[1, 0, 0], (p - 1) % p]],
+                [[[0, 2, 0], 1], [[0, 1, 0], (p - 1) % p]],
+                [[[0, 0, 2], 1], [[0, 0, 1], (p - 1) % p]],
+            ],
+        },
+        {
+            "nombre": "raiz_doble_nilpotente_bn254",
+            "descripcion": ("(x - 1)^2 = 0: dimension 0, dimension del "
+                            "cociente 2 y multiplicidad 2"),
+            "k": 1,
+            "dimension_esperada": 0,
+            "multiplicidad_esperada": 2,
+            "generadores": [
+                [[[2], 1], [[1], (p - 2) % p], [[0], 1]],
+            ],
+        },
+        {
+            "nombre": "bifurcacion_semisimple_bn254",
+            "descripcion": ("out = x con x^2 - x = 0: dimension 0, dos "
+                            "puntos racionales y multiplicidad 2"),
+            "k": 2,
+            "dimension_esperada": 0,
+            "multiplicidad_esperada": 2,
+            "generadores": [
+                [[[1, 0], 1], [[0, 1], (p - 1) % p]],
+                [[[0, 2], 1], [[0, 1], (p - 1) % p]],
+            ],
+        },
+        {
+            "nombre": "is_zero_blindado_bn254",
+            "descripcion": ("IsZero blindado <in out, in inv + out - 1, "
+                            "w - out>: dimension de Krull 1 y multiplicidad "
+                            "afin de Hilbert-Samuel"),
+            "k": 4,
+            "dimension_esperada": 1,
+            "multiplicidad_esperada": None,
+            "generadores": [
+                [[[1, 1, 0, 0], 1]],
+                [[[1, 0, 1, 0], 1], [[0, 0, 0, 0], (p - 1) % p],
+                 [[0, 1, 0, 0], 1]],
+                [[[0, 0, 0, 1], 1], [[0, 1, 0, 0], (p - 1) % p]],
+            ],
+        },
+        {
+            "nombre": "num2bits3_vulnerable_bn254",
+            "descripcion": ("Num2Bits(3) vulnerable con in = 0: "
+                            "b0 + 2 b1 + 4 b2 = 0, dimension de Krull 2"),
+            "k": 3,
+            "dimension_esperada": 2,
+            "multiplicidad_esperada": None,
+            "generadores": [
+                [[[1, 0, 0], 1], [[0, 1, 0], 2], [[0, 0, 1], 4]],
+            ],
+        },
+        {
+            "nombre": "mux1_aritmetico_bn254",
+            "descripcion": ("Mux1 aritmetico completo: t = s b, "
+                            "out = a + s (b - a), u = s y u^2 - u = 0; el "
+                            "selector s queda booleano y a, b son libres, de "
+                            "modo que la dimension de Krull es 2"),
+            "k": 6,
+            "dimension_esperada": 2,
+            "multiplicidad_esperada": None,
+            "generadores": [
+                [[[0, 0, 0, 0, 1, 0], 1],
+                 [[0, 1, 0, 1, 0, 0], (p - 1) % p]],
+                [[[1, 0, 0, 0, 0, 0], 1],
+                 [[0, 0, 1, 0, 0, 0], (p - 1) % p],
+                 [[0, 1, 0, 1, 0, 0], (p - 1) % p],
+                 [[0, 1, 1, 0, 0, 0], 1]],
+                [[[0, 0, 0, 0, 0, 1], 1],
+                 [[0, 1, 0, 0, 0, 0], (p - 1) % p]],
+                [[[0, 0, 0, 0, 0, 2], 1],
+                 [[0, 0, 0, 0, 0, 1], (p - 1) % p]],
+            ],
+        },
+        {
+            "nombre": "mux1_aritmetico_sin_booleano_bn254",
+            "descripcion": ("Mux1 aritmetico sin la restriccion booleana "
+                            "u^2 - u = 0: quedan libres a, b y el selector s, "
+                            "de modo que la dimension de Krull es 3"),
+            "k": 6,
+            "dimension_esperada": 3,
+            "multiplicidad_esperada": None,
+            "generadores": [
+                [[[0, 0, 0, 0, 1, 0], 1],
+                 [[0, 1, 0, 1, 0, 0], (p - 1) % p]],
+                [[[1, 0, 0, 0, 0, 0], 1],
+                 [[0, 0, 1, 0, 0, 0], (p - 1) % p],
+                 [[0, 1, 0, 1, 0, 0], (p - 1) % p],
+                 [[0, 1, 1, 0, 0, 0], 1]],
+                [[[0, 0, 0, 0, 0, 1], 1],
+                 [[0, 1, 0, 0, 0, 0], (p - 1) % p]],
+            ],
+        },
+    ]

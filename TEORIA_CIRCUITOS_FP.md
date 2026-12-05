@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `0.8.0`.
+certifica y las fronteras que el código no cruza. La versión es `0.9.0`.
 
 ## 1. Circuito y testigo
 
@@ -890,7 +890,143 @@ Así se distingue una misma variedad con fibras distintas.
   blindado fuerza \(out=1\) con `maleabilidad_benigna` en `inv`. El recibo
   declara `difieren = True` pese a `equivalentes = True`.
 
-## 22. Recibo y verificación
+## 22. Saturación exacta con cofactores (H_ZK_17)
+
+Sea \(I=\langle f_1,\dots,f_m\rangle\subseteq R=\mathbb F_p[x_1,\dots,x_k]\)
+y \(f\in R\). La saturación de \(I\) por \(f\) es
+
+\[
+I:f^\infty=\{g\in R:\ f^r g\in I\text{ para algún }r\ge0\}.
+\]
+
+La construcción de Rabinowitsch introduce una variable nueva \(t\) y el
+ideal aumentado
+
+\[
+\widetilde I=I+\langle 1-tf\rangle\subseteq R[t].
+\]
+
+Entonces \(I:f^\infty=\widetilde I\cap R\). El certificado calcula la base
+de Gröbner reducida de \(\widetilde I\) respecto del orden de bloques
+\(t>x_1>\dots>x_k\) —lexicográfico puro con \(t\) en la coordenada más
+significativa— y aplica el teorema de eliminación: los elementos de la base
+que no contienen \(t\), al quitarles esa coordenada, generan
+\(I:f^\infty\).
+
+Para cada \(g\) de la base saturada reducida se busca el **exponente mínimo**
+
+\[
+r_g=\min\{r\ge1:\ f^r g\in I\}
+\]
+
+y se exhiben cofactores explícitos \(h_1,\dots,h_m\in R\) con
+
+\[
+f^{r_g}g=\sum_i h_i f_i\pmod p.
+\]
+
+La pertenencia se certifica dividiendo \(f^{r_g}g\) por una base de Gröbner
+del ideal original con filas de representación; los cofactores se reconstruyen
+componiendo los cocientes con esas filas. El auditor autónomo multiplica y
+suma los cofactores publicados y comprueba la identidad sin confiar en la
+base declarada; para la minimalidad divide \(f^{r-1}g\) por la base del ideal
+original y exige resto no nulo.
+
+La cota `LIMITE_EXPONENTE_SATURACION = 64` acota la búsqueda. Si no aparece
+un exponente dentro de la cota, el caso se rechaza; no se emite una
+saturación parcial.
+
+### 22.1 Casos BN254
+
+Ambos casos comparten variables \(k=4\) con
+\([in,out,inv,w]\), internas \(\{2,3\}\), frontera \(\{0,1\}\), variable
+saturante \(in\) y salida \(out\). La rama **genérica** es
+\(I:in^\infty\) (equivale a fijar \(in\neq0\)); la **fibra** es
+\(I+\langle in\rangle\) (equivale a \(in=0\)).
+
+* `is_zero_vulnerable_saturacion_bn254`:
+  \(I=\langle in\cdot out,\ out^2-out,\ w-out\rangle\). La rama genérica se
+  reduce a \(\langle out\rangle\), de dimensión de Krull 1. La fibra se
+  reduce a \(\langle in,\ out^2-out\rangle\), de dimensión 0 y cociente de
+  dimensión 2: \(out\in\{0,1\}\). Estado: `fibra_anade_puntos`; el punto
+  \(out=1\) solo aparece en la fibra.
+* `is_zero_blindado_saturacion_bn254`:
+  \(I=\langle in\cdot out,\ in\cdot inv+out-1,\ w-out\rangle\). La rama
+  genérica también se reduce a \(\langle out\rangle\), dimensión 1. La fibra
+  se reduce a \(\langle in,\ out-1,\ w-1\rangle\), que fija \(out=1\) y deja
+  \(inv\) libre antes de eliminar las internas; tras eliminar \(\{2,3\}\) el
+  cociente de frontera tiene dimensión 1. Estado:
+  `fibra_anade_y_excluye_puntos`: la fibra añade \(out=1\) y excluye el punto
+  genérico \(out=0\).
+
+La diferencia entre ambos estados es la firma algebraica de la vulnerabilidad:
+la saturación del esquema vulnerable no fija la salida en la fibra, mientras
+que la del blindado la fija y además elimina la rama genérica.
+
+## 23. Función, polinomio y multiplicidad de Hilbert afines (H_ZK_18)
+
+Sea \(R=\mathbb F_p[x_1,\dots,x_k]\) con la filtración por grado total
+\(R_{\le s}=\{f:\deg f\le s\}\). La **función de Hilbert afín** de
+\(R/I\) es
+
+\[
+HF_{R/I}(s)=\dim_{\mathbb F_p}\!\left(
+R_{\le s}/(I\cap R_{\le s})\right).
+\]
+
+Si \(G\) es una base de Gröbner reducida respecto de un orden que refina el
+grado total —se usa `grlex`: primero grado total, después lexicográfico—,
+los monomios estándar de grado \(\le s\) forman una base del cociente
+filtrado; por tanto
+
+\[
+HF_{R/I}(s)=\#\{m\text{ monomio}:\ \deg m\le s,\ m\notin
+\langle LM(G)\rangle\}.
+\]
+
+La función coincide eventualmente con un polinomio
+\(HP_{R/I}(s)\in\mathbb Q[s]\) de grado \(r=\dim(R/I)\). El certificado
+interpola \(HP\) por diferencias finitas con coeficientes `Fraction` sobre
+una ventana estable, localiza el índice de estabilización
+
+\[
+s_0=\min\{s:\ HP(t)=HF(t)\text{ para todo }t\ge s\}
+\]
+
+dentro de la cota teórica (el grado máximo de los monomios principales de la
+base `grlex`) y comprueba \(HP(s)=HF(s)\) para todo \(s_0\le s\le s_{\max}\).
+
+La **multiplicidad de Hilbert–Samuel** es
+
+\[
+e(R/I)=r!\cdot\operatorname{lc}(HP_{R/I})\in\mathbb Z_{\ge1}.
+\]
+
+En dimensión 0, \(HP(s)=\dim_{\mathbb F_p}R/I\) es constante y
+\(e(R/I)=\dim_{\mathbb F_p}R/I\). El certificado también construye la base
+`lex` y comprueba que ambas bases tienen el mismo número de monomios
+estándar, \(d\); en dimensión 0 esto certifica
+\(|B_{grlex}|=|B_{lex}|=d\).
+
+### 23.1 Casos BN254
+
+| Caso | \(k\) | \(\dim\) | \(HP(s)\) | \(e\) | \(s_0\) |
+|---|---|---|---|---|---|
+| `num2bits3_blindado_bn254` | 3 | 0 | \(1\) | 1 | 0 |
+| `raiz_doble_nilpotente_bn254` | 1 | 0 | \(2\) | 2 | 1 |
+| `bifurcacion_semisimple_bn254` | 2 | 0 | \(2\) | 2 | 1 |
+| `is_zero_blindado_bn254` | 4 | 1 | \(3s+1\) | 3 | 0 |
+| `num2bits3_vulnerable_bn254` | 3 | 2 | \(\tfrac12s^2+\tfrac32s+1\) | 1 | 0 |
+| `mux1_aritmetico_bn254` | 6 | 2 | \(s^2+3s+2\) | 2 | 1 |
+| `mux1_aritmetico_sin_booleano_bn254` | 6 | 3 | \(\tfrac12s^3+2s^2+\tfrac52s+1\) | 3 | 0 |
+
+En los tres casos cero-dimensionales la multiplicidad coincide con la
+dimensión del cociente: 1, 2 y 2. En los casos positivos el grado de \(HP\)
+igual a la dimensión de Krull certifica que la filtración por grado total
+detecta correctamente la dimensión; la multiplicidad mide el crecimiento
+asintótico del cociente, no el número de puntos racionales.
+
+## 24. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -946,24 +1082,35 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
 * la equivalencia `H_ZK_16`: recalcula las bases de eliminación de ambos
   sistemas, verifica la doble inclusión con cofactores, exige un testigo
   separador cuando falla, y repite cada especialización comparando dimensión,
-  salidas y estado.
+  salidas y estado;
+* la saturación `H_ZK_17`: reconstruye el ideal aumentado con \(t\), recalcula
+  la base de Gröbner del bloque, extrae los elementos sin \(t\), recomputa la
+  base saturada reducida, multiplica y suma los cofactores publicados para
+  verificar \(f^{r_g}g=\sum_i h_i f_i\), divide \(f^{r-1}g\) por el ideal
+  original para comprobar la minimalidad, y rehace la comparación entre la
+  rama genérica y la fibra;
+* la función de Hilbert `H_ZK_18`: recalcula las bases `lex` y `grlex`, sus
+  monomios principales, las bases estándar, los valores \(HF(s)\), el
+  polinomio interpolado por diferencias finitas, el índice \(s_0\), el grado y
+  la multiplicidad entera \(e=r!\operatorname{lc}(HP)\); en dimensión 0 exige
+  \(e=\dim R/I\).
 
 El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
 el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
-(`0.5.0`), el esquema `v6` (`0.6.0`), el esquema `v7` (`0.7.0`) y el esquema
-`v8` (`0.8.0`). En `v2`
+(`0.5.0`), el esquema `v6` (`0.6.0`), el esquema `v7` (`0.7.0`), el esquema
+`v8` (`0.8.0`) y el esquema `v9` (`0.9.0`). En `v2`
 exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
 `nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`; en
 `v5`, además, `circuitos_binarios`; en `v6`, además, el certificado `cociente`
 y el `.wtns` dentro de cada entrada binaria; en `v7`, además, las secciones
 `stickelberger` y `eliminacion`; en `v8`, además, `jacobson` y
-`equivalencia`.
+`equivalencia`; en `v9`, además, `saturacion` y `hilbert`.
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 23. Hipótesis revisadas
+## 25. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -1060,7 +1207,7 @@ las congruencias y la reparseación se comprueban directamente.
   no es igualdad de esquemas; por eso `is_zero` se distingue por
   especialización, no por la sola base de frontera.
 
-## 24. Fronteras
+## 26. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

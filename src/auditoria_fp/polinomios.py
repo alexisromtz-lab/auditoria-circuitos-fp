@@ -13,6 +13,29 @@ class PresupuestoAgotado(Exception):
     """Se agoto el numero deterministico de pasos de Buchberger."""
 
 
+def clave_lex(monomio):
+    """Clave del orden lexicografico puro (``x0 > x1 > ...``)."""
+    return monomio
+
+
+def clave_grlex(monomio):
+    """Clave del orden graduado lexicografico ``grlex``.
+
+    Compara primero el grado total y despues el orden lexicografico. Es un
+    orden compatible con el grado, imprescindible para que los monomios
+    estandar de grado acotado cuenten la funcion de Hilbert afin.
+    """
+    return (sum(monomio), monomio)
+
+
+def _clave_orden(orden):
+    if orden == "lex":
+        return clave_lex
+    if orden == "grlex":
+        return clave_grlex
+    raise ValueError("orden monomial desconocido: %r" % (orden,))
+
+
 def normalizar(f, p):
     g = {}
     for monomio, coef in f.items():
@@ -71,17 +94,17 @@ def multiplicar(f, g, p):
     return {m: c for m, c in h.items() if c}
 
 
-def termino_principal(f):
+def termino_principal(f, orden="lex"):
     if not f:
         raise ValueError("el polinomio cero no tiene termino principal")
-    monomio = max(f)
+    monomio = max(f, key=_clave_orden(orden))
     return monomio, f[monomio]
 
 
-def monico(f, p):
+def monico(f, p, orden="lex"):
     if not f:
         return {}
-    _, coef = termino_principal(f)
+    _, coef = termino_principal(f, orden)
     return escala(f, inv_mod(coef, p), p)
 
 
@@ -93,7 +116,7 @@ def cociente_monomios(a, b):
     return tuple(x - y for x, y in zip(a, b))
 
 
-def dividir(f, divisores, p):
+def dividir(f, divisores, p, orden="lex"):
     """Division multivariada. Devuelve ``(cocientes, resto)``."""
     f = normalizar(f, p)
     G = [normalizar(g, p) for g in divisores]
@@ -106,10 +129,10 @@ def dividir(f, divisores, p):
     cocientes = [{} for _ in G]
     resto = {}
     while f:
-        lm, lc = termino_principal(f)
+        lm, lc = termino_principal(f, orden)
         encontrado = False
         for i, g in enumerate(G):
-            gm, gc = termino_principal(g)
+            gm, gc = termino_principal(g, orden)
             if divisible(lm, gm):
                 exponente = cociente_monomios(lm, gm)
                 coeficiente = (lc * inv_mod(gc, p)) % p
@@ -126,9 +149,9 @@ def dividir(f, divisores, p):
     return cocientes, resto
 
 
-def s_polinomio(f, g, p):
-    mf, cf = termino_principal(f)
-    mg, cg = termino_principal(g)
+def s_polinomio(f, g, p, orden="lex"):
+    mf, cf = termino_principal(f, orden)
+    mg, cg = termino_principal(g, orden)
     lcm = tuple(max(a, b) for a, b in zip(mf, mg))
     factor_f = {cociente_monomios(lcm, mf): inv_mod(cf, p)}
     factor_g = {cociente_monomios(lcm, mg): inv_mod(cg, p)}
@@ -140,9 +163,9 @@ def _coprimos(a, b):
     return all(min(x, y) == 0 for x, y in zip(a, b))
 
 
-def buchberger(generadores, p, max_pasos=20000):
+def buchberger(generadores, p, max_pasos=20000, orden="lex"):
     """Base de Groebner reducida por el algoritmo de Buchberger."""
-    G = [monico(g, p) for g in generadores if g]
+    G = [monico(g, p, orden) for g in generadores if g]
     # Elimina duplicados exactos manteniendo el orden de aparicion.
     vistos = set()
     unicos = []
@@ -160,23 +183,23 @@ def buchberger(generadores, p, max_pasos=20000):
         if pasos > max_pasos:
             raise PresupuestoAgotado(
                 "Buchberger excedio %d pasos" % max_pasos)
-        mi = termino_principal(G[i])[0]
-        mj = termino_principal(G[j])[0]
+        mi = termino_principal(G[i], orden)[0]
+        mj = termino_principal(G[j], orden)[0]
         if _coprimos(mi, mj):
             continue
-        s = s_polinomio(G[i], G[j], p)
-        _, resto = dividir(s, G, p)
+        s = s_polinomio(G[i], G[j], p, orden)
+        _, resto = dividir(s, G, p, orden)
         if resto:
-            resto = monico(resto, p)
+            resto = monico(resto, p, orden)
             G.append(resto)
             for k in range(len(G) - 1):
                 pares.append((k, len(G) - 1))
-    return reducida(G, p)
+    return reducida(G, p, orden)
 
 
-def reducida(G, p):
+def reducida(G, p, orden="lex"):
     """Minimiza y reduce una base hasta obtener la base reducida."""
-    G = [monico(g, p) for g in G if g]
+    G = [monico(g, p, orden) for g in G if g]
     vistos = set()
     unicos = []
     for g in G:
@@ -188,7 +211,7 @@ def reducida(G, p):
     while True:
         if not G:
             return []
-        LMs = [termino_principal(g)[0] for g in G]
+        LMs = [termino_principal(g, orden)[0] for g in G]
         conservar = []
         for i, g in enumerate(G):
             redundante = False
@@ -208,8 +231,8 @@ def reducida(G, p):
         cambio = False
         for i, g in enumerate(G):
             otros = G[:i] + G[i + 1:]
-            _, resto = dividir(g, otros, p)
-            resto = monico(resto, p)
+            _, resto = dividir(g, otros, p, orden)
+            resto = monico(resto, p, orden)
             if resto != g:
                 cambio = True
             if resto:
@@ -217,7 +240,7 @@ def reducida(G, p):
         G = nuevos
         if not cambio:
             break
-    return sorted(G, key=termino_principal)
+    return sorted(G, key=lambda g: _clave_orden(orden)(termino_principal(g, orden)[0]))
 
 
 def _dimension_generadores(generadores):
@@ -376,27 +399,27 @@ def reducida_con_filas(entradas, p):
     return [g for g, _ in entradas], [fila for _, fila in entradas]
 
 
-def es_groebner(G, p):
+def es_groebner(G, p, orden="lex"):
     G = [g for g in G if g]
     for i in range(len(G)):
         for j in range(i):
-            s = s_polinomio(G[i], G[j], p)
-            _, resto = dividir(s, G, p)
+            s = s_polinomio(G[i], G[j], p, orden)
+            _, resto = dividir(s, G, p, orden)
             if resto:
                 return False
     return True
 
 
-def es_reducida(G, p):
+def es_reducida(G, p, orden="lex"):
     G = [g for g in G if g]
     for g in G:
-        if monico(g, p) != g:
+        if monico(g, p, orden) != g:
             return False
     for i, g in enumerate(G):
         for j, h in enumerate(G):
             if i == j:
                 continue
-            lm_h = termino_principal(h)[0]
+            lm_h = termino_principal(h, orden)[0]
             for monomio in g:
                 if divisible(monomio, lm_h):
                     return False

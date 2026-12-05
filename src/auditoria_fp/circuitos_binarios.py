@@ -21,8 +21,9 @@ Cada circuito se serializa tambien como ``.wtns`` v2 de iden3. Todo es
 import hashlib
 
 from .aritmetica import es_primo
-from .casos import (P_BN254, equivalencias_bn254, ideales_jacobson_bn254,
-                    ideales_stickelberger_bn254, pares_compuestos_bn254,
+from .casos import (P_BN254, equivalencias_bn254, hilbert_bn254,
+                    ideales_jacobson_bn254, ideales_stickelberger_bn254,
+                    pares_compuestos_bn254, saturaciones_bn254,
                     testigos_compuestos_bn254)
 from .cociente import auditar_cociente
 from .eliminacion import (certificado_unicidad_por_pares, ideal_eliminacion)
@@ -990,3 +991,59 @@ NOMBRES_EQUIVALENCIA_SISTEMAS = {
     caso[campo]["nombre"]
     for caso in equivalencias_bn254()
     for campo in ("sistema_1", "sistema_2")}
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_17: saturacion exacta con cofactores sobre BN254.
+# ---------------------------------------------------------------------------
+
+def construir_saturacion():
+    """Casos canonicos de H_ZK_17 sobre BN254."""
+    from .saturacion import auditar_saturacion
+
+    entradas = []
+    for caso in saturaciones_bn254():
+        k = caso["k"]
+        p = P_BN254
+        generadores = [_ideal_denso(k, terminos, p)
+                       for terminos in caso["generadores"]]
+        resultado = auditar_saturacion(
+            generadores, k, caso["internas"], caso["frontera"],
+            caso["variable_saturante"], caso["salida"], p)
+        entradas.append({
+            "nombre": caso["nombre"],
+            "descripcion": caso["descripcion"],
+            "p": p,
+            "salida": caso["salida"],
+            "resultado": resultado,
+        })
+    return entradas
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_18: funcion y polinomio de Hilbert afines sobre BN254.
+# ---------------------------------------------------------------------------
+
+def construir_hilbert():
+    """Casos canonicos de H_ZK_18 sobre BN254."""
+    from .hilbert import auditar_hilbert
+
+    entradas = []
+    for caso in hilbert_bn254():
+        k = caso["k"]
+        p = P_BN254
+        generadores = [_ideal_denso(k, terminos, p)
+                       for terminos in caso["generadores"]]
+        resultado = auditar_hilbert(generadores, k, p)
+        entradas.append({
+            "nombre": caso["nombre"],
+            "descripcion": caso["descripcion"],
+            "p": p,
+            "salida": caso.get("salida"),
+            "resultado": resultado,
+        })
+    return entradas
+
+
+NOMBRES_SATURACION = {caso["nombre"] for caso in saturaciones_bn254()}
+NOMBRES_HILBERT = {caso["nombre"] for caso in hilbert_bn254()}
