@@ -1817,3 +1817,324 @@ def componer_y_auditar_r1cs(mod_1, mod_2, mapa_frontera, var_salida,
         },
         "verificado": True,
     }
+
+
+def _lado_enlace_cadena(lado, k, simbolos_por_modulo, n_por_modulo, que):
+    """Resuelve un extremo ``(modulo, cable)`` o ``"modulo:cable"``."""
+    if isinstance(lado, (list, tuple)) and len(lado) == 2:
+        modulo, cable = lado
+    elif isinstance(lado, str) and ":" in lado:
+        prefijo, resto = lado.split(":", 1)
+        try:
+            modulo = int(prefijo, 10)
+        except ValueError:
+            raise FormatoR1CSInvalido(
+                "%s: prefijo de modulo invalido" % que)
+        texto = resto.strip()
+        cable = int(texto, 10) if texto.lstrip("-").isdigit() else texto
+    else:
+        raise FormatoR1CSInvalido(
+            "%s debe ser (modulo, cable) o 'modulo:cable'" % que)
+    if type(modulo) is not int or not 1 <= modulo <= k:
+        raise FormatoR1CSInvalido(
+            "%s: el modulo debe estar entre 1 y %d" % (que, k))
+    cable = _cable_de_modulo(
+        cable, modulo, simbolos_por_modulo[modulo], n_por_modulo[modulo], que)
+    return modulo, cable
+
+
+def _fusionar_cables_cadena(n_por_modulo, enlaces, simbolos_por_modulo, k):
+    """Union-find de ``k`` modulos y asignacion densa determinista."""
+    padre = {}
+
+    def encontrar(nodo):
+        padre.setdefault(nodo, nodo)
+        raiz = nodo
+        while padre[raiz] != raiz:
+            raiz = padre[raiz]
+        while padre[nodo] != raiz:
+            siguiente = padre[nodo]
+            padre[nodo] = raiz
+            nodo = siguiente
+        return raiz
+
+    def unir(a, b):
+        ra, rb = encontrar(a), encontrar(b)
+        if ra == rb:
+            return False
+        if ra > rb:
+            ra, rb = rb, ra
+        padre[rb] = ra
+        return True
+
+    for modulo in range(1, k + 1):
+        for cable in range(n_por_modulo[modulo]):
+            encontrar((modulo, cable))
+        unir((modulo, 0), (1, 0))
+
+    pares = []
+    vistos = set()
+    for enlace in enlaces:
+        if not isinstance(enlace, (list, tuple)) or len(enlace) != 2:
+            raise FormatoR1CSInvalido(
+                "cada enlace de frontera debe tener dos extremos")
+        origen = _lado_enlace_cadena(
+            enlace[0], k, simbolos_por_modulo, n_por_modulo,
+            "extremo de frontera")
+        destino = _lado_enlace_cadena(
+            enlace[1], k, simbolos_por_modulo, n_por_modulo,
+            "extremo de frontera")
+        if origen[1] == 0 or destino[1] == 0:
+            raise FormatoR1CSInvalido(
+                "el cable constante no puede entrar en la frontera")
+        if origen == destino:
+            raise FormatoR1CSInvalido("un enlace no puede unir un cable consigo mismo")
+        for nodo in (origen, destino):
+            if nodo in vistos:
+                raise FormatoR1CSInvalido(
+                    "el cable %s aparece en mas de un enlace"
+                    % ("%d:%d" % nodo))
+            vistos.add(nodo)
+        if not unir(origen, destino):
+            raise FormatoR1CSInvalido("frontera redundante")
+        pares.append((origen, destino))
+
+    componentes = {}
+    for nodo in list(padre):
+        componentes.setdefault(encontrar(nodo), []).append(nodo)
+    raiz_constante = encontrar((1, 0))
+    orden_raices = [raiz_constante] + sorted(
+        (raiz for raiz in componentes if raiz != raiz_constante),
+        key=lambda raiz: min(componentes[raiz]))
+    indice = {}
+    for posicion, raiz in enumerate(orden_raices):
+        for nodo in componentes[raiz]:
+            indice[nodo] = posicion
+    return indice, len(orden_raices), pares
+
+
+def _resolver_referencia_cadena(valor, indice, simbolos_por_modulo,
+                                n_por_modulo, n_fusionado, k, que):
+    """Resuelve ``(mod, cable)``, ``"mod:cable"``, nombre o indice."""
+    if isinstance(valor, (list, tuple)) and len(valor) == 2:
+        modulo, cable = _lado_enlace_cadena(
+            valor, k, simbolos_por_modulo, n_por_modulo, que)
+        return indice[(modulo, cable)]
+    if isinstance(valor, str) and ":" in valor:
+        modulo, cable = _lado_enlace_cadena(
+            valor, k, simbolos_por_modulo, n_por_modulo, que)
+        return indice[(modulo, cable)]
+    if isinstance(valor, str):
+        candidatos = []
+        for modulo in range(1, k + 1):
+            for simbolo in (simbolos_por_modulo[modulo] or []):
+                if simbolo["nombre"] == valor:
+                    candidatos.append(indice[(modulo, simbolo["wire"])])
+        candidatos = sorted(set(candidatos))
+        if len(candidatos) != 1:
+            raise FormatoR1CSInvalido(
+                "%s %r es ambiguo o inexistente" % (que, valor))
+        return candidatos[0]
+    if type(valor) is int:
+        if not 0 <= valor < n_fusionado:
+            raise FormatoR1CSInvalido("%s fuera de rango" % que)
+        return valor
+    raise FormatoR1CSInvalido(
+        "%s debe ser un cable, un nombre o una referencia (mod, cable)" % que)
+
+
+def componer_cadena_r1cs(modulos, enlaces_frontera, var_salida,
+                         vars_publicas=None, max_pasos=None):
+    """H_ZK_28: compone ``k >= 2`` modulos R1CS y audita la salida.
+
+    ``modulos`` es una lista de objetos ``{"r1cs", "sym", "wtns"}`` o ternas
+    ``(r1cs, sym, wtns)``. ``enlaces_frontera`` es una lista de pares de
+    extremos; cada extremo es ``(modulo, cable)`` o ``"modulo:cable"``, con
+    ``modulo`` entre 1 y ``k`` y ``cable`` un indice o un nombre del ``.sym``
+    de ese modulo. Los cables constantes ``0`` de todos los modulos se
+    identifican automaticamente. Cada cable no constante puede aparecer en
+    como maximo un enlace.
+
+    Los testigos se fusionan cable a cable; si dos modulos discrepan en un
+    cable identificado se lanza ``FronteraInconsistente``. La salida se
+    coloca en el cable ``1`` de la composicion canonica y las entradas
+    publicas a continuacion, igual que en la composicion binaria, de modo
+    que el ``.r1cs`` emitido cumple la convencion iden3.
+    """
+    if not isinstance(modulos, (list, tuple)) or len(modulos) < 2:
+        raise FormatoR1CSInvalido("hacen falta al menos dos modulos")
+    k = len(modulos)
+    normalizados = [_normalizar_modulo(modulo) for modulo in modulos]
+    p = normalizados[0]["binario"]["p"]
+    field_size = normalizados[0]["binario"]["field_size"]
+    for datos in normalizados[1:]:
+        if datos["binario"]["p"] != p:
+            raise FormatoR1CSInvalido("los modulos tienen primos distintos")
+        if datos["binario"]["field_size"] != field_size:
+            raise FormatoR1CSInvalido(
+                "los modulos tienen field_size distinto")
+
+    n_por_modulo = {modulo: datos["binario"]["n_wires"]
+                    for modulo, datos in enumerate(normalizados, start=1)}
+    simbolos_por_modulo = {modulo: datos["simbolos"]
+                           for modulo, datos in enumerate(normalizados,
+                                                          start=1)}
+    if enlaces_frontera is None:
+        enlaces_frontera = []
+    if not isinstance(enlaces_frontera, (list, tuple)):
+        raise FormatoR1CSInvalido(
+            "la frontera debe ser una lista de enlaces")
+
+    indice, n_fusionado, pares = _fusionar_cables_cadena(
+        n_por_modulo, enlaces_frontera, simbolos_por_modulo, k)
+
+    restricciones = []
+    for modulo, datos in enumerate(normalizados, start=1):
+        for restriccion in datos["binario"]["restricciones"]:
+            restricciones.append({
+                campo: _remapear_combinacion(
+                    restriccion[campo],
+                    lambda cable, modulo=modulo: indice[(modulo, cable)], p)
+                for campo in ("A", "B", "C")})
+
+    valores = {}
+    for modulo, datos in enumerate(normalizados, start=1):
+        testigo = datos["wtns"]["witness"]
+        for cable, valor in enumerate(testigo):
+            destino = indice[(modulo, cable)]
+            if destino in valores and valores[destino] != valor:
+                raise FronteraInconsistente(
+                    "los testigos no coinciden en el cable fusionado %d: "
+                    "%d != %d" % (destino, valores[destino], valor))
+            valores[destino] = valor
+    if set(valores) != set(range(n_fusionado)):
+        raise FormatoR1CSInvalido("la fusion deja cables sin testigo")
+    testigo = [valores[i] for i in range(n_fusionado)]
+    if testigo[0] % p != 1:
+        raise FormatoWtnsInvalido("el cable constante no vale 1")
+
+    salida = _resolver_referencia_cadena(
+        var_salida, indice, simbolos_por_modulo, n_por_modulo, n_fusionado,
+        k, "la salida")
+    if salida == 0:
+        raise FormatoR1CSInvalido("la salida no puede ser el cable constante")
+    publicas = []
+    if vars_publicas is not None:
+        for valor in vars_publicas:
+            cable = _resolver_referencia_cadena(
+                valor, indice, simbolos_por_modulo, n_por_modulo,
+                n_fusionado, k, "una variable publica")
+            if cable in (0, salida):
+                raise FormatoR1CSInvalido(
+                    "la salida y el cable constante no son variables "
+                    "publicas")
+            if cable not in publicas:
+                publicas.append(cable)
+    publicas.sort()
+
+    orden = [0, salida] + publicas + [
+        i for i in range(n_fusionado) if i not in set([0, salida] + publicas)]
+    posicion = {viejo: nuevo for nuevo, viejo in enumerate(orden)}
+    restricciones_canon = [{
+        campo: _remapear_combinacion(
+            restriccion[campo], lambda cable: posicion[cable], p)
+        for campo in ("A", "B", "C")}
+        for restriccion in restricciones]
+    testigo_canon = [testigo[viejo] for viejo in orden]
+    n_wires = n_fusionado
+    n_pub_in = len(publicas)
+    n_prv_in = n_wires - 1 - 1 - n_pub_in
+    if n_prv_in < 0:
+        raise FormatoR1CSInvalido("la descomposicion de cables es invalida")
+
+    compuesta = {
+        "field_size": field_size,
+        "p": p,
+        "n_wires": n_wires,
+        "n_pub_out": 1,
+        "n_pub_in": n_pub_in,
+        "n_prv_in": n_prv_in,
+        "n_labels": n_wires,
+        "n_constraints": len(restricciones_canon),
+        "restricciones": restricciones_canon,
+        "wire2label": list(range(n_wires)),
+    }
+    validar_binario(compuesta)
+    if not _verificar_satisfaccion(compuesta, testigo_canon):
+        raise AssertionError("el testigo de la cadena no satisface el .r1cs")
+
+    nombres_fusion = {}
+    for modulo, datos in enumerate(normalizados, start=1):
+        for simbolo in (datos["simbolos"] or []):
+            destino = indice[(modulo, simbolo["wire"])]
+            nombres_fusion.setdefault(destino, set()).add(simbolo["nombre"])
+    simbolos_final = []
+    usados = set()
+    for nuevo, viejo in enumerate(orden):
+        if nuevo == 0:
+            nombre = "one"
+        else:
+            candidatos = sorted(nombres_fusion.get(viejo, ()))
+            base = "_".join(candidatos) if candidatos else "w%d" % viejo
+            nombre = base
+            sufijo = 1
+            while nombre in usados:
+                nombre = "%s_%d" % (base, sufijo)
+                sufijo += 1
+        usados.add(nombre)
+        simbolos_final.append(
+            {"id": nuevo, "wire": nuevo, "componente": 0, "nombre": nombre})
+
+    r1cs = serializar_r1cs(compuesta)
+    sym = serializar_sym(simbolos_final)
+    wtns_nuevo = serializar_wtns(p, field_size, testigo_canon)
+    publicas_canon = list(range(2, 2 + n_pub_in))
+    auditoria = auditar_r1cs_binario(
+        r1cs, sym.encode("utf-8"), wtns_nuevo, 1, publicas_canon, max_pasos)
+
+    return {
+        "metodo": "composicion_r1cs_cadena",
+        "p": p,
+        "field_size": field_size,
+        "n_modulos": k,
+        "n_wires_modulos": [n_por_modulo[modulo]
+                            for modulo in range(1, k + 1)],
+        "n_wires_fusionado": n_fusionado,
+        "n_wires": n_wires,
+        "n_pub_out": 1,
+        "n_pub_in": n_pub_in,
+        "n_prv_in": n_prv_in,
+        "n_constraints": len(restricciones_canon),
+        "frontera": [[[origen[0], origen[1]],
+                      [destino[0], destino[1]]]
+                     for origen, destino in pares],
+        "mapa_fusion": [
+            [modulo, cable, indice[(modulo, cable)]]
+            for modulo in range(1, k + 1)
+            for cable in range(n_por_modulo[modulo])],
+        "orden_canonico": orden,
+        "cable_salida_fusionado": salida,
+        "cable_salida": 1,
+        "publicas_fusionadas": publicas,
+        "publicas": publicas_canon,
+        "simbolos": simbolos_final,
+        "r1cs_hex": r1cs.hex(),
+        "sym": sym,
+        "wtns_hex": wtns_nuevo.hex(),
+        "testigo": testigo_canon,
+        "clasificacion": auditoria["clasificacion"],
+        "valores_salida": auditoria["valores_salida"],
+        "num_valores_salida": auditoria["num_valores_salida"],
+        "num_testigos_forjados": auditoria["num_testigos_forjados"],
+        "testigo_forjado": auditoria["testigo_forjado"],
+        "wtns_forjado_hex": auditoria["wtns_forjado_hex"],
+        "auditoria": {
+            "dimension_krull": auditoria["dimension_krull"],
+            "multiplicidad": auditoria["multiplicidad"],
+            "valores_salida": auditoria["valores_salida"],
+            "num_valores_salida": auditoria["num_valores_salida"],
+            "clasificacion": auditoria["clasificacion"],
+            "num_testigos_forjados": auditoria["num_testigos_forjados"],
+        },
+        "verificado": True,
+    }

@@ -411,6 +411,34 @@ def _parsear_frontera(texto):
     return pares
 
 
+def _parsear_extremo_cadena(texto):
+    """Convierte ``modulo:cable`` en ``(modulo, cable)``."""
+    if ":" not in texto:
+        raise ValueError("cada extremo usa el formato modulo:cable")
+    modulo, cable = texto.split(":", 1)
+    modulo = modulo.strip()
+    cable = cable.strip()
+    if not modulo.lstrip("-").isdigit():
+        raise ValueError("el modulo debe ser un entero")
+    cable = int(cable) if cable.lstrip("-").isdigit() else cable
+    return (int(modulo, 10), cable)
+
+
+def _parsear_frontera_cadena(texto):
+    """Convierte ``m1:c1=m2:c2,...`` en pares de extremos."""
+    pares = []
+    for parte in texto.split(","):
+        parte = parte.strip()
+        if not parte:
+            continue
+        if "=" not in parte:
+            raise ValueError("cada enlace usa el formato m1:c1=m2:c2")
+        izquierda, derecha = parte.split("=", 1)
+        pares.append((_parsear_extremo_cadena(izquierda),
+                      _parsear_extremo_cadena(derecha)))
+    return pares
+
+
 def _escribir_artefactos_binarios(base, r1cs_hex, sym, wtns_hex):
     rutas = []
     for extension, datos in ((".r1cs", bytes.fromhex(r1cs_hex)),
@@ -553,6 +581,89 @@ def componer_r1cs(ruta_1, ruta_2, ruta_sym_1, ruta_wtns_1, ruta_sym_2,
     _salida("  cables %d (out 1, publicas %d, privadas %d); frontera %s"
             % (resultado["n_wires"], resultado["n_pub_in"],
                resultado["n_prv_in"], resultado["frontera"]))
+    _salida("  valores de salida: %s; forjas: %d"
+            % (resultado["valores_salida"],
+               resultado["num_testigos_forjados"]))
+    for ruta in rutas:
+        _salida("generado: %s" % ruta)
+    return codigo
+
+
+def componer_cadena_r1cs(rutas_r1cs, rutas_sym, rutas_wtns, frontera, salida,
+                         publicas=None, ruta_base=None, como_json=False):
+    """H_ZK_28: compone k >= 2 modulos y audita la cadena completa."""
+    from .r1cs_binario import (FronteraInconsistente, FormatoR1CSInvalido,
+                               FormatoWtnsInvalido,
+                               componer_cadena_r1cs as _componer)
+
+    try:
+        rutas_r1cs = [p.strip() for p in rutas_r1cs.split(",") if p.strip()]
+        rutas_wtns = [p.strip() for p in rutas_wtns.split(",") if p.strip()]
+        if len(rutas_r1cs) < 2:
+            raise ValueError("hacen falta al menos dos modulos .r1cs")
+        if len(rutas_wtns) != len(rutas_r1cs):
+            raise ValueError("el numero de .wtns no coincide con los .r1cs")
+        if rutas_sym:
+            rutas_sym = [p.strip() for p in rutas_sym.split(",") if p.strip()]
+        else:
+            rutas_sym = [None] * len(rutas_r1cs)
+        if len(rutas_sym) != len(rutas_r1cs):
+            raise ValueError("el numero de .sym no coincide con los .r1cs")
+        modulos = []
+        for ruta_r1cs, ruta_sym, ruta_wtns in zip(rutas_r1cs, rutas_sym,
+                                                  rutas_wtns):
+            with open(ruta_r1cs, "rb") as f:
+                r1cs = f.read()
+            with open(ruta_wtns, "rb") as f:
+                wtns = f.read()
+            sym = None
+            if ruta_sym is not None:
+                with open(ruta_sym, "rb") as f:
+                    sym = f.read()
+            modulos.append({"r1cs": r1cs, "sym": sym, "wtns": wtns})
+        pares = _parsear_frontera_cadena(frontera)
+        referencia_salida = _parsear_referencia(salida)
+        referencias_publicas = (None if publicas is None
+                                else _parsear_lista_referencias(publicas))
+        resultado = _componer(modulos, pares, referencia_salida,
+                              referencias_publicas)
+        rutas = []
+        if ruta_base is not None:
+            rutas = _escribir_artefactos_binarios(
+                ruta_base, resultado["r1cs_hex"], resultado["sym"],
+                resultado["wtns_hex"])
+    except (OSError, ValueError, FormatoR1CSInvalido,
+            FormatoWtnsInvalido, FronteraInconsistente) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    codigo = 2 if resultado["clasificacion"] == "vulnerable_forjable" else 0
+    resumen = {
+        "metodo": resultado["metodo"],
+        "p": resultado["p"],
+        "n_modulos": resultado["n_modulos"],
+        "n_wires": resultado["n_wires"],
+        "n_pub_out": resultado["n_pub_out"],
+        "n_pub_in": resultado["n_pub_in"],
+        "n_prv_in": resultado["n_prv_in"],
+        "n_constraints": resultado["n_constraints"],
+        "frontera": resultado["frontera"],
+        "publicas": resultado["publicas"],
+        "clasificacion": resultado["clasificacion"],
+        "valores_salida": resultado["valores_salida"],
+        "num_valores_salida": resultado["num_valores_salida"],
+        "num_testigos_forjados": resultado["num_testigos_forjados"],
+        "r1cs_hex": resultado["r1cs_hex"],
+        "sym": resultado["sym"],
+        "wtns_hex": resultado["wtns_hex"],
+    }
+    if como_json:
+        sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
+                                    ensure_ascii=False) + "\n")
+        return codigo
+    _salida("cadena R1CS: %s" % resultado["clasificacion"])
+    _salida("  modulos %d; cables %d (out 1, publicas %d, privadas %d)"
+            % (resultado["n_modulos"], resultado["n_wires"],
+               resultado["n_pub_in"], resultado["n_prv_in"]))
     _salida("  valores de salida: %s; forjas: %d"
             % (resultado["valores_salida"],
                resultado["num_testigos_forjados"]))
@@ -1232,6 +1343,9 @@ def main(argv):
     grupo.add_argument("--componer-r1cs", metavar="R1CS",
                        help="compone dos modulos .r1cs por una frontera y "
                             "audita la salida (H_ZK_26)")
+    grupo.add_argument("--componer-cadena-r1cs", metavar="LISTA",
+                       help="compone k >= 2 modulos .r1cs (lista separada "
+                            "por comas) y audita la cadena (H_ZK_28)")
     parser.add_argument("--salida", metavar="WIRE",
                        help="cable de salida para --auditar-r1cs (indice o "
                             "nombre del .sym) o para --componer-r1cs "
@@ -1245,8 +1359,16 @@ def main(argv):
                        help=".sym del segundo modulo para --componer-r1cs")
     parser.add_argument("--wtns-2", metavar="WTNS",
                        help=".wtns del segundo modulo para --componer-r1cs")
+    parser.add_argument("--wtns-cadena", metavar="LISTA",
+                       help=".wtns por modulo (separados por comas) para "
+                            "--componer-cadena-r1cs")
+    parser.add_argument("--sym-cadena", metavar="LISTA",
+                       help=".sym por modulo (separados por comas) para "
+                            "--componer-cadena-r1cs")
     parser.add_argument("--frontera", metavar="PARES",
-                       help="frontera m:cable,m:cable para --componer-r1cs")
+                       help="frontera m:cable,m:cable (o "
+                            "m1:c1=m2:c2,...) para --componer-r1cs y "
+                            "--componer-cadena-r1cs")
     parser.add_argument("--publicas", metavar="LISTA",
                        help="variables publicas separadas por comas para "
                             "--auditar-r1cs")
@@ -1271,7 +1393,8 @@ def main(argv):
                 or args.exportar_fixtures or args.podar_r1cs is not None
                 or args.auditar_r1cs is not None
                 or args.blindar_is_zero is not None
-                or args.componer_r1cs is not None or args.json)
+                or args.componer_r1cs is not None
+                or args.componer_cadena_r1cs is not None or args.json)
     if not acciones:
         parser.error("se requiere una accion")
     if args.generar:
@@ -1310,6 +1433,15 @@ def main(argv):
             args.componer_r1cs, args.r1cs_2, args.sym, args.wtns,
             args.sym_2, args.wtns_2, args.frontera, args.salida,
             args.publicas, args.salida_r1cs, args.json)
+    if args.componer_cadena_r1cs is not None:
+        if (args.wtns_cadena is None or args.frontera is None
+                or args.salida is None):
+            parser.error("--componer-cadena-r1cs requiere --wtns-cadena, "
+                         "--frontera y --salida")
+        return componer_cadena_r1cs(
+            args.componer_cadena_r1cs, args.sym_cadena, args.wtns_cadena,
+            args.frontera, args.salida, args.publicas,
+            args.salida_r1cs, args.json)
     if args.exportar_fixtures:
         return exportar_fixtures(args.directorio)
     if args.json:

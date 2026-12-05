@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `1.3.0`.
+certifica y las fronteras que el código no cruza. La versión es `1.4.0`.
 
 ## 1. Circuito y testigo
 
@@ -1714,7 +1714,137 @@ un artefacto es inválido o mutado. `--componer-r1cs` devuelve `RC 0` para
 `seguro_unico`, `RC 2` para `vulnerable_forjable` y `RC 1` si la frontera es
 inconsistente o un artefacto es inválido.
 
-## 32. Recibo y verificación
+## 32. Jacobiano formal y suavidad de Zariski (H_ZK_27)
+
+### 32.1 Espacio tangente y criterio jacobiano
+
+Sea \(I=\langle f_1,\dots,f_m\rangle\subseteq\mathbb F_p[x_0,\dots,x_{n-1}]\)
+con \(\dim I=d\) y sea \(V(I)\) su conjunto de ceros sobre
+\(\overline{\mathbb F_p}\). Para un punto racional \(x\in\mathbb F_p^n\) el
+**espacio tangente de Zariski** es
+
+\[
+T_xV(I)=\ker J_F(x),\qquad
+J_F=\left(\frac{\partial f_i}{\partial x_j}\right)_{i,j},
+\]
+
+de modo que \(\dim T_x=n-\operatorname{rango}J_F(x)\). El criterio
+jacobiano garantiza, para \(x\in V(I)\),
+
+\[
+\dim T_xV(I)\ \ge\ \dim_xV(I)\ \ge\ \dim V(I)=d,
+\]
+
+con igualdad en \(x\) si y solo si \(x\) es un punto liso. La implementación
+calcula las derivadas formales \(\partial f_i/\partial x_j\) como polinomios
+exactos, las evalúa en \(x\), obtiene el rango por eliminación modular y una
+base exacta del núcleo, y compara \(\dim T_x\) con \(d=\dim R/I\) certificado
+por `certificado_krull`. Todo es `int` y `pow` modular; no hay `float`.
+
+### 32.2 Lugar singular por menores
+
+El **lugar singular** de \(V(I)\) es
+
+\[
+\operatorname{Sing}(I)=I+I_{n-d}(J_F),
+\]
+
+donde \(I_{n-d}(J_F)\) es el ideal generado por los menores de tamaño
+\(n-d\) de la matriz jacobiana (los determinantes de todas las submatrices
+\((n-d)\times(n-d)\)). Si \(d=n\), \(\operatorname{Sing}(I)=I\) y el lugar es
+vacío cuando \(I=\langle1\rangle\). Se construyen los menores como
+polinomios exactos, se eliminan duplicados y se calcula una base de Gröbner
+de \(I+I_{n-d}(J_F)\). Si el resultado es el ideal unitario, la variedad es
+lisa en todos sus puntos; si no, los generadores de la base describen el
+lugar singular exacto.
+
+### 32.3 Fixtures y resultados medidos
+
+| Fixture | \(n\) | \(d\) | \(\operatorname{codim}\) | Testigos | \(\dim T_x\) | \(\operatorname{Sing}(I)\) |
+|---|---|---|---|---|---|---|
+| `num2bits3_podado_suavidad_bn254` | 4 | 0 | 4 | 8 | 0 | \(\langle1\rangle\) |
+| `is_zero_blindado_suavidad_bn254` | 4 | 1 | 3 | 2 | 1 | \(\langle1\rangle\) |
+| `raiz_doble_nilpotente_suavidad_bn254` | 1 | 0 | 1 | 1 | 1 | \(\langle x-1\rangle\) |
+
+En `num2bits3_podado` los ocho puntos booleanos son lisos con jacobiano
+\(4\times4\) invertible y \(\operatorname{Sing}(I)=\langle1\rangle\). En
+`is_zero_blindado` los dos puntos racionales medidos, \((7,0,7^{-1},0)\) y
+\((0,1,0,1)\), tienen rango \(3\) y \(\dim T_x=1=d\), luego son lisos y
+\(\operatorname{Sing}(I)=\langle1\rangle\). En `raiz_doble_nilpotente`,
+\(I=\langle(x-1)^2\rangle\) tiene dimensión \(0\) pero el jacobiano se anula
+en \(x=1\): \(\dim T_x=1>0\) y \(\operatorname{Sing}(I)=\langle x-1\rangle\).
+
+### 32.4 Corrección publicada
+
+La hipótesis original declaraba que \((w_{\mathrm{in}},w_{\mathrm{out}},
+w_{\mathrm{inv}},w)=(0,1,0,1)\) era un punto singular de `is_zero_blindado`.
+Es **falso** sobre \(\mathbb F_p\): el jacobiano de
+\(\langle w_{\mathrm{in}}w_{\mathrm{out}},\,
+w_{\mathrm{in}}w_{\mathrm{inv}}+w_{\mathrm{out}}-1,\,
+w-w_{\mathrm{out}}\rangle\) tiene rango \(3\) en ese punto y
+\(\dim T_x=4-3=1=\dim R/I\), luego es liso. El discriminante de Noether
+\(\Delta(w_{\mathrm{in}})=w_{\mathrm{in}}\) mide la no-planitud de la fibra
+\(w_{\mathrm{in}}=0\), no una singularidad de la variedad. El recibo publica
+esta corrección en el campo `correccion` del caso correspondiente.
+
+## 33. Composición de cadenas R1CS (H_ZK_28)
+
+### 33.1 Composición de \(k\ge2\) módulos
+
+`componer_cadena_r1cs` recibe \(k\ge2\) módulos, cada uno con `.r1cs` v1,
+`.sym` y `.wtns` v2 sobre el mismo primo y `field_size`, y una lista de
+enlaces de frontera. Cada enlace es un par de extremos
+\((m_i{:}c_i)=(m_j{:}c_j)\) con \(m\in\{1,\dots,k\}\) y \(c\) un índice de
+cable o un nombre del `.sym` de ese módulo. Un union-find identifica los
+cables enlazados y comparte el cable constante \(0\) de todos los módulos.
+Cada cable no constante puede aparecer en como máximo un enlace.
+
+Los testigos se fusionan cable a cable. Si dos módulos discrepan en un cable
+identificado se lanza `FronteraInconsistente` y la composición se rechaza con
+`RC 1`; no se inventa un testigo. La salida declarada se coloca en el cable
+\(1\) del compuesto, las variables públicas a continuación y el resto como
+privadas (convención iden3). El `.r1cs`, `.sym` y `.wtns` compuestos se
+reparsean, se comprueba que el testigo fusionado satisface todas las
+restricciones y se audita la salida con el eliminador exacto.
+
+### 33.2 Propagación del blindaje
+
+Las cadenas medidas son homogéneas: tres gadgets `IsZero`, cada uno
+vulnerable o sustituido por la salida de `blindar_is_zero_r1cs`, enlazados
+por \(\mathrm{out}_i\to\mathrm{in}_{i+1}\), con salida
+\(\mathrm{out}_3\) y pública \(\mathrm{in}_1\).
+
+| Cadena de 3 `IsZero` | Cables | Restricciones | Salida | Forjas | Clasificación |
+|---|---|---|---|---|---|
+| todos vulnerables | 5 | 6 | \(\{0,1\}\) | 1 | `vulnerable_forjable` |
+| todos blindados | 8 | 9 | \(\{1\}\) | 0 | `seguro_unico` |
+| primer eslabón vulnerable | 7 | 8 | \(\{0,1\}\) | 1 | `vulnerable_forjable` |
+| eslabón central vulnerable | 7 | 8 | \(\{0,1\}\) | 1 | `vulnerable_forjable` |
+| último eslabón vulnerable | 7 | 8 | \(\{0,1\}\) | 1 | `vulnerable_forjable` |
+| frontera inconsistente | — | — | — | — | rechazo `RC 1` |
+
+Un solo eslabón vulnerable hace forjable la cadena completa, aunque los otros
+dos estén blindados: la ambigüedad de un `out` se propaga como entrada del
+siguiente módulo y atraviesa los escudos. En el caso vulnerable se emite un
+`.wtns` forjado completo que reparsea, satisface el `.r1cs` compuesto, cambia
+la salida y conserva las entradas públicas. Reemplazar los tres eslabones por
+la salida de `blindar_is_zero_r1cs` sella la cadena (`seguro_unico`, 0
+forjas). La frontera inconsistente se rechaza sin emitir artefactos.
+
+La interfaz es:
+
+```sh
+python3 -B auditoria_fp.py --componer-cadena-r1cs a.r1cs,b.r1cs,c.r1cs \
+    --sym-cadena a.sym,b.sym,c.sym --wtns-cadena a.wtns,b.wtns,c.wtns \
+    --frontera "1:out=2:in,2:out=3:in" --salida "3:out" \
+    --publicas "1:in" [--salida-r1cs prefijo] [--json]
+```
+
+Devuelve `RC 0` para `seguro_unico`, `RC 2` para `vulnerable_forjable` y
+`RC 1` si la frontera es inconsistente, faltan módulos o un artefacto es
+inválido.
+
+## 34. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -1840,13 +1970,25 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
   el union-find de la frontera, reconstruye el testigo fusionado y comprueba
   que los valores de frontera coinciden, recalcula la salida, la
   clasificación y, en su caso, recomputa y valida el `.wtns` forjado.
+* el jacobiano `H_ZK_27`: reparsea los generadores densos, recalcula cada
+  derivada formal \(\partial f_i/\partial x_j\), evalúa el jacobiano en cada
+  testigo, rehace el rango y \(\dim T_x=n-\operatorname{rango}\), verifica
+  la cota \(\dim T_x\ge d\), recomputa los menores \((n-d)\times(n-d)\),
+  rehace \(I+I_{n-d}(J_F)\) y decide si es el ideal unitario; en particular
+  reproduce la corrección del punto \((0,1,0,1)\) como liso.
+* la cadena `H_ZK_28`: reparsea los \(k\ge2\) módulos y el compuesto, rehace
+  el union-find de todas las fronteras, fusiona los testigos cable a cable,
+  rechaza las discrepancias, recalcula el orden canónico (salida en \(1\),
+  públicas después), reconstruye las restricciones fusionadas, verifica que
+  el testigo satisface el `.r1cs`, recalcula la salida y, en el caso
+  vulnerable, reparsea y valida el `.wtns` forjado completo.
 
 El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
 el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
 (`0.5.0`), el esquema `v6` (`0.6.0`), el esquema `v7` (`0.7.0`), el esquema
 `v8` (`0.8.0`), el esquema `v9` (`0.9.0`), el esquema `v10` (`1.0.0`), el
-esquema `v11` (`1.1.0`), el esquema `v12` (`1.2.0`) y el esquema `v13`
-(`1.3.0`). En
+esquema `v11` (`1.1.0`), el esquema `v12` (`1.2.0`), el esquema `v13`
+(`1.3.0`) y el esquema `v14` (`1.4.0`). En
 `v2` exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
 `nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`; en
 `v5`, además, `circuitos_binarios`; en `v6`, además, el certificado `cociente`
@@ -1856,13 +1998,13 @@ y el `.wtns` dentro de cada entrada binaria; en `v7`, además, las secciones
 `radical` y `sizigias`; en `v11`, además, `primaria`, `resolucion` y
 `poda_binaria`; en `v12`, además, `koszul`, `fibra_noether` y
 `auditoria_binaria`; en `v13`, además, `discriminante`, `blindaje_r1cs` y
-`composicion_r1cs`.
+`composicion_r1cs`; en `v14`, además, `jacobiana` y `cadena_r1cs`.
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 33. Hipótesis revisadas
+## 35. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -2048,8 +2190,35 @@ las congruencias y la reparseación se comprueban directamente.
   \((w_{\mathrm{in}},w_{\mathrm{out}})=(0,0)\) se rechaza. La composición es
   relativa a una frontera y a una salida declaradas, y hereda el presupuesto
   de Buchberger del auditor binario.
+* **H_ZK_27 (certificada con corrección y frontera).** “El jacobiano formal
+  decide la suavidad de Zariski de \(V(I)\), construye
+  \(\operatorname{Sing}(I)=I+I_{n-d}(J_F)\) y distingue la no-planitud de la
+  singularidad.” Cierto para los tres fixtures: `num2bits3_podado` tiene
+  \(d=0\), 8 puntos lisos y \(\operatorname{Sing}=\langle1\rangle\);
+  `is_zero_blindado` tiene \(d=1\), dos puntos lisos con \(\dim T_x=1\) y
+  \(\operatorname{Sing}=\langle1\rangle\); `raiz_doble_nilpotente` tiene
+  \(d=0\) pero \(\dim T_x=1\) en \(x=1\) y
+  \(\operatorname{Sing}=\langle x-1\rangle\). La corrección es que el punto
+  \((0,1,0,1)\) de `is_zero_blindado` es **liso**, no singular: el
+  discriminante de Noether \(w_{\mathrm{in}}\) detecta la fibra no plana
+  \(w_{\mathrm{in}}=0\), no el lugar singular. La frontera es que la
+  igualdad \(\dim T_x=d\) se mide en puntos racionales de \(\mathbb F_p\), no
+  en \(\overline{\mathbb F_p}\), y que los menores se calculan para la
+  presentación declarada del ideal.
+* **H_ZK_28 (certificada con frontera).** “Una cadena de \(k\ge2\) módulos
+  R1CS propaga el blindaje: basta un eslabón vulnerable para hacer forjable
+  toda la cadena, y solo blindar todos los eslabones la sella.” Cierto para
+  las seis cadenas de tres `IsZero`: todos vulnerables da
+  `vulnerable_forjable` con salida \(\{0,1\}\), 5 cables y una forja; todos
+  blindados da `seguro_unico` con salida \(\{1\}\), 8 cables y cero forjas;
+  cada cadena con un único eslabón vulnerable (primero, central o último)
+  vuelve a ser `vulnerable_forjable` con 7 cables y una forja completa; la
+  frontera inconsistente se rechaza con `RC 1`. La frontera es que las
+  cadenas son homogéneas y lineales, que la forja es una demostración
+  controlada sobre fixtures propios, y que la composición no prueba
+  *soundness* del circuito fuente ni de un zk-SNARK.
 
-## 34. Fronteras
+## 36. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

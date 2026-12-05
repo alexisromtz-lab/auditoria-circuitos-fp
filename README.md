@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `1.3.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `1.4.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -809,6 +809,73 @@ artefacto es inválido o mutado. `--componer-r1cs` devuelve `RC 0` para
 `seguro_unico`, `RC 2` para `vulnerable_forjable` y `RC 1` si la frontera es
 inconsistente o un artefacto es inválido.
 
+## Jacobiano formal y suavidad de Zariski `v1.4.0`: H_ZK_27
+
+Para \(I=\langle f_1,\dots,f_m\rangle\subseteq\mathbb F_p[x_0,\dots,x_{n-1}]\)
+de dimensión \(d\) y un punto racional \(x\in\mathbb F_p^n\), el espacio
+tangente de Zariski es \(T_xV(I)=\ker J_F(x)\) con
+\(J_F=(\partial f_i/\partial x_j)\), de modo que
+\(\dim T_x=n-\operatorname{rango}J_F(x)\). En la variedad se certifica
+\(\dim T_x\ge d\), con igualdad exactamente en los puntos lisos. El lugar
+singular se construye como
+\(\operatorname{Sing}(I)=I+I_{n-d}(J_F)\), el ideal generado por los menores
+de tamaño \(n-d\) del jacobiano, y se decide con una base de Gröbner: si es
+el ideal unitario la variedad es lisa en todos sus puntos racionales
+medidos; si no, sus generadores describen el lugar singular exacto.
+
+| Fixture | \(n\) | \(d\) | \(\operatorname{codim}\) | Testigos | \(\dim T_x\) | \(\operatorname{Sing}(I)\) |
+|---|---|---|---|---|---|---|
+| `num2bits3_podado_suavidad_bn254` | 4 | 0 | 4 | 8 | 0 | \(\langle1\rangle\) |
+| `is_zero_blindado_suavidad_bn254` | 4 | 1 | 3 | 2 | 1 | \(\langle1\rangle\) |
+| `raiz_doble_nilpotente_suavidad_bn254` | 1 | 0 | 1 | 1 | 1 | \(\langle x-1\rangle\) |
+
+El caso `raiz_doble_nilpotente` es la frontera honesta: \(I=\langle(x-1)^2\rangle\)
+tiene dimensión \(0\) pero el jacobiano se anula en \(x=1\), luego
+\(\dim T_x=1>0\) y el punto es singular. En `is_zero_blindado` se publica una
+**corrección**: el punto \((w_{\mathrm{in}},w_{\mathrm{out}},w_{\mathrm{inv}},w)
+=(0,1,0,1)\) es liso, con rango \(3\) y \(\dim T_x=1=d\). El discriminante
+de Noether \(\Delta(w_{\mathrm{in}})=w_{\mathrm{in}}\) detecta no-planitud de
+la fibra \(w_{\mathrm{in}}=0\), no una singularidad de la variedad.
+
+```sh
+python3 -B auditoria_fp.py --json   # sección jacobiana del recibo
+```
+
+## Composición de cadenas R1CS `v1.4.0`: H_ZK_28
+
+`componer_cadena_r1cs` generaliza la composición binaria a \(k\ge2\) módulos.
+Cada interfaz \((m_i{:}\mathrm{out}=m_{i+1}{:}\mathrm{in})\) se fusiona con
+un union-find que comparte el cable constante; si dos `.wtns` discrepan en un
+cable identificado se lanza `FronteraInconsistente` y la cadena se rechaza
+con `RC 1`. La salida de la cadena se coloca en el cable \(1\), las públicas
+a continuación, y el compuesto se audita con el eliminador de salida.
+
+| Cadena de 3 `IsZero` | Cables | Restricciones | Salida | Forjas | Clasificación |
+|---|---|---|---|---|---|
+| todos vulnerables | 5 | 6 | \(\{0,1\}\) | 1 | `vulnerable_forjable` |
+| todos blindados | 8 | 9 | \(\{1\}\) | 0 | `seguro_unico` |
+| primer eslabón vulnerable | 7 | 8 | \(\{0,1\}\) | 1 | `vulnerable_forjable` |
+| eslabón central vulnerable | 7 | 8 | \(\{0,1\}\) | 1 | `vulnerable_forjable` |
+| último eslabón vulnerable | 7 | 8 | \(\{0,1\}\) | 1 | `vulnerable_forjable` |
+| frontera inconsistente | — | — | — | — | rechazo `RC 1` |
+
+Basta un eslabón vulnerable para que la cadena completa sea
+`vulnerable_forjable`, incluso si los otros dos están blindados; en ese caso
+se emite un `.wtns` forjado completo que satisface el `.r1cs` compuesto y
+conserva las entradas públicas. Solo reemplazar los tres eslabones por la
+salida de `blindar_is_zero_r1cs` sella la cadena (`seguro_unico`, 0 forjas).
+
+```sh
+python3 -B auditoria_fp.py --componer-cadena-r1cs a.r1cs,b.r1cs,c.r1cs \
+    --sym-cadena a.sym,b.sym,c.sym --wtns-cadena a.wtns,b.wtns,c.wtns \
+    --frontera "1:out=2:in,2:out=3:in" --salida "3:out" \
+    --publicas "1:in" [--salida-r1cs prefijo] [--json]
+```
+
+Devuelve `RC 0` para `seguro_unico`, `RC 2` para `vulnerable_forjable` y
+`RC 1` si la frontera es inconsistente, faltan módulos o un artefacto es
+inválido. Los cables pueden darse por índice o por nombre del `.sym`.
+
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
 Sea \(w^*\) una solución de \(F\equiv0\pmod p\) con jacobiano \(J=\mathrm dF(w^*)\)
@@ -852,7 +919,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v13`.
+  esquema `auditoria-circuitos-fp/recibo-v14`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 
@@ -885,7 +952,10 @@ truncada `H_ZK_21` y la poda algebraica end-to-end de `.r1cs` `H_ZK_22`, y el
 esquema `v12` (`1.2.0`) con la homología de Koszul y la fibra de Noether
 `H_ZK_23` y la auditoría binaria de ambigüedad de salida `H_ZK_24`, y el
 esquema `v13` (`1.3.0`) con el lugar discriminante de Noether `H_ZK_25` y el
-blindaje constructivo de `IsZero` y la composición de dos módulos `H_ZK_26`.
+blindaje constructivo de `IsZero` y la composición de dos módulos `H_ZK_26`,
+y el esquema `v14` (`1.4.0`) con el jacobiano formal y el criterio de
+suavidad de Zariski `H_ZK_27` y la composición de cadenas de `k >= 2`
+módulos `H_ZK_28`.
 
 ## Hensel univariado
 
@@ -1081,6 +1151,7 @@ src/auditoria_fp/sizigias.py        sizigias y poda certificada de restricciones
 src/auditoria_fp/primaria.py        descomposición primaria por la salida (H_ZK_21)
 src/auditoria_fp/koszul.py          homología de Koszul y fibra de Noether (H_ZK_23)
 src/auditoria_fp/discriminante.py   lugar discriminante de Noether y fibras planas (H_ZK_25)
+src/auditoria_fp/jacobiana.py       jacobiano formal, dimension tangente y Sing(I) (H_ZK_27)
 src/auditoria_fp/circuitos_binarios.py  gadgets BN254, colision y unicidad
 src/auditoria_fp/casos.py           circuitos canonicos, algebraicos y UNSAT
 src/auditoria_fp/recibo.py          sellado y verificación en proceso

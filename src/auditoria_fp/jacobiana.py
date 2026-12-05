@@ -1,0 +1,304 @@
+"""Jacobiano formal y criterio de suavidad de Zariski (H_ZK_27).
+
+Sea ``I = <f_1, ..., f_m>`` un ideal de ``F_p[x_0, ..., x_{n-1}]`` de
+dimension de Krull ``d`` y sea ``V(I)`` su conjunto de ceros sobre
+``\\overline{F_p}``. Para un punto racional ``x in F_p^n`` el espacio
+tangente de Zariski es
+
+    T_x V(I) = ker J_F(x),      J_F = (d f_i / d x_j),
+
+de modo que ``dim T_x V(I) = n - rango J_F(x)``. El criterio jacobiano
+garantiza, para ``x`` en la variedad,
+
+    dim T_x V(I) >= dim_x V(I) >= dim V(I) = d,
+
+con igualdad en ``x`` si y solo si ``x`` es un punto liso. El lugar
+singular es
+
+    Sing(I) = I + I_{n-d}(J_F),
+
+donde ``I_{n-d}(J_F)`` es el ideal generado por los menores de tamano
+``n-d`` de la matriz jacobiana. Si ``Sing(I)`` es el ideal unitario la
+variedad es lisa en todos sus puntos; si no, sus generadores describen el
+lugar singular exacto.
+
+Todo es ``int`` exacto: derivadas formales, rango por eliminacion modular,
+bases de nucleo y bases de Groebner. Sin ``float``, sin red y sin reloj.
+"""
+
+import itertools
+
+from .aritmetica import rango as rango_matriz
+from .aritmetica import resolver
+from .nullstellensatz import (MAX_PASOS_GROEBNER, serializar_polinomio,
+                              serializar_sistema)
+from .polinomios import (buchberger, escala, multiplicar, normalizar,
+                         reducida, sumar)
+from .stickelberger import certificado_krull
+
+
+class JacobianaInvalida(ValueError):
+    """Los generadores, las variables o los testigos son incompatibles."""
+
+
+def _dimension_ambiental(vars_):
+    """Devuelve ``(n, indices)`` para un entero o una lista de indices.
+
+    ``vars_`` puede ser el numero de variables o una lista que debe ser
+    exactamente una permutacion de ``0, ..., n-1``. Las columnas del
+    jacobiano se devuelven en el orden indicado por la lista.
+    """
+    if type(vars_) is int and not isinstance(vars_, bool):
+        if vars_ < 1:
+            raise JacobianaInvalida("hace falta al menos una variable")
+        return vars_, list(range(vars_))
+    if not isinstance(vars_, (list, tuple)) or not vars_:
+        raise JacobianaInvalida("las variables deben ser un entero o una lista")
+    indices = list(vars_)
+    if any(type(i) is not int or isinstance(i, bool) or i < 0
+           for i in indices):
+        raise JacobianaInvalida("las variables deben ser indices no negativos")
+    if len(set(indices)) != len(indices):
+        raise JacobianaInvalida("las variables estan repetidas")
+    n = max(indices) + 1
+    if sorted(indices) != list(range(n)):
+        raise JacobianaInvalida(
+            "las variables deben cubrir exactamente 0, ..., n-1")
+    return n, indices
+
+
+def _aridad(generadores):
+    for f in generadores:
+        for monomio in f:
+            return len(monomio)
+    return None
+
+
+def derivada_parcial(f, variable, p):
+    """Derivada formal exacta de ``f`` respecto de ``variable``."""
+    derivada = {}
+    for monomio, coeficiente in f.items():
+        exponente = monomio[variable]
+        if not exponente:
+            continue
+        nuevo = list(monomio)
+        nuevo[variable] = exponente - 1
+        clave = tuple(nuevo)
+        derivada[clave] = (
+            derivada.get(clave, 0) + coeficiente * exponente) % p
+    return {monomio: coeficiente for monomio, coeficiente in derivada.items()
+            if coeficiente}
+
+
+def evaluar_polinomio(f, punto, p):
+    """Evalua ``f`` en ``punto`` sobre ``F_p`` sin usar ``float``."""
+    total = 0
+    for monomio, coeficiente in f.items():
+        termino = coeficiente % p
+        for valor, exponente in zip(punto, monomio):
+            if exponente:
+                termino = (termino * pow(valor % p, exponente, p)) % p
+        total = (total + termino) % p
+    return total
+
+
+def jacobiana_formal(generadores, vars_, p):
+    """Matriz jacobiana formal ``(d f_i / d x_j)`` sobre ``F_p``.
+
+    Devuelve una lista de filas; cada entrada es un polinomio (diccionario
+    ``{monomio: coeficiente}``). ``vars_`` fija el numero y el orden de las
+    columnas.
+    """
+    n, indices = _dimension_ambiental(vars_)
+    generadores = [normalizar(f, p) for f in generadores]
+    aridad = _aridad(generadores)
+    if aridad is not None and aridad != n:
+        raise JacobianaInvalida(
+            "los generadores viven en %d variables y se pidieron %d"
+            % (aridad, n))
+    return [[derivada_parcial(f, variable, p) for variable in indices]
+            for f in generadores]
+
+
+def _determinante_polinomios(matriz, k, p):
+    """Determinante exacto de una matriz de polinomios en ``k`` variables."""
+    n = len(matriz)
+    if n == 0:
+        return {}
+    cero = (0,) * k
+    total = {}
+    for permutacion in itertools.permutations(range(n)):
+        inversiones = 0
+        for i in range(n):
+            for j in range(i + 1, n):
+                if permutacion[i] > permutacion[j]:
+                    inversiones += 1
+        signo = 1 if inversiones % 2 == 0 else (p - 1) % p
+        termino = {cero: 1}
+        for i in range(n):
+            termino = multiplicar(termino, matriz[i][permutacion[i]], p)
+            if not termino:
+                break
+        if termino:
+            total = sumar(total, escala(termino, signo, p), p)
+    return normalizar(total, p)
+
+
+def menores_jacobiano(jacobiana, r, k, p):
+    """Menores ``r x r`` no nulos del jacobiano, sin repeticiones."""
+    filas = len(jacobiana)
+    columnas = len(jacobiana[0]) if filas else 0
+    if r <= 0 or r > filas or r > columnas:
+        return []
+    vistos = set()
+    menores = []
+    for seleccion_filas in itertools.combinations(range(filas), r):
+        for seleccion_columnas in itertools.combinations(range(columnas), r):
+            submatriz = [[jacobiana[i][j] for j in seleccion_columnas]
+                         for i in seleccion_filas]
+            determinante = _determinante_polinomios(submatriz, k, p)
+            if not determinante:
+                continue
+            clave = tuple(sorted(determinante.items()))
+            if clave in vistos:
+                continue
+            vistos.add(clave)
+            menores.append(determinante)
+    return menores
+
+
+def _base_nucleo(jacobiana_valorada, k, p):
+    """Base exacta del nucleo de la matriz jacobiana evaluada."""
+    if not jacobiana_valorada:
+        return [[1 if i == j else 0 for j in range(k)] for i in range(k)]
+    solucion = resolver(
+        jacobiana_valorada, [0] * len(jacobiana_valorada), p)
+    if solucion is None:
+        raise AssertionError("el nucleo de una matriz homogenea no es vacio")
+    return solucion[1]
+
+
+def auditar_suavidad_zariski(generadores, vars_, testigos, p,
+                             max_pasos=MAX_PASOS_GROEBNER):
+    """Audita ``dim T_x`` y clasifica cada testigo como liso o singular.
+
+    ``testigos`` es una lista de puntos racionales de ``F_p^n``. Para cada
+    uno se calcula ``J_F(x)``, su rango exacto, la dimension tangente
+    ``n - rango`` y una base del nucleo. Si el punto pertenece a ``V(I)`` se
+    certifica ``dim T_x >= d`` y se compara con la dimension de Krull.
+
+    Ademas se construye ``Sing(I) = I + I_{n-d}(J_F)`` con los menores
+    ``(n-d) x (n-d)`` y se certifica con una base de Groebner. El resultado
+    incluye el ideal unitario (variedad globalmente lisa) o los generadores
+    del lugar singular.
+    """
+    n, indices = _dimension_ambiental(vars_)
+    generadores = [normalizar(f, p) for f in generadores]
+    aridad = _aridad(generadores)
+    if aridad is not None and aridad != n:
+        raise JacobianaInvalida(
+            "los generadores viven en %d variables y se pidieron %d"
+            % (aridad, n))
+    jacobiana = jacobiana_formal(generadores, indices, p)
+
+    krull = certificado_krull(generadores, n, p, max_pasos)
+    dimension = krull["dimension"]
+    codimension = n - dimension if dimension >= 0 else None
+
+    auditorias = []
+    for testigo in testigos:
+        if not isinstance(testigo, (list, tuple)) or len(testigo) != n:
+            raise JacobianaInvalida(
+                "cada testigo debe tener %d coordenadas" % n)
+        punto = [int(valor) % p for valor in testigo]
+        en_variedad = all(evaluar_polinomio(f, punto, p) == 0
+                          for f in generadores)
+        jacobiana_valorada = [
+            [evaluar_polinomio(entrada, punto, p) for entrada in fila]
+            for fila in jacobiana]
+        rango = rango_matriz(jacobiana_valorada, p)
+        dimension_tangente = n - rango
+        if not en_variedad:
+            clasificacion = "fuera_de_variedad"
+            cota = None
+        elif dimension < 0:
+            clasificacion = "inconsistente"
+            cota = None
+        elif dimension_tangente == dimension:
+            clasificacion = "liso"
+            cota = True
+        elif dimension_tangente > dimension:
+            clasificacion = "singular"
+            cota = True
+        else:
+            clasificacion = "inconsistente"
+            cota = False
+        auditorias.append({
+            "punto": punto,
+            "en_variedad": en_variedad,
+            "jacobiano_evaluado": jacobiana_valorada,
+            "rango": rango,
+            "dimension_tangente": dimension_tangente,
+            "dimension_krull": dimension,
+            "cota_tangente": cota,
+            "clasificacion": clasificacion,
+            "base_nucleo": _base_nucleo(jacobiana_valorada, n, p),
+        })
+
+    if dimension < 0:
+        menores = []
+        generadores_sing = generadores
+        sing = {
+            "metodo": "dimension_krull_conjunto_libre_maximal",
+            "k": n,
+            "generadores": serializar_sistema(generadores_sing),
+            "base_reducida": [],
+            "monomios_principales": [],
+            "ideal_unitario": True,
+            "dimension": -1,
+            "conjunto_maximal_libre": [],
+            "verificado": True,
+        }
+        locus_vacio = True
+        sing_unitario = True
+    elif codimension == 0:
+        menores = []
+        generadores_sing = generadores
+        sing = krull
+        locus_vacio = True
+        sing_unitario = False
+    else:
+        menores = menores_jacobiano(jacobiana, codimension, n, p)
+        generadores_sing = [normalizar(f, p)
+                            for f in list(generadores) + list(menores)]
+        sing = certificado_krull(generadores_sing, n, p, max_pasos)
+        sing_unitario = sing["ideal_unitario"]
+        locus_vacio = sing_unitario
+
+    num_lisos = sum(1 for auditoria in auditorias
+                    if auditoria["clasificacion"] == "liso")
+    num_singulares = sum(1 for auditoria in auditorias
+                         if auditoria["clasificacion"] == "singular")
+    return {
+        "metodo": "jacobiano_formal_y_criterio_zariski",
+        "p": p,
+        "k": n,
+        "variables": indices,
+        "generadores": serializar_sistema(generadores),
+        "jacobiana": [[serializar_polinomio(entrada) for entrada in fila]
+                      for fila in jacobiana],
+        "dimension_krull": dimension,
+        "codimension": codimension,
+        "num_testigos": len(auditorias),
+        "num_lisos": num_lisos,
+        "num_singulares": num_singulares,
+        "auditorias": auditorias,
+        "menores": serializar_sistema(menores),
+        "num_menores": len(menores),
+        "sing": sing,
+        "sing_generadores": serializar_sistema(generadores_sing),
+        "sing_ideal_unitario": sing_unitario,
+        "sing_locus_vacio": locus_vacio,
+        "sing_verificado": True,
+        "verificado": True,
+    }

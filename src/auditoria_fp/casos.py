@@ -1384,3 +1384,216 @@ def discriminante_bn254():
             "frontera": None,
         },
     ]
+
+
+# ---------------------------------------------------------------------------
+# Casos canonicos de v1.4.0: H_ZK_27 (suavidad de Zariski) y H_ZK_28
+# (composicion de cadenas R1CS).
+# ---------------------------------------------------------------------------
+
+def jacobiana_bn254():
+    """Fixtures medidos de H_ZK_27 sobre el primo real de BN254.
+
+    * ``num2bits3_podado_bn254``: ideal cero-dimensional de 8 puntos
+      racionales; en cada uno el jacobiano 4x4 es invertible, la dimension
+      tangente es 0 y ``Sing(I) = <1>``.
+    * ``is_zero_blindado_bn254``: ideal de dimension 1. Los dos puntos
+      racionales medidos son lisos con ``dim T = 1``; en particular el
+      punto ``(in,out,inv,w) = (0,1,0,1)`` es liso, no singular, y
+      ``Sing(I) = <1>``. La no-planitud de la fibra ``in = 0`` detectada por
+      ``Delta_Noether = in`` no es una singularidad de la variedad.
+    * ``raiz_doble_nilpotente_bn254``: ``I = <(x-1)^2>`` tiene dimension 0
+      pero en ``x = 1`` el jacobiano se anula: ``dim T = 1 > 0`` y
+      ``Sing(I) = <x - 1>``. Es la frontera honesta entre no-planitud y
+      singularidad.
+    """
+    p = P_BN254
+    koszul = {caso["nombre"]: caso for caso in koszul_bn254()}
+    hilbert = {caso["nombre"]: caso for caso in hilbert_bn254()}
+    jacobson = {caso["nombre"]: caso for caso in ideales_jacobson_bn254()}
+
+    num2bits = koszul["num2bits3_podado_bn254"]
+    testigos_num2bits = []
+    for b0 in (0, 1):
+        for b1 in (0, 1):
+            for b2 in (0, 1):
+                testigos_num2bits.append(
+                    [b0 + 2 * b1 + 4 * b2, b0, b1, b2])
+
+    is_zero = hilbert["is_zero_blindado_bn254"]
+    inverso_7 = pow(7, p - 2, p)
+    raiz = jacobson["raiz_doble_nilpotente_bn254"]
+
+    return [
+        {
+            "nombre": "num2bits3_podado_suavidad_bn254",
+            "descripcion": (
+                "Num2Bits(3) con la entrada como cable: los 8 puntos "
+                "booleanos son lisos con dim T = 0 y Sing(I) = <1>"),
+            "k": num2bits["k"],
+            "generadores": num2bits["generadores"],
+            "testigos": testigos_num2bits,
+            "dimension_esperada": 0,
+            "codimension_esperada": 4,
+            "clasificaciones_esperadas": ["liso"] * 8,
+            "dimensiones_tangentes_esperadas": [0] * 8,
+            "sing_unitario_esperado": True,
+        },
+        {
+            "nombre": "is_zero_blindado_suavidad_bn254",
+            "descripcion": (
+                "IsZero blindado <in out, in inv + out - 1, w - out>: "
+                "dimension 1, dos puntos racionales lisos y Sing(I) = <1>"),
+            "k": is_zero["k"],
+            "generadores": is_zero["generadores"],
+            "testigos": [
+                [7, 0, inverso_7, 0],
+                [0, 1, 0, 1],
+            ],
+            "dimension_esperada": 1,
+            "codimension_esperada": 3,
+            "clasificaciones_esperadas": ["liso", "liso"],
+            "dimensiones_tangentes_esperadas": [1, 1],
+            "sing_unitario_esperado": True,
+            "correccion": (
+                "El punto (in,out,inv,w) = (0,1,0,1) es liso: el rango "
+                "jacobiano es 3 y dim T = 4 - 3 = 1 = dim R/I. El "
+                "discriminante de Noether Delta(in) = in mide no-planitud "
+                "de la fibra, no una singularidad de la variedad."),
+        },
+        {
+            "nombre": "raiz_doble_nilpotente_suavidad_bn254",
+            "descripcion": (
+                "(x - 1)^2 = 0: dimension 0 pero el jacobiano se anula en "
+                "x = 1, luego dim T = 1 y Sing(I) = <x - 1>"),
+            "k": raiz["k"],
+            "generadores": raiz["generadores"],
+            "testigos": [[1]],
+            "dimension_esperada": 0,
+            "codimension_esperada": 1,
+            "clasificaciones_esperadas": ["singular"],
+            "dimensiones_tangentes_esperadas": [1],
+            "sing_unitario_esperado": False,
+            "sing_dimension_esperada": 0,
+            "sing_base_esperada": [
+                [[[0], (p - 1) % p], [[1], 1]],
+            ],
+        },
+    ]
+
+
+def cadenas_r1cs_bn254():
+    """Recetas de H_ZK_28: cadenas homogeneas de tres modulos IsZero.
+
+    ``blindar_r1cs`` indica que el modulo se obtiene aplicando
+    ``blindar_is_zero_r1cs`` a un IsZero vulnerable (anade el cable
+    ``inv``). Las cadenas miden la propagacion del blindaje: cualquier
+    eslabon vulnerable hace forjable la cadena completa y solo la cadena
+    con los tres eslabones blindados es ``seguro_unico``.
+    """
+    enlaces = [[[1, "out"], [2, "in"]],
+               [[2, "out"], [3, "in"]]]
+    comunes = {
+        "n_modulos": 3,
+        "enlaces": enlaces,
+        "salida": [3, "out"],
+        "publicas": [[1, "in"]],
+    }
+    return [
+        {
+            "nombre": "cadena3_is_zero_vulnerable_bn254",
+            "descripcion": (
+                "Tres IsZero vulnerables encadenados: la salida final "
+                "admite dos valores y se forja un .wtns completo"),
+            "modulos": [
+                {"blindar_r1cs": False, "entrada": 0},
+                {"blindar_r1cs": False, "entrada": 1},
+                {"blindar_r1cs": False, "entrada": 0},
+            ],
+            "clasificacion_esperada": "vulnerable_forjable",
+            "valores_esperados": [0, 1],
+            "forjas_esperadas": 1,
+            "n_wires_esperado": 5,
+            **comunes
+        },
+        {
+            "nombre": "cadena3_is_zero_blindada_bn254",
+            "descripcion": (
+                "Tres IsZero blindados con blindar_is_zero_r1cs: la "
+                "cadena queda sellada, con una sola salida y cero forjas"),
+            "modulos": [
+                {"blindar_r1cs": True, "entrada": 0},
+                {"blindar_r1cs": True, "entrada": 1},
+                {"blindar_r1cs": True, "entrada": 0},
+            ],
+            "clasificacion_esperada": "seguro_unico",
+            "valores_esperados": [1],
+            "forjas_esperadas": 0,
+            "n_wires_esperado": 8,
+            **comunes
+        },
+        {
+            "nombre": "cadena3_is_zero_primer_eslabon_vulnerable_bn254",
+            "descripcion": (
+                "Solo el primer eslabon es vulnerable: la ambiguedad de "
+                "out_1 se propaga por los dos escudos y la salida final "
+                "vuelve a admitir dos valores"),
+            "modulos": [
+                {"blindar_r1cs": False, "entrada": 0},
+                {"blindar_r1cs": True, "entrada": 1},
+                {"blindar_r1cs": True, "entrada": 0},
+            ],
+            "clasificacion_esperada": "vulnerable_forjable",
+            "valores_esperados": [0, 1],
+            "forjas_esperadas": 1,
+            "n_wires_esperado": 7,
+            **comunes
+        },
+        {
+            "nombre": "cadena3_is_zero_eslabon_central_vulnerable_bn254",
+            "descripcion": (
+                "Solo el eslabon central es vulnerable: con in_1 = 7 el "
+                "primer escudo fija out_1 = 0 y la ambiguedad de out_2 "
+                "atraviesa el tercer escudo"),
+            "modulos": [
+                {"blindar_r1cs": True, "entrada": 7},
+                {"blindar_r1cs": False, "entrada": 0, "salida": 0},
+                {"blindar_r1cs": True, "entrada": 0},
+            ],
+            "clasificacion_esperada": "vulnerable_forjable",
+            "valores_esperados": [0, 1],
+            "forjas_esperadas": 1,
+            "n_wires_esperado": 7,
+            **comunes
+        },
+        {
+            "nombre": "cadena3_is_zero_ultimo_eslabon_vulnerable_bn254",
+            "descripcion": (
+                "Solo el ultimo eslabon es vulnerable: la salida de la "
+                "cadena es exactamente la salida ambigua de ese gadget"),
+            "modulos": [
+                {"blindar_r1cs": True, "entrada": 0},
+                {"blindar_r1cs": True, "entrada": 1},
+                {"blindar_r1cs": False, "entrada": 0},
+            ],
+            "clasificacion_esperada": "vulnerable_forjable",
+            "valores_esperados": [0, 1],
+            "forjas_esperadas": 1,
+            "n_wires_esperado": 7,
+            **comunes
+        },
+        {
+            "nombre": "cadena3_is_zero_frontera_inconsistente_bn254",
+            "descripcion": (
+                "El primer modulo declara out_1 = 0 y el segundo declara "
+                "in_2 = 1: los .wtns no coinciden en la frontera y la "
+                "composicion se rechaza"),
+            "modulos": [
+                {"blindar_r1cs": False, "entrada": 0, "salida": 0},
+                {"blindar_r1cs": False, "entrada": 1},
+                {"blindar_r1cs": False, "entrada": 0},
+            ],
+            "rechazo_esperado": True,
+            **comunes
+        },
+    ]

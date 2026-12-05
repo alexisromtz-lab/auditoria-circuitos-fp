@@ -21,8 +21,9 @@ Cada circuito se serializa tambien como ``.wtns`` v2 de iden3. Todo es
 import hashlib
 
 from .aritmetica import es_primo
-from .casos import (P_BN254, discriminante_bn254, equivalencias_bn254,
-                    fibras_noether_bn254, hilbert_bn254,
+from .casos import (P_BN254, cadenas_r1cs_bn254, discriminante_bn254,
+                    equivalencias_bn254, fibras_noether_bn254, hilbert_bn254,
+                    jacobiana_bn254,
                     ideales_jacobson_bn254, ideales_stickelberger_bn254,
                     koszul_bn254, pares_compuestos_bn254,
                     poda_binaria_bn254, primarias_bn254, radical_bn254,
@@ -1722,3 +1723,179 @@ NOMBRES_COMPOSICION_R1CS = {
     "cadena_is_zero_vulnerable_bn254",
     "cadena_is_zero_blindada_bn254",
 }
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_27: jacobiano formal y criterio de suavidad de Zariski.
+# ---------------------------------------------------------------------------
+
+def construir_jacobiana():
+    """Casos canonicos de H_ZK_27 sobre BN254."""
+    from .jacobiana import auditar_suavidad_zariski
+
+    entradas = []
+    for caso in jacobiana_bn254():
+        k = caso["k"]
+        p = P_BN254
+        generadores = [_ideal_denso(k, terminos, p)
+                       for terminos in caso["generadores"]]
+        resultado = auditar_suavidad_zariski(
+            generadores, k, caso["testigos"], p)
+        if resultado["dimension_krull"] != caso["dimension_esperada"]:
+            raise AssertionError(
+                "dimension de Krull inesperada en %s" % caso["nombre"])
+        if resultado["codimension"] != caso["codimension_esperada"]:
+            raise AssertionError(
+                "codimension inesperada en %s" % caso["nombre"])
+        clasificaciones = [auditoria["clasificacion"]
+                           for auditoria in resultado["auditorias"]]
+        if clasificaciones != caso["clasificaciones_esperadas"]:
+            raise AssertionError(
+                "clasificacion inesperada en %s" % caso["nombre"])
+        tangentes = [auditoria["dimension_tangente"]
+                     for auditoria in resultado["auditorias"]]
+        if tangentes != caso["dimensiones_tangentes_esperadas"]:
+            raise AssertionError(
+                "dimension tangente inesperada en %s" % caso["nombre"])
+        if not all(auditoria["cota_tangente"]
+                   for auditoria in resultado["auditorias"]):
+            raise AssertionError(
+                "la cota tangente falla en %s" % caso["nombre"])
+        if (resultado["sing_ideal_unitario"]
+                != caso["sing_unitario_esperado"]):
+            raise AssertionError(
+                "Sing(I) inesperado en %s" % caso["nombre"])
+        if "sing_dimension_esperada" in caso:
+            if (resultado["sing"]["dimension"]
+                    != caso["sing_dimension_esperada"]):
+                raise AssertionError(
+                    "dimension de Sing(I) inesperada en %s"
+                    % caso["nombre"])
+        if "sing_base_esperada" in caso:
+            if (resultado["sing"]["base_reducida"]
+                    != caso["sing_base_esperada"]):
+                raise AssertionError(
+                    "base de Sing(I) inesperada en %s" % caso["nombre"])
+        entrada = {
+            "nombre": caso["nombre"],
+            "descripcion": caso["descripcion"],
+            "p": p,
+            "resultado": resultado,
+            "verificado": True,
+        }
+        if "correccion" in caso:
+            entrada["correccion"] = caso["correccion"]
+        entradas.append(entrada)
+    return entradas
+
+
+NOMBRES_JACOBIANA = {caso["nombre"] for caso in jacobiana_bn254()}
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_28: composicion de cadenas de k >= 2 modulos R1CS.
+# ---------------------------------------------------------------------------
+
+def _modulo_cadena_is_zero(blindar_r1cs, entrada, salida=None):
+    """Modulo IsZero vulnerable o blindado con ``blindar_is_zero_r1cs``."""
+    from .r1cs_binario import blindar_is_zero_r1cs
+
+    base = _modulo_is_zero_binario(False, entrada, salida)
+    if not blindar_r1cs:
+        return base
+    blindado = blindar_is_zero_r1cs(
+        bytes.fromhex(base["r1cs_hex"]),
+        base["sym"].encode("utf-8"),
+        bytes.fromhex(base["wtns_hex"]))
+    return {
+        "r1cs_hex": blindado["r1cs_hex"],
+        "sym": blindado["sym"],
+        "wtns_hex": blindado["wtns_hex"],
+        "testigo": blindado["testigo_blindado"],
+    }
+
+
+def construir_cadena_r1cs():
+    """Casos canonicos de H_ZK_28 sobre BN254."""
+    from .r1cs_binario import (FronteraInconsistente,
+                               componer_cadena_r1cs)
+
+    entradas = []
+    for caso in cadenas_r1cs_bn254():
+        p = PRIMO_BN254
+        modulos = [
+            _modulo_cadena_is_zero(
+                modulo["blindar_r1cs"], modulo["entrada"],
+                modulo.get("salida"))
+            for modulo in caso["modulos"]]
+        argumentos = [
+            {"r1cs": bytes.fromhex(modulo["r1cs_hex"]),
+             "sym": modulo["sym"],
+             "wtns": bytes.fromhex(modulo["wtns_hex"])}
+            for modulo in modulos]
+        entrada = {
+            "nombre": caso["nombre"],
+            "descripcion": caso["descripcion"],
+            "p": p,
+            "n_modulos": caso["n_modulos"],
+            "enlaces": caso["enlaces"],
+            "salida": caso["salida"],
+            "publicas": caso["publicas"],
+            "modulos": modulos,
+        }
+        if caso.get("rechazo_esperado"):
+            try:
+                componer_cadena_r1cs(
+                    argumentos, caso["enlaces"], caso["salida"],
+                    caso["publicas"])
+            except FronteraInconsistente as error:
+                entrada["rechazo"] = {
+                    "motivo": str(error),
+                    "modulos": modulos,
+                }
+            else:
+                raise AssertionError(
+                    "no se rechazo la frontera inconsistente en %s"
+                    % caso["nombre"])
+            entrada["verificado"] = True
+            entradas.append(entrada)
+            continue
+        resultado = componer_cadena_r1cs(
+            argumentos, caso["enlaces"], caso["salida"], caso["publicas"])
+        if resultado["n_modulos"] != caso["n_modulos"]:
+            raise AssertionError("numero de modulos inesperado")
+        if resultado["clasificacion"] != caso["clasificacion_esperada"]:
+            raise AssertionError(
+                "clasificacion inesperada en %s" % caso["nombre"])
+        if resultado["valores_salida"] != caso["valores_esperados"]:
+            raise AssertionError(
+                "valores de salida inesperados en %s" % caso["nombre"])
+        if (resultado["num_testigos_forjados"]
+                != caso["forjas_esperadas"]):
+            raise AssertionError(
+                "recuento de forjas inesperado en %s" % caso["nombre"])
+        if resultado["n_wires"] != caso["n_wires_esperado"]:
+            raise AssertionError(
+                "numero de cables inesperado en %s" % caso["nombre"])
+        if resultado["cable_salida"] != 1 or resultado["publicas"] != [2]:
+            raise AssertionError(
+                "la convencion de salida/publicas no se conserva en %s"
+                % caso["nombre"])
+        if caso["clasificacion_esperada"] == "vulnerable_forjable":
+            forjado = resultado["testigo_forjado"]
+            if (forjado is None or resultado["wtns_forjado_hex"] is None
+                    or forjado[1] == resultado["testigo"][1]):
+                raise AssertionError(
+                    "falta una forja completa en %s" % caso["nombre"])
+        else:
+            if (resultado["testigo_forjado"] is not None
+                    or resultado["wtns_forjado_hex"] is not None):
+                raise AssertionError(
+                    "una cadena segura declara forja en %s" % caso["nombre"])
+        entrada["resultado"] = resultado
+        entrada["verificado"] = True
+        entradas.append(entrada)
+    return entradas
+
+
+NOMBRES_CADENA_R1CS = {caso["nombre"] for caso in cadenas_r1cs_bn254()}
