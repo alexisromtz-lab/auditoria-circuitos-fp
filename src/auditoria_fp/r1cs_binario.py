@@ -2619,3 +2619,204 @@ def diagnosticar_culpables_dag(nodos_modulos, aristas_frontera, var_salida,
             }),
         "verificado": True,
     }
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_32: micro-red de energia sobre R1CS binario.
+# ---------------------------------------------------------------------------
+
+PRIMO_MICRORED_BN254 = (
+    21888242871839275222246405745257275088548364400416034343698204186575808495617)
+
+NOMBRES_MICRORED = ["one", "P_load", "V_src", "V", "I", "I_sq", "P_loss",
+                    "P_true"]
+
+# Testigo fisico canonico: V_src = 5, V = 2, I = 3, luego V_src - V - I = 0,
+# P_true = V I = 6, la perdida es I^2 = 9 y el balance de fuente es
+# V_src I = 15 = P_load + P_loss.
+TESTIGO_MICRORED = [1, 6, 5, 2, 3, 9, 9, 6]
+
+
+def _microred_binario(blindada):
+    """Construye el ``binario`` R1CS de la micro-red (sellado o vulnerable)."""
+    p = PRIMO_MICRORED_BN254
+    restricciones = [
+        {"A": [[4, 1]], "B": [[4, 1]], "C": [[5, 1]]},          # I I = I_sq
+        {"A": [[5, 1]], "B": [[0, 1]], "C": [[6, 1]]},          # I_sq = P_loss
+        {"A": [[3, 1]], "B": [[4, 1]], "C": [[7, 1]]},          # V I = P_true
+        {"A": [[2, 1], [3, -1], [4, -1]], "B": [[0, 1]], "C": []},
+    ]
+    if blindada:
+        # P_load = P_true y V_src I = P_load + P_loss sellan la conservacion.
+        restricciones.append(
+            {"A": [[1, 1]], "B": [[0, 1]], "C": [[7, 1]]})
+        restricciones.append(
+            {"A": [[2, 1]], "B": [[4, 1]], "C": [[1, 1], [6, 1]]})
+    else:
+        # Sin la ecuacion de fuente: P_load (P_load - P_true) = 0 deja libre
+        # el valor fantasma P_load = 0.
+        restricciones.append(
+            {"A": [[1, 1]], "B": [[1, 1], [7, -1]], "C": []})
+    binario = {
+        "field_size": (p.bit_length() + 7) // 8,
+        "p": p,
+        "n_wires": 8,
+        "n_pub_out": 1,
+        "n_pub_in": 3,
+        "n_prv_in": 3,
+        "n_labels": 8,
+        "n_constraints": len(restricciones),
+        "restricciones": restricciones,
+        "wire2label": list(range(8)),
+    }
+    validar_binario(binario)
+    return binario, list(TESTIGO_MICRORED)
+
+
+def construir_microred_r1cs_bn254(blindada=True):
+    """H_ZK_32: serializa la micro-red de energia como ``.r1cs/.sym/.wtns``."""
+    binario, testigo = _microred_binario(bool(blindada))
+    simbolos = [{"id": i, "wire": i, "componente": 0, "nombre": nombre}
+                for i, nombre in enumerate(NOMBRES_MICRORED)]
+    return {
+        "blindada": bool(blindada),
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_MICRORED),
+        "testigo": testigo,
+        "r1cs_hex": serializar_r1cs(binario).hex(),
+        "sym": serializar_sym(simbolos),
+        "wtns_hex": serializar_wtns(
+            binario["p"], binario["field_size"], testigo).hex(),
+    }
+
+
+def _cable_por_nombre(simbolos, nombre):
+    for simbolo in simbolos or []:
+        if simbolo.get("nombre") == nombre:
+            return simbolo.get("wire")
+    raise FormatoR1CSInvalido(
+        "el .sym no declara el cable %r" % (nombre,))
+
+
+def _residuos_energia(cables, testigo, p):
+    """Residuos exactos de Joule, entrega, medida y balance de fuente."""
+    uno = testigo[0] % p
+    if uno != 1:
+        raise FormatoR1CSInvalido("el cable constante no vale 1")
+    p_load = testigo[cables["P_load"]] % p
+    v_src = testigo[cables["V_src"]] % p
+    v = testigo[cables["V"]] % p
+    corriente = testigo[cables["I"]] % p
+    i_sq = testigo[cables["I_sq"]] % p
+    p_loss = testigo[cables["P_loss"]] % p
+    p_true = testigo[cables["P_true"]] % p
+    joule = (corriente * corriente) % p
+    return {
+        "joule": (p_loss - joule) % p,
+        "entrega": (p_true - v * corriente) % p,
+        "medida": (i_sq - joule) % p,
+        "balance": (v_src * corriente - (p_load + p_loss)) % p,
+        "P_load": p_load,
+        "potencia_disipada": joule,
+        "potencia_entregada": (v * corriente) % p,
+        "potencia_fuente": (v_src * corriente) % p,
+    }
+
+
+def auditar_energia_r1cs(r1cs_bytes, sym_bytes, wtns_bytes, max_pasos=None):
+    """H_ZK_32: audita la conservacion de energia de una micro-red R1CS.
+
+    Localiza por nombre los cables de la micro-red, comprueba los residuos
+    fisicos del testigo original y audita la ambiguedad de la potencia de
+    carga ``P_load``. Si el modelo omite la ecuacion de fuente, ``P_load``
+    admite un segundo valor (``0``) con las mismas entradas publicas: el
+    testigo forjado satisface el 100 % de las restricciones pero viola el
+    balance energetico. Se clasifica ``vulnerable_forjable`` (RC 2). Si el
+    modelo esta sellado, la potencia es unica y se clasifica
+    ``seguro_unico`` (RC 0).
+    """
+    binario = parsear_r1cs(r1cs_bytes)
+    p = binario["p"]
+    wtns = parsear_wtns(wtns_bytes)
+    validar_wtns_para_circuito(wtns, binario)
+    testigo = list(wtns["witness"])
+
+    if sym_bytes is None:
+        raise FormatoR1CSInvalido("la auditoria de energia exige un .sym")
+    texto = sym_bytes
+    if isinstance(texto, (bytes, bytearray)):
+        texto = bytes(texto).decode("utf-8")
+    simbolos = parsear_sym(texto)
+    cables = {nombre: _cable_por_nombre(simbolos, nombre)
+              for nombre in ("P_load", "V_src", "V", "I", "I_sq",
+                             "P_loss", "P_true")}
+    cables["one"] = _cable_por_nombre(simbolos, "one")
+
+    if not _verificar_satisfaccion(binario, testigo):
+        raise FormatoWtnsInvalido(
+            "el testigo original no satisface la micro-red")
+
+    residuos = _residuos_energia(cables, testigo, p)
+    energia_original_valida = all(
+        residuos[clave] == 0
+        for clave in ("joule", "entrega", "medida", "balance"))
+
+    salida = cables["P_load"]
+    publicas = [cables["V_src"], cables["V"], cables["I"]]
+    auditoria = auditar_r1cs_binario(
+        r1cs_bytes, sym_bytes, wtns_bytes, salida, publicas, max_pasos)
+
+    forjado = auditoria["testigo_forjado"]
+    residuos_forjados = None
+    energia_forjada_valida = None
+    balance_fantasma = None
+    if forjado is not None:
+        residuos_forjados = _residuos_energia(cables, forjado, p)
+        energia_forjada_valida = all(
+            residuos_forjados[clave] == 0
+            for clave in ("joule", "entrega", "medida", "balance"))
+        balance_fantasma = residuos_forjados["balance"]
+
+    energia_fantasma = bool(
+        forjado is not None and auditoria["forjado_satisface_r1cs"]
+        and not energia_forjada_valida)
+
+    clasificacion = auditoria["clasificacion"]
+    conservacion_energetica = bool(
+        clasificacion == "seguro_unico" and energia_original_valida)
+    codigo = 2 if clasificacion == "vulnerable_forjable" else 0
+
+    return {
+        "metodo": "auditoria_energia_microred_r1cs_tellegen_joule",
+        "p": p,
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_MICRORED),
+        "cables": cables,
+        "witness_original": testigo,
+        "testigo_valido": True,
+        "residuos": residuos,
+        "energia_original_valida": energia_original_valida,
+        "var_salida": salida,
+        "variables_publicas": publicas,
+        "valores_salida": auditoria["valores_salida"],
+        "num_valores_salida": auditoria["num_valores_salida"],
+        "ambiguedad_de_salida": auditoria["ambiguedad_de_salida"],
+        "dimension_krull": auditoria["dimension_krull"],
+        "multiplicidad": auditoria["multiplicidad"],
+        "testigo_forjado": forjado,
+        "wtns_forjado_hex": auditoria["wtns_forjado_hex"],
+        "wtns_forjado_sha256": auditoria["wtns_forjado_sha256"],
+        "forjado_reparsea": auditoria["forjado_reparsea"],
+        "forjado_satisface_r1cs": auditoria["forjado_satisface_r1cs"],
+        "residuos_forjados": residuos_forjados,
+        "energia_forjada_valida": energia_forjada_valida,
+        "balance_fantasma": balance_fantasma,
+        "energia_fantasma": energia_fantasma,
+        "num_testigos_forjados": auditoria["num_testigos_forjados"],
+        "clasificacion": clasificacion,
+        "conservacion_energetica": conservacion_energetica,
+        "rc": codigo,
+        "verificado": True,
+    }

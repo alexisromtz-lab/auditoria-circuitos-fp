@@ -376,6 +376,68 @@ def auditar_r1cs(ruta_r1cs, ruta_sym, ruta_wtns, salida, publicas=None,
     return codigo
 
 
+def auditar_energia_r1cs(ruta_r1cs, ruta_sym, ruta_wtns, como_json=False):
+    """H_ZK_32: audita la conservacion de energia de una micro-red R1CS."""
+    from .r1cs_binario import auditar_energia_r1cs as _auditar
+
+    try:
+        with open(ruta_r1cs, "rb") as f:
+            datos = f.read()
+        if ruta_sym is None:
+            raise ValueError("la auditoria de energia exige --sym")
+        with open(ruta_sym, "rb") as f:
+            sym_datos = f.read()
+        with open(ruta_wtns, "rb") as f:
+            wtns_datos = f.read()
+        resultado = _auditar(datos, sym_datos, wtns_datos)
+    except (OSError, ValueError, FormatoR1CSInvalido,
+            FormatoWtnsInvalido) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    resumen = {
+        "metodo": resultado["metodo"],
+        "p": resultado["p"],
+        "n_wires": resultado["n_wires"],
+        "n_constraints": resultado["n_constraints"],
+        "cables": resultado["cables"],
+        "residuos": resultado["residuos"],
+        "energia_original_valida": resultado["energia_original_valida"],
+        "valores_salida": resultado["valores_salida"],
+        "num_valores_salida": resultado["num_valores_salida"],
+        "num_testigos_forjados": resultado["num_testigos_forjados"],
+        "forjado_satisface_r1cs": resultado["forjado_satisface_r1cs"],
+        "testigo_forjado": resultado["testigo_forjado"],
+        "wtns_forjado_hex": resultado["wtns_forjado_hex"],
+        "balance_fantasma": resultado["balance_fantasma"],
+        "energia_fantasma": resultado["energia_fantasma"],
+        "clasificacion": resultado["clasificacion"],
+        "conservacion_energetica": resultado["conservacion_energetica"],
+        "rc": resultado["rc"],
+    }
+    if como_json:
+        sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
+                                    ensure_ascii=False) + "\n")
+        return resultado["rc"]
+    _salida("auditoria de energia: %s (RC %d)"
+            % (resultado["clasificacion"], resultado["rc"]))
+    _salida("  residuos: joule %d, entrega %d, medida %d, balance %d"
+            % (resultado["residuos"]["joule"],
+               resultado["residuos"]["entrega"],
+               resultado["residuos"]["medida"],
+               resultado["residuos"]["balance"]))
+    _salida("  energia original valida: %s"
+            % resultado["energia_original_valida"])
+    _salida("  valores de P_load: %s"
+            % (resultado["valores_salida"]
+               if resultado["valores_salida"] is not None
+               else "infinitos"))
+    if resultado["clasificacion"] == "vulnerable_forjable":
+        _salida("  forja: %s" % resultado["testigo_forjado"])
+        _salida("  balance fantasma: %s" % resultado["balance_fantasma"])
+        _salida("  .wtns forjado: %s" % resultado["wtns_forjado_hex"])
+    return resultado["rc"]
+
+
 def _parsear_referencia(texto):
     """Convierte ``mod:cable`` en ``(mod, cable)`` o devuelve el texto."""
     if isinstance(texto, str) and ":" in texto:
@@ -1454,6 +1516,9 @@ def main(argv):
     grupo.add_argument("--componer-cadena-r1cs", metavar="LISTA",
                        help="compone k >= 2 modulos .r1cs (lista separada "
                             "por comas) y audita la cadena (H_ZK_28)")
+    grupo.add_argument("--auditar-energia-r1cs", metavar="R1CS",
+                       help="audita la conservacion de energia de una "
+                            "micro-red .r1cs (requiere --sym y --wtns)")
     grupo.add_argument("--componer-dag-r1cs", metavar="LISTA",
                        help="compone un DAG de modulos .r1cs con abanico y "
                             "calcula el corte minimo de blindaje (H_ZK_30)")
@@ -1512,7 +1577,8 @@ def main(argv):
                 or args.blindar_is_zero is not None
                 or args.componer_r1cs is not None
                 or args.componer_cadena_r1cs is not None
-                or args.componer_dag_r1cs is not None or args.json)
+                or args.componer_dag_r1cs is not None
+                or args.auditar_energia_r1cs is not None or args.json)
     if not acciones:
         parser.error("se requiere una accion")
     if args.generar:
@@ -1568,6 +1634,11 @@ def main(argv):
             args.componer_dag_r1cs, args.sym_dag, args.wtns_dag,
             args.frontera, args.salida, args.publicas,
             args.salida_r1cs, args.json)
+    if args.auditar_energia_r1cs is not None:
+        if args.sym is None or args.wtns is None:
+            parser.error("--auditar-energia-r1cs requiere --sym y --wtns")
+        return auditar_energia_r1cs(
+            args.auditar_energia_r1cs, args.sym, args.wtns, args.json)
     if args.exportar_fixtures:
         return exportar_fixtures(args.directorio)
     if args.json:

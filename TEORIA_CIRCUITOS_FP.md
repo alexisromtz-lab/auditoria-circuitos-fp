@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `1.5.0`.
+certifica y las fronteras que el código no cruza. La versión es `1.6.0`.
 
 ## 1. Circuito y testigo
 
@@ -2012,7 +2012,127 @@ Devuelve `RC 0` cuando el DAG enmascarado es `seguro_unico`, `RC 2` si sigue
 siendo `vulnerable_forjable` y `RC 1` si la frontera, el DAG o un artefacto
 es inválido.
 
-## 36. Recibo y verificación
+## 36. Energía, simetría trifásica y colapso de tensión (H_ZK_31)
+
+### 36.1 Red de tres nudos e identidad de Tellegen–Joule
+
+La red en anillo \(1-2-3\) tiene tres aristas con resistencias \(R_e\neq0\),
+corrientes \(I_e\), tensiones nodales \(V_v\) e inyecciones \(J_v\) que
+satisfacen \(\sum_v J_v=0\). El ideal de red está generado por
+
+\[
+  V_u-V_v-R_eI_e=0,\qquad
+  I_{\text{sal}}-I_{\text{ent}}=J_v,\qquad
+  V_1+V_2+V_3=0 .
+\]
+
+La potencia disipada se acopla con \(P-\sum_e R_eI_e^2=0\). Sobre el ideal
+sellado se cumple la identidad de Tellegen–Joule
+
+\[
+  \sum_v V_vJ_v-\sum_e R_eI_e^2=0 .
+\]
+
+El certificado reduce esa expresión respecto de una base de Gröbner y exige
+residuo nulo: `tellegen_identico = True`. La misma identidad se anula
+también en el ideal sin la ecuación de Joule, porque no depende de \(P\).
+
+### 36.2 Dicotomía de conservación y energía fantasma
+
+| Rama | Joule | \(\dim\) de Krull | \(\mu\) | Potencia | Fantasma |
+|---|---|---|---|---|---|
+| `red_energia_tellegen_sellada_bn254` | sí | 0 | 1 | única | no |
+| `red_energia_sin_disipacion_bn254` | no | 1 | — | libre | sí |
+
+Al omitir Joule, \(P\) no aparece en ninguna ecuación: la variedad tiene
+dimensión de Krull 1. El estado físico sellado \((V,I,P)\) y el testigo
+fantasma \((V,I,P+\Delta P)\) con \(\Delta P\neq0\) satisfacen todas las
+ecuaciones restantes; el fantasma viola exactamente
+\(P-\sum R_eI_e^2=\Delta P\). Con \(R=(1,1,1)\) y \(J=(3,-1,-2)\), la
+solución sellada sobre \(\mathbb F_p\) es
+
+\[
+  V=\left(1,-\tfrac13,-\tfrac23\right),\quad
+  I=\left(\tfrac43,\tfrac13,-\tfrac53\right),\quad
+  P=\tfrac{14}{3}.
+\]
+
+### 36.3 Simetría \(Z/3Z\)
+
+Sea \(\omega\) una raíz cúbica primitiva de la unidad en \(\mathbb F_p\)
+(\(p\equiv1\pmod3\)): \(\omega^3=1\), \(\omega\neq1\) y
+\(1+\omega+\omega^2=0\). Las corrientes equilibradas
+\((a,\omega a,\omega^2a)\) cumplen
+
+\[
+  I_a+I_b+I_c=0,\qquad I_a^2+I_b^2+I_c^2=0,
+\]
+
+la rotación \(I_v\mapsto\omega I_v\) ordena cíclicamente las fases y tiene
+orden tres. Las potencias por fase \(R_eI_e^2\) se rotan por \(\omega^2\),
+\(\omega\) y suman cero. El certificado `simetria_z3` exige todas estas
+identidades exactas.
+
+### 36.4 Colapso de tensión
+
+La fibra de colapso es
+
+\[
+  I_{\text{colapso}}=\langle V^2-V_{\text{src}}V+RP\rangle
+  \subseteq\mathbb F_p[V_{\text{src}},P,V].
+\]
+
+Su discriminante es \(\Delta=V_{\text{src}}^2-4RP\). Si \(\Delta\neq0\), la
+fibra tiene dos raíces simples, la proyección a \((V_{\text{src}},P)\) es
+`etale` y \(\dim\ker d\pi=0\). Si \(\Delta=0\), la raíz es doble, la
+multiplicidad de Samuel de la fibra es \(2\), \(\dim\ker d\pi=1\) y la
+proyección es `ramificado_vertical`: la tensión de colapso no se despeja
+localmente.
+
+| Fixture | \(V_{\text{src}}\) | \(P\) | \(\Delta\) | Raíces | \(\mu\) | \(\ker d\pi\) |
+|---|---|---|---|---|---|---|
+| `colapso_tension_normal_bn254` | 5 | 6 | 1 | 2, 3 | 1 | 0 |
+| `colapso_tension_critico_bn254` | 4 | 4 | 0 | 2 (doble) | 2 | 1 |
+
+## 37. Micro-red de energía en R1CS binario (H_ZK_32)
+
+`construir_microred_r1cs_bn254(blindada)` emite ocho cables
+`one, P_load, V_src, V, I, I_sq, P_loss, P_true` y el testigo
+\([1,6,5,2,3,9,9,6]\). Las restricciones comunes son
+
+\[
+  I\cdot I=I_{\text{sq}},\quad I_{\text{sq}}=P_{\text{loss}},\quad
+  V\cdot I=P_{\text{true}},\quad (V_{\text{src}}-V-I)\cdot1=0 .
+\]
+
+La variante blindada añade \(P_{\text{load}}=P_{\text{true}}\) y
+\(V_{\text{src}}I=P_{\text{load}}+P_{\text{loss}}\), de modo que la potencia
+de carga es única. La variante vulnerable sustituye esas dos ecuaciones por
+\(P_{\text{load}}(P_{\text{load}}-P_{\text{true}})=0\), que admite la forja
+\(P_{\text{load}}=0\). La forja satisface el 100 % de las restricciones y
+conserva \(V_{\text{src}},V,I\), pero deja
+
+\[
+  V_{\text{src}}I-(P_{\text{load}}+P_{\text{loss}})
+  =15-9=6\neq0,
+\]
+
+esto es, energía fantasma. El auditor resuelve los cables por nombre en el
+`.sym`, comprueba los residuos `joule`, `entrega`, `medida` y `balance`, y
+reutiliza el eliminador de salida \(H_ZK_24\) para decidir si
+\(P_{\text{load}}\) es único o forjable.
+
+| Variante | Restricciones | \(P_{\text{load}}\) | Clasificación | RC |
+|---|---|---|---|---|
+| `microred_energia_sellada_bn254` | 6 | \(\{6\}\) | `seguro_unico` | 0 |
+| `microred_energia_vulnerable_bn254` | 5 | \(\{0,6\}\) | `vulnerable_forjable` | 2 |
+
+```sh
+python3 -B auditoria_fp.py --auditar-energia-r1cs micro.r1cs \
+    --sym micro.sym --wtns micro.wtns [--json]
+```
+
+## 38. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -2162,13 +2282,24 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
   enumera los subconjuntos en el mismo orden y reaplica las máscaras
   \(w_{\mathrm{out}}=w_{\mathrm{testigo}}\) para verificar el
   `corte_minimo`, los `enmascarados` y el estado final.
+* la red de energía `H_ZK_31`: recalcula el rango de Ohm–KCL–gauge, verifica
+  el testigo físico y el fantasma, reduce Tellegen sobre la red, rehace las
+  identidades de \(\omega\) y de las corrientes trifásicas, y comprueba el
+  discriminante, las raíces, la multiplicidad y la ramificación de cada
+  colapso.
+* la micro-red `H_ZK_32`: reparsea `.r1cs`, `.sym` y `.wtns`, verifica que el
+  testigo satisface todas las restricciones y los cuatro residuos físicos,
+  elimina \(P_{\text{load}}\), reparsea el `.wtns` forjado, comprueba que
+  satisface el circuito y que cambia la salida sin tocar las entradas
+  públicas, y exige balance fantasma no nulo.
 
 El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
 el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
 (`0.5.0`), el esquema `v6` (`0.6.0`), el esquema `v7` (`0.7.0`), el esquema
 `v8` (`0.8.0`), el esquema `v9` (`0.9.0`), el esquema `v10` (`1.0.0`), el
 esquema `v11` (`1.1.0`), el esquema `v12` (`1.2.0`), el esquema `v13`
-(`1.3.0`), el esquema `v14` (`1.4.0`) y el esquema `v15` (`1.5.0`). En
+(`1.3.0`), el esquema `v14` (`1.4.0`), el esquema `v15` (`1.5.0`) y el
+esquema `v16` (`1.6.0`). En
 `v2` exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
 `nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`; en
 `v5`, además, `circuitos_binarios`; en `v6`, además, el certificado `cociente`
@@ -2179,13 +2310,14 @@ y el `.wtns` dentro de cada entrada binaria; en `v7`, además, las secciones
 `poda_binaria`; en `v12`, además, `koszul`, `fibra_noether` y
 `auditoria_binaria`; en `v13`, además, `discriminante`, `blindaje_r1cs` y
 `composicion_r1cs`; en `v14`, además, `jacobiana` y `cadena_r1cs`; en `v15`,
-además, `cono_tangente` y `dag_r1cs`.
+además, `cono_tangente` y `dag_r1cs`; en `v16`, además, `energia_red` y
+`energia_r1cs`.
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 37. Hipótesis revisadas
+## 39. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -2420,8 +2552,25 @@ las congruencias y la reparseación se comprueban directamente.
   semántica \(w_{\mathrm{out}}=w_{\mathrm{testigo}}\), que el abanico solo se
   admite en las fuentes y que un ciclo o un destino repetido se rechazan en
   lugar de repararse.
+* **H_ZK_31 (certificada con frontera).** “La conservación de energía de una
+  red se certifica con Tellegen–Joule; omitir la disipación produce energía
+  fantasma y el colapso de tensión se detecta por la multiplicidad de la
+  fibra.” Cierto en la red de tres nudos: la rama sellada es
+  cero-dimensional de multiplicidad 1 y Tellegen reduce a cero; la rama sin
+  Joule tiene dimensión 1 y admite \((V,I,P+1)\). El colapso normal es
+  etale y el crítico tiene \(\mu=2\) y núcleo vertical 1. La frontera es que
+  la red es lineal y de tres nudos, la simetría trifásica se certifica con
+  una raíz cúbica en \(\mathbb F_p\) (no sobre los reales) y la identidad de
+  Tellegen se comprueba en la base declarada.
+* **H_ZK_32 (certificada con frontera).** “Una micro-red R1CS que omite la
+  ecuación de fuente permite forjar la potencia de carga sin violar las
+  restricciones.” Cierto: la variante vulnerable admite \(P_{\text{load}}=0\)
+  con el 100 % de las restricciones satisfechas y balance fantasma 6; la
+  variante blindada es `seguro_unico`. La frontera es que la forja se busca
+  con el eliminador de salida y el testigo físico declarado, no se prueba
+  *soundness* del circuito ni del SNARK que lo envuelva.
 
-## 38. Fronteras
+## 40. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

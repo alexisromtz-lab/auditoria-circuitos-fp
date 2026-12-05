@@ -2145,3 +2145,116 @@ def construir_dag_r1cs():
 
 
 NOMBRES_DAG_R1CS = {caso["nombre"] for caso in dag_r1cs_bn254()}
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_31: conservacion de energia y colapso de tension.
+# ---------------------------------------------------------------------------
+
+def construir_energia_red():
+    """Certificados de H_ZK_31 sobre BN254: Tellegen-Joule y colapso."""
+    from .energia_red import auditar_conservacion_energia_red
+
+    resultado = auditar_conservacion_energia_red(P_BN254)
+    conservacion = resultado["conservacion"]
+    sellado = conservacion["sellado"]
+    sin_disipacion = conservacion["sin_disipacion"]
+    if sellado["dimension_krull"] != 0:
+        raise AssertionError("la red sellada no es cero-dimensional")
+    if not sellado["cero_dim"] or sellado["multiplicidad"] != 1:
+        raise AssertionError("la red sellada no tiene un unico punto")
+    if sin_disipacion["dimension_krull"] < 1:
+        raise AssertionError("la red sin disipacion no es positiva")
+    if not sellado["tellegen_identico"]:
+        raise AssertionError("la identidad de Tellegen no se anula")
+    if not resultado["trifasico"]["simetria_z3"]:
+        raise AssertionError("la simetria trifasica no se certifica")
+    if sin_disipacion["energia_fantasma"] == 0:
+        raise AssertionError("no se exhibe energia fantasma")
+    colapso = {caso["nombre"]: caso for caso in resultado["colapso"]}
+    normal = colapso["colapso_tension_normal_bn254"]
+    critico = colapso["colapso_tension_critico_bn254"]
+    if normal["discriminante"] == 0 or len(normal["raices"]) != 2:
+        raise AssertionError("el regimen normal no tiene dos raices")
+    if not all(raiz["etale"] for raiz in normal["raices"]):
+        raise AssertionError("el regimen normal no es etale")
+    if critico["discriminante"] != 0:
+        raise AssertionError("el colapso critico no anula el discriminante")
+    raiz_critica = critico["raices"][0]
+    if raiz_critica["multiplicidad_samuel"] != 2:
+        raise AssertionError("la multiplicidad del colapso no es 2")
+    if not raiz_critica["ramificado_vertical"]:
+        raise AssertionError("el colapso critico no es vertical")
+    if raiz_critica["familia"]["dimension_nucleo_diferencial"] != 1:
+        raise AssertionError("el nucleo diferencial del colapso no es 1")
+    resultado["verificado"] = True
+    return resultado
+
+
+NOMBRES_ENERGIA_RED = {
+    "colapso_tension_normal_bn254",
+    "colapso_tension_critico_bn254",
+}
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_32: micro-red de energia en R1CS binario.
+# ---------------------------------------------------------------------------
+
+def construir_energia_r1cs():
+    """Casos sellado y vulnerable de H_ZK_32 sobre BN254."""
+    from .r1cs_binario import (auditar_energia_r1cs,
+                               construir_microred_r1cs_bn254)
+
+    entradas = []
+    for blindada in (True, False):
+        modulo = construir_microred_r1cs_bn254(blindada)
+        resultado = auditar_energia_r1cs(
+            bytes.fromhex(modulo["r1cs_hex"]),
+            modulo["sym"].encode("utf-8"),
+            bytes.fromhex(modulo["wtns_hex"]))
+        if not resultado["energia_original_valida"]:
+            raise AssertionError("el testigo fisico no conserva la energia")
+        if blindada:
+            if resultado["clasificacion"] != "seguro_unico":
+                raise AssertionError("la micro-red sellada no es unica")
+            if resultado["rc"] != 0 or resultado["num_testigos_forjados"]:
+                raise AssertionError("la micro-red sellada admite forjas")
+            if not resultado["conservacion_energetica"]:
+                raise AssertionError("la micro-red sellada no conserva")
+        else:
+            if resultado["clasificacion"] != "vulnerable_forjable":
+                raise AssertionError("la micro-red vulnerable no es forjable")
+            if resultado["rc"] != 2:
+                raise AssertionError("la micro-red vulnerable no da RC 2")
+            if not resultado["forjado_satisface_r1cs"]:
+                raise AssertionError("la forja no satisface el .r1cs")
+            if not resultado["energia_fantasma"]:
+                raise AssertionError("la forja no exhibe energia fantasma")
+            if resultado["balance_fantasma"] == 0:
+                raise AssertionError("el balance forjado no es fantasma")
+            if resultado["conservacion_energetica"]:
+                raise AssertionError("la micro-red vulnerable conserva")
+        entradas.append({
+            "nombre": ("microred_energia_sellada_bn254" if blindada
+                       else "microred_energia_vulnerable_bn254"),
+            "descripcion": (
+                "micro-red con ecuacion de fuente sellada: potencia unica"
+                if blindada else
+                "micro-red sin ecuacion de fuente: potencia forjable"),
+            "blindada": blindada,
+            "modulo": {
+                "r1cs_hex": modulo["r1cs_hex"],
+                "sym": modulo["sym"],
+                "wtns_hex": modulo["wtns_hex"],
+            },
+            "resultado": resultado,
+            "verificado": True,
+        })
+    return entradas
+
+
+NOMBRES_ENERGIA_R1CS = {
+    "microred_energia_sellada_bn254",
+    "microred_energia_vulnerable_bn254",
+}

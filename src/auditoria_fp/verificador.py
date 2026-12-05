@@ -6938,7 +6938,8 @@ def verificar(recibo):
                  ("auditoria-circuitos-fp/recibo-v12", "1.2.0"),
                  ("auditoria-circuitos-fp/recibo-v13", "1.3.0"),
                  ("auditoria-circuitos-fp/recibo-v14", "1.4.0"),
-                 ("auditoria-circuitos-fp/recibo-v15", "1.5.0"))
+                 ("auditoria-circuitos-fp/recibo-v15", "1.5.0"),
+                 ("auditoria-circuitos-fp/recibo-v16", "1.6.0"))
     if (esquema, version) not in admitidos:
         fallos.append("esquema o version desconocidos")
     declarado = recibo.get("sha256")
@@ -6970,7 +6971,7 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema == "auditoria-circuitos-fp/recibo-v15":
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
         verificar_algebra(recibo.get("algebra"), fallos)
         verificar_hensel_multivariado(recibo.get("hensel_multivariado"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v3",
@@ -6984,7 +6985,7 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema == "auditoria-circuitos-fp/recibo-v15":
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
         verificar_nullstellensatz(recibo.get("nullstellensatz"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v4",
                    "auditoria-circuitos-fp/recibo-v5",
@@ -6996,7 +6997,7 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema == "auditoria-circuitos-fp/recibo-v15":
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
         verificar_implicacion(recibo.get("implicacion"), fallos)
         verificar_obstruccion(recibo.get("obstruccion_p_adica"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v5",
@@ -7008,7 +7009,7 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema == "auditoria-circuitos-fp/recibo-v15":
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
         verificar_circuitos_binarios(
             recibo.get("circuitos_binarios"), fallos,
             es_v6=(esquema in ("auditoria-circuitos-fp/recibo-v6",
@@ -7020,7 +7021,8 @@ def verificar(recibo):
                                "auditoria-circuitos-fp/recibo-v12",
                                "auditoria-circuitos-fp/recibo-v13",
                                "auditoria-circuitos-fp/recibo-v14",
-                               "auditoria-circuitos-fp/recibo-v15")))
+                               "auditoria-circuitos-fp/recibo-v15",
+                               "auditoria-circuitos-fp/recibo-v16")))
     if esquema in ("auditoria-circuitos-fp/recibo-v7",
                    "auditoria-circuitos-fp/recibo-v8",
                    "auditoria-circuitos-fp/recibo-v9",
@@ -7028,7 +7030,7 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema == "auditoria-circuitos-fp/recibo-v15":
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
         verificar_stickelberger(recibo.get("stickelberger"), fallos)
         verificar_eliminacion(recibo.get("eliminacion"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v8",
@@ -7037,7 +7039,7 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema == "auditoria-circuitos-fp/recibo-v15":
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
         verificar_jacobson(recibo.get("jacobson"), fallos)
         verificar_equivalencia(recibo.get("equivalencia"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v9",
@@ -7045,41 +7047,46 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema == "auditoria-circuitos-fp/recibo-v15":
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
         verificar_saturacion(recibo.get("saturacion"), fallos)
         verificar_hilbert(recibo.get("hilbert"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v10",
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema == "auditoria-circuitos-fp/recibo-v15":
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
         verificar_radical(recibo.get("radical"), fallos)
         verificar_sizigias(recibo.get("sizigias"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema == "auditoria-circuitos-fp/recibo-v15":
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
         v11_verificar_primaria(recibo.get("primaria"), fallos)
         v11_verificar_resolucion(recibo.get("resolucion"), fallos)
         v11_verificar_poda_binaria(recibo.get("poda_binaria"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema == "auditoria-circuitos-fp/recibo-v15":
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
         v12_verificar_koszul(recibo.get("koszul"), fallos)
         v12_verificar_fibra_noether(recibo.get("fibra_noether"), fallos)
         v12_verificar_auditoria_binaria(recibo.get("auditoria_binaria"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema == "auditoria-circuitos-fp/recibo-v15":
+                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16"):
         v13_verificar_discriminante(recibo.get("discriminante"), fallos)
         v13_verificar_blindaje_r1cs(recibo.get("blindaje_r1cs"), fallos)
         v13_verificar_composicion_r1cs(recibo.get("composicion_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v14",
-                   "auditoria-circuitos-fp/recibo-v15"):
+                   "auditoria-circuitos-fp/recibo-v15",
+                   "auditoria-circuitos-fp/recibo-v16"):
         v14_verificar_jacobiana(recibo.get("jacobiana"), fallos)
         v14_verificar_cadena_r1cs(recibo.get("cadena_r1cs"), fallos)
-    if esquema == "auditoria-circuitos-fp/recibo-v15":
+    if esquema in ("auditoria-circuitos-fp/recibo-v15",
+                   "auditoria-circuitos-fp/recibo-v16"):
         v15_verificar_cono_tangente(recibo.get("cono_tangente"), fallos)
         v15_verificar_dag_r1cs(recibo.get("dag_r1cs"), fallos)
+    if esquema == "auditoria-circuitos-fp/recibo-v16":
+        v16_verificar_energia_red(recibo.get("energia_red"), fallos)
+        v16_verificar_energia_r1cs(recibo.get("energia_r1cs"), fallos)
     return fallos
 
 
@@ -10022,6 +10029,487 @@ def v15_verificar_dag_r1cs(entradas, fallos):
             fallos.append("%s: falta la marca final" % sub)
     if nombres != NOMBRES_DAG_R1CS:
         fallos.append("dag_r1cs: faltan o sobran casos")
+
+
+def v16_rango_mod(filas, columnas, p):
+    """Rango exacto de una matriz sobre ``F_p`` por eliminacion modular."""
+    matriz = [[valor % p for valor in fila] for fila in filas]
+    rango = 0
+    for columna in range(columnas):
+        pivote = None
+        for fila in range(rango, len(matriz)):
+            if matriz[fila][columna] % p:
+                pivote = fila
+                break
+        if pivote is None:
+            continue
+        matriz[rango], matriz[pivote] = matriz[pivote], matriz[rango]
+        inverso = inv_mod(matriz[rango][columna], p)
+        matriz[rango] = [(valor * inverso) % p for valor in matriz[rango]]
+        for fila in range(len(matriz)):
+            if fila == rango:
+                continue
+            factor = matriz[fila][columna] % p
+            if factor:
+                matriz[fila] = [
+                    (matriz[fila][j] - factor * matriz[rango][j]) % p
+                    for j in range(columnas)]
+        rango += 1
+        if rango == len(matriz):
+            break
+    return rango
+
+
+def v16_evaluar(f, punto, p):
+    total = 0
+    for monomio, coeficiente in f.items():
+        termino = coeficiente % p
+        for exponente, valor in zip(monomio, punto):
+            if exponente:
+                termino = (termino * pow(valor % p, exponente, p)) % p
+        total = (total + termino) % p
+    return total
+
+
+def v16_verificar_energia_red(resultado, fallos):
+    etiqueta = "energia_red"
+    if not isinstance(resultado, dict):
+        fallos.append("%s: bloque ausente" % etiqueta)
+        return
+    p = resultado.get("p")
+    if type(p) is not int or p < 3 or not es_primo(p):
+        fallos.append("%s: primo invalido" % etiqueta)
+        return
+    red = resultado.get("red")
+    if not isinstance(red, dict):
+        fallos.append("%s: falta la red" % etiqueta)
+        return
+    R = red.get("resistencias")
+    J = red.get("inyecciones")
+    if (not isinstance(R, list) or len(R) != 3
+            or not all(type(x) is int and 0 < x < p for x in R)):
+        fallos.append("%s: resistencias invalidas" % etiqueta)
+        return
+    if (not isinstance(J, list) or len(J) != 3
+            or not all(type(x) is int and 0 <= x < p for x in J)):
+        fallos.append("%s: inyecciones invalidas" % etiqueta)
+        return
+    if sum(J) % p != 0:
+        fallos.append("%s: las inyecciones no suman cero" % etiqueta)
+    if red.get("nudos") != 3 or red.get("aristas") != 3:
+        fallos.append("%s: topologia incorrecta" % etiqueta)
+    if red.get("variables") != ["V_0", "V_1", "V_2", "I_0", "I_1", "I_2",
+                                "P"]:
+        fallos.append("%s: variables incorrectas" % etiqueta)
+
+    # Las ecuaciones lineales (Ohm, KCL y gauge) deben tener rango 6 en las
+    # seis incognitas (V, I): la red sellada tiene solucion unica.
+    filas = [
+        [1, -1, 0, -R[0], 0, 0],
+        [0, 1, -1, 0, -R[1], 0],
+        [-1, 0, 1, 0, 0, -R[2]],
+        [0, 0, 0, 1, 0, -1],
+        [0, 0, 0, -1, 1, 0],
+        [0, 0, 0, 0, -1, 1],
+        [1, 1, 1, 0, 0, 0],
+    ]
+    if v16_rango_mod(filas, 6, p) != 6:
+        fallos.append("%s: la red sellada no es unica" % etiqueta)
+
+    conservacion = resultado.get("conservacion")
+    if not isinstance(conservacion, dict):
+        fallos.append("%s: falta la conservacion" % etiqueta)
+        return
+    sellado = conservacion.get("sellado")
+    sin_disipacion = conservacion.get("sin_disipacion")
+    if not isinstance(sellado, dict) or not isinstance(sin_disipacion, dict):
+        fallos.append("%s: faltan las ramas de conservacion" % etiqueta)
+        return
+    if sellado.get("dimension_krull") != 0:
+        fallos.append("%s: la red sellada no es cero-dimensional"
+                      % etiqueta)
+    if sellado.get("cero_dim") is not True:
+        fallos.append("%s: la red sellada no es cero-dimensional"
+                      % etiqueta)
+    if sellado.get("multiplicidad") != 1:
+        fallos.append("%s: la red sellada no tiene multiplicidad 1"
+                      % etiqueta)
+    if sellado.get("tellegen_identico") is not True:
+        fallos.append("%s: Tellegen no es identico en la red sellada"
+                      % etiqueta)
+    if sellado.get("conservacion_forzada") is not True:
+        fallos.append("%s: la red sellada no fuerza la conservacion"
+                      % etiqueta)
+
+    testigo = sellado.get("testigo_fisico")
+    if (not isinstance(testigo, list) or len(testigo) != 7
+            or not all(type(x) is int and 0 <= x < p for x in testigo)):
+        fallos.append("%s: testigo fisico invalido" % etiqueta)
+        return
+    V = testigo[0:3]
+    I = testigo[3:6]
+    P = testigo[6]
+    if sellado.get("tensiones") != V or sellado.get("corrientes") != I:
+        fallos.append("%s: tensiones o corrientes no coinciden" % etiqueta)
+    if sellado.get("potencia_disipada") != P:
+        fallos.append("%s: la potencia declarada no coincide" % etiqueta)
+    # Ohm, KCL, gauge y Joule.
+    for arista, (u, v) in enumerate([(0, 1), (1, 2), (2, 0)]):
+        if (V[u] - V[v] - R[arista] * I[arista]) % p != 0:
+            fallos.append("%s: Ohm no se satisface" % etiqueta)
+    if (I[0] - I[2]) % p != J[0] % p:
+        fallos.append("%s: KCL del nudo 0 no se satisface" % etiqueta)
+    if (I[1] - I[0]) % p != J[1] % p:
+        fallos.append("%s: KCL del nudo 1 no se satisface" % etiqueta)
+    if (I[2] - I[1]) % p != J[2] % p:
+        fallos.append("%s: KCL del nudo 2 no se satisface" % etiqueta)
+    if sum(V) % p != 0:
+        fallos.append("%s: el gauge no se satisface" % etiqueta)
+    disipada = sum(R[i] * I[i] * I[i] for i in range(3)) % p
+    if P != disipada:
+        fallos.append("%s: Joule no se satisface" % etiqueta)
+    inyectada = sum(V[i] * J[i] for i in range(3)) % p
+    if inyectada != disipada:
+        fallos.append("%s: la identidad de Tellegen no se satisface"
+                      % etiqueta)
+    if sellado.get("energia_determinada") is not True:
+        fallos.append("%s: la energia sellada no esta determinada"
+                      % etiqueta)
+
+    if sin_disipacion.get("dimension_krull") != 1:
+        fallos.append("%s: la red sin disipacion no tiene dimension 1"
+                      % etiqueta)
+    if sin_disipacion.get("energia_determinada") is not False:
+        fallos.append("%s: la red sin disipacion declara energia unica"
+                      % etiqueta)
+    if sin_disipacion.get("tellegen_identico") is not True:
+        fallos.append("%s: Tellegen no es identico sin disipacion"
+                      % etiqueta)
+    fantasma = sin_disipacion.get("energia_fantasma")
+    testigo_fantasma = sin_disipacion.get("testigo_fantasma")
+    if type(fantasma) is not int or fantasma % p == 0:
+        fallos.append("%s: la energia fantasma es nula" % etiqueta)
+        return
+    if (not isinstance(testigo_fantasma, list)
+            or len(testigo_fantasma) != 7):
+        fallos.append("%s: testigo fantasma invalido" % etiqueta)
+        return
+    if testigo_fantasma[0:6] != testigo[0:6]:
+        fallos.append("%s: el fantasma cambia el estado fisico" % etiqueta)
+    if (testigo_fantasma[6] - P) % p != fantasma % p:
+        fallos.append("%s: la energia fantasma no coincide" % etiqueta)
+    if sin_disipacion.get("numero_testigos_fantasma") != 1:
+        fallos.append("%s: recuento de fantasmas incorrecto" % etiqueta)
+
+    trifasico = resultado.get("trifasico")
+    if not isinstance(trifasico, dict):
+        fallos.append("%s: falta el certificado trifasico" % etiqueta)
+        return
+    omega = trifasico.get("omega")
+    if type(omega) is not int:
+        fallos.append("%s: omega invalido" % etiqueta)
+        return
+    if pow(omega, 3, p) != 1 or omega % p == 1:
+        fallos.append("%s: omega no es raiz cubica primitiva" % etiqueta)
+    if (omega * omega + omega + 1) % p != 0:
+        fallos.append("%s: no se anula 1+omega+omega^2" % etiqueta)
+    corrientes = trifasico.get("corrientes_fase")
+    if (not isinstance(corrientes, list) or len(corrientes) != 3
+            or any(type(x) is not int for x in corrientes)):
+        fallos.append("%s: corrientes de fase invalidas" % etiqueta)
+        return
+    if corrientes[1] % p != omega * corrientes[0] % p:
+        fallos.append("%s: la fase b no rota la fase a" % etiqueta)
+    if corrientes[2] % p != omega * omega * corrientes[0] % p:
+        fallos.append("%s: la fase c no rota la fase a" % etiqueta)
+    if sum(corrientes) % p != 0:
+        fallos.append("%s: las corrientes no suman cero" % etiqueta)
+    if sum(x * x for x in corrientes) % p != 0:
+        fallos.append("%s: los cuadrados no suman cero" % etiqueta)
+    if trifasico.get("simetria_z3") is not True:
+        fallos.append("%s: la simetria Z/3Z no se certifica" % etiqueta)
+    if trifasico.get("identidad_cubica") is not True:
+        fallos.append("%s: la identidad cubica no se certifica" % etiqueta)
+
+    colapso = resultado.get("colapso")
+    if not isinstance(colapso, list) or len(colapso) != 2:
+        fallos.append("%s: faltan los casos de colapso" % etiqueta)
+        return
+    vistos = set()
+    for caso in colapso:
+        if not isinstance(caso, dict):
+            fallos.append("%s: caso de colapso invalido" % etiqueta)
+            continue
+        nombre = caso.get("nombre")
+        if not isinstance(nombre, str) or nombre in vistos:
+            fallos.append("%s: nombre de colapso invalido" % etiqueta)
+            continue
+        vistos.add(nombre)
+        sub = "%s/%s" % (etiqueta, nombre)
+        R_c = caso.get("R")
+        v_src = caso.get("v_src")
+        P_c = caso.get("P")
+        if (type(R_c) is not int or type(v_src) is not int
+                or type(P_c) is not int):
+            fallos.append("%s: parametros invalidos" % sub)
+            continue
+        if caso.get("discriminante") != (v_src * v_src - 4 * R_c * P_c) % p:
+            fallos.append("%s: el discriminante no recomputa" % sub)
+        raices = caso.get("raices")
+        if not isinstance(raices, list) or not raices:
+            fallos.append("%s: faltan raices" % sub)
+            continue
+        for raiz in raices:
+            if not isinstance(raiz, dict):
+                fallos.append("%s: raiz invalida" % sub)
+                continue
+            V_c = raiz.get("raiz")
+            if type(V_c) is not int:
+                fallos.append("%s: raiz no entera" % sub)
+                continue
+            if (V_c * V_c - v_src * V_c + R_c * P_c) % p != 0:
+                fallos.append("%s: la raiz no anula la fibra" % sub)
+            if raiz.get("multiplicidad_samuel") not in (1, 2):
+                fallos.append("%s: multiplicidad invalida" % sub)
+            familia = raiz.get("familia")
+            fibra = raiz.get("fibra")
+            if not isinstance(familia, dict) or not isinstance(fibra, dict):
+                fallos.append("%s: falta la clasificacion diferencial"
+                              % sub)
+                continue
+            if familia.get("etale") != (familia.get(
+                    "dimension_nucleo_diferencial") == 0):
+                fallos.append("%s: etale no coincide con el nucleo"
+                              % sub)
+            if familia.get("ramificado_vertical") != (familia.get(
+                    "dimension_nucleo_diferencial") > 0):
+                fallos.append("%s: ramificacion vertical incoherente"
+                              % sub)
+        if caso.get("regimen") == "colapso_critico":
+            if caso.get("discriminante") != 0:
+                fallos.append("%s: el colapso critico no tiene "
+                              "discriminante nulo" % sub)
+            if len(raices) != 1:
+                fallos.append("%s: el colapso critico no tiene raiz doble"
+                              % sub)
+            else:
+                raiz = raices[0]
+                if raiz.get("multiplicidad_samuel") != 2:
+                    fallos.append("%s: la multiplicidad no es 2" % sub)
+                if raiz.get("ramificado_vertical") is not True:
+                    fallos.append("%s: el colapso no es vertical" % sub)
+                familia = raiz.get("familia") or {}
+                if familia.get("dimension_nucleo_diferencial") != 1:
+                    fallos.append("%s: el nucleo no es 1" % sub)
+                if (2 * raiz.get("raiz", 0) - v_src) % p != 0:
+                    fallos.append("%s: la raiz doble no es v_src/2" % sub)
+        elif caso.get("regimen") == "normal":
+            if caso.get("discriminante") == 0:
+                fallos.append("%s: el regimen normal tiene discriminante "
+                              "nulo" % sub)
+            if len(raices) != 2:
+                fallos.append("%s: el regimen normal no tiene dos raices"
+                              % sub)
+            else:
+                suma = sum(raiz.get("raiz", 0) for raiz in raices) % p
+                producto = 1
+                for raiz in raices:
+                    producto = (producto * raiz.get("raiz", 0)) % p
+                if suma != v_src % p or producto != R_c * P_c % p:
+                    fallos.append("%s: las raices no son las de la fibra"
+                                  % sub)
+                for raiz in raices:
+                    if raiz.get("multiplicidad_samuel") != 1:
+                        fallos.append("%s: una raiz simple no tiene "
+                                      "multiplicidad 1" % sub)
+                    if raiz.get("etale") is not True:
+                        fallos.append("%s: una raiz simple no es etale"
+                                      % sub)
+        else:
+            fallos.append("%s: regimen desconocido" % sub)
+    if resultado.get("verificado") is not True:
+        fallos.append("%s: falta la marca final" % etiqueta)
+
+
+def v16_verificar_energia_r1cs(entradas, fallos):
+    etiqueta = "energia_r1cs"
+    if not isinstance(entradas, list) or len(entradas) != 2:
+        fallos.append("%s: faltan casos" % etiqueta)
+        return
+    nombres = set()
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("%s: caso no es objeto" % etiqueta)
+            continue
+        nombre = entrada.get("nombre")
+        if not isinstance(nombre, str) or nombre in nombres:
+            fallos.append("%s: nombre invalido o repetido" % etiqueta)
+            continue
+        nombres.add(nombre)
+        sub = "%s/%s" % (etiqueta, nombre)
+        blindada = entrada.get("blindada")
+        if not isinstance(blindada, bool):
+            fallos.append("%s: blindada invalida" % sub)
+            continue
+        modulo = entrada.get("modulo")
+        if not isinstance(modulo, dict):
+            fallos.append("%s: falta el modulo" % sub)
+            continue
+        resultado = entrada.get("resultado")
+        if not isinstance(resultado, dict):
+            fallos.append("%s: falta el resultado" % sub)
+            continue
+        try:
+            binario = rb_parsear(bytes.fromhex(modulo["r1cs_hex"]))
+            simbolos = rb_parsear_sym(modulo.get("sym"))
+            wtns = rb_parsear_wtns(bytes.fromhex(modulo["wtns_hex"]))
+        except (KeyError, TypeError, ValueError):
+            fallos.append("%s: el modulo no reparsea" % sub)
+            continue
+        p = binario["p"]
+        testigo = wtns["witness"]
+        if binario["n_wires"] != 8:
+            fallos.append("%s: el modulo no tiene 8 cables" % sub)
+            continue
+        cables = {}
+        for simbolo in simbolos:
+            cables[simbolo["nombre"]] = simbolo["wire"]
+        requeridos = ("one", "P_load", "V_src", "V", "I", "I_sq",
+                      "P_loss", "P_true")
+        if any(nombre_cable not in cables for nombre_cable in requeridos):
+            fallos.append("%s: faltan cables con nombre" % sub)
+            continue
+        sistema = [v11_restriccion_r1cs(r, binario["n_wires"], p)
+                   for r in binario["restricciones"]]
+        sistema.append(p_restar(p_variable(0, binario["n_wires"]),
+                                p_constante(1, binario["n_wires"], p), p))
+        if any(v11_evaluar(f, testigo, p) != 0 for f in sistema):
+            fallos.append("%s: el testigo no satisface el .r1cs" % sub)
+            continue
+        c = {clave: testigo[cables[clave]] % p for clave in requeridos}
+        residuos = {
+            "joule": (c["P_loss"] - c["I"] * c["I"]) % p,
+            "entrega": (c["P_true"] - c["V"] * c["I"]) % p,
+            "medida": (c["I_sq"] - c["I"] * c["I"]) % p,
+            "balance": (c["V_src"] * c["I"]
+                        - (c["P_load"] + c["P_loss"])) % p,
+        }
+        if resultado.get("cables") != cables:
+            fallos.append("%s: el mapa de cables no coincide" % sub)
+        for clave, valor in residuos.items():
+            declarado = (resultado.get("residuos") or {}).get(clave)
+            if declarado != valor:
+                fallos.append("%s: el residuo %s no coincide"
+                              % (sub, clave))
+        energia_original = all(valor == 0 for valor in residuos.values())
+        if resultado.get("energia_original_valida") != energia_original:
+            fallos.append("%s: la validez fisica no coincide" % sub)
+        if resultado.get("witness_original") != testigo:
+            fallos.append("%s: el testigo original no coincide" % sub)
+        if resultado.get("n_wires") != binario["n_wires"]:
+            fallos.append("%s: n_wires no coincide" % sub)
+        if resultado.get("n_constraints") != binario["n_constraints"]:
+            fallos.append("%s: n_constraints no coincide" % sub)
+
+        sistema_sin_uno = [v11_restriccion_r1cs(r, binario["n_wires"], p)
+                           for r in binario["restricciones"]]
+        asignaciones = {0: 1}
+        for cable_nombre in ("V_src", "V", "I"):
+            asignaciones[cables[cable_nombre]] = c[cable_nombre]
+        residual = list(sistema)
+        actuales = list(range(binario["n_wires"]))
+        for indice in sorted(asignaciones, reverse=True):
+            posicion = actuales.index(indice)
+            residual = p_sustituir(residual, posicion,
+                                   asignaciones[indice], p)
+            actuales.pop(posicion)
+        residual = [f for f in residual if f]
+        salida = cables["P_load"]
+        valores = None
+        if salida in actuales:
+            posicion = actuales.index(salida)
+            generador = p_generador_univariado(
+                residual, len(actuales), posicion, p, 20000)
+            if generador is not None:
+                valores = v12_raices_fp(generador, p)
+        if valores is None:
+            fallos.append("%s: la potencia de carga no se elimina" % sub)
+            continue
+        if resultado.get("valores_salida") != valores:
+            fallos.append("%s: los valores de salida no coinciden" % sub)
+        if resultado.get("num_valores_salida") != len(valores):
+            fallos.append("%s: el numero de salidas no coincide" % sub)
+        if resultado.get("ambiguedad_de_salida") != (len(valores) > 1):
+            fallos.append("%s: la ambiguedad no coincide" % sub)
+        clasificacion = ("vulnerable_forjable" if len(valores) > 1
+                         else "seguro_unico")
+        if resultado.get("clasificacion") != clasificacion:
+            fallos.append("%s: la clasificacion no coincide" % sub)
+        if resultado.get("conservacion_energetica") != (
+                clasificacion == "seguro_unico" and energia_original):
+            fallos.append("%s: la conservacion declarada no coincide" % sub)
+        if resultado.get("rc") != (2 if len(valores) > 1 else 0):
+            fallos.append("%s: el RC declarado no coincide" % sub)
+        if blindada:
+            if clasificacion != "seguro_unico":
+                fallos.append("%s: el modelo sellado no es unico" % sub)
+            if resultado.get("testigo_forjado") is not None:
+                fallos.append("%s: un modelo sellado declara forja" % sub)
+            if resultado.get("energia_fantasma") is not False:
+                fallos.append("%s: un modelo sellado declara fantasma"
+                              % sub)
+        else:
+            if clasificacion != "vulnerable_forjable":
+                fallos.append("%s: el modelo vulnerable no es forjable"
+                              % sub)
+            if resultado.get("num_testigos_forjados") != 1:
+                fallos.append("%s: el recuento de forjas no coincide"
+                              % sub)
+            forjado = resultado.get("testigo_forjado")
+            if not isinstance(forjado, list):
+                fallos.append("%s: falta el testigo forjado" % sub)
+                continue
+            try:
+                wf = rb_parsear_wtns(
+                    bytes.fromhex(resultado.get("wtns_forjado_hex")))
+            except (TypeError, ValueError):
+                fallos.append("%s: el .wtns forjado no reparsea" % sub)
+                continue
+            if wf["witness"] != forjado:
+                fallos.append("%s: el .wtns forjado no coincide" % sub)
+            if len(forjado) != binario["n_wires"]:
+                fallos.append("%s: el testigo forjado no cubre los cables"
+                              % sub)
+                continue
+            if any(v11_evaluar(f, forjado, p) != 0
+                   for f in sistema):
+                fallos.append("%s: el testigo forjado no satisface el "
+                              ".r1cs" % sub)
+            publicas = [cables["V_src"], cables["V"], cables["I"]]
+            if any(forjado[cable] != testigo[cable]
+                   for cable in publicas):
+                fallos.append("%s: el testigo forjado cambia una entrada "
+                              "publica" % sub)
+            if forjado[salida] == testigo[salida]:
+                fallos.append("%s: el testigo forjado no cambia la salida"
+                              % sub)
+            cf = {clave: forjado[cables[clave]] % p for clave in requeridos}
+            balance = (cf["V_src"] * cf["I"]
+                       - (cf["P_load"] + cf["P_loss"])) % p
+            if resultado.get("balance_fantasma") != balance:
+                fallos.append("%s: el balance fantasma no coincide" % sub)
+            if balance == 0:
+                fallos.append("%s: el balance fantasma es nulo" % sub)
+            if resultado.get("energia_fantasma") is not True:
+                fallos.append("%s: no se declara energia fantasma" % sub)
+        if resultado.get("forjado_satisface_r1cs") != (
+                clasificacion == "vulnerable_forjable"):
+            fallos.append("%s: la marca de forja no coincide" % sub)
+        if entrada.get("verificado") is not True:
+            fallos.append("%s: falta la marca final" % sub)
+    if nombres != {"microred_energia_sellada_bn254",
+                   "microred_energia_vulnerable_bn254"}:
+        fallos.append("%s: faltan o sobran casos" % etiqueta)
 
 
 def main(argv):

@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `1.5.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `1.6.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -945,6 +945,77 @@ Devuelve `RC 0` cuando el DAG enmascarado es `seguro_unico`, `RC 2` si sigue
 siendo `vulnerable_forjable` y `RC 1` si la frontera, el DAG o un artefacto
 es inválido.
 
+## Energía, simetría trifásica y colapso de tensión `v1.6.0`: H_ZK_31
+
+La red de tres nudos en anillo `1-2-3` tiene resistencias \(R_e\),
+corrientes \(I_e\), tensiones \(V_v\) e inyecciones \(J_v\). El modelo
+físico impone Ohm (\(V_u-V_v-R_eI_e=0\)), las ecuaciones de nudo
+(\(I_{\text{sal}}-I_{\text{ent}}=J_v\)), la fijación de gauge
+\(V_1+V_2+V_3=0\) y la identidad de Joule \(P=\sum_e R_eI_e^2\). Sobre esas
+ecuaciones se cumple la identidad de Tellegen–Joule
+\(\sum_v V_vJ_v=\sum_e R_eI_e^2\); el certificado calcula su forma normal
+exacta respecto de una base de Gröbner y exige residuo nulo.
+
+| Rama | Ecuación de Joule | \(\dim\) de Krull | \(\mu\) | Potencia | Energía fantasma |
+|---|---|---|---|---|---|
+| `red_energia_tellegen_sellada_bn254` | incluida | 0 | 1 | única | no |
+| `red_energia_sin_disipacion_bn254` | omitida | 1 | — | libre | sí (\(\Delta P=1\)) |
+
+Sin la ecuación de Joule, \(P\) queda libre: el estado físico sellado
+\((V,I,P)\) y el testigo fantasma \((V,I,P+1)\) satisfacen todas las demás
+ecuaciones, pero el segundo viola \(P=\sum R_eI_e^2\). La solución sellada
+sobre \(\mathbb F_p\) es \(V=(1,-\tfrac13,-\tfrac23)\),
+\(I=(\tfrac43,\tfrac13,-\tfrac53)\) y \(P=\tfrac{14}{3}\), con
+\(R=(1,1,1)\), \(J=(3,-1,-2)\).
+
+La simetría \(Z/3Z\) se certifica con una raíz cúbica primitiva \(\omega\)
+(\(\omega^3=1\), \(1+\omega+\omega^2=0\)): las corrientes
+\((a,\omega a,\omega^2a)\) suman cero, sus cuadrados suman cero, la rotación
+ordena las fases y tiene orden tres.
+
+El colapso de tensión se modela con la fibra
+\(V^2-V_{\text{src}}V+RP\) en \(\mathbb F_p[V_{\text{src}},P,V]\). El
+discriminante \(V_{\text{src}}^2-4RP\) separa dos regímenes:
+
+| Fixture | \(V_{\text{src}}\) | \(P\) | Discriminante | Raíces | \(\mu\) | Proyección |
+|---|---|---|---|---|---|---|
+| `colapso_tension_normal_bn254` | 5 | 6 | 1 | 2, 3 | 1 | `etale` |
+| `colapso_tension_critico_bn254` | 4 | 4 | 0 | 2 (doble) | 2 | `ramificado_vertical` |
+
+En el régimen crítico la familia tiene \(\dim\ker d\pi=1\): la tensión de
+colapso no se puede despejar localmente de \((V_{\text{src}},P)\) y la fibra
+engrosa con multiplicidad de Samuel 2.
+
+## Micro-red de energía en R1CS `v1.6.0`: H_ZK_32
+
+`construir_microred_r1cs_bn254(blindada)` serializa ocho cables
+`one, P_load, V_src, V, I, I_sq, P_loss, P_true` y el testigo físico
+\([1,6,5,2,3,9,9,6]\), que satisface \(I^2=I_{\text{sq}}\),
+\(I_{\text{sq}}=P_{\text{loss}}\), \(VI=P_{\text{true}}\) y
+\(V_{\text{src}}-V-I=0\). El modelo sellado añade \(P_{\text{load}}=P_{\text{true}}\)
+y \(V_{\text{src}}I=P_{\text{load}}+P_{\text{loss}}\); el vulnerable solo
+impone \(P_{\text{load}}(P_{\text{load}}-P_{\text{true}})=0\).
+
+| Variante | Restricciones | Salidas \(P_{\text{load}}\) | Clasificación | RC |
+|---|---|---|---|---|
+| `microred_energia_sellada_bn254` | 6 | \(\{6\}\) | `seguro_unico` | 0 |
+| `microred_energia_vulnerable_bn254` | 5 | \(\{0,6\}\) | `vulnerable_forjable` | 2 |
+
+La forja \(P_{\text{load}}=0\) satisface el 100 % de las restricciones y
+conserva las entradas públicas, pero deja el balance de fuente
+\(V_{\text{src}}I-(P_{\text{load}}+P_{\text{loss}})=6\neq0\): energía
+fantasma. El auditor resuelve los cables por nombre en el `.sym`, evalúa los
+residuos exactos de Joule, entrega, medida y balance, y publica el `.wtns`
+forjado con su `sha256`.
+
+```sh
+python3 -B auditoria_fp.py --auditar-energia-r1cs micro.r1cs \
+    --sym micro.sym --wtns micro.wtns [--json]
+```
+
+Devuelve `RC 0` para una micro-red conservativa y única, `RC 2` para una
+micro-red con energía fantasma forjable y `RC 1` si un artefacto es inválido.
+
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
 Sea \(w^*\) una solución de \(F\equiv0\pmod p\) con jacobiano \(J=\mathrm dF(w^*)\)
@@ -988,7 +1059,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v15`.
+  esquema `auditoria-circuitos-fp/recibo-v16`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 
@@ -1026,7 +1097,10 @@ y el esquema `v14` (`1.4.0`) con el jacobiano formal y el criterio de
 suavidad de Zariski `H_ZK_27` y la composición de cadenas de `k >= 2`
 módulos `H_ZK_28`, y el esquema `v15` (`1.5.0`) con el cono tangente, la
 multiplicidad de Samuel y la ramificación diferencial `H_ZK_29` y el DAG
-R1CS con abanico, culpables locales y corte mínimo de blindaje `H_ZK_30`.
+R1CS con abanico, culpables locales y corte mínimo de blindaje `H_ZK_30`, y
+el esquema `v16` (`1.6.0`) con la conservación de energía Tellegen–Joule, la
+simetría trifásica y el colapso de tensión `H_ZK_31` y la micro-red de
+energía en R1CS binario `H_ZK_32`.
 
 ## Hensel univariado
 

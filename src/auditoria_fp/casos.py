@@ -1789,3 +1789,118 @@ def dag_r1cs_bn254():
             **comunes
         },
     ]
+
+
+# ---------------------------------------------------------------------------
+# Casos canonicos de v1.6.0: H_ZK_31 (Tellegen-Joule, simetria trifasica y
+# colapso de tension) y H_ZK_32 (micro-red de energia en R1CS binario).
+# ---------------------------------------------------------------------------
+
+def energia_red_bn254():
+    """Fixtures medidos de H_ZK_31 sobre el primo real de BN254.
+
+    La red de tres nudos en anillo ``1-2-3`` usa ``R = (1, 1, 1)`` e
+    inyecciones ``J = (3, -1, -2)``. La rama sellada anade ``P = sum R I^2``
+    y tiene solucion unica; la rama sin disipacion deja ``P`` libre y admite
+    energia fantasma. El colapso de tension se mide en la fibra
+    ``V^2 - V_src V + R P``: discriminante no nulo (dos raices simples,
+    proyeccion etale) frente a discriminante nulo (raiz doble, multiplicidad
+    de Samuel 2 y ramificacion vertical).
+    """
+    return {
+        "resistencias": [1, 1, 1],
+        "inyecciones": [3, -1, -2],
+        "conservacion": [
+            {
+                "nombre": "red_energia_tellegen_sellada_bn254",
+                "descripcion": ("red con Joule sellado: potencia unica y "
+                                "Tellegen identico"),
+                "dimension_krull_esperada": 0,
+                "multiplicidad_esperada": 1,
+                "energia_determinada": True,
+                "tellegen_identico": True,
+            },
+            {
+                "nombre": "red_energia_sin_disipacion_bn254",
+                "descripcion": ("red sin Joule: P libre, dimension de Krull "
+                                "1 y energia fantasma"),
+                "dimension_krull_esperada": 1,
+                "multiplicidad_esperada": None,
+                "energia_determinada": False,
+                "tellegen_identico": True,
+            },
+        ],
+        "trifasico": {
+            "nombre": "red_trifasica_z3_bn254",
+            "descripcion": ("corrientes (a, omega a, omega^2 a) con "
+                            "1 + omega + omega^2 = 0 y simetria Z/3Z"),
+            "simetria_z3_esperada": True,
+            "suma_corrientes_esperada": 0,
+            "suma_cuadrados_esperada": 0,
+        },
+        "colapso": [
+            {
+                "nombre": "colapso_tension_normal_bn254",
+                "descripcion": ("discriminante 1, raices 2 y 3, proyeccion "
+                                "etale y multiplicidad 1"),
+                "v_src": 5,
+                "P": 6,
+                "R": 1,
+                "discriminante_esperado": 1,
+                "raices_esperadas": [2, 3],
+                "multiplicidades_esperadas": [1, 1],
+                "etale_esperado": [True, True],
+                "regimen_esperado": "normal",
+            },
+            {
+                "nombre": "colapso_tension_critico_bn254",
+                "descripcion": ("discriminante 0, raiz doble 2, "
+                                "multiplicidad 2, nucleo diferencial 1 y "
+                                "ramificacion vertical"),
+                "v_src": 4,
+                "P": 4,
+                "R": 1,
+                "discriminante_esperado": 0,
+                "raices_esperadas": [2],
+                "multiplicidades_esperadas": [2],
+                "etale_esperado": [False],
+                "regimen_esperado": "colapso_critico",
+            },
+        ],
+    }
+
+
+def energia_r1cs_bn254():
+    """Fixtures de H_ZK_32: micro-red R1CS sellada y vulnerable.
+
+    Ambas variantes comparten el testigo fisico
+    ``[1, 6, 5, 2, 3, 9, 9, 6]`` (``one, P_load, V_src, V, I, I_sq,
+    P_loss, P_true``). La variante blindada anade ``P_load = P_true`` y
+    ``V_src I = P_load + P_loss``: la potencia es unica. La variante sin
+    ecuacion de fuente solo impone ``P_load (P_load - P_true) = 0`` y admite
+    la forja ``P_load = 0`` con balance de fuente ``6``.
+    """
+    return [
+        {
+            "nombre": "microred_energia_sellada_bn254",
+            "descripcion": ("micro-red con ecuacion de fuente: potencia "
+                            "unica y conservacion forzada"),
+            "blindada": True,
+            "testigo": [1, 6, 5, 2, 3, 9, 9, 6],
+            "clasificacion_esperada": "seguro_unico",
+            "rc_esperado": 0,
+            "valores_salida_esperados": [6],
+            "forjas_esperadas": 0,
+        },
+        {
+            "nombre": "microred_energia_vulnerable_bn254",
+            "descripcion": ("micro-red sin ecuacion de fuente: P_load "
+                            "forjable a 0 con balance fantasma 6"),
+            "blindada": False,
+            "testigo": [1, 6, 5, 2, 3, 9, 9, 6],
+            "clasificacion_esperada": "vulnerable_forjable",
+            "rc_esperado": 2,
+            "valores_salida_esperados": [0, 6],
+            "forjas_esperadas": 1,
+        },
+    ]

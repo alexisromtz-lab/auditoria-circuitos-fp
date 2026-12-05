@@ -18,6 +18,8 @@ from .circuitos_binarios import (construir_auditoria_binaria,
                                  construir_discriminante,
                                  construir_jacobiana,
                                  construir_eliminacion,
+                                 construir_energia_r1cs,
+                                 construir_energia_red,
                                  construir_equivalencia,
                                  construir_fibra_noether,
                                  construir_hilbert, construir_jacobson,
@@ -40,7 +42,7 @@ from .obstruccion_p_adica import certificado_obstruccion
 from .polinomios import normalizar as normalizar_polinomio
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v15"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v16"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -296,6 +298,8 @@ def construir_recibo():
         "cadena_r1cs": construir_cadena_r1cs(),
         "cono_tangente": construir_cono_tangente(),
         "dag_r1cs": construir_dag_r1cs(),
+        "energia_red": construir_energia_red(),
+        "energia_r1cs": construir_energia_r1cs(),
     }
     return sellar(recibo)
 
@@ -398,6 +402,10 @@ def verificar_recibo(recibo):
         fallos.append("cono_tangente no recomputa")
     if recibo.get("dag_r1cs") != construir_dag_r1cs():
         fallos.append("dag_r1cs no recomputa")
+    if recibo.get("energia_red") != construir_energia_red():
+        fallos.append("energia_red no recomputa")
+    if recibo.get("energia_r1cs") != construir_energia_r1cs():
+        fallos.append("energia_r1cs no recomputa")
     return fallos
 
 
