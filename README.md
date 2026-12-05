@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `0.7.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `0.8.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -332,6 +332,59 @@ El verificador autónomo recalcula la base de bloques, la extracción y los
 cofactores, y repite las 64 especializaciones. Ningún resultado se acepta por
 la firma declarada.
 
+## Radical de Jacobson y traza de Dickson `v0.8.0`: H_ZK_15
+
+Sobre el álgebra \(A=\mathbb F_p[x]/I\) de dimensión \(d\), la traza de
+Dickson
+
+\[
+T_{rs}=\operatorname{Tr}(M_{e_r}M_{e_s})
+\]
+
+codifica la forma bilineal asociativa \((x,y)\mapsto\operatorname{Tr}(M_{xy})\).
+Como \(\mathbb F_p\) es perfecto, su radical es el radical de Jacobson:
+
+\[
+\dim\operatorname{Jac}(A)=d-\operatorname{rango}(T).
+\]
+
+El certificado publica \(T\), su rango, una base del núcleo con índice de
+nilpotencia e idealidad bilateral, y los proyectores \(E_i=P_i(M_{out})\)
+construidos por Bézout/CRT a partir de
+\(m_{out}=q_0\prod_i(\lambda-\alpha_i)^{k_i}\). Comprueba
+\(E_i^2=E_i\), \(E_iE_j=0\) y \(\sum_iE_i=I_d\), con
+\(\dim A_i=\operatorname{rango}(E_i)\).
+
+| Caso BN254 | Álgebra | Rango \(T\) | \(\dim\operatorname{Jac}\) | Estado |
+|---|---|---|---|---|
+| `raiz_doble_nilpotente_bn254` | \(\langle(x-1)^2\rangle\), \(d=2\) | 1 | 1 | `punto_unico_nilpotente` |
+| `bifurcacion_semisimple_bn254` | \(out=x\), \(x^2-x=0\), \(d=2\) | 2 | 0 | `ambiguedad_de_salida` |
+
+En el primer caso el único idempotente es \(I_2\) y su componente es
+nilpotente de índice 2. En el segundo, \(E_0=1-M\) y \(E_1=M\) tienen rango
+1, son ortogonales y separan las salidas \(0\) y \(1\).
+
+## Equivalencia bilateral de frontera `v0.8.0`: H_ZK_16
+
+Dos sistemas con la misma frontera \(X_{ext}\) se comparan por sus ideales
+de eliminación \(I_{ext,i}=I_i\cap\mathbb F_p[X_{ext}]\). El certificado
+calcula bases reducidas \(B_i\) y verifica la doble inclusión con cofactores
+explícitos; si una falla, publica un testigo separador
+\(g\in B_i\setminus I_{ext,j}\) con resto no nulo.
+
+La igualdad de clausura no es igualdad de esquemas: el certificado puede
+especializar una variable de la frontera y comparar dimensión, salidas y
+estado de ambos cocientes.
+
+* `mux1_aritmetico_vs_cuadratico_bn254`: dos codificaciones de
+  \(out=a+s(b-a)\) con \(s^2=s\) eliminan al mismo ideal
+  \(\langle s^2-s,\ out-a-sb+sa\rangle\); `equivalentes = True`.
+* `is_zero_esquema_bn254`: vulnerable y blindado comparten
+  \(\langle in\cdot out,\ out^2-out\rangle\). Al fijar \(in=0\), el
+  vulnerable deja \(out\in\{0,1\}\) (`ambiguedad_de_salida`) y el blindado
+  fuerza \(out=1\) con `maleabilidad_benigna` en `inv`; por eso
+  `difieren = True` aunque `equivalentes = True`.
+
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
 Sea \(w^*\) una solución de \(F\equiv0\pmod p\) con jacobiano \(J=\mathrm dF(w^*)\)
@@ -375,7 +428,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v7`.
+  esquema `auditoria-circuitos-fp/recibo-v8`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 
@@ -394,9 +447,11 @@ el esquema `v1` (`0.1.0`) para retrocompatibilidad, el esquema `v2`
 `v4` (`0.4.0`) con `implicacion` y `obstruccion_p_adica`, y el esquema
 `v5` (`0.5.0`) con `circuitos_binarios` y su parser `.r1cs`/`.sym` propio, y
 el esquema `v6` (`0.6.0`) que añade el cociente algebraico `H_ZK_11`, el
-`.wtns` v2 y la colisión modular del comparador `H_ZK_12`, y el esquema `v7`
+`.wtns` v2 y la colisión modular del comparador `H_ZK_12`, el esquema `v7`
 (`0.7.0`) con los operadores de multiplicación `H_ZK_13` y la eliminación
-composicional `H_ZK_14`.
+composicional `H_ZK_14`, y el esquema `v8` (`0.8.0`) con el radical de
+Jacobson por traza de Dickson `H_ZK_15` y la equivalencia bilateral de
+frontera `H_ZK_16`.
 
 ## Hensel univariado
 
@@ -505,6 +560,8 @@ src/auditoria_fp/r1cs_binario.py    parser/serializador iden3 .r1cs v1, .sym y .
 src/auditoria_fp/cociente.py        dimensión del cociente y base estándar (H_ZK_11)
 src/auditoria_fp/stickelberger.py   matrices de multiplicación y Krull (H_ZK_13)
 src/auditoria_fp/eliminacion.py     eliminación por bloques y cofactores (H_ZK_14)
+src/auditoria_fp/jacobson.py        traza de Dickson, radical e idempotentes (H_ZK_15)
+src/auditoria_fp/equivalencia.py    equivalencia bilateral de frontera (H_ZK_16)
 src/auditoria_fp/circuitos_binarios.py  gadgets BN254, colision y unicidad
 src/auditoria_fp/casos.py           circuitos canonicos, algebraicos y UNSAT
 src/auditoria_fp/recibo.py          sellado y verificación en proceso

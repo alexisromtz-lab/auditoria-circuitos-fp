@@ -21,8 +21,9 @@ Cada circuito se serializa tambien como ``.wtns`` v2 de iden3. Todo es
 import hashlib
 
 from .aritmetica import es_primo
-from .casos import (P_BN254, ideales_stickelberger_bn254,
-                    pares_compuestos_bn254, testigos_compuestos_bn254)
+from .casos import (P_BN254, equivalencias_bn254, ideales_jacobson_bn254,
+                    ideales_stickelberger_bn254, pares_compuestos_bn254,
+                    testigos_compuestos_bn254)
 from .cociente import auditar_cociente
 from .eliminacion import (certificado_unicidad_por_pares, ideal_eliminacion)
 from .implicacion import certificado_membresia
@@ -914,3 +915,78 @@ NOMBRES_ELIMINACION = {
     "less_than3_compuesto_bn254",
     "less_than3_compuesto_blindado_bn254",
 }
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_15: radical de Jacobson e idempotentes sobre BN254.
+# ---------------------------------------------------------------------------
+
+def construir_jacobson():
+    """Casos canonicos de H_ZK_15 sobre BN254."""
+    from .jacobson import auditar_jacobson
+
+    entradas = []
+    for caso in ideales_jacobson_bn254():
+        k = caso["k"]
+        p = P_BN254
+        generadores = [_ideal_denso(k, terminos, p)
+                       for terminos in caso["generadores"]]
+        resultado = auditar_jacobson(generadores, k, p, caso["salida"])
+        entradas.append({
+            "nombre": caso["nombre"],
+            "descripcion": caso["descripcion"],
+            "p": p,
+            "resultado": resultado,
+        })
+    return entradas
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_16: equivalencia bilateral de ideales de frontera.
+# ---------------------------------------------------------------------------
+
+def _sistema_equivalencia(bloque, p):
+    k = bloque["k"]
+    generadores = [_ideal_denso(k, terminos, p)
+                   for terminos in bloque["generadores"]]
+    return {
+        "nombre": bloque["nombre"],
+        "k": k,
+        "internas": list(bloque["internas"]),
+        "frontera": list(bloque["frontera"]),
+        "generadores": generadores,
+    }
+
+
+def construir_equivalencia():
+    """Casos canonicos de H_ZK_16 sobre BN254."""
+    from .equivalencia import equivalencia_frontera
+
+    entradas = []
+    for caso in equivalencias_bn254():
+        p = P_BN254
+        sistema_1 = _sistema_equivalencia(caso["sistema_1"], p)
+        sistema_2 = _sistema_equivalencia(caso["sistema_2"], p)
+        resultado = equivalencia_frontera(
+            sistema_1["generadores"], sistema_2["generadores"],
+            sistema_1["internas"], sistema_2["internas"],
+            caso["vars_ext"], p,
+            especializaciones=caso["especializaciones"],
+            nombres={"sistema_1": sistema_1["nombre"],
+                     "sistema_2": sistema_2["nombre"]})
+        entradas.append({
+            "nombre": caso["nombre"],
+            "descripcion": caso["descripcion"],
+            "p": p,
+            "salida": caso["salida"],
+            "resultado": resultado,
+        })
+    return entradas
+
+
+NOMBRES_JACOBSON = {caso["nombre"] for caso in ideales_jacobson_bn254()}
+NOMBRES_EQUIVALENCIA = {caso["nombre"] for caso in equivalencias_bn254()}
+NOMBRES_EQUIVALENCIA_SISTEMAS = {
+    caso[campo]["nombre"]
+    for caso in equivalencias_bn254()
+    for campo in ("sistema_1", "sistema_2")}

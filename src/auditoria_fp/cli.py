@@ -9,7 +9,8 @@ import sys
 import tempfile
 
 from .casos import casos
-from .circuitos_binarios import (NOMBRES_ELIMINACION, NOMBRES_STICKELBERGER,
+from .circuitos_binarios import (NOMBRES_ELIMINACION, NOMBRES_EQUIVALENCIA,
+                                 NOMBRES_JACOBSON, NOMBRES_STICKELBERGER,
                                  casos_binarios,
                                  construir_circuitos_binarios,
                                  leer_witness, resumen_inspeccion)
@@ -330,6 +331,51 @@ def self_test(directorio):
             fallos.append("H_ZK_14 no certifica la composicion blindada")
         if not blindado_comp["tabla_correcta"]:
             fallos.append("H_ZK_14 no certifica out = (a < b)")
+    jacobson = {entrada["nombre"]: entrada["resultado"]
+                for entrada in recibo["jacobson"]}
+    if set(jacobson) != NOMBRES_JACOBSON:
+        fallos.append("faltan o sobran casos de Jacobson")
+    else:
+        doble = jacobson["raiz_doble_nilpotente_bn254"]
+        if (doble["traza_dickson"]["rango"] != 1
+                or doble["traza_dickson"]["dimension_jacobson"] != 1):
+            fallos.append("H_ZK_15 no certifica dim Jac = 1 en la raiz doble")
+        if doble["estado"] != "punto_unico_nilpotente":
+            fallos.append("H_ZK_15 no separa la raiz doble nilpotente")
+        if not doble["idempotentes"]["idempotentes"]:
+            fallos.append("H_ZK_15 no verifica los idempotentes")
+        if not doble["idempotentes"]["suma_identidad"]:
+            fallos.append("H_ZK_15 no verifica la suma de idempotentes")
+        semisimple = jacobson["bifurcacion_semisimple_bn254"]
+        if not semisimple["traza_dickson"]["es_radical"]:
+            fallos.append("H_ZK_15 no marca el algebra semisimple como reducida")
+        if semisimple["estado"] != "ambiguedad_de_salida":
+            fallos.append("H_ZK_15 no detecta la bifurcacion semisimple")
+        if len(semisimple["idempotentes"]["componentes"]) != 2:
+            fallos.append("H_ZK_15 no separa las dos componentes")
+    equivalencia = {entrada["nombre"]: entrada["resultado"]
+                    for entrada in recibo["equivalencia"]}
+    if set(equivalencia) != NOMBRES_EQUIVALENCIA:
+        fallos.append("faltan o sobran casos de equivalencia")
+    else:
+        mux = equivalencia["mux1_aritmetico_vs_cuadratico_bn254"]
+        if not mux["equivalencia"]["equivalentes"]:
+            fallos.append("H_ZK_16 no certifica el Mux equivalente")
+        is_zero = equivalencia["is_zero_esquema_bn254"]
+        if not is_zero["equivalencia"]["equivalentes"]:
+            fallos.append("H_ZK_16 no certifica la misma clausura de IsZero")
+        if not is_zero["especializaciones"]:
+            fallos.append("H_ZK_16 no especializa IsZero")
+        else:
+            especializacion = is_zero["especializaciones"][0]
+            if not especializacion["difieren"]:
+                fallos.append("H_ZK_16 no separa los esquemas de IsZero")
+            if (especializacion["sistema_1"]["estado"]
+                    != "ambiguedad_de_salida"):
+                fallos.append("H_ZK_16 no detecta la ambiguedad vulnerable")
+            if (especializacion["sistema_2"]["estado"]
+                    != "maleabilidad_benigna"):
+                fallos.append("H_ZK_16 no detecta la maleabilidad blindada")
     with tempfile.TemporaryDirectory() as uno:
         with tempfile.TemporaryDirectory() as dos:
             recibo_uno = escribir_artefactos(uno)

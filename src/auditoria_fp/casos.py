@@ -529,3 +529,147 @@ def testigos_compuestos_bn254():
         "canonico": {"salida": 1, "bits_d": [1, 1, 1, 0]},
         "ambiguo": {"salida": 0, "bits_d": [p - 1, 0, 0, 1]},
     }
+
+
+# ---------------------------------------------------------------------------
+# Casos canonicos de ``v0.8.0`` sobre el primo real de BN254.
+# ---------------------------------------------------------------------------
+#
+# H_ZK_15: traza de Dickson, radical de Jacobson e idempotentes ortogonales.
+# H_ZK_16: equivalencia bilateral de ideales de frontera y diferencia de
+# esquema al especializar una entrada.
+
+def ideales_jacobson_bn254():
+    """Ideales cero-dimensionales canonicos de H_ZK_15 sobre BN254.
+
+    ``raiz_doble_nilpotente_bn254`` es ``(x - 1)^2``: el algebra tiene
+    dimension 2, la traza de Dickson tiene rango 1 y ``dim Jac = 1``; el
+    unico idempotente es la identidad y su componente es nilpotente.
+
+    ``bifurcacion_semisimple_bn254`` es ``out = x`` con ``x^2 - x = 0``: el
+    algebra tiene dimension 2 y es reducida (``rango(T) = 2``); los dos
+    idempotentes ``E_0`` y ``E_1`` tienen rango 1 y descomponen la salida en
+    los dos valores racionales 0 y 1.
+    """
+    p = P_BN254
+    return [
+        {
+            "nombre": "raiz_doble_nilpotente_bn254",
+            "descripcion": ("(x - 1)^2 = 0: dimension 2, rango de la traza 1, "
+                            "radical de Jacobson de dimension 1 e idempotente "
+                            "unico igual a la identidad"),
+            "k": 1,
+            "salida": 0,
+            "generadores": [
+                [[[2], 1], [[1], (p - 2) % p], [[0], 1]],
+            ],
+        },
+        {
+            "nombre": "bifurcacion_semisimple_bn254",
+            "descripcion": ("out = x con x^2 - x = 0: dimension 2, algebra "
+                            "reducida y dos idempotentes ortogonales de rango "
+                            "1 que separan las salidas 0 y 1"),
+            "k": 2,
+            "salida": 0,
+            "generadores": [
+                [[[1, 0], 1], [[0, 1], (p - 1) % p]],
+                [[[0, 2], 1], [[0, 1], (p - 1) % p]],
+            ],
+        },
+    ]
+
+
+def equivalencias_bn254():
+    """Pares de sistemas canonicos de H_ZK_16 sobre BN254.
+
+    * ``mux1`` aritmetico frente a cuadratico: el primero factoriza la
+      seleccion con una variable interna ``t = s b``; el segundo impone la
+      relacion directamente. Ambos eliminan a
+      ``I_ext = <s^2 - s, out - a - s b + s a>`` y son equivalentes.
+    * ``is_zero`` vulnerable frente a blindado: comparten la misma clausura
+      de Zariski en la frontera ``<in out, out^2 - out>``, pero al fijar
+      ``in = 0`` el vulnerable declara una salida ambigua ``out in {0, 1}``
+      y el blindado fuerza ``out = 1`` con maleabilidad benigna en ``inv``.
+    """
+    p = P_BN254
+    return [
+        {
+            "nombre": "mux1_aritmetico_vs_cuadratico_bn254",
+            "descripcion": ("Dos codificaciones de out = a + s (b - a) con s "
+                            "booleano: la aritmetica introduce t = s b y la "
+                            "cuadratica impone la relacion directamente; "
+                            "eliminan al mismo ideal de frontera"),
+            "vars_ext": [0, 1, 2, 3],
+            "salida": 0,
+            "sistema_1": {
+                "nombre": "mux1_aritmetico_bn254",
+                "k": 6,
+                "internas": [4, 5],
+                "frontera": [0, 1, 2, 3],
+                "generadores": [
+                    [[[0, 0, 0, 0, 1, 0], 1],
+                     [[0, 1, 0, 1, 0, 0], (p - 1) % p]],
+                    [[[1, 0, 0, 0, 0, 0], 1],
+                     [[0, 0, 1, 0, 0, 0], (p - 1) % p],
+                     [[0, 1, 0, 1, 0, 0], (p - 1) % p],
+                     [[0, 1, 1, 0, 0, 0], 1]],
+                    [[[0, 0, 0, 0, 0, 1], 1],
+                     [[0, 1, 0, 0, 0, 0], (p - 1) % p]],
+                    [[[0, 0, 0, 0, 0, 2], 1],
+                     [[0, 0, 0, 0, 0, 1], (p - 1) % p]],
+                ],
+            },
+            "sistema_2": {
+                "nombre": "mux1_cuadratico_bn254",
+                "k": 5,
+                "internas": [4],
+                "frontera": [0, 1, 2, 3],
+                "generadores": [
+                    [[[1, 0, 0, 0, 0], 1],
+                     [[0, 0, 1, 0, 0], (p - 1) % p],
+                     [[0, 1, 0, 1, 0], (p - 1) % p],
+                     [[0, 1, 1, 0, 0], 1]],
+                    [[[0, 0, 0, 0, 1], 1],
+                     [[0, 1, 0, 0, 0], (p - 1) % p]],
+                    [[[0, 0, 0, 0, 2], 1],
+                     [[0, 0, 0, 0, 1], (p - 1) % p]],
+                ],
+            },
+            "especializaciones": [],
+        },
+        {
+            "nombre": "is_zero_esquema_bn254",
+            "descripcion": ("IsZero vulnerable frente a blindado: misma "
+                            "clausura de Zariski <in out, out^2 - out>; al "
+                            "fijar in = 0 el vulnerable deja out ambiguo en "
+                            "{0, 1} y el blindado fuerza out = 1"),
+            "vars_ext": [0, 1],
+            "salida": 1,
+            "sistema_1": {
+                "nombre": "is_zero_vulnerable_bn254",
+                "k": 4,
+                "internas": [2, 3],
+                "frontera": [0, 1],
+                "generadores": [
+                    [[[1, 1, 0, 0], 1]],
+                    [[[0, 2, 0, 0], 1], [[0, 1, 0, 0], (p - 1) % p]],
+                    [[[0, 0, 0, 1], 1], [[0, 1, 0, 0], (p - 1) % p]],
+                ],
+            },
+            "sistema_2": {
+                "nombre": "is_zero_blindado_bn254",
+                "k": 4,
+                "internas": [2, 3],
+                "frontera": [0, 1],
+                "generadores": [
+                    [[[1, 1, 0, 0], 1]],
+                    [[[1, 0, 1, 0], 1], [[0, 0, 0, 0], (p - 1) % p],
+                     [[0, 1, 0, 0], 1]],
+                    [[[0, 0, 0, 1], 1], [[0, 1, 0, 0], (p - 1) % p]],
+                ],
+            },
+            "especializaciones": [
+                {"variable": 0, "valor": 0, "salida": 1},
+            ],
+        },
+    ]

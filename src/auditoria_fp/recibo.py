@@ -10,6 +10,8 @@ from .casos import (P, casos, casos_algebraicos, casos_implicacion,
                     casos_obstruccion, casos_unsat)
 from .circuitos_binarios import (construir_circuitos_binarios,
                                  construir_eliminacion,
+                                 construir_equivalencia,
+                                 construir_jacobson,
                                  construir_stickelberger)
 from .colisiones import decidir
 from .hensel import certificado_unico, contar_raices
@@ -22,7 +24,7 @@ from .obstruccion_p_adica import certificado_obstruccion
 from .polinomios import normalizar as normalizar_polinomio
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v7"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v8"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -259,6 +261,8 @@ def construir_recibo():
         "circuitos_binarios": construir_circuitos_binarios(),
         "stickelberger": construir_stickelberger(),
         "eliminacion": construir_eliminacion(),
+        "jacobson": construir_jacobson(),
+        "equivalencia": construir_equivalencia(),
     }
     return sellar(recibo)
 
@@ -323,6 +327,10 @@ def verificar_recibo(recibo):
         fallos.append("stickelberger no recomputa")
     if recibo.get("eliminacion") != construir_eliminacion():
         fallos.append("eliminacion no recomputa")
+    if recibo.get("jacobson") != construir_jacobson():
+        fallos.append("jacobson no recomputa")
+    if recibo.get("equivalencia") != construir_equivalencia():
+        fallos.append("equivalencia no recomputa")
     return fallos
 
 

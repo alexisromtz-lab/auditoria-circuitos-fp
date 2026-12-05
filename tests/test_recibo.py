@@ -44,8 +44,8 @@ class TestRecibo(unittest.TestCase):
         self.assertEqual(verificar_recibo(recibo), [])
         self.assertEqual(recibo["sha256"], sha256_canonico(recibo))
         self.assertTrue(_sin_float(recibo))
-        self.assertEqual(recibo["version"], "0.7.0")
-        self.assertEqual(recibo["esquema"], "auditoria-circuitos-fp/recibo-v7")
+        self.assertEqual(recibo["version"], "0.8.0")
+        self.assertEqual(recibo["esquema"], "auditoria-circuitos-fp/recibo-v8")
 
     def test_contenido_de_los_casos(self):
         recibo = construir_recibo()
@@ -217,16 +217,18 @@ class TestRecibo(unittest.TestCase):
             rc, salida = _rc(ruta_verificador, ruta_recibo)
             self.assertEqual(rc, 0, salida)
 
-    def test_recibo_declara_esquema_v7(self):
+    def test_recibo_declara_esquema_v8(self):
         recibo = construir_recibo()
         self.assertEqual(recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v7")
-        self.assertEqual(recibo["version"], "0.7.0")
+                         "auditoria-circuitos-fp/recibo-v8")
+        self.assertEqual(recibo["version"], "0.8.0")
         self.assertIn("implicacion", recibo)
         self.assertIn("obstruccion_p_adica", recibo)
         self.assertIn("circuitos_binarios", recibo)
         self.assertIn("stickelberger", recibo)
         self.assertIn("eliminacion", recibo)
+        self.assertIn("jacobson", recibo)
+        self.assertIn("equivalencia", recibo)
         nombres = {e["nombre"] for e in recibo["circuitos_binarios"]}
         self.assertEqual(nombres, {
             "num2bits3_vulnerable_bn254",

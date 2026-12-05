@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `0.7.0`.
+certifica y las fronteras que el código no cruza. La versión es `0.8.0`.
 
 ## 1. Circuito y testigo
 
@@ -802,7 +802,95 @@ solución reconstruida cumple \(out=1\iff a<b\). Es un certificado por pares,
 no una base de eliminación global; el recibo lo declara con
 `metodo_frontera = certificado_exacto_por_pares`.
 
-## 20. Recibo y verificación
+## 20. Radical de Jacobson y traza de Dickson (H_ZK_15)
+
+Para un ideal cero-dimensional \(I\subseteq\mathbb F_p[x_1,\dots,x_k]\) con
+base estándar \(B=(e_1,\dots,e_d)\) del álgebra \(A=\mathbb F_p[x]/I\), la
+forma bilineal asociativa
+
+\[
+\langle x,y\rangle=\operatorname{Tr}(M_{xy})
+\]
+
+se representa por la matriz de Dickson
+\(T_{rs}=\operatorname{Tr}(M_{e_r}M_{e_s})\). Como \(\mathbb F_p\) es
+perfecto, el radical de Jacobson coincide con el núcleo de esta forma:
+
+\[
+\operatorname{Jac}(A)=\{x\in A:\operatorname{Tr}(M_{xy})=0\ \forall y\},
+\qquad
+\dim\operatorname{Jac}(A)=d-\operatorname{rango}(T).
+\]
+
+En particular \(A\) es reducida si y solo si \(\operatorname{rango}(T)=d\).
+El certificado publica \(T\), su rango, una base explícita del núcleo, el
+índice de nilpotencia de cada vector y la comprobación de que el núcleo es un
+ideal bilateral (multiplicar por cualquier \(M_{e_s}\) lo deja dentro).
+
+La multiplicidad nilpotente se separa de la bifurcación semisimple mediante
+el polinomio mínimo de la salida. Si
+
+\[
+m_{out}(\lambda)=q_0(\lambda)\prod_i(\lambda-\alpha_i)^{k_i},
+\]
+
+se construyen por Bézout y teorema chino del resto los proyectores
+\(E_i=P_i(M_{out})\). El certificado verifica
+
+\[
+E_i^2=E_i,\qquad E_iE_j=0\ (i\neq j),\qquad \sum_iE_i=I_d,
+\]
+
+con \(\dim A_i=\operatorname{rango}(E_i)\). Una raíz con \(k_i>1\) da una
+componente nilpotente; una raíz con \(k_i=1\) y \(\operatorname{rango}(E_i)>1\)
+da varios puntos racionales que comparten la salida.
+
+### 20.1 Casos BN254
+
+* `raiz_doble_nilpotente_bn254`: \(I=\langle(x-1)^2\rangle\), \(d=2\),
+  \(T=\begin{pmatrix}2&2\\2&2\end{pmatrix}\), \(\operatorname{rango}(T)=1\),
+  \(\dim\operatorname{Jac}=1\), estado `punto_unico_nilpotente`. El único
+  idempotente es \(I_2\) y su componente es nilpotente de índice 2.
+* `bifurcacion_semisimple_bn254`: \(out=x\) con \(x^2-x=0\), \(d=2\),
+  \(\operatorname{rango}(T)=2\), \(\operatorname{Jac}=0\), estado
+  `ambiguedad_de_salida`. Los dos idempotentes \(E_0=1-M\) y \(E_1=M\)
+  tienen rango 1, son ortogonales y separan las salidas \(0\) y \(1\).
+
+## 21. Equivalencia bilateral de frontera (H_ZK_16)
+
+Dos sistemas \(S_1,S_2\) con la misma frontera \(X_{ext}\) y variables
+internas propias \(X_{int,1},X_{int,2}\) se comparan por sus ideales de
+eliminación
+
+\[
+I_{ext,i}=I_i\cap\mathbb F_p[X_{ext}].
+\]
+
+El certificado calcula bases reducidas \(B_i\) de \(I_{ext,i}\) y comprueba
+la doble inclusión \(B_1\subseteq I_{ext,2}\) y \(B_2\subseteq I_{ext,1}\)
+exhibiendo, para cada polinomio, cofactores explícitos respecto de la base
+contraria. Si ambas inclusiones se sostienen, los sistemas tienen la misma
+clausura de Zariski en la frontera; si falla una, el certificado publica un
+**testigo separador** \(g\in B_i\setminus I_{ext,j}\) con su resto no nulo.
+
+La equivalencia de clausura no implica equivalencia de esquemas. Por eso el
+certificado puede especializar una variable de la frontera y comparar los
+dos cocientes especializados: dimensión, salidas en \(\mathbb F_p\) y estado.
+Así se distingue una misma variedad con fibras distintas.
+
+### 21.1 Casos BN254
+
+* `mux1_aritmetico_vs_cuadratico_bn254`: las dos codificaciones de
+  \(out=a+s(b-a)\) con \(s^2=s\) eliminan al mismo ideal
+  \(\langle s^2-s,\ out-a-sb+sa\rangle\); `equivalentes = True` y no hay
+  testigo separador.
+* `is_zero_esquema_bn254`: vulnerable y blindado comparten la clausura
+  \(\langle in\cdot out,\ out^2-out\rangle\), pero al fijar \(in=0\) el
+  vulnerable deja \(out\in\{0,1\}\) (`ambiguedad_de_salida`) mientras que el
+  blindado fuerza \(out=1\) con `maleabilidad_benigna` en `inv`. El recibo
+  declara `difieren = True` pese a `equivalentes = True`.
+
+## 22. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -849,22 +937,33 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
 * la eliminación `H_ZK_14`: reordena por bloques, recomputa la base de
   Gröbner, extrae \(G_{ext}\), verifica cada identidad de cofactores, evalúa
   los anuladores de rango en el público desbordado y repite las 64
-  especializaciones con su dimensión y solución.
+  especializaciones con su dimensión y solución;
+* el radical de Jacobson `H_ZK_15`: recomputa la base estándar y cada matriz
+  \(M_{x_j}\), recalcula \(T_{rs}=\operatorname{Tr}(M_{e_r}M_{e_s})\), su
+  rango, el núcleo, el índice de nilpotencia, el polinomio mínimo de la
+  salida con su factorización y los proyectores \(E_i\), comprobando
+  \(E_i^2=E_i\), ortogonalidad y \(\sum_iE_i=I_d\);
+* la equivalencia `H_ZK_16`: recalcula las bases de eliminación de ambos
+  sistemas, verifica la doble inclusión con cofactores, exige un testigo
+  separador cuando falla, y repite cada especialización comparando dimensión,
+  salidas y estado.
 
 El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
 el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
-(`0.5.0`), el esquema `v6` (`0.6.0`) y el esquema `v7` (`0.7.0`). En `v2`
+(`0.5.0`), el esquema `v6` (`0.6.0`), el esquema `v7` (`0.7.0`) y el esquema
+`v8` (`0.8.0`). En `v2`
 exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
 `nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`; en
 `v5`, además, `circuitos_binarios`; en `v6`, además, el certificado `cociente`
 y el `.wtns` dentro de cada entrada binaria; en `v7`, además, las secciones
-`stickelberger` y `eliminacion`.
+`stickelberger` y `eliminacion`; en `v8`, además, `jacobson` y
+`equivalencia`.
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 21. Hipótesis revisadas
+## 23. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -947,8 +1046,21 @@ las congruencias y la reparseación se comprueban directamente.
   blindada fija `out = (a < b)` en los 64 pares. La frontera es que la
   variante blindada se certifica por especializaciones exactas, no por una
   base de eliminación global, y que 64 pares cubren solo tres bits.
+* **H_ZK_15 (certificada con frontera).** “La traza de Dickson detecta el
+  radical de Jacobson sin enumerar \(\mathbb F_p^k\).” Cierto sobre cuerpos
+  perfectos: \(\dim\operatorname{Jac}(A)=d-\operatorname{rango}(T)\), y el
+  certificado separa la raíz doble nilpotente de la bifurcación semisimple
+  con proyectores ortogonales. La frontera es la dimensión del álgebra
+  (acotada a 16) y la extracción de raíces del mínimo (grado máximo 8); por
+  encima, el certificado se detiene en lugar de inventar una descomposición.
+* **H_ZK_16 (certificada con frontera).** “La equivalencia de frontera se
+  decide por doble inclusión de ideales de eliminación.” Cierto para los
+  pares tratados: ambas inclusiones se acompañan de cofactores y un fallo
+  produce un testigo separador. La frontera es que la igualdad de clausura
+  no es igualdad de esquemas; por eso `is_zero` se distingue por
+  especialización, no por la sola base de frontera.
 
-## 22. Fronteras
+## 24. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.
@@ -987,3 +1099,13 @@ Buchberger termine dentro de `max_pasos = 200000`; si no, el estado es
 eliminación global: la unicidad es un certificado por pares sobre
 \(\{0,\dots,7\}^2\), y no se extrapola a enteros mayores ni a otros
 comparadores.
+
+El certificado de Jacobson se limita a álgebras de dimensión \(d\le16\) y a
+factores del polinomio mínimo de grado \(\le8\); la traza de Dickson decide
+el radical sobre \(\mathbb F_p\), pero la construcción explícita de
+idempotentes no se extiende a anillos no reducidos de dimensión arbitraria.
+La equivalencia de frontera se limita a 14 variables y a las bases de
+eliminación que Buchberger pueda calcular: la doble inclusión certifica
+igualdad de clausura de Zariski, no igualdad de esquemas ni de coste de
+testigo. Las especializaciones que separan `is_zero` son evidencia adicional,
+no una clasificación de todos los esquemas de un gadget.
