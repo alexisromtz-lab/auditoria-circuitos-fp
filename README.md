@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `1.2.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `1.3.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -733,6 +733,82 @@ Devuelve `RC 0` para `seguro_unico`, `RC 2` para `vulnerable_forjable` y
 `RC 1` si un artefacto es inválido o mutado. La forja es una demostración
 controlada sobre fixtures propios, no un ataque a circuitos de terceros.
 
+## Lugar discriminante de Noether `v1.3.0`: H_ZK_25
+
+Sea \(I\subseteq\mathbb F_p[x_0,\dots,x_{k-1}]\) con \(\dim I=d\ge1\) y sea
+\(U\) un conjunto de \(d\) variables algebraicamente independientes módulo
+\(I\). Con \(W=\{x_i\}\setminus U\) se calcula la base de Gröbner reducida
+\(G\) respecto del orden de bloques \(W>U\). Cada \(g\in G\) se lee como
+polinomio en \(W\) con coeficientes en \(\mathbb F_p[U]\); el producto de
+los coeficientes líderes monicos no constantes distintos es el
+discriminante de Noether
+
+\[
+\Delta_{\mathrm{Noether}}(U)=\prod_{c\in C}\operatorname{monic}(c)\in\mathbb F_p[U].
+\]
+
+Sobre un punto \(u_0\) con \(\Delta(u_0)\neq0\) la fibra \(I_{u_0}\) es cero
+dimensional, plana y de multiplicidad constante \(e_{\mathrm{gen}}\). Sobre
+un punto con \(\Delta(u_0)=0\) la planitud se rompe de forma exacta: la
+fibra tiene dimensión positiva, o \(I_{u_0}=\langle1\rangle\), o salta la
+multiplicidad.
+
+| Fixture | \(\dim\) | \(U\) | \(\Delta\) | \(\deg\) | Puntos singulares |
+|---|---|---|---|---|---|
+| `is_zero_blindado_discriminante_bn254` | 1 | [0] | \(u\) | 1 | \(u=0\Rightarrow\dim1\) |
+| `num2bits3_vulnerable_discriminante_bn254` | 2 | [0,1] | \(1\) | 0 | ninguno (frontera) |
+| `mux1_aritmetico_discriminante_bn254` | 2 | [2,3] | \(1\) | 0 | ninguno (frontera) |
+| `mux1_sin_booleano_discriminante_bn254` | 3 | [2,4,5] | \(u_5\) | 1 | \(u_5=0\Rightarrow\dim1\) |
+| `ramificacion_nilpotente_discriminante_bn254` | 1 | [1] | \(u_1\) | 1 | \(u_1=0\Rightarrow e:1\to2\) |
+
+Los dos primeros fixtures tienen \(\Delta\) constante: no existe lugar
+singular sobre \(\mathbb F_p\) y se publica como **frontera**, no como tabla
+falsa. En `mux1_aritmetico` el conjunto libre se rechaza con
+`dimension_insuficiente` o `no_independiente`, lo que también se certifica.
+Todo el cálculo es `int`/`Fraction`/`pow` modular exacto, sin enumerar
+\(\mathbb F_p^k\).
+
+## Blindaje y composición binaria `v1.3.0`: H_ZK_26
+
+El blindaje constructivo toma el `IsZero` vulnerable (ver H_ZK_24), añade un
+cable auxiliar \(\mathrm{inv}\) con la restricción
+\(w_{\mathrm{in}}w_{\mathrm{inv}}+w_{\mathrm{out}}-1=0\) y levanta el
+testigo con \(w_{\mathrm{inv}}=0\) si \(w_{\mathrm{in}}=0\) (y entonces
+\(w_{\mathrm{out}}=1\)), o \(w_{\mathrm{inv}}=(1-w_{\mathrm{out}})/w_{\mathrm{in}}\)
+en otro caso. El circuito blindado se reparsea, se comprueba que el testigo
+satisface las tres restricciones y se audita: la salida queda única.
+
+| Caso | Cables | Restricciones | \(w_{\mathrm{inv}}\) | Salida | Forjas |
+|---|---|---|---|---|---|
+| `...in_0_bn254` | 4 | 3 | 0 | \(\{1\}\) | 0 |
+| `...in_7_bn254` | 4 | 3 | \(7^{-1}\) | \(\{0\}\) | 0 |
+
+La composición \(\texttt{componer\_y\_auditar\_r1cs}\) fusiona dos módulos
+`.r1cs` v1 + `.sym` + `.wtns` v2 por una frontera de cables identificados
+(union-find con el cable constante compartido), comprueba que los testigos
+coinciden en la frontera (`RC 1` si no), coloca la salida en el cable 1 y las
+públicas a continuación, emite los tres artefactos y audita la salida.
+
+| Cadena | Cables | Restricciones | Salida | Forjas | Clasificación |
+|---|---|---|---|---|---|
+| `is_zero_vulnerable` | 4 | 4 | \(\{0,1\}\) | 1 | `vulnerable_forjable` |
+| `is_zero_blindada` | 6 | 6 | \(\{0\}\) | 0 | `seguro_unico` |
+
+```sh
+python3 -B auditoria_fp.py --blindar-is-zero circuito.r1cs --sym circuito.sym \
+    --wtns circuito.wtns [--entrada in] [--salida out] \
+    [--salida-r1cs prefijo] [--json]
+
+python3 -B auditoria_fp.py --componer-r1cs a.r1cs --sym a.sym --wtns a.wtns \
+    --r1cs-2 b.r1cs --sym-2 b.sym --wtns-2 b.wtns --frontera "1:2" \
+    --salida "2:1" --publicas "1:2" [--salida-r1cs prefijo] [--json]
+```
+
+`--blindar-is-zero` devuelve `RC 0` si certifica salida única y `RC 1` si un
+artefacto es inválido o mutado. `--componer-r1cs` devuelve `RC 0` para
+`seguro_unico`, `RC 2` para `vulnerable_forjable` y `RC 1` si la frontera es
+inconsistente o un artefacto es inválido.
+
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
 Sea \(w^*\) una solución de \(F\equiv0\pmod p\) con jacobiano \(J=\mathrm dF(w^*)\)
@@ -776,7 +852,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v12`.
+  esquema `auditoria-circuitos-fp/recibo-v13`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 
@@ -807,7 +883,9 @@ sizigias y la poda certificada de restricciones `H_ZK_20`, y el esquema
 `v11` (`1.1.0`) con la descomposición primaria por la salida y la resolución
 truncada `H_ZK_21` y la poda algebraica end-to-end de `.r1cs` `H_ZK_22`, y el
 esquema `v12` (`1.2.0`) con la homología de Koszul y la fibra de Noether
-`H_ZK_23` y la auditoría binaria de ambigüedad de salida `H_ZK_24`.
+`H_ZK_23` y la auditoría binaria de ambigüedad de salida `H_ZK_24`, y el
+esquema `v13` (`1.3.0`) con el lugar discriminante de Noether `H_ZK_25` y el
+blindaje constructivo de `IsZero` y la composición de dos módulos `H_ZK_26`.
 
 ## Hensel univariado
 
@@ -956,6 +1034,24 @@ Para \(F:\mathbb Z_p^k\to\mathbb Z_p^k\) con \(F(w^*)\equiv0\pmod p\):
   terceros ni una prueba de *soundness* del R1CS o del zk-SNARK. El
   eliminador y su base dependen de que Buchberger cierre dentro del
   presupuesto; si no, el caso se rechaza en vez de clasificarse.
+* El discriminante de Noether `H_ZK_25` se calcula respecto de un conjunto
+  libre \(U\) concreto y de la base de bloques \(W>U\). Si otro \(U\) admite
+  otro lugar, se recertifica; el \(\Delta\) publicado no es invariante del
+  ideal. Cuando \(\Delta\) es constante (por ejemplo `num2bits3` y
+  `mux1_aritmetico`) no hay lugar singular sobre \(\mathbb F_p\) y se declara
+  frontera. La finitud genérica se exige por potencias puras presentes en la
+  base; si faltan, el conjunto se rechaza con
+  `finitud_generica`.
+* El blindaje `H_ZK_26` supone que el circuito ya contiene las restricciones
+  \(w_{\mathrm{out}}^2=w_{\mathrm{out}}\) y \(w_{\mathrm{in}}w_{\mathrm{out}}=0\);
+  si no, se rechaza. El levantamiento \(w_{\mathrm{in}}=0\) solo es válido
+  cuando el testigo original tiene \(w_{\mathrm{out}}=1\); el caso
+  \((0,0)\) se rechaza con `FormatoWtnsInvalido`.
+* La composición `H_ZK_26` identifica cables de dos módulos concretos. La
+  frontera debe ser consistente (mismo valor en ambos testigos); si no, se
+  rechaza con `RC 1`. La clasificación del compuesto es relativa a la salida
+  en el cable 1 y a las públicas declaradas, y hereda el presupuesto de
+  Buchberger del auditor binario.
 * No hay formalización en Lean 4 en esta versión.
 
 ## Estructura
@@ -984,6 +1080,7 @@ src/auditoria_fp/radical.py         intersección, descomposición y Nullstellen
 src/auditoria_fp/sizigias.py        sizigias y poda certificada de restricciones (H_ZK_20)
 src/auditoria_fp/primaria.py        descomposición primaria por la salida (H_ZK_21)
 src/auditoria_fp/koszul.py          homología de Koszul y fibra de Noether (H_ZK_23)
+src/auditoria_fp/discriminante.py   lugar discriminante de Noether y fibras planas (H_ZK_25)
 src/auditoria_fp/circuitos_binarios.py  gadgets BN254, colision y unicidad
 src/auditoria_fp/casos.py           circuitos canonicos, algebraicos y UNSAT
 src/auditoria_fp/recibo.py          sellado y verificación en proceso

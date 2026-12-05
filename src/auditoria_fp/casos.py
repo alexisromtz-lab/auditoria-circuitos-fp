@@ -1202,3 +1202,185 @@ def fibras_noether_bn254():
             "plana_esperada": False,
         },
     ]
+
+
+def discriminante_bn254():
+    """Casos canonicos de H_ZK_25 sobre BN254.
+
+    Cada caso elige un conjunto ``U`` de variables libres y publica el
+    discriminante de Noether ``Delta_Noether(U)``. Se distingue entre puntos
+    genericos (``Delta(u0) != 0``), donde la fibra es cero dimensional y
+    plana, y puntos singulares (``Delta(u0) = 0``), donde la planitud se
+    rompe. Cuando ``Delta = 1`` no hay lugar singular en ``F_p`` y se declara
+    como frontera, sin inventar puntos.
+    """
+    p = P_BN254
+    return [
+        {
+            "nombre": "is_zero_blindado_discriminante_bn254",
+            "origen": "is_zero_blindado_bn254",
+            "descripcion": (
+                "IsZero blindado: U = [in] y Delta = in. En in = 0 la "
+                "fibra tiene dimension 1 (inv libre); en in != 0 es cero "
+                "dimensional y plana con multiplicidad 1"),
+            "variables_libres": [0],
+            "dimension_esperada": 1,
+            "discriminante_esperado": [[[1, 0, 0, 0], 1]],
+            "grado_esperado": 1,
+            "cuadrado_libre_esperado": True,
+            "num_factores_esperados": 1,
+            "puntos_genericos": [
+                {"valores": [1], "dimension": 0, "multiplicidad": 1,
+                 "tipo_fibra": "dim0_plana"},
+                {"valores": [2], "dimension": 0, "multiplicidad": 1,
+                 "tipo_fibra": "dim0_plana"},
+                {"valores": [3], "dimension": 0, "multiplicidad": 1,
+                 "tipo_fibra": "dim0_plana"},
+            ],
+            "puntos_singulares": [
+                {"valores": [0], "dimension": 1, "multiplicidad": 1,
+                 "ideal_unitario": False,
+                 "tipo_fibra": "dim_positiva_singular"},
+            ],
+            "rechazos": [],
+            "frontera": None,
+        },
+        {
+            "nombre": "num2bits3_vulnerable_discriminante_bn254",
+            "origen": "num2bits3_vulnerable_bn254",
+            "descripcion": (
+                "Num2Bits(3) vulnerable con U = [b0, b1] y Delta = 1: la "
+                "fibra es plana en todo F_p^2 y no hay lugar singular "
+                "racional"),
+            "variables_libres": [0, 1],
+            "dimension_esperada": 2,
+            "discriminante_esperado": [[[0, 0, 0], 1]],
+            "grado_esperado": 0,
+            "cuadrado_libre_esperado": True,
+            "num_factores_esperados": 0,
+            "puntos_genericos": [
+                {"valores": [0, 0], "dimension": 0, "multiplicidad": 1,
+                 "tipo_fibra": "dim0_plana"},
+                {"valores": [0, 1], "dimension": 0, "multiplicidad": 1,
+                 "tipo_fibra": "dim0_plana"},
+                {"valores": [1, 0], "dimension": 0, "multiplicidad": 1,
+                 "tipo_fibra": "dim0_plana"},
+                {"valores": [1, 1], "dimension": 0, "multiplicidad": 1,
+                 "tipo_fibra": "dim0_plana"},
+            ],
+            "puntos_singulares": [],
+            "rechazos": [],
+            "frontera": ("Delta = 1: no existe lugar singular en F_p; "
+                         "la fibra es plana en los cuatro puntos de F_p^2"),
+        },
+        {
+            "nombre": "mux1_aritmetico_discriminante_bn254",
+            "origen": "mux1_aritmetico_bn254",
+            "descripcion": (
+                "Mux1 aritmetico con U = [a, b] y Delta = 1: la fibra es "
+                "plana con multiplicidad 2 en todo F_p^2 (el selector "
+                "booleano aporta dos testigos) y no hay lugar singular"),
+            "variables_libres": [2, 3],
+            "dimension_esperada": 2,
+            "discriminante_esperado": [[[0, 0, 0, 0, 0, 0], 1]],
+            "grado_esperado": 0,
+            "cuadrado_libre_esperado": True,
+            "num_factores_esperados": 0,
+            "puntos_genericos": [
+                {"valores": [0, 0], "dimension": 0, "multiplicidad": 2,
+                 "tipo_fibra": "dim0_plana"},
+                {"valores": [0, 1], "dimension": 0, "multiplicidad": 2,
+                 "tipo_fibra": "dim0_plana"},
+                {"valores": [1, 0], "dimension": 0, "multiplicidad": 2,
+                 "tipo_fibra": "dim0_plana"},
+                {"valores": [1, 1], "dimension": 0, "multiplicidad": 2,
+                 "tipo_fibra": "dim0_plana"},
+            ],
+            "puntos_singulares": [],
+            "rechazos": [
+                {"variables_libres": [1, 2, 3],
+                 "motivo": "dimension_insuficiente"},
+                {"variables_libres": [0, 4],
+                 "motivo": "no_independiente"},
+            ],
+            "frontera": ("Delta = 1: no existe lugar singular en F_p; "
+                         "la multiplicidad generica es e_gen = 2"),
+        },
+        {
+            "nombre": "mux1_sin_booleano_discriminante_bn254",
+            "origen": "mux1_aritmetico_sin_booleano_bn254",
+            "descripcion": (
+                "Mux1 sin la restriccion booleana con U = [a, t, u] y "
+                "Delta = u: en u != 0 la fibra es plana con multiplicidad "
+                "1; en u = 0 se rompe la planitud (dimension positiva o "
+                "ideal unitario)"),
+            "variables_libres": [2, 4, 5],
+            "dimension_esperada": 3,
+            "discriminante_esperado": [[[0, 0, 0, 0, 0, 1], 1]],
+            "grado_esperado": 1,
+            "cuadrado_libre_esperado": True,
+            "num_factores_esperados": 1,
+            "puntos_genericos": [
+                {"valores": [1, 1, 1], "dimension": 0, "multiplicidad": 1,
+                 "tipo_fibra": "dim0_plana"},
+                {"valores": [0, 0, 1], "dimension": 0, "multiplicidad": 1,
+                 "tipo_fibra": "dim0_plana"},
+                {"valores": [2, 1, 1], "dimension": 0, "multiplicidad": 1,
+                 "tipo_fibra": "dim0_plana"},
+            ],
+            "puntos_singulares": [
+                {"valores": [0, 0, 0], "dimension": 1, "multiplicidad": 1,
+                 "ideal_unitario": False,
+                 "tipo_fibra": "dim_positiva_singular"},
+                {"valores": [1, 0, 0], "dimension": 1, "multiplicidad": 1,
+                 "ideal_unitario": False,
+                 "tipo_fibra": "dim_positiva_singular"},
+                {"valores": [2, 0, 0], "dimension": 1, "multiplicidad": 1,
+                 "ideal_unitario": False,
+                 "tipo_fibra": "dim_positiva_singular"},
+                {"valores": [0, 1, 0], "dimension": -1, "multiplicidad": 0,
+                 "ideal_unitario": True,
+                 "tipo_fibra": "vacia_unitaria"},
+                {"valores": [0, 2, 0], "dimension": -1, "multiplicidad": 0,
+                 "ideal_unitario": True,
+                 "tipo_fibra": "vacia_unitaria"},
+                {"valores": [1, 1, 0], "dimension": -1, "multiplicidad": 0,
+                 "ideal_unitario": True,
+                 "tipo_fibra": "vacia_unitaria"},
+            ],
+            "rechazos": [],
+            "frontera": None,
+        },
+        {
+            "nombre": "ramificacion_nilpotente_discriminante_bn254",
+            "descripcion": (
+                "Caso sintetico I = <x0^2, x0 x1> con U = [x1] y "
+                "Delta = x1: en x1 != 0 la fibra es <x0> con "
+                "multiplicidad 1; en x1 = 0 es <x0^2> y la multiplicidad "
+                "salta a 2"),
+            "k": 2,
+            "generadores": [
+                [[[2, 0], 1]],
+                [[[1, 1], 1]],
+            ],
+            "variables_libres": [1],
+            "dimension_esperada": 1,
+            "discriminante_esperado": [[[0, 1], 1]],
+            "grado_esperado": 1,
+            "cuadrado_libre_esperado": True,
+            "num_factores_esperados": 1,
+            "puntos_genericos": [
+                {"valores": [1], "dimension": 0, "multiplicidad": 1,
+                 "tipo_fibra": "dim0_plana"},
+                {"valores": [2], "dimension": 0, "multiplicidad": 1,
+                 "tipo_fibra": "dim0_plana"},
+            ],
+            "puntos_singulares": [
+                {"valores": [0], "dimension": 0, "multiplicidad": 2,
+                 "ideal_unitario": False,
+                 "tipo_fibra": "dim0_singular"},
+            ],
+            "rechazos": [],
+            "frontera": None,
+        },
+    ]

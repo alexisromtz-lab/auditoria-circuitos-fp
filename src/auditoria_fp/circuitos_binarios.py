@@ -21,12 +21,12 @@ Cada circuito se serializa tambien como ``.wtns`` v2 de iden3. Todo es
 import hashlib
 
 from .aritmetica import es_primo
-from .casos import (P_BN254, equivalencias_bn254, fibras_noether_bn254,
-                    hilbert_bn254, ideales_jacobson_bn254,
-                    ideales_stickelberger_bn254, koszul_bn254,
-                    pares_compuestos_bn254, poda_binaria_bn254,
-                    primarias_bn254, radical_bn254, resoluciones_bn254,
-                    saturaciones_bn254, sizigias_bn254,
+from .casos import (P_BN254, discriminante_bn254, equivalencias_bn254,
+                    fibras_noether_bn254, hilbert_bn254,
+                    ideales_jacobson_bn254, ideales_stickelberger_bn254,
+                    koszul_bn254, pares_compuestos_bn254,
+                    poda_binaria_bn254, primarias_bn254, radical_bn254,
+                    resoluciones_bn254, saturaciones_bn254, sizigias_bn254,
                     testigos_compuestos_bn254)
 from .cociente import auditar_cociente
 from .eliminacion import (certificado_unicidad_por_pares, ideal_eliminacion)
@@ -1429,3 +1429,296 @@ def construir_auditoria_binaria():
             "resultado": resultado,
         })
     return entradas
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_25: lugar discriminante de Noether y fibras planas.
+# ---------------------------------------------------------------------------
+
+def construir_discriminante():
+    """Casos canonicos de H_ZK_25 sobre BN254."""
+    from .discriminante import (DiscriminanteInvalido,
+                                auditar_fibra_noether,
+                                lugar_discriminante_noether)
+
+    originales = {caso["nombre"]: caso for caso in hilbert_bn254()}
+    entradas = []
+    for caso in discriminante_bn254():
+        p = P_BN254
+        if "origen" in caso:
+            origen = originales[caso["origen"]]
+            k = origen["k"]
+            generadores_datos = origen["generadores"]
+        else:
+            k = caso["k"]
+            generadores_datos = caso["generadores"]
+        generadores = [_ideal_denso(k, terminos, p)
+                       for terminos in generadores_datos]
+        resultado = lugar_discriminante_noether(
+            generadores, caso["variables_libres"], p)
+        if resultado["dimension_krull"] != caso["dimension_esperada"]:
+            raise AssertionError("dimension de Krull inesperada en %s"
+                                 % caso["nombre"])
+        if resultado["discriminante"] != caso["discriminante_esperado"]:
+            raise AssertionError("discriminante inesperado en %s"
+                                 % caso["nombre"])
+        if resultado["grado_discriminante"] != caso["grado_esperado"]:
+            raise AssertionError("grado del discriminante inesperado en %s"
+                                 % caso["nombre"])
+        if (resultado["cuadrado_libre"]
+                != caso["cuadrado_libre_esperado"]):
+            raise AssertionError("cuadrado libre inesperado en %s"
+                                 % caso["nombre"])
+        if resultado["num_factores"] != caso["num_factores_esperados"]:
+            raise AssertionError("numero de factores inesperado en %s"
+                                 % caso["nombre"])
+
+        fibras_genericas = []
+        for punto in caso["puntos_genericos"]:
+            fibra = auditar_fibra_noether(
+                generadores, k, caso["variables_libres"],
+                resultado["discriminante"], punto["valores"], p)
+            if fibra["discriminante_valor"] == 0:
+                raise AssertionError(
+                    "un punto generico anula el discriminante en %s"
+                    % caso["nombre"])
+            if fibra["dimension_krull"] != punto["dimension"]:
+                raise AssertionError("dimension generica inesperada en %s"
+                                     % caso["nombre"])
+            if fibra["multiplicidad"] != punto["multiplicidad"]:
+                raise AssertionError(
+                    "multiplicidad generica inesperada en %s"
+                    % caso["nombre"])
+            if fibra["tipo_fibra"] != punto["tipo_fibra"]:
+                raise AssertionError("tipo de fibra inesperado en %s"
+                                     % caso["nombre"])
+            fibras_genericas.append(fibra)
+
+        fibras_singulares = []
+        for punto in caso["puntos_singulares"]:
+            fibra = auditar_fibra_noether(
+                generadores, k, caso["variables_libres"],
+                resultado["discriminante"], punto["valores"], p)
+            if fibra["discriminante_valor"] != 0:
+                raise AssertionError(
+                    "un punto singular no anula el discriminante en %s"
+                    % caso["nombre"])
+            if fibra["dimension_krull"] != punto["dimension"]:
+                raise AssertionError("dimension singular inesperada en %s"
+                                     % caso["nombre"])
+            if fibra["multiplicidad"] != punto["multiplicidad"]:
+                raise AssertionError(
+                    "multiplicidad singular inesperada en %s"
+                    % caso["nombre"])
+            if fibra["ideal_unitario"] != punto["ideal_unitario"]:
+                raise AssertionError(
+                    "ideal unitario inesperado en %s" % caso["nombre"])
+            if fibra["tipo_fibra"] != punto["tipo_fibra"]:
+                raise AssertionError("tipo singular inesperado en %s"
+                                     % caso["nombre"])
+            fibras_singulares.append(fibra)
+
+        rechazos = []
+        for rechazo in caso["rechazos"]:
+            try:
+                lugar_discriminante_noether(
+                    generadores, rechazo["variables_libres"], p)
+            except DiscriminanteInvalido as error:
+                if rechazo["motivo"] not in str(error):
+                    raise AssertionError(
+                        "motivo de rechazo inesperado en %s: %s"
+                        % (caso["nombre"], error))
+                rechazos.append({
+                    "variables_libres": rechazo["variables_libres"],
+                    "motivo": str(error),
+                })
+            else:
+                raise AssertionError(
+                    "no se rechazo el conjunto libre %r en %s"
+                    % (rechazo["variables_libres"], caso["nombre"]))
+
+        entradas.append({
+            "nombre": caso["nombre"],
+            "descripcion": caso["descripcion"],
+            "p": p,
+            "k": k,
+            "variables_libres": caso["variables_libres"],
+            "generadores": generadores_datos,
+            "frontera": caso["frontera"],
+            "resultado": resultado,
+            "fibras_genericas": fibras_genericas,
+            "fibras_singulares": fibras_singulares,
+            "rechazos": rechazos,
+            "verificado": True,
+        })
+    return entradas
+
+
+NOMBRES_DISCRIMINANTE = {caso["nombre"]
+                         for caso in discriminante_bn254()}
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_26: blindaje constructivo de IsZero y composicion de dos modulos.
+# ---------------------------------------------------------------------------
+
+def _modulo_is_zero_binario(blindado, valor_in, valor_out=None,
+                            p=PRIMO_BN254):
+    """Construye un modulo IsZero con un testigo concreto."""
+    binario, simbolos, _ = gadget_is_zero(blindado, p)
+    if valor_out is None:
+        valor_out = 1 if valor_in == 0 else 0
+    if blindado:
+        inv = 0 if valor_in == 0 else (
+            pow(valor_in, p - 2, p) * ((1 - valor_out) % p)) % p
+        testigo = [1, valor_out, valor_in, inv]
+    else:
+        testigo = [1, valor_out, valor_in]
+    return {
+        "r1cs_hex": serializar_r1cs(binario).hex(),
+        "sym": serializar_sym(simbolos),
+        "wtns_hex": serializar_wtns(
+            p, binario["field_size"], testigo).hex(),
+        "n_wires": binario["n_wires"],
+        "testigo": testigo,
+    }
+
+
+def construir_blindaje_r1cs():
+    """Casos canonicos de H_ZK_26a sobre BN254."""
+    from .r1cs_binario import blindar_is_zero_r1cs
+
+    entradas = []
+    for etiqueta, valor_in in (("in_0", 0), ("in_7", 7)):
+        modulo = _modulo_is_zero_binario(False, valor_in)
+        p = PRIMO_BN254
+        resultado = blindar_is_zero_r1cs(
+            bytes.fromhex(modulo["r1cs_hex"]),
+            modulo["sym"].encode("utf-8"),
+            bytes.fromhex(modulo["wtns_hex"]))
+        if resultado["clasificacion"] != "seguro_unico":
+            raise AssertionError("el blindaje no certifica salida unica")
+        if resultado["num_testigos_forjados"] != 0:
+            raise AssertionError("el blindaje admite testigos forjados")
+        testigo = resultado["testigo_blindado"]
+        entrada = resultado["cable_entrada"]
+        salida = resultado["cable_salida"]
+        inv = resultado["cable_inv"]
+        if resultado["inv"] != testigo[inv]:
+            raise AssertionError("el cable inv no coincide con el testigo")
+        if (testigo[entrada] * testigo[inv]
+                + testigo[salida] - 1) % p != 0:
+            raise AssertionError("el testigo blindado no satisface el escudo")
+        esperado = [1] if valor_in == 0 else [0]
+        if resultado["valores_salida"] != esperado:
+            raise AssertionError("valores de salida blindados inesperados")
+        entradas.append({
+            "nombre": "is_zero_blindado_r1cs_%s_bn254" % etiqueta,
+            "descripcion": (
+                "IsZero vulnerable con in = %d blindado con el cable inv: "
+                "la salida queda unica y no hay forja" % valor_in),
+            "p": p,
+            "entrada": valor_in,
+            "modulo_original": modulo,
+            "resultado": resultado,
+            "verificado": True,
+        })
+    return entradas
+
+
+NOMBRES_BLINDAJE_R1CS = {
+    "is_zero_blindado_r1cs_in_0_bn254",
+    "is_zero_blindado_r1cs_in_7_bn254",
+}
+
+
+def construir_composicion_r1cs():
+    """Casos canonicos de H_ZK_26b sobre BN254.
+
+    Se encadenan dos IsZero (la salida del primero alimenta la entrada del
+    segundo) y se identifica ese cable. Con dos modulos vulnerables el
+    compuesto sigue siendo forjable; con dos modulos blindados la
+    composicion es ``seguro_unico``. Un tercer modulo con un testigo
+    incompatible en la frontera se rechaza.
+    """
+    from .r1cs_binario import (FronteraInconsistente,
+                               componer_y_auditar_r1cs)
+
+    entradas = []
+    for nombre, blindado, esperado in (
+            ("cadena_is_zero_vulnerable_bn254", False,
+             "vulnerable_forjable"),
+            ("cadena_is_zero_blindada_bn254", True, "seguro_unico")):
+        modulo_1 = _modulo_is_zero_binario(blindado, 0)
+        modulo_2 = _modulo_is_zero_binario(blindado, 1)
+        resultado = componer_y_auditar_r1cs(
+            {"r1cs": bytes.fromhex(modulo_1["r1cs_hex"]),
+             "sym": modulo_1["sym"],
+             "wtns": bytes.fromhex(modulo_1["wtns_hex"])},
+            {"r1cs": bytes.fromhex(modulo_2["r1cs_hex"]),
+             "sym": modulo_2["sym"],
+             "wtns": bytes.fromhex(modulo_2["wtns_hex"])},
+            [(1, 2)], (2, 1), [(1, 2)])
+        if resultado["clasificacion"] != esperado:
+            raise AssertionError("clasificacion compuesta inesperada")
+        if resultado["cable_salida"] != 1:
+            raise AssertionError("la salida compuesta no esta en el cable 1")
+        if resultado["n_pub_in"] != 1 or resultado["publicas"] != [2]:
+            raise AssertionError("la entrada publica compuesta no es unica")
+        if blindado:
+            if resultado["valores_salida"] != [0]:
+                raise AssertionError("la cadena blindada no fija out2 = 0")
+            if resultado["num_testigos_forjados"] != 0:
+                raise AssertionError("la cadena blindada admite forja")
+        else:
+            if resultado["valores_salida"] != [0, 1]:
+                raise AssertionError("la cadena vulnerable no es ambigua")
+            if resultado["num_testigos_forjados"] != 1:
+                raise AssertionError("la cadena vulnerable no forja")
+            forjado = resultado["testigo_forjado"]
+            if forjado is None or forjado[1] == resultado["testigo"][1]:
+                raise AssertionError("la forja no cambia la salida")
+        entrada = {
+            "nombre": nombre,
+            "descripcion": (
+                "Cadena IsZero(IsZero(in)) %s: la frontera identifica "
+                "out_1 con in_2 y la salida es out_2"
+                % ("blindada" if blindado else "vulnerable")),
+            "p": PRIMO_BN254,
+            "blindado": blindado,
+            "frontera": [[1, 2]],
+            "salida": [2, 1],
+            "publicas": [[1, 2]],
+            "modulo_1": modulo_1,
+            "modulo_2": modulo_2,
+            "resultado": resultado,
+            "verificado": True,
+        }
+        if not blindado:
+            inconsistente = _modulo_is_zero_binario(
+                False, 0, valor_out=0)
+            try:
+                componer_y_auditar_r1cs(
+                    {"r1cs": bytes.fromhex(inconsistente["r1cs_hex"]),
+                     "sym": inconsistente["sym"],
+                     "wtns": bytes.fromhex(inconsistente["wtns_hex"])},
+                    {"r1cs": bytes.fromhex(modulo_2["r1cs_hex"]),
+                     "sym": modulo_2["sym"],
+                     "wtns": bytes.fromhex(modulo_2["wtns_hex"])},
+                    [(1, 2)], (2, 1), [(1, 2)])
+            except FronteraInconsistente as error:
+                entrada["rechazo_frontera"] = {
+                    "modulo_incompatible": inconsistente,
+                    "motivo": str(error),
+                }
+            else:
+                raise AssertionError(
+                    "no se rechazo la frontera inconsistente")
+        entradas.append(entrada)
+    return entradas
+
+
+NOMBRES_COMPOSICION_R1CS = {
+    "cadena_is_zero_vulnerable_bn254",
+    "cadena_is_zero_blindada_bn254",
+}

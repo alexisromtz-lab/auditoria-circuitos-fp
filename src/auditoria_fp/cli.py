@@ -376,6 +376,191 @@ def auditar_r1cs(ruta_r1cs, ruta_sym, ruta_wtns, salida, publicas=None,
     return codigo
 
 
+def _parsear_referencia(texto):
+    """Convierte ``mod:cable`` en ``(mod, cable)`` o devuelve el texto."""
+    if isinstance(texto, str) and ":" in texto:
+        prefijo, resto = texto.split(":", 1)
+        if prefijo.strip().isdigit():
+            cable = resto.strip()
+            if cable.lstrip("-").isdigit():
+                cable = int(cable, 10)
+            return (int(prefijo, 10), cable)
+    if isinstance(texto, str) and texto.strip().lstrip("-").isdigit():
+        return int(texto.strip(), 10)
+    return texto
+
+
+def _parsear_lista_referencias(texto):
+    return [_parsear_referencia(parte)
+            for parte in texto.split(",") if parte.strip()]
+
+
+def _parsear_frontera(texto):
+    pares = []
+    for parte in texto.split(","):
+        parte = parte.strip()
+        if not parte:
+            continue
+        if ":" not in parte:
+            raise ValueError("cada par de frontera usa el formato cable1:cable2")
+        izquierda, derecha = parte.split(":", 1)
+        izquierda, derecha = izquierda.strip(), derecha.strip()
+        pares.append((
+            int(izquierda) if izquierda.lstrip("-").isdigit() else izquierda,
+            int(derecha) if derecha.lstrip("-").isdigit() else derecha))
+    return pares
+
+
+def _escribir_artefactos_binarios(base, r1cs_hex, sym, wtns_hex):
+    rutas = []
+    for extension, datos in ((".r1cs", bytes.fromhex(r1cs_hex)),
+                             (".sym", sym.encode("utf-8")),
+                             (".wtns", bytes.fromhex(wtns_hex))):
+        ruta = base + extension
+        with open(ruta, "wb") as f:
+            f.write(datos)
+        rutas.append(ruta)
+    return rutas
+
+
+def blindar_is_zero(ruta_r1cs, ruta_sym, ruta_wtns, ruta_base=None,
+                    salida="out", entrada="in", como_json=False):
+    """H_ZK_26a: blinda un IsZero vulnerable y certifica salida unica."""
+    from .r1cs_binario import blindar_is_zero_r1cs
+
+    try:
+        with open(ruta_r1cs, "rb") as f:
+            datos = f.read()
+        sym_datos = None
+        if ruta_sym is not None:
+            with open(ruta_sym, "rb") as f:
+                sym_datos = f.read()
+        with open(ruta_wtns, "rb") as f:
+            wtns_datos = f.read()
+        resultado = blindar_is_zero_r1cs(
+            datos, sym_datos, wtns_datos, entrada, salida)
+        rutas = []
+        if ruta_base is not None:
+            rutas = _escribir_artefactos_binarios(
+                ruta_base, resultado["r1cs_hex"], resultado["sym"],
+                resultado["wtns_hex"])
+    except (OSError, ValueError, FormatoR1CSInvalido,
+            FormatoWtnsInvalido) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    resumen = {
+        "metodo": resultado["metodo"],
+        "p": resultado["p"],
+        "cable_entrada": resultado["cable_entrada"],
+        "cable_salida": resultado["cable_salida"],
+        "cable_inv": resultado["cable_inv"],
+        "n_wires": resultado["n_wires_blindado"],
+        "n_constraints": resultado["n_constraints_blindado"],
+        "inv": resultado["inv"],
+        "testigo_blindado": resultado["testigo_blindado"],
+        "clasificacion": resultado["clasificacion"],
+        "valores_salida": resultado["valores_salida"],
+        "num_valores_salida": resultado["num_valores_salida"],
+        "num_testigos_forjados": resultado["num_testigos_forjados"],
+        "r1cs_hex": resultado["r1cs_hex"],
+        "sym": resultado["sym"],
+        "wtns_hex": resultado["wtns_hex"],
+    }
+    if como_json:
+        sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
+                                    ensure_ascii=False) + "\n")
+        return 0
+    _salida("blindaje IsZero: %s" % resultado["clasificacion"])
+    _salida("  cables: in=%d out=%d inv=%d; inv=%d"
+            % (resultado["cable_entrada"], resultado["cable_salida"],
+               resultado["cable_inv"], resultado["inv"]))
+    _salida("  salida unica: %s; forjas: %d"
+            % (resultado["valores_salida"],
+               resultado["num_testigos_forjados"]))
+    for ruta in rutas:
+        _salida("generado: %s" % ruta)
+    return 0
+
+
+def componer_r1cs(ruta_1, ruta_2, ruta_sym_1, ruta_wtns_1, ruta_sym_2,
+                  ruta_wtns_2, frontera, salida, publicas=None,
+                  ruta_base=None, como_json=False):
+    """H_ZK_26b: compone dos modulos R1CS y audita la salida."""
+    from .r1cs_binario import (FronteraInconsistente,
+                               componer_y_auditar_r1cs)
+
+    try:
+        with open(ruta_1, "rb") as f:
+            r1cs_1 = f.read()
+        with open(ruta_2, "rb") as f:
+            r1cs_2 = f.read()
+        with open(ruta_wtns_1, "rb") as f:
+            wtns_1 = f.read()
+        with open(ruta_wtns_2, "rb") as f:
+            wtns_2 = f.read()
+        sym_1 = None
+        if ruta_sym_1 is not None:
+            with open(ruta_sym_1, "rb") as f:
+                sym_1 = f.read()
+        sym_2 = None
+        if ruta_sym_2 is not None:
+            with open(ruta_sym_2, "rb") as f:
+                sym_2 = f.read()
+        pares = _parsear_frontera(frontera)
+        referencia_salida = _parsear_referencia(salida)
+        referencias_publicas = (None if publicas is None
+                                else _parsear_lista_referencias(publicas))
+        resultado = componer_y_auditar_r1cs(
+            {"r1cs": r1cs_1, "sym": sym_1, "wtns": wtns_1},
+            {"r1cs": r1cs_2, "sym": sym_2, "wtns": wtns_2},
+            pares, referencia_salida, referencias_publicas)
+        rutas = []
+        if ruta_base is not None:
+            rutas = _escribir_artefactos_binarios(
+                ruta_base, resultado["r1cs_hex"], resultado["sym"],
+                resultado["wtns_hex"])
+    except (OSError, ValueError, FormatoR1CSInvalido,
+            FormatoWtnsInvalido, FronteraInconsistente) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    if resultado["clasificacion"] == "vulnerable_forjable":
+        codigo = 2
+    else:
+        codigo = 0
+    resumen = {
+        "metodo": resultado["metodo"],
+        "p": resultado["p"],
+        "n_wires": resultado["n_wires"],
+        "n_pub_out": resultado["n_pub_out"],
+        "n_pub_in": resultado["n_pub_in"],
+        "n_prv_in": resultado["n_prv_in"],
+        "n_constraints": resultado["n_constraints"],
+        "frontera": resultado["frontera"],
+        "publicas": resultado["publicas"],
+        "clasificacion": resultado["clasificacion"],
+        "valores_salida": resultado["valores_salida"],
+        "num_valores_salida": resultado["num_valores_salida"],
+        "num_testigos_forjados": resultado["num_testigos_forjados"],
+        "r1cs_hex": resultado["r1cs_hex"],
+        "sym": resultado["sym"],
+        "wtns_hex": resultado["wtns_hex"],
+    }
+    if como_json:
+        sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
+                                    ensure_ascii=False) + "\n")
+        return codigo
+    _salida("composicion R1CS: %s" % resultado["clasificacion"])
+    _salida("  cables %d (out 1, publicas %d, privadas %d); frontera %s"
+            % (resultado["n_wires"], resultado["n_pub_in"],
+               resultado["n_prv_in"], resultado["frontera"]))
+    _salida("  valores de salida: %s; forjas: %d"
+            % (resultado["valores_salida"],
+               resultado["num_testigos_forjados"]))
+    for ruta in rutas:
+        _salida("generado: %s" % ruta)
+    return codigo
+
+
 def self_test(directorio):
     fallos = []
     recibo = construir_recibo()
@@ -1041,9 +1226,27 @@ def main(argv):
     grupo.add_argument("--auditar-r1cs", metavar="R1CS",
                        help="audita ambiguedad de salida de un .r1cs y forja "
                             "un testigo si es vulnerable (H_ZK_24)")
+    grupo.add_argument("--blindar-is-zero", metavar="R1CS",
+                       help="blinda un IsZero anadiendo el cable inv y "
+                            "certifica salida unica (H_ZK_26)")
+    grupo.add_argument("--componer-r1cs", metavar="R1CS",
+                       help="compone dos modulos .r1cs por una frontera y "
+                            "audita la salida (H_ZK_26)")
     parser.add_argument("--salida", metavar="WIRE",
                        help="cable de salida para --auditar-r1cs (indice o "
-                            "nombre del .sym)")
+                            "nombre del .sym) o para --componer-r1cs "
+                            "(referencia m:cable)")
+    parser.add_argument("--entrada", metavar="WIRE",
+                       help="cable de entrada para --blindar-is-zero "
+                            "(indice o nombre del .sym)")
+    parser.add_argument("--r1cs-2", metavar="R1CS",
+                       help=".r1cs del segundo modulo para --componer-r1cs")
+    parser.add_argument("--sym-2", metavar="SYM",
+                       help=".sym del segundo modulo para --componer-r1cs")
+    parser.add_argument("--wtns-2", metavar="WTNS",
+                       help=".wtns del segundo modulo para --componer-r1cs")
+    parser.add_argument("--frontera", metavar="PARES",
+                       help="frontera m:cable,m:cable para --componer-r1cs")
     parser.add_argument("--publicas", metavar="LISTA",
                        help="variables publicas separadas por comas para "
                             "--auditar-r1cs")
@@ -1066,7 +1269,9 @@ def main(argv):
     acciones = (args.generar or args.verificar or args.mutacion
                 or args.self_test or args.inspeccionar is not None
                 or args.exportar_fixtures or args.podar_r1cs is not None
-                or args.auditar_r1cs is not None or args.json)
+                or args.auditar_r1cs is not None
+                or args.blindar_is_zero is not None
+                or args.componer_r1cs is not None or args.json)
     if not acciones:
         parser.error("se requiere una accion")
     if args.generar:
@@ -1087,6 +1292,24 @@ def main(argv):
         return auditar_r1cs(args.auditar_r1cs, args.sym, args.wtns,
                             args.salida, args.publicas, args.forjar_wtns,
                             args.json)
+    if args.blindar_is_zero is not None:
+        if args.wtns is None:
+            parser.error("--blindar-is-zero requiere --wtns")
+        return blindar_is_zero(
+            args.blindar_is_zero, args.sym, args.wtns,
+            args.salida_r1cs,
+            "out" if args.salida is None else args.salida,
+            "in" if args.entrada is None else args.entrada,
+            args.json)
+    if args.componer_r1cs is not None:
+        if (args.r1cs_2 is None or args.wtns is None or args.wtns_2 is None
+                or args.frontera is None or args.salida is None):
+            parser.error("--componer-r1cs requiere --r1cs-2, --wtns, "
+                         "--wtns-2, --frontera y --salida")
+        return componer_r1cs(
+            args.componer_r1cs, args.r1cs_2, args.sym, args.wtns,
+            args.sym_2, args.wtns_2, args.frontera, args.salida,
+            args.publicas, args.salida_r1cs, args.json)
     if args.exportar_fixtures:
         return exportar_fixtures(args.directorio)
     if args.json:

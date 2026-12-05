@@ -6095,6 +6095,822 @@ def verificar_sizigias(entradas, fallos):
         fallos.append("sizigias: faltan o sobran casos")
 
 
+def v11_evaluar(f, testigo, p):
+    total = 0
+    for monomio, coef in f.items():
+        valor = coef % p
+        for variable, exponente in enumerate(monomio):
+            if exponente:
+                valor = (valor * pow(testigo[variable] % p, exponente, p)) % p
+        total = (total + valor) % p
+    return total
+
+
+def v11_iguales_univariados(a, b, p):
+    return p_recortar(list(a), p) == p_recortar(list(b), p)
+
+
+def v11_verificar_sizigia(registro, componentes, p, etiqueta, fallos):
+    if not isinstance(registro, dict):
+        fallos.append("%s: sizigia invalida" % etiqueta)
+        return
+    try:
+        coeficientes = [n_deserializar_polinomio(c, p) for c in
+                        (registro.get("coeficientes") or [])]
+    except ValueError:
+        fallos.append("%s: sizigia mal serializada" % etiqueta)
+        return
+    if len(coeficientes) != len(componentes):
+        fallos.append("%s: numero de coeficientes invalido" % etiqueta)
+        return
+    total = {}
+    for coef, componente in zip(coeficientes, componentes):
+        total = p_sumar(total, p_multiplicar(coef, componente, p), p)
+    if total:
+        fallos.append("%s: la sizigia no se anula" % etiqueta)
+    if registro.get("producto_nulo") is not True:
+        fallos.append("%s: falta la marca de producto nulo" % etiqueta)
+
+
+def v11_verificar_primaria(entradas, fallos):
+    if not isinstance(entradas, list) or not entradas:
+        fallos.append("primaria: faltan casos")
+        return
+    esperados = {"raiz_doble_nilpotente_bn254",
+                 "bifurcacion_semisimple_bn254"}
+    vistos = []
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("primaria: entrada invalida")
+            continue
+        nombre = entrada.get("nombre")
+        etiqueta = "primaria/%s" % (nombre,)
+        vistos.append(nombre)
+        p = entrada.get("p")
+        resultado = entrada.get("resultado")
+        if type(p) is not int or p < 3:
+            fallos.append("%s: primo invalido" % etiqueta)
+            continue
+        if not isinstance(resultado, dict):
+            fallos.append("%s: resultado ausente" % etiqueta)
+            continue
+        k = resultado.get("k")
+        max_pasos = resultado.get("max_pasos")
+        salida = resultado.get("variable_salida")
+        if type(k) is not int or not 1 <= k <= 64:
+            fallos.append("%s: k invalido" % etiqueta)
+            continue
+        if type(max_pasos) is not int or max_pasos < 1:
+            fallos.append("%s: max_pasos invalido" % etiqueta)
+            continue
+        if (type(salida) is not int or not 0 <= salida < k
+                or salida != entrada.get("salida")):
+            fallos.append("%s: variable de salida invalida" % etiqueta)
+            continue
+        try:
+            generadores = n_deserializar_sistema(
+                resultado.get("generadores"), p)
+        except ValueError:
+            fallos.append("%s: generadores invalidos" % etiqueta)
+            continue
+        if (not generadores
+                or any(len(m) != k for f in generadores for m in f)):
+            fallos.append("%s: dimensiones incompatibles" % etiqueta)
+            continue
+        try:
+            minimo = p_generador_univariado(
+                generadores, k, salida, p, max_pasos)
+        except Exception:
+            fallos.append("%s: el minimo no recomputa" % etiqueta)
+            continue
+        minimo_decl = resultado.get("minimo_salida")
+        if not isinstance(minimo_decl, dict):
+            fallos.append("%s: minimo de salida ausente" % etiqueta)
+            continue
+        coeficientes = minimo_decl.get("coeficientes")
+        if (not isinstance(coeficientes, list)
+                or not all(type(c) is int for c in coeficientes)):
+            fallos.append("%s: coeficientes del minimo invalidos" % etiqueta)
+            continue
+        if not v11_iguales_univariados(coeficientes, minimo, p):
+            fallos.append("%s: el minimo de salida no recomputa" % etiqueta)
+        if minimo_decl.get("grado") != len(p_recortar(minimo, p)) - 1:
+            fallos.append("%s: el grado del minimo no coincide" % etiqueta)
+        factorizacion = minimo_decl.get("factorizacion")
+        if not isinstance(factorizacion, list) or not factorizacion:
+            fallos.append("%s: factorizacion ausente" % etiqueta)
+            continue
+        producto = [1]
+        for factor in factorizacion:
+            if not isinstance(factor, dict):
+                fallos.append("%s: factor invalido" % etiqueta)
+                producto = None
+                break
+            raiz = factor.get("raiz")
+            multiplicidad = factor.get("multiplicidad")
+            polinomio = factor.get("polinomio")
+            if (type(raiz) is not int or not 0 <= raiz < p
+                    or type(multiplicidad) is not int or multiplicidad < 1):
+                fallos.append("%s: factor fuera de rango" % etiqueta)
+                producto = None
+                break
+            if (not isinstance(polinomio, list)
+                    or not all(type(c) is int for c in polinomio)):
+                fallos.append("%s: factor mal serializado" % etiqueta)
+                producto = None
+                break
+            esperado = [1]
+            for _ in range(multiplicidad):
+                esperado = p_multiplicar_univariado(
+                    esperado, [(p - raiz) % p, 1], p)
+            if not v11_iguales_univariados(polinomio, esperado, p):
+                fallos.append("%s: el factor no es (x - raiz)^k" % etiqueta)
+            producto = p_multiplicar_univariado(producto, polinomio, p)
+        if producto is None:
+            continue
+        q0 = minimo_decl.get("q0")
+        if (not isinstance(q0, list)
+                or not all(type(c) is int for c in q0)):
+            fallos.append("%s: q0 invalido" % etiqueta)
+            continue
+        if not v11_iguales_univariados(
+                p_multiplicar_univariado(producto, q0, p), minimo, p):
+            fallos.append("%s: los factores no reproducen el minimo"
+                          % etiqueta)
+        componentes = resultado.get("componentes")
+        if not isinstance(componentes, list) or not componentes:
+            fallos.append("%s: componentes ausentes" % etiqueta)
+            continue
+        if len(componentes) != len(factorizacion):
+            fallos.append("%s: numero de componentes invalido" % etiqueta)
+            continue
+        gen_componentes = []
+        multiplicidades = []
+        multiplicidades_rad = []
+        for indice, componente in enumerate(componentes):
+            sub = "%s/componente_%d" % (etiqueta, indice)
+            if not isinstance(componente, dict):
+                fallos.append("%s: componente invalida" % sub)
+                continue
+            factor = factorizacion[indice]
+            if (componente.get("indice") != indice
+                    or componente.get("raiz") != factor.get("raiz")
+                    or componente.get("multiplicidad")
+                    != factor.get("multiplicidad")):
+                fallos.append("%s: la componente no corresponde al factor"
+                              % sub)
+            try:
+                gen_q = n_deserializar_sistema(
+                    componente.get("generadores"), p)
+            except ValueError:
+                fallos.append("%s: generadores invalidos" % sub)
+                continue
+            potencia = p_desde_univariada(
+                factor.get("polinomio"), salida, k, p)
+            esperado_q = [p_normalizar(g, p) for g in generadores]
+            esperado_q.append(p_normalizar(potencia, p))
+            if [p_normalizar(g, p) for g in gen_q] != esperado_q:
+                fallos.append("%s: Q_i no es I + <P_i^k>" % sub)
+            if any(len(m) != k for f in gen_q for m in f):
+                fallos.append("%s: dimensiones incompatibles" % sub)
+                continue
+            try:
+                G_q = p_buchberger(gen_q, p, max_pasos)
+            except Exception:
+                fallos.append("%s: la base no recomputa" % sub)
+                continue
+            try:
+                base_decl = n_deserializar_sistema(
+                    componente.get("base_reducida"), p)
+            except ValueError:
+                fallos.append("%s: base mal serializada" % sub)
+                continue
+            if not p_misma_base_orden(base_decl, G_q, p, "lex"):
+                fallos.append("%s: la base reducida no coincide" % sub)
+            principales = [list(p_termino_principal(g)[0])
+                           for g in G_q if g]
+            if componente.get("monomios_principales") != principales:
+                fallos.append("%s: monomios principales no coinciden" % sub)
+            v10_verificar_hilbert(componente.get("hilbert"), gen_q, k, p,
+                                  max_pasos, "%s/hilbert" % sub, fallos)
+            radical = componente.get("radical")
+            if not isinstance(radical, dict):
+                fallos.append("%s: radical ausente" % sub)
+            else:
+                try:
+                    base_rad = p_radical_base(gen_q, k, p, max_pasos)
+                    base_rad_decl = n_deserializar_sistema(
+                        radical.get("base_radical"), p)
+                except ValueError:
+                    fallos.append("%s: radical mal serializado" % sub)
+                except Exception:
+                    fallos.append("%s: el radical no recomputa" % sub)
+                else:
+                    if not p_misma_base_orden(
+                            base_rad_decl, base_rad, p, "lex"):
+                        fallos.append("%s: la base radical no coincide"
+                                      % sub)
+                    G_rad = p_buchberger(base_rad, p, max_pasos)
+                    principales_rad = [list(p_termino_principal(g)[0])
+                                       for g in G_rad if g]
+                    if radical.get("monomios_principales") != principales_rad:
+                        fallos.append("%s: monomios radicales no coinciden"
+                                      % sub)
+                    if radical.get("radical_idempotente") is not True:
+                        fallos.append("%s: falta la idempotencia radical"
+                                      % sub)
+                    else:
+                        try:
+                            base_rad2 = p_radical_base(
+                                base_rad_decl, k, p, max_pasos)
+                        except Exception:
+                            base_rad2 = None
+                        if (base_rad2 is not None
+                                and not v10_mismo_ideal(
+                                    base_rad_decl, base_rad2, p, max_pasos)):
+                            fallos.append("%s: el radical no es idempotente"
+                                          % sub)
+                    v10_verificar_hilbert(
+                        componente.get("hilbert_radical"), base_rad_decl,
+                        k, p, max_pasos, "%s/hilbert_radical" % sub,
+                        fallos)
+            hilbert = componente.get("hilbert") or {}
+            hilbert_rad = componente.get("hilbert_radical") or {}
+            if (isinstance(hilbert, dict)
+                    and componente.get("multiplicidad")
+                    != hilbert.get("multiplicidad")):
+                fallos.append("%s: la multiplicidad no coincide" % sub)
+            if (isinstance(hilbert_rad, dict)
+                    and componente.get("multiplicidad_radical")
+                    != hilbert_rad.get("multiplicidad")):
+                fallos.append("%s: la multiplicidad radical no coincide"
+                              % sub)
+            multiplicidades.append(componente.get("multiplicidad"))
+            multiplicidades_rad.append(
+                componente.get("multiplicidad_radical"))
+            gen_componentes.append(gen_q)
+        interseccion = resultado.get("interseccion")
+        if not isinstance(interseccion, dict):
+            fallos.append("%s: interseccion ausente" % etiqueta)
+        elif gen_componentes:
+            try:
+                base_inter = list(gen_componentes[0])
+                for siguiente in gen_componentes[1:]:
+                    base_inter = p_interseccion(
+                        base_inter, siguiente, k, p, max_pasos)
+                base_inter_decl = n_deserializar_sistema(
+                    interseccion.get("base"), p)
+            except ValueError:
+                fallos.append("%s: interseccion mal serializada" % etiqueta)
+            except Exception:
+                fallos.append("%s: la interseccion no recomputa" % etiqueta)
+            else:
+                if not p_misma_base_orden(
+                        base_inter_decl, base_inter, p, "lex"):
+                    fallos.append("%s: la base de interseccion no coincide"
+                                  % etiqueta)
+                if interseccion.get("base_igual_a_I") is not True:
+                    fallos.append("%s: falta la marca base_igual_a_I"
+                                  % etiqueta)
+                if interseccion.get("doble_inclusion") is not True:
+                    fallos.append("%s: falta la doble inclusion" % etiqueta)
+                if not v10_mismo_ideal(
+                        base_inter, generadores, p, max_pasos):
+                    fallos.append("%s: la interseccion no reconstruye I"
+                                  % etiqueta)
+                G_I = p_buchberger(generadores, p, max_pasos)
+                registros = interseccion.get(
+                    "cofactores_interseccion_en_I")
+                if not isinstance(registros, list):
+                    fallos.append("%s: faltan cofactores de interseccion"
+                                  % etiqueta)
+                else:
+                    for registro in registros:
+                        if not isinstance(registro, dict):
+                            fallos.append("%s: cofactor invalido" % etiqueta)
+                            continue
+                        try:
+                            h = n_deserializar_polinomio(
+                                registro.get("polinomio"), p)
+                            lista = [n_deserializar_polinomio(c, p) for c
+                                     in (registro.get("cofactores") or [])]
+                        except ValueError:
+                            fallos.append("%s: cofactor mal serializado"
+                                          % etiqueta)
+                            continue
+                        if len(lista) != len(generadores):
+                            fallos.append("%s: numero de cofactores invalido"
+                                          % etiqueta)
+                            continue
+                        rhs = {}
+                        for factor, coef in zip(generadores, lista):
+                            rhs = p_sumar(
+                                rhs, p_multiplicar(factor, coef, p), p)
+                        if p_normalizar(rhs, p) != p_normalizar(h, p):
+                            fallos.append("%s: los cofactores no reproducen h"
+                                          % etiqueta)
+                        if p_dividir(h, G_I, p)[1]:
+                            fallos.append("%s: h no vive en I" % etiqueta)
+                        if registro.get("identidad_verificada") is not True:
+                            fallos.append("%s: cofactor no marcado"
+                                          % etiqueta)
+        hilbert_global = resultado.get("hilbert_global")
+        v10_verificar_hilbert(hilbert_global, generadores, k, p, max_pasos,
+                              "%s/hilbert_global" % etiqueta, fallos)
+        global_dict = hilbert_global if isinstance(hilbert_global, dict) else {}
+        aditividad = resultado.get("aditividad")
+        if not isinstance(aditividad, dict):
+            fallos.append("%s: aditividad ausente" % etiqueta)
+        else:
+            if (aditividad.get("multiplicidades_componentes")
+                    != multiplicidades):
+                fallos.append("%s: multiplicidades declaradas no coinciden"
+                              % etiqueta)
+            if (aditividad.get("multiplicidades_radicales")
+                    != multiplicidades_rad):
+                fallos.append("%s: multiplicidades radicales no coinciden"
+                              % etiqueta)
+            if aditividad.get("suma_multiplicidades") != sum(multiplicidades):
+                fallos.append("%s: la suma declarada no coincide" % etiqueta)
+            if (aditividad.get("multiplicidad_global")
+                    != global_dict.get("multiplicidad")):
+                fallos.append("%s: la multiplicidad global no coincide"
+                              % etiqueta)
+            if (aditividad.get("suma_multiplicidades_radicales")
+                    != sum(multiplicidades_rad)):
+                fallos.append("%s: la suma radical no coincide" % etiqueta)
+            if aditividad.get("numero_componentes") != len(componentes):
+                fallos.append("%s: el numero de componentes no coincide"
+                              % etiqueta)
+            if aditividad.get("suma_igual_global") is not True:
+                fallos.append("%s: falta la aditividad global" % etiqueta)
+            if sum(multiplicidades) != global_dict.get("multiplicidad"):
+                fallos.append("%s: e(R/I) no es la suma de e(R/Q_i)"
+                              % etiqueta)
+            if sum(multiplicidades_rad) != len(componentes):
+                fallos.append("%s: las componentes radicales no suman 1 cada "
+                              "una" % etiqueta)
+        if entrada.get("multiplicidad_esperada") != global_dict.get(
+                "multiplicidad"):
+            fallos.append("%s: la multiplicidad esperada no coincide"
+                          % etiqueta)
+        if entrada.get("componentes_esperadas") != len(componentes):
+            fallos.append("%s: el numero de componentes esperado no coincide"
+                          % etiqueta)
+        if (entrada.get("suma_componentes_esperada")
+                != multiplicidades):
+            fallos.append("%s: la suma esperada no coincide" % etiqueta)
+    if len(set(vistos)) != len(vistos):
+        fallos.append("primaria: nombres repetidos")
+    if set(vistos) != esperados:
+        fallos.append("primaria: faltan o sobran casos")
+
+
+def v11_verificar_resolucion(entradas, fallos):
+    if not isinstance(entradas, list) or not entradas:
+        fallos.append("resolucion: faltan casos")
+        return
+    esperados = {"num2bits3_redundante_bn254",
+                 "mux1_redundante_bn254"}
+    vistos = []
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("resolucion: entrada invalida")
+            continue
+        nombre = entrada.get("nombre")
+        etiqueta = "resolucion/%s" % (nombre,)
+        vistos.append(nombre)
+        p = entrada.get("p")
+        resultado = entrada.get("resultado")
+        if type(p) is not int or p < 3:
+            fallos.append("%s: primo invalido" % etiqueta)
+            continue
+        if not isinstance(resultado, dict):
+            fallos.append("%s: resultado ausente" % etiqueta)
+            continue
+        k = resultado.get("k")
+        max_pasos = resultado.get("max_pasos")
+        if type(k) is not int or not 1 <= k <= 64:
+            fallos.append("%s: k invalido" % etiqueta)
+            continue
+        if type(max_pasos) is not int or max_pasos < 1:
+            fallos.append("%s: max_pasos invalido" % etiqueta)
+            continue
+        try:
+            generadores = n_deserializar_sistema(
+                resultado.get("generadores"), p)
+        except ValueError:
+            fallos.append("%s: generadores invalidos" % etiqueta)
+            continue
+        if (not generadores
+                or any(len(m) != k for f in generadores for m in f)):
+            fallos.append("%s: dimensiones incompatibles" % etiqueta)
+            continue
+        primero = resultado.get("primero")
+        if not isinstance(primero, dict):
+            fallos.append("%s: bloque primero ausente" % etiqueta)
+            continue
+        try:
+            G = p_buchberger(generadores, p, max_pasos)
+            base_decl = n_deserializar_sistema(
+                primero.get("base_reducida"), p)
+        except ValueError:
+            fallos.append("%s: base reducida mal serializada" % etiqueta)
+            continue
+        except Exception:
+            fallos.append("%s: la base no recomputa" % etiqueta)
+            continue
+        if not p_misma_base_orden(base_decl, G, p, "lex"):
+            fallos.append("%s: la base reducida no coincide" % etiqueta)
+        principales = [list(p_termino_principal(g)[0]) for g in G if g]
+        if primero.get("monomios_principales") != principales:
+            fallos.append("%s: monomios principales no coinciden" % etiqueta)
+        sizigias = primero.get("sizigias")
+        if not isinstance(sizigias, list):
+            fallos.append("%s: lista de primeras sizigias invalida" % etiqueta)
+            continue
+        if primero.get("numero_sizigias") != len(sizigias):
+            fallos.append("%s: numero de sizigias no coincide" % etiqueta)
+        if primero.get("modulo_sizigias_generado") is not True:
+            fallos.append("%s: falta la marca de modulo generado" % etiqueta)
+        for registro in sizigias:
+            if not isinstance(registro, dict):
+                fallos.append("%s: sizigia invalida" % etiqueta)
+                continue
+            try:
+                coeficientes = [n_deserializar_polinomio(c, p) for c in
+                                (registro.get("coeficientes") or [])]
+            except ValueError:
+                fallos.append("%s: sizigia mal serializada" % etiqueta)
+                continue
+            if len(coeficientes) != len(generadores):
+                fallos.append("%s: numero de coeficientes invalido"
+                              % etiqueta)
+                continue
+            total = {}
+            for factor, coef in zip(generadores, coeficientes):
+                total = p_sumar(total, p_multiplicar(factor, coef, p), p)
+            if total:
+                fallos.append("%s: la sizigia no se anula" % etiqueta)
+            if registro.get("verificada") is not True:
+                fallos.append("%s: sizigia no marcada" % etiqueta)
+        bloques = resultado.get("bloques")
+        if not isinstance(bloques, list):
+            fallos.append("%s: bloques invalidos" % etiqueta)
+            continue
+        total_bruto = 0
+        total_reducido = 0
+        for indice_bloque, bloque in enumerate(bloques):
+            sub = "%s/bloque_%d" % (etiqueta, indice_bloque)
+            if not isinstance(bloque, dict):
+                fallos.append("%s: bloque invalido" % sub)
+                continue
+            indice = bloque.get("indice_primera")
+            if (type(indice) is not int or not 0 <= indice < len(sizigias)):
+                fallos.append("%s: indice de primera sizigia invalido" % sub)
+                continue
+            try:
+                coef_primera = [n_deserializar_polinomio(c, p) for c in
+                                (sizigias[indice].get("coeficientes") or [])]
+                componentes = n_deserializar_sistema(
+                    bloque.get("componentes"), p)
+            except (ValueError, AttributeError):
+                fallos.append("%s: componentes mal serializadas" % sub)
+                continue
+            posiciones = bloque.get("posiciones")
+            no_nulas = [i for i, c in enumerate(coef_primera) if c]
+            if posiciones != no_nulas:
+                fallos.append("%s: las posiciones no coinciden" % sub)
+            if len(componentes) != len(posiciones):
+                fallos.append("%s: numero de componentes invalido" % sub)
+            else:
+                for posicion, componente in zip(posiciones, componentes):
+                    if p_normalizar(coef_primera[posicion], p) != p_normalizar(
+                            componente, p):
+                        fallos.append("%s: una componente no coincide" % sub)
+            if bloque.get("m_componentes") != len(componentes):
+                fallos.append("%s: m_componentes no coincide" % sub)
+            bruto = bloque.get("bruto")
+            if not isinstance(bruto, list):
+                fallos.append("%s: bruto invalido" % sub)
+                bruto = []
+            for registro in bruto:
+                v11_verificar_sizigia(registro, componentes, p, sub, fallos)
+            if bloque.get("numero_bruto") != len(bruto):
+                fallos.append("%s: numero_bruto no coincide" % sub)
+            total_bruto += len(bruto)
+            try:
+                activos, eliminados = v10_podar(
+                    componentes, k, p, max_pasos)
+            except Exception:
+                activos, eliminados = None, None
+                fallos.append("%s: la poda no recomputa" % sub)
+            poda = bloque.get("poda")
+            if isinstance(poda, dict) and activos is not None:
+                if poda.get("indices_activos") != activos:
+                    fallos.append("%s: indices activos no coinciden" % sub)
+                if poda.get("m") != len(componentes):
+                    fallos.append("%s: m no coincide" % sub)
+                if poda.get("m_reducido") != len(activos):
+                    fallos.append("%s: m_reducido no coincide" % sub)
+                if poda.get("ideal_igual") is not True:
+                    fallos.append("%s: falta la marca de ideal igual" % sub)
+            if activos is not None and bloque.get("m_reducido") != len(activos):
+                fallos.append("%s: m_reducido declarado no coincide" % sub)
+            activos_pol = ([componentes[i] for i in activos]
+                           if activos is not None else componentes)
+            reducido = bloque.get("reducido")
+            if not isinstance(reducido, list):
+                fallos.append("%s: reducido invalido" % sub)
+                reducido = []
+            for registro in reducido:
+                v11_verificar_sizigia(
+                    registro, activos_pol, p, sub, fallos)
+            if bloque.get("numero_reducido") != len(reducido):
+                fallos.append("%s: numero_reducido no coincide" % sub)
+            total_reducido += len(reducido)
+            if bloque.get("segundo_orden_nulo") is not True:
+                fallos.append("%s: falta la anulacion de segundo orden" % sub)
+        if resultado.get("numero_bloques") != len(bloques):
+            fallos.append("%s: numero de bloques no coincide" % etiqueta)
+        if resultado.get("total_bruto") != total_bruto:
+            fallos.append("%s: total_bruto no coincide" % etiqueta)
+        if resultado.get("total_reducido") != total_reducido:
+            fallos.append("%s: total_reducido no coincide" % etiqueta)
+        if resultado.get("numero_primero") != len(sizigias):
+            fallos.append("%s: numero_primero no coincide" % etiqueta)
+        if resultado.get("reduccion_no_aumenta") is not True:
+            fallos.append("%s: falta la marca de reduccion" % etiqueta)
+        if resultado.get("segundo_orden_nulo") is not True:
+            fallos.append("%s: falta la anulacion global" % etiqueta)
+        if resultado.get("complejo_truncado") is not True:
+            fallos.append("%s: falta la marca de complejo truncado" % etiqueta)
+        if resultado.get("tipo") != "resolucion_truncada":
+            fallos.append("%s: tipo invalido" % etiqueta)
+        if total_reducido > total_bruto:
+            fallos.append("%s: |S_red| > |S_bruto|" % etiqueta)
+        if entrada.get("primero_esperado") != len(sizigias):
+            fallos.append("%s: primeras sizigias esperadas no coinciden"
+                          % etiqueta)
+        if entrada.get("bruto_esperado") != total_bruto:
+            fallos.append("%s: total bruto esperado no coincide" % etiqueta)
+        if entrada.get("reducido_esperado") != total_reducido:
+            fallos.append("%s: total reducido esperado no coincide"
+                          % etiqueta)
+    if len(set(vistos)) != len(vistos):
+        fallos.append("resolucion: nombres repetidos")
+    if set(vistos) != esperados:
+        fallos.append("resolucion: faltan o sobran casos")
+
+
+def v11_combinacion_r1cs(terminos, n_wires, p):
+    f = {}
+    for wire, coef in terminos:
+        monomio = [0] * n_wires
+        monomio[wire] = 1
+        clave = tuple(monomio)
+        f[clave] = (f.get(clave, 0) + coef) % p
+    return {m: c for m, c in f.items() if c}
+
+
+def v11_restriccion_r1cs(restriccion, n_wires, p):
+    A = v11_combinacion_r1cs(restriccion.get("A") or [], n_wires, p)
+    B = v11_combinacion_r1cs(restriccion.get("B") or [], n_wires, p)
+    C = v11_combinacion_r1cs(restriccion.get("C") or [], n_wires, p)
+    return p_restar(p_multiplicar(A, B, p), C, p)
+
+
+def v11_verificar_poda_binaria(resultado, fallos):
+    etiqueta = "poda_binaria"
+    if not isinstance(resultado, dict):
+        fallos.append("%s: bloque ausente" % etiqueta)
+        return
+    p = resultado.get("p")
+    n_wires = resultado.get("n_wires")
+    if type(p) is not int or p < 3:
+        fallos.append("%s: primo invalido" % etiqueta)
+        return
+    if type(n_wires) is not int or not 1 <= n_wires <= 4096:
+        fallos.append("%s: numero de cables invalido" % etiqueta)
+        return
+    try:
+        datos = bytes.fromhex(resultado.get("r1cs_podado_hex"))
+    except (TypeError, ValueError):
+        fallos.append("%s: r1cs_podado_hex invalido" % etiqueta)
+        return
+    if hashlib.sha256(datos).hexdigest() != resultado.get(
+            "r1cs_podado_sha256"):
+        fallos.append("%s: el sha256 podado no recomputa" % etiqueta)
+    try:
+        binario = rb_parsear(datos)
+    except ValueError:
+        fallos.append("%s: el .r1cs podado no reparsea" % etiqueta)
+        return
+    if binario["p"] != p or binario["n_wires"] != n_wires:
+        fallos.append("%s: el .r1cs podado no coincide con la cabecera"
+                      % etiqueta)
+    if binario["n_constraints"] != resultado.get("m_despues"):
+        fallos.append("%s: el recuento de restricciones no coincide"
+                      % etiqueta)
+    parseado = resultado.get("r1cs_podado_parseado")
+    if not isinstance(parseado, dict):
+        fallos.append("%s: resumen del .r1cs podado ausente" % etiqueta)
+    else:
+        if (parseado.get("n_wires") != binario["n_wires"]
+                or parseado.get("n_constraints") != binario["n_constraints"]):
+            fallos.append("%s: el resumen del .r1cs no coincide" % etiqueta)
+        if parseado.get("sha256") != hashlib.sha256(datos).hexdigest():
+            fallos.append("%s: el sha256 del resumen no coincide" % etiqueta)
+        if parseado.get("wire2label") != binario["wire2label"]:
+            fallos.append("%s: wire2label no coincide" % etiqueta)
+    try:
+        sistema_original = n_deserializar_sistema(
+            resultado.get("sistema_original"), p)
+        sistema_podado = n_deserializar_sistema(
+            resultado.get("sistema_podado"), p)
+        base_original = n_deserializar_sistema(
+            resultado.get("base_original"), p)
+        base_podada = n_deserializar_sistema(
+            resultado.get("base_podada"), p)
+    except ValueError:
+        fallos.append("%s: sistema o base mal serializados" % etiqueta)
+        return
+    if (len(sistema_original) < 2 or len(sistema_podado) < 2
+            or any(len(m) != n_wires for f in
+                   sistema_original + sistema_podado for m in f)):
+        fallos.append("%s: sistemas incompatibles" % etiqueta)
+        return
+    constante = {tuple([1] + [0] * (n_wires - 1)): 1,
+                 (0,) * n_wires: (p - 1) % p}
+    constante = {m: c for m, c in constante.items() if c}
+    if (p_normalizar(sistema_original[0], p)
+            != p_normalizar(constante, p)
+            or p_normalizar(sistema_podado[0], p)
+            != p_normalizar(constante, p)):
+        fallos.append("%s: falta la ecuacion del cable constante" % etiqueta)
+    generadores = sistema_original[1:]
+    podados = sistema_podado[1:]
+    if len(generadores) != resultado.get("m_antes"):
+        fallos.append("%s: m_antes no coincide" % etiqueta)
+    if len(podados) != resultado.get("m_despues"):
+        fallos.append("%s: m_despues no coincide" % etiqueta)
+    esperado_podado = [v11_restriccion_r1cs(r, n_wires, p)
+                       for r in binario["restricciones"]]
+    if [p_normalizar(g, p) for g in podados] != [
+            p_normalizar(g, p) for g in esperado_podado]:
+        fallos.append("%s: el sistema podado no coincide con el .r1cs"
+                      % etiqueta)
+    try:
+        G_original = p_buchberger(sistema_original, p, 20000)
+        G_podado = p_buchberger(sistema_podado, p, 20000)
+    except Exception:
+        fallos.append("%s: las bases no recomputan" % etiqueta)
+        G_original = G_podado = None
+    if G_original is not None:
+        if not p_misma_base_orden(base_original, G_original, p, "lex"):
+            fallos.append("%s: la base original no coincide" % etiqueta)
+        if not p_misma_base_orden(base_podada, G_podado, p, "lex"):
+            fallos.append("%s: la base podada no coincide" % etiqueta)
+        if not v10_mismo_ideal(
+                sistema_original, sistema_podado, p, 20000):
+            fallos.append("%s: la poda altera el ideal" % etiqueta)
+    if resultado.get("ideal_igual") is not True:
+        fallos.append("%s: falta la marca de ideal igual" % etiqueta)
+    eliminados_decl = resultado.get("eliminados")
+    indices = ([r.get("indice") for r in eliminados_decl]
+               if isinstance(eliminados_decl, list) else None)
+    if indices is None:
+        fallos.append("%s: eliminados invalidos" % etiqueta)
+    else:
+        activos = [i for i in range(len(generadores)) if i not in set(indices)]
+        if resultado.get("indices_activos") != activos:
+            fallos.append("%s: los indices activos no coinciden" % etiqueta)
+        try:
+            activos_calc, eliminados_calc = v10_podar(
+                generadores, n_wires, p, 20000)
+        except Exception:
+            activos_calc = eliminados_calc = None
+        if activos_calc is not None:
+            if resultado.get("indices_activos") != activos_calc:
+                fallos.append("%s: los indices activos no recomputan"
+                              % etiqueta)
+            if indices != eliminados_calc:
+                fallos.append("%s: los indices eliminados no recomputan"
+                              % etiqueta)
+        for registro in eliminados_decl:
+            if not isinstance(registro, dict):
+                fallos.append("%s: eliminado invalido" % etiqueta)
+                continue
+            indice = registro.get("indice")
+            if (type(indice) is not int or not 0 <= indice < len(generadores)):
+                fallos.append("%s: indice eliminado invalido" % etiqueta)
+                continue
+            try:
+                h = n_deserializar_polinomio(registro.get("polinomio"), p)
+                cofactores = [n_deserializar_polinomio(c, p) for c in
+                              (registro.get("cofactores") or [])]
+            except ValueError:
+                fallos.append("%s: eliminado mal serializado" % etiqueta)
+                continue
+            if len(cofactores) != len(generadores):
+                fallos.append("%s: numero de cofactores invalido" % etiqueta)
+                continue
+            rhs = {}
+            for factor, coef in zip(generadores, cofactores):
+                rhs = p_sumar(rhs, p_multiplicar(factor, coef, p), p)
+            if p_normalizar(rhs, p) != p_normalizar(h, p):
+                fallos.append("%s: los cofactores no reproducen el generador"
+                              % etiqueta)
+            if p_normalizar(h, p) != p_normalizar(
+                    generadores[indice], p):
+                fallos.append("%s: el generador eliminado no coincide"
+                              % etiqueta)
+            if registro.get("identidad_verificada") is not True:
+                fallos.append("%s: eliminado no marcado" % etiqueta)
+    v10_verificar_hilbert(resultado.get("hilbert_original"),
+                          sistema_original, n_wires, p, 20000,
+                          "%s/hilbert_original" % etiqueta, fallos)
+    v10_verificar_hilbert(resultado.get("hilbert_podado"), sistema_podado,
+                          n_wires, p, 20000,
+                          "%s/hilbert_podado" % etiqueta, fallos)
+    original = resultado.get("hilbert_original") or {}
+    podado = resultado.get("hilbert_podado") or {}
+    if (isinstance(original, dict) and isinstance(podado, dict)
+            and (original.get("hilbert_polynomial")
+                 != podado.get("hilbert_polynomial")
+                 or original.get("multiplicidad")
+                 != podado.get("multiplicidad")
+                 or original.get("dimension_krull")
+                 != podado.get("dimension_krull"))):
+        fallos.append("%s: los invariantes de Hilbert difieren" % etiqueta)
+    if resultado.get("hilbert_igual") is not True:
+        fallos.append("%s: falta la marca de Hilbert igual" % etiqueta)
+    if resultado.get("multiplicidad") != original.get("multiplicidad"):
+        fallos.append("%s: la multiplicidad declarada no coincide" % etiqueta)
+    if resultado.get("multiplicidad_igual") is not True:
+        fallos.append("%s: falta la marca de multiplicidad igual" % etiqueta)
+    testigo = resultado.get("testigo")
+    if (not isinstance(testigo, list) or len(testigo) != n_wires
+            or not all(type(x) is int and 0 <= x < p for x in testigo)):
+        fallos.append("%s: testigo invalido" % etiqueta)
+    else:
+        if testigo[0] % p != 1:
+            fallos.append("%s: el cable constante no vale 1" % etiqueta)
+        ok_original = all(v11_evaluar(g, testigo, p) == 0
+                          for g in sistema_original)
+        ok_podado = all(v11_evaluar(g, testigo, p) == 0
+                        for g in sistema_podado)
+        if resultado.get("testigo_original_valido") != ok_original:
+            fallos.append("%s: la marca del testigo original no coincide"
+                          % etiqueta)
+        if resultado.get("testigo_podado_valido") != ok_podado:
+            fallos.append("%s: la marca del testigo podado no coincide"
+                          % etiqueta)
+        if not ok_original or not ok_podado:
+            fallos.append("%s: el testigo no satisface ambos sistemas"
+                          % etiqueta)
+    equivalencia = resultado.get("equivalencia_frontera")
+    if not isinstance(equivalencia, dict):
+        fallos.append("%s: equivalencia de frontera ausente" % etiqueta)
+    else:
+        internas = equivalencia.get("internas")
+        frontera = equivalencia.get("frontera")
+        if (not isinstance(internas, list) or not isinstance(frontera, list)
+                or not internas or not frontera
+                or set(internas) & set(frontera)
+                or set(internas) | set(frontera) != set(range(n_wires))):
+            fallos.append("%s: bloques de frontera invalidos" % etiqueta)
+        else:
+            try:
+                _, extraidos_1 = e_eliminacion(
+                    sistema_original, n_wires, internas, frontera, p, 20000)
+                base_1 = [e_reindexar_frontera(g, n_wires, internas, p)
+                          for g in extraidos_1]
+                base_1_decl = [n_deserializar_polinomio(f, p) for f in
+                               (equivalencia.get("base_frontera_1") or [])]
+                base_2_decl = [n_deserializar_polinomio(f, p) for f in
+                               (equivalencia.get("base_frontera_2") or [])]
+            except ValueError:
+                fallos.append("%s: frontera mal serializada" % etiqueta)
+            except Exception:
+                fallos.append("%s: la frontera no recomputa" % etiqueta)
+            else:
+                if not p_misma_base_orden(base_1_decl, base_1, p, "lex"):
+                    fallos.append("%s: la base de frontera 1 no coincide"
+                                  % etiqueta)
+                if not p_misma_base_orden(
+                        base_1_decl, base_2_decl, p, "lex"):
+                    fallos.append("%s: las fronteras no son equivalentes"
+                                  % etiqueta)
+                if equivalencia.get("equivalentes") is not True:
+                    fallos.append("%s: falta la marca de equivalencia"
+                                  % etiqueta)
+    if resultado.get("frontera_equivalente") is not True:
+        fallos.append("%s: falta la equivalencia declarada" % etiqueta)
+    if resultado.get("verificado") is not True:
+        fallos.append("%s: falta la marca final de verificacion" % etiqueta)
+
+
 def verificar(recibo):
     fallos = []
     if not isinstance(recibo, dict):
@@ -6111,7 +6927,10 @@ def verificar(recibo):
                  ("auditoria-circuitos-fp/recibo-v7", "0.7.0"),
                  ("auditoria-circuitos-fp/recibo-v8", "0.8.0"),
                  ("auditoria-circuitos-fp/recibo-v9", "0.9.0"),
-                 ("auditoria-circuitos-fp/recibo-v10", "1.0.0"))
+                 ("auditoria-circuitos-fp/recibo-v10", "1.0.0"),
+                 ("auditoria-circuitos-fp/recibo-v11", "1.1.0"),
+                 ("auditoria-circuitos-fp/recibo-v12", "1.2.0"),
+                 ("auditoria-circuitos-fp/recibo-v13", "1.3.0"))
     if (esquema, version) not in admitidos:
         fallos.append("esquema o version desconocidos")
     declarado = recibo.get("sha256")
@@ -6139,7 +6958,10 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v7",
                    "auditoria-circuitos-fp/recibo-v8",
                    "auditoria-circuitos-fp/recibo-v9",
-                   "auditoria-circuitos-fp/recibo-v10"):
+                   "auditoria-circuitos-fp/recibo-v10",
+                   "auditoria-circuitos-fp/recibo-v11",
+                   "auditoria-circuitos-fp/recibo-v12",
+                   "auditoria-circuitos-fp/recibo-v13"):
         verificar_algebra(recibo.get("algebra"), fallos)
         verificar_hensel_multivariado(recibo.get("hensel_multivariado"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v3",
@@ -6149,7 +6971,10 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v7",
                    "auditoria-circuitos-fp/recibo-v8",
                    "auditoria-circuitos-fp/recibo-v9",
-                   "auditoria-circuitos-fp/recibo-v10"):
+                   "auditoria-circuitos-fp/recibo-v10",
+                   "auditoria-circuitos-fp/recibo-v11",
+                   "auditoria-circuitos-fp/recibo-v12",
+                   "auditoria-circuitos-fp/recibo-v13"):
         verificar_nullstellensatz(recibo.get("nullstellensatz"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v4",
                    "auditoria-circuitos-fp/recibo-v5",
@@ -6157,7 +6982,10 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v7",
                    "auditoria-circuitos-fp/recibo-v8",
                    "auditoria-circuitos-fp/recibo-v9",
-                   "auditoria-circuitos-fp/recibo-v10"):
+                   "auditoria-circuitos-fp/recibo-v10",
+                   "auditoria-circuitos-fp/recibo-v11",
+                   "auditoria-circuitos-fp/recibo-v12",
+                   "auditoria-circuitos-fp/recibo-v13"):
         verificar_implicacion(recibo.get("implicacion"), fallos)
         verificar_obstruccion(recibo.get("obstruccion_p_adica"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v5",
@@ -6165,33 +6993,1600 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v7",
                    "auditoria-circuitos-fp/recibo-v8",
                    "auditoria-circuitos-fp/recibo-v9",
-                   "auditoria-circuitos-fp/recibo-v10"):
+                   "auditoria-circuitos-fp/recibo-v10",
+                   "auditoria-circuitos-fp/recibo-v11",
+                   "auditoria-circuitos-fp/recibo-v12",
+                   "auditoria-circuitos-fp/recibo-v13"):
         verificar_circuitos_binarios(
             recibo.get("circuitos_binarios"), fallos,
             es_v6=(esquema in ("auditoria-circuitos-fp/recibo-v6",
                                "auditoria-circuitos-fp/recibo-v7",
                                "auditoria-circuitos-fp/recibo-v8",
                                "auditoria-circuitos-fp/recibo-v9",
-                               "auditoria-circuitos-fp/recibo-v10")))
+                               "auditoria-circuitos-fp/recibo-v10",
+                               "auditoria-circuitos-fp/recibo-v11",
+                               "auditoria-circuitos-fp/recibo-v12",
+                               "auditoria-circuitos-fp/recibo-v13")))
     if esquema in ("auditoria-circuitos-fp/recibo-v7",
                    "auditoria-circuitos-fp/recibo-v8",
                    "auditoria-circuitos-fp/recibo-v9",
-                   "auditoria-circuitos-fp/recibo-v10"):
+                   "auditoria-circuitos-fp/recibo-v10",
+                   "auditoria-circuitos-fp/recibo-v11",
+                   "auditoria-circuitos-fp/recibo-v12",
+                   "auditoria-circuitos-fp/recibo-v13"):
         verificar_stickelberger(recibo.get("stickelberger"), fallos)
         verificar_eliminacion(recibo.get("eliminacion"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v8",
                    "auditoria-circuitos-fp/recibo-v9",
-                   "auditoria-circuitos-fp/recibo-v10"):
+                   "auditoria-circuitos-fp/recibo-v10",
+                   "auditoria-circuitos-fp/recibo-v11",
+                   "auditoria-circuitos-fp/recibo-v12",
+                   "auditoria-circuitos-fp/recibo-v13"):
         verificar_jacobson(recibo.get("jacobson"), fallos)
         verificar_equivalencia(recibo.get("equivalencia"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v9",
-                   "auditoria-circuitos-fp/recibo-v10"):
+                   "auditoria-circuitos-fp/recibo-v10",
+                   "auditoria-circuitos-fp/recibo-v11",
+                   "auditoria-circuitos-fp/recibo-v12",
+                   "auditoria-circuitos-fp/recibo-v13"):
         verificar_saturacion(recibo.get("saturacion"), fallos)
         verificar_hilbert(recibo.get("hilbert"), fallos)
-    if esquema == "auditoria-circuitos-fp/recibo-v10":
+    if esquema in ("auditoria-circuitos-fp/recibo-v10",
+                   "auditoria-circuitos-fp/recibo-v11",
+                   "auditoria-circuitos-fp/recibo-v12",
+                   "auditoria-circuitos-fp/recibo-v13"):
         verificar_radical(recibo.get("radical"), fallos)
         verificar_sizigias(recibo.get("sizigias"), fallos)
+    if esquema in ("auditoria-circuitos-fp/recibo-v11",
+                   "auditoria-circuitos-fp/recibo-v12",
+                   "auditoria-circuitos-fp/recibo-v13"):
+        v11_verificar_primaria(recibo.get("primaria"), fallos)
+        v11_verificar_resolucion(recibo.get("resolucion"), fallos)
+        v11_verificar_poda_binaria(recibo.get("poda_binaria"), fallos)
+    if esquema in ("auditoria-circuitos-fp/recibo-v12",
+                   "auditoria-circuitos-fp/recibo-v13"):
+        v12_verificar_koszul(recibo.get("koszul"), fallos)
+        v12_verificar_fibra_noether(recibo.get("fibra_noether"), fallos)
+        v12_verificar_auditoria_binaria(recibo.get("auditoria_binaria"), fallos)
+    if esquema == "auditoria-circuitos-fp/recibo-v13":
+        v13_verificar_discriminante(recibo.get("discriminante"), fallos)
+        v13_verificar_blindaje_r1cs(recibo.get("blindaje_r1cs"), fallos)
+        v13_verificar_composicion_r1cs(recibo.get("composicion_r1cs"), fallos)
     return fallos
+
+
+# ---------------------------------------------------------------------------
+# v12: H_ZK_23 (homologia de Koszul y fibra de Noether) y H_ZK_24.
+# ---------------------------------------------------------------------------
+
+def v12_vector_normalizado(vector, p):
+    return tuple(p_normalizar(f, p) for f in vector)
+
+
+def v12_vector_cero(vector):
+    return all(not f for f in vector)
+
+
+def v12_vector_termino(vector):
+    mejor = None
+    for indice, f in enumerate(vector):
+        if not f:
+            continue
+        monomio, coeficiente = p_termino_principal(f)
+        clave = (monomio, indice)
+        if mejor is None or clave > mejor[0]:
+            mejor = (clave, indice, monomio, coeficiente)
+    if mejor is None:
+        return None
+    return mejor[1], mejor[2], mejor[3]
+
+
+def v12_vector_escalar(vector, monomio, coeficiente, p):
+    salida = []
+    for f in vector:
+        g = {}
+        for exponentes, coef in f.items():
+            nuevo = tuple(a + b for a, b in zip(exponentes, monomio))
+            g[nuevo] = (g.get(nuevo, 0) + coef * coeficiente) % p
+        salida.append({m: c for m, c in g.items() if c})
+    return tuple(salida)
+
+
+def v12_vector_restar(a, b, p):
+    return tuple(p_restar(x, y, p) for x, y in zip(a, b))
+
+
+def v12_vector_dividir(vector, base, p, max_pasos=200000):
+    vector = v12_vector_normalizado(vector, p)
+    resto = tuple({} for _ in vector)
+    pasos = 0
+    while True:
+        principal = v12_vector_termino(vector)
+        if principal is None:
+            break
+        indice, monomio, coeficiente = principal
+        reducido = False
+        for generador in base:
+            cabecera = v12_vector_termino(generador)
+            if cabecera is None:
+                continue
+            j, monomio_g, coeficiente_g = cabecera
+            if j != indice or not p_divisible(monomio, monomio_g):
+                continue
+            factor = p_cociente_monomios(monomio, monomio_g)
+            multiplicador = (coeficiente * inv_mod(coeficiente_g, p)) % p
+            vector = v12_vector_restar(
+                vector,
+                v12_vector_escalar(generador, factor, multiplicador, p), p)
+            reducido = True
+            pasos += 1
+            break
+        if not reducido:
+            f = dict(vector[indice])
+            del f[monomio]
+            vector = tuple(f if k == indice else vector[k]
+                           for k in range(len(vector)))
+            r = dict(resto[indice])
+            r[monomio] = (r.get(monomio, 0) + coeficiente) % p
+            if not r[monomio]:
+                del r[monomio]
+            resto = tuple(r if k == indice else resto[k]
+                          for k in range(len(resto)))
+            pasos += 1
+        if pasos > max_pasos:
+            raise ValueError("division de modulos agotada")
+    return resto
+
+
+def v12_vector_s_polinomio(a, b, p):
+    cabecera_a = v12_vector_termino(a)
+    cabecera_b = v12_vector_termino(b)
+    if cabecera_a is None or cabecera_b is None:
+        return None
+    i, monomio_a, coeficiente_a = cabecera_a
+    j, monomio_b, coeficiente_b = cabecera_b
+    if i != j:
+        return None
+    lcm = tuple(max(x, y) for x, y in zip(monomio_a, monomio_b))
+    factor_a = p_cociente_monomios(lcm, monomio_a)
+    factor_b = p_cociente_monomios(lcm, monomio_b)
+    primero = v12_vector_escalar(
+        a, factor_a, inv_mod(coeficiente_a, p), p)
+    segundo = v12_vector_escalar(
+        b, factor_b, inv_mod(coeficiente_b, p), p)
+    return v12_vector_restar(primero, segundo, p)
+
+
+def v12_vector_buchberger(generadores, p, max_pasos=20000):
+    base = [g for g in generadores if not v12_vector_cero(g)]
+    pares = [(i, j) for j in range(len(base)) for i in range(j)]
+    pasos = 0
+    while pares:
+        i, j = pares.pop(0)
+        s = v12_vector_s_polinomio(base[i], base[j], p)
+        if s is None:
+            continue
+        resto = v12_vector_dividir(s, base, p)
+        if not v12_vector_cero(resto):
+            base.append(resto)
+            nuevo = len(base) - 1
+            pares.extend((k, nuevo) for k in range(nuevo))
+        pasos += 1
+        if pasos > max_pasos:
+            raise ValueError("base de Groebner de modulos agotada")
+    return base
+
+
+def v12_koszul_vectores(generadores, p):
+    c = len(generadores)
+    salida = []
+    for i in range(c):
+        for j in range(i + 1, c):
+            vector = [{} for _ in range(c)]
+            vector[i] = dict(generadores[j])
+            vector[j] = p_escala(generadores[i], (p - 1) % p, p)
+            salida.append(v12_vector_normalizado(vector, p))
+    return salida
+
+
+def v12_combinacion(coeficientes, generadores, p):
+    total = {}
+    for coef, factor in zip(coeficientes, generadores):
+        for exponentes, valor in factor.items():
+            for exponentes_s, valor_s in coef.items():
+                nuevo = tuple(a + b for a, b in
+                              zip(exponentes, exponentes_s))
+                total[nuevo] = (total.get(nuevo, 0) + valor * valor_s) % p
+    return {m: c for m, c in total.items() if c}
+
+
+def v12_rango_vectores(vectores, p):
+    columnas = {}
+    filas = []
+    for vector in vectores:
+        fila = []
+        for indice, f in enumerate(vector):
+            for monomio, coef in sorted(f.items()):
+                clave = (indice, monomio)
+                if clave not in columnas:
+                    columnas[clave] = len(columnas)
+                fila.append((columnas[clave], coef % p))
+        filas.append(fila)
+    if not filas or not columnas:
+        return 0
+    matriz = [[0] * len(columnas) for _ in filas]
+    for i, fila in enumerate(filas):
+        for columna, coef in fila:
+            matriz[i][columna] = coef
+    return rango(matriz, p)
+
+
+def v12_raices_cuadradas(g, p):
+    g = p_recortar(g, p)
+    grado = len(g) - 1
+    if grado <= 0:
+        return []
+    if grado == 1:
+        return [(-g[0] * inv_mod(g[1], p)) % p]
+    if grado == 2:
+        a, b, c = g[2], g[1], g[0]
+        discriminante = (b * b - 4 * a * c) % p
+        raiz = e_raiz_cuadrada(discriminante, p)
+        if raiz is None:
+            return []
+        inverso = inv_mod(2 * a, p)
+        return sorted({((-b + raiz) * inverso) % p,
+                       ((-b - raiz) * inverso) % p})
+    for a in range(0, 512):
+        t = p_potencia_modular_univariada(
+            [(-a) % p, 1], (p - 1) // 2, g, p)
+        t = p_recortar(t, p)
+        if not t:
+            t = [0]
+        t[0] = (t[0] - 1) % p
+        t = p_recortar(t, p)
+        d = p_gcd_univariado(g, t, p)
+        grado_d = len(d) - 1
+        if 0 < grado_d < grado:
+            cociente, _ = p_dividir_univariado(g, d, p)
+            return sorted(set(v12_raices_cuadradas(d, p)
+                              + v12_raices_cuadradas(cociente, p)))
+    raise ValueError("no se pudieron separar las raices")
+
+
+def v12_raices_fp(g, p):
+    g = p_recortar(g, p)
+    if len(g) <= 1:
+        return []
+    return v12_raices_cuadradas(p_recortar(p_gcd_con_xp_x(g, p), p), p)
+
+
+def v12_verificar_koszul(entradas, fallos):
+    etiqueta = "koszul"
+    if not isinstance(entradas, list) or not entradas:
+        fallos.append("%s: faltan casos" % etiqueta)
+        return
+    nombres = set()
+    hay_ic = False
+    hay_no_ic = False
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("%s: caso no es objeto" % etiqueta)
+            continue
+        nombre = entrada.get("nombre")
+        if not isinstance(nombre, str) or nombre in nombres:
+            fallos.append("%s: nombre invalido o repetido" % etiqueta)
+            continue
+        nombres.add(nombre)
+        sub = "%s/%s" % (etiqueta, nombre)
+        p = entrada.get("p")
+        resultado = entrada.get("resultado")
+        if type(p) is not int or p < 3 or not es_primo(p):
+            fallos.append("%s: primo invalido" % sub)
+            continue
+        if not isinstance(resultado, dict):
+            fallos.append("%s: resultado ausente" % sub)
+            continue
+        if resultado.get("p") != p:
+            fallos.append("%s: el primo no coincide" % sub)
+        k = resultado.get("k")
+        max_pasos = resultado.get("max_pasos")
+        if type(k) is not int or k < 1:
+            fallos.append("%s: k invalido" % sub)
+            continue
+        if type(max_pasos) is not int or max_pasos < 1:
+            fallos.append("%s: max_pasos invalido" % sub)
+            continue
+        try:
+            generadores = n_deserializar_sistema(
+                resultado.get("generadores"), p)
+        except ValueError:
+            fallos.append("%s: generadores invalidos" % sub)
+            continue
+        if not generadores or any(not f for f in generadores):
+            fallos.append("%s: generadores vacios" % sub)
+            continue
+        generadores = [p_normalizar(f, p) for f in generadores]
+        c = len(generadores)
+        if resultado.get("num_generadores") != c:
+            fallos.append("%s: numero de generadores no coincide" % sub)
+        try:
+            kappa = v12_koszul_vectores(generadores, p)
+            declarados = [
+                [n_deserializar_polinomio(f, p) for f in vector]
+                for vector in (resultado.get("generadores_koszul") or [])]
+        except (TypeError, ValueError):
+            fallos.append("%s: sizigias de Koszul invalidas" % sub)
+            continue
+        if resultado.get("num_koszul") != len(kappa):
+            fallos.append("%s: numero de sizigias de Koszul erroneo" % sub)
+        if len(declarados) != len(kappa):
+            fallos.append("%s: faltan sizigias de Koszul" % sub)
+        else:
+            for vector_decl, vector_re in zip(declarados, kappa):
+                if (v12_vector_normalizado(tuple(vector_decl), p)
+                        != vector_re):
+                    fallos.append(
+                        "%s: una sizigia de Koszul no recomputa" % sub)
+                    break
+        for vector in kappa:
+            if v12_combinacion(vector, generadores, p):
+                fallos.append("%s: una sizigia de Koszul no se anula" % sub)
+                break
+        try:
+            base = v12_vector_buchberger(kappa, p, max_pasos)
+        except ValueError:
+            fallos.append("%s: la base del submodulo no termina" % sub)
+            continue
+        if resultado.get("identidades_verificadas") is not True:
+            fallos.append("%s: falta la marca de identidades" % sub)
+        try:
+            base_decl = [
+                [n_deserializar_polinomio(f, p) for f in vector]
+                for vector in (resultado.get("base_modulo_koszul") or [])]
+        except (TypeError, ValueError):
+            fallos.append("%s: base del submodulo invalida" % sub)
+            continue
+        if len(base_decl) != len(base):
+            fallos.append("%s: la base del submodulo no coincide" % sub)
+        else:
+            for vector_decl, vector_re in zip(base_decl, base):
+                if (v12_vector_normalizado(tuple(vector_decl), p)
+                        != v12_vector_normalizado(vector_re, p)):
+                    fallos.append(
+                        "%s: un elemento de la base no coincide" % sub)
+                    break
+        sizigias = resultado.get("sizigias")
+        if not isinstance(sizigias, list) or not sizigias:
+            fallos.append("%s: faltan sizigias" % sub)
+            continue
+        formas_no_nulas = []
+        indices_no_koszul = []
+        for indice, registro in enumerate(sizigias):
+            try:
+                coeficientes = tuple(
+                    n_deserializar_polinomio(f, p)
+                    for f in registro.get("coeficientes"))
+                forma_decl = tuple(
+                    n_deserializar_polinomio(f, p)
+                    for f in registro.get("normal_forma"))
+            except (AttributeError, TypeError, ValueError):
+                fallos.append("%s: sizigia mal serializada" % sub)
+                break
+            if len(coeficientes) != c:
+                fallos.append("%s: coeficientes con longitud erronea" % sub)
+                break
+            if v12_combinacion(coeficientes, generadores, p):
+                fallos.append("%s: una sizigia no se anula" % sub)
+                break
+            forma = v12_vector_dividir(coeficientes, base, p)
+            if (v12_vector_normalizado(forma_decl, p)
+                    != v12_vector_normalizado(forma, p)):
+                fallos.append("%s: la forma normal no recomputa" % sub)
+                break
+            no_nula = not v12_vector_cero(forma)
+            if registro.get("normal_forma_no_nula") != no_nula:
+                fallos.append("%s: la marca de forma normal no coincide" % sub)
+                break
+            if registro.get("identidad_sizigia") is not True:
+                fallos.append("%s: falta la marca de sizigia" % sub)
+                break
+            if no_nula:
+                formas_no_nulas.append(forma)
+                indices_no_koszul.append(indice)
+        dim_h1 = v12_rango_vectores(formas_no_nulas, p)
+        if resultado.get("dim_h1_koszul") != dim_h1:
+            fallos.append("%s: dim H_1 no coincide" % sub)
+        if resultado.get("indices_no_koszul") != indices_no_koszul:
+            fallos.append("%s: indices no Koszul no coinciden" % sub)
+        if resultado.get("num_no_koszul") != len(indices_no_koszul):
+            fallos.append("%s: numero no Koszul no coincide" % sub)
+        try:
+            G = p_buchberger(generadores, p, max_pasos)
+        except ValueError:
+            fallos.append("%s: la base lex no termina" % sub)
+            continue
+        dimension = p_dimension_krull(G, k, p)
+        if resultado.get("dimension_krull") != dimension:
+            fallos.append("%s: la dimension de Krull no coincide" % sub)
+        unitario = any(g == {(0,) * k: 1} for g in G)
+        codimension = (k - dimension) if dimension >= 0 else None
+        interseccion = bool(not unitario and dim_h1 == 0
+                            and codimension is not None and c == codimension)
+        if resultado.get("codimension") != codimension:
+            fallos.append("%s: la codimension no coincide" % sub)
+        if resultado.get("es_interseccion_completa") != interseccion:
+            fallos.append("%s: el criterio de interseccion completa no "
+                          "coincide" % sub)
+        hay_ic = hay_ic or interseccion
+        hay_no_ic = hay_no_ic or (not interseccion)
+        testigo = resultado.get("testigo_no_koszul")
+        if testigo is not None:
+            if not isinstance(testigo, dict):
+                fallos.append("%s: testigo no Koszul invalido" % sub)
+            else:
+                indice = testigo.get("indice")
+                if indice not in indices_no_koszul:
+                    fallos.append("%s: el testigo no es no Koszul" % sub)
+                try:
+                    coefs_t = tuple(
+                        n_deserializar_polinomio(f, p)
+                        for f in testigo.get("coeficientes"))
+                    forma_t = tuple(
+                        n_deserializar_polinomio(f, p)
+                        for f in testigo.get("normal_forma"))
+                except (TypeError, ValueError):
+                    fallos.append("%s: testigo mal serializado" % sub)
+                else:
+                    if v12_combinacion(coefs_t, generadores, p):
+                        fallos.append("%s: el testigo no es sizigia" % sub)
+                    if v12_vector_cero(
+                            v12_vector_dividir(coefs_t, base, p)):
+                        fallos.append(
+                            "%s: el testigo pertenece a K_2" % sub)
+                    if (v12_vector_normalizado(forma_t, p)
+                            != v12_vector_dividir(coefs_t, base, p)):
+                        fallos.append(
+                            "%s: la forma del testigo no recomputa" % sub)
+                    if testigo.get("no_pertenece_a_k2") is not True:
+                        fallos.append("%s: falta la marca no K_2" % sub)
+        elif indices_no_koszul:
+            fallos.append("%s: falta el testigo no Koszul" % sub)
+        if resultado.get("verificado") is not True:
+            fallos.append("%s: falta la marca final" % sub)
+    if not (hay_ic and hay_no_ic):
+        fallos.append("koszul: faltan los dos lados del criterio")
+
+
+def v12_verificar_fibra_noether(entradas, fallos):
+    etiqueta = "fibra_noether"
+    if not isinstance(entradas, list) or not entradas:
+        fallos.append("%s: faltan casos" % etiqueta)
+        return
+    nombres = set()
+    hay_plano = False
+    hay_no_plano = False
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("%s: caso no es objeto" % etiqueta)
+            continue
+        nombre = entrada.get("nombre")
+        if not isinstance(nombre, str) or nombre in nombres:
+            fallos.append("%s: nombre invalido o repetido" % etiqueta)
+            continue
+        nombres.add(nombre)
+        sub = "%s/%s" % (etiqueta, nombre)
+        p = entrada.get("p")
+        resultado = entrada.get("resultado")
+        if type(p) is not int or p < 3 or not es_primo(p):
+            fallos.append("%s: primo invalido" % sub)
+            continue
+        if not isinstance(resultado, dict):
+            fallos.append("%s: resultado ausente" % sub)
+            continue
+        if resultado.get("p") != p:
+            fallos.append("%s: el primo no coincide" % sub)
+        k = resultado.get("k")
+        max_pasos = resultado.get("max_pasos")
+        if type(k) is not int or k < 1:
+            fallos.append("%s: k invalido" % sub)
+            continue
+        if type(max_pasos) is not int or max_pasos < 1:
+            fallos.append("%s: max_pasos invalido" % sub)
+            continue
+        try:
+            generadores = n_deserializar_sistema(
+                resultado.get("generadores"), p)
+        except ValueError:
+            fallos.append("%s: generadores invalidos" % sub)
+            continue
+        if not generadores or any(not f for f in generadores):
+            fallos.append("%s: generadores vacios" % sub)
+            continue
+        generadores = [p_normalizar(f, p) for f in generadores]
+        libres = resultado.get("conjunto_libre")
+        valores = resultado.get("valores")
+        if (not isinstance(libres, list) or not libres
+                or not all(type(x) is int and 0 <= x < k for x in libres)
+                or len(set(libres)) != len(libres)):
+            fallos.append("%s: conjunto libre invalido" % sub)
+            continue
+        if len(libres) != len(valores or []):
+            fallos.append("%s: valores de especializacion invalidos" % sub)
+            continue
+        if not all(type(v) is int and 0 <= v < p for v in valores):
+            fallos.append("%s: valor fuera de F_p" % sub)
+            continue
+        try:
+            G = p_buchberger(generadores, p, max_pasos)
+        except ValueError:
+            fallos.append("%s: la base lex no termina" % sub)
+            continue
+        dimension = p_dimension_krull(G, k, p)
+        if resultado.get("dimension_krull") != dimension:
+            fallos.append("%s: la dimension de Krull no coincide" % sub)
+        if len(libres) != dimension:
+            fallos.append("%s: el conjunto libre no tiene tamano d" % sub)
+        restantes = [i for i in range(k) if i not in set(libres)]
+        orden = restantes + list(libres)
+        try:
+            permutados = [p_permutar(f, orden) for f in generadores if f]
+            Gp = p_buchberger(permutados, p, max_pasos)
+        except ValueError:
+            fallos.append("%s: la base permutada no termina" % sub)
+            continue
+        n_restantes = len(restantes)
+        eliminacion = []
+        monicas = set()
+        for g in Gp:
+            if not g:
+                continue
+            if all(all(m[pos] == 0 for pos in range(n_restantes))
+                   for m in g):
+                eliminacion.append(g)
+                continue
+            monomio, _ = p_termino_principal(g)
+            for pos in range(n_restantes):
+                if monomio[pos] > 0 and all(
+                        monomio[otro] == 0 for otro in range(k)
+                        if otro != pos):
+                    monicas.add(restantes[pos])
+        independiente = not eliminacion
+        finitud = len(monicas) == n_restantes
+        if resultado.get("algebraicamente_independiente") != independiente:
+            fallos.append("%s: la independencia algebraica no coincide"
+                          % sub)
+        if resultado.get("finitud_monica") != finitud:
+            fallos.append("%s: la finitud monica no coincide" % sub)
+        if resultado.get("variables_con_relacion_monica") != sorted(monicas):
+            fallos.append("%s: las relaciones monicas no coinciden" % sub)
+        try:
+            elim_decl = n_deserializar_sistema(
+                resultado.get("generadores_eliminacion"), p)
+        except ValueError:
+            fallos.append("%s: eliminacion mal serializada" % sub)
+            continue
+        if len(elim_decl) != len(eliminacion):
+            fallos.append("%s: la eliminacion no coincide" % sub)
+        sistema = list(generadores)
+        actuales = list(range(k))
+        for indice in sorted(libres, reverse=True):
+            posicion = actuales.index(indice)
+            valor = valores[libres.index(indice)]
+            sistema = p_sustituir(sistema, posicion, valor, p)
+            actuales.pop(posicion)
+        if actuales != restantes:
+            fallos.append("%s: la renumeracion de la fibra no coincide" % sub)
+        fibra = [f for f in sistema if f]
+        try:
+            fibra_decl = n_deserializar_sistema(
+                resultado.get("generadores_fibra"), p)
+        except ValueError:
+            fallos.append("%s: fibra mal serializada" % sub)
+            continue
+        if ([p_normalizar(f, p) for f in fibra_decl]
+                != [p_normalizar(f, p) for f in fibra]):
+            fallos.append("%s: los generadores de la fibra no coinciden"
+                          % sub)
+        v10_verificar_hilbert(resultado.get("hilbert_global"), generadores,
+                              k, p, max_pasos, sub + "/global", fallos)
+        v10_verificar_hilbert(resultado.get("hilbert_fibra"), fibra,
+                              len(restantes), p, max_pasos, sub + "/fibra",
+                              fallos)
+        alpha = resultado.get("hilbert_global")
+        beta = resultado.get("hilbert_fibra")
+        if isinstance(alpha, dict) and isinstance(beta, dict):
+            if resultado.get("multiplicidad_global") != alpha.get(
+                    "multiplicidad"):
+                fallos.append("%s: la multiplicidad global no coincide" % sub)
+            if resultado.get("multiplicidad_fibra") != beta.get(
+                    "multiplicidad"):
+                fallos.append("%s: la multiplicidad de fibra no coincide"
+                              % sub)
+            if resultado.get("dimension_fibra") != beta.get(
+                    "dimension_krull"):
+                fallos.append("%s: la dimension de fibra no coincide" % sub)
+            plano = bool(independiente and beta.get("dimension_krull") == 0
+                         and beta.get("multiplicidad")
+                         == alpha.get("multiplicidad"))
+            if resultado.get("multiplicidad_igual") != (
+                    beta.get("dimension_krull") == 0
+                    and beta.get("multiplicidad")
+                    == alpha.get("multiplicidad")):
+                fallos.append("%s: la igualdad de multiplicidades no "
+                              "coincide" % sub)
+            if resultado.get("plano") != plano:
+                fallos.append("%s: la planitud no coincide" % sub)
+            hay_plano = hay_plano or plano
+            hay_no_plano = hay_no_plano or (not plano)
+        if resultado.get("verificado") is not True:
+            fallos.append("%s: falta la marca final" % sub)
+    if not (hay_plano and hay_no_plano):
+        fallos.append("fibra_noether: faltan los dos lados de la planitud")
+
+
+def v12_derivada(f, variable, p):
+    g = {}
+    for monomio, coef in f.items():
+        exponente = monomio[variable]
+        if not exponente:
+            continue
+        nuevo = list(monomio)
+        nuevo[variable] -= 1
+        clave = tuple(nuevo)
+        g[clave] = (g.get(clave, 0) + coef * exponente) % p
+    return {m: c for m, c in g.items() if c}
+
+
+def v12_verificar_auditoria_binaria(entradas, fallos):
+    etiqueta = "auditoria_binaria"
+    if not isinstance(entradas, list) or not entradas:
+        fallos.append("%s: faltan casos" % etiqueta)
+        return
+    nombres = set()
+    clasificaciones = set()
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("%s: caso no es objeto" % etiqueta)
+            continue
+        nombre = entrada.get("nombre")
+        if not isinstance(nombre, str) or nombre in nombres:
+            fallos.append("%s: nombre invalido o repetido" % etiqueta)
+            continue
+        nombres.add(nombre)
+        sub = "%s/%s" % (etiqueta, nombre)
+        resultado = entrada.get("resultado")
+        if not isinstance(resultado, dict):
+            fallos.append("%s: resultado ausente" % sub)
+            continue
+        p = resultado.get("p")
+        if type(p) is not int or p < 3 or not es_primo(p):
+            fallos.append("%s: primo invalido" % sub)
+            continue
+        try:
+            r1cs = bytes.fromhex(entrada.get("r1cs_hex"))
+            wtns_datos = bytes.fromhex(entrada.get("wtns_hex"))
+        except (TypeError, ValueError):
+            fallos.append("%s: hexadecimal invalido" % sub)
+            continue
+        if hashlib.sha256(r1cs).hexdigest() != resultado.get(
+                "r1cs_sha256"):
+            fallos.append("%s: el sha256 del .r1cs no recomputa" % sub)
+        if hashlib.sha256(wtns_datos).hexdigest() != resultado.get(
+                "wtns_sha256"):
+            fallos.append("%s: el sha256 del .wtns no recomputa" % sub)
+        sym = entrada.get("sym")
+        if isinstance(sym, str):
+            if hashlib.sha256(sym.encode("utf-8")).hexdigest() != resultado.get(
+                    "sym_sha256"):
+                fallos.append("%s: el sha256 del .sym no recomputa" % sub)
+            try:
+                simbolos = rb_parsear_sym(sym)
+            except ValueError:
+                fallos.append("%s: el .sym no reparsea" % sub)
+                simbolos = None
+            if simbolos is not None and simbolos != resultado.get("simbolos"):
+                fallos.append("%s: los simbolos no coinciden" % sub)
+        try:
+            binario = rb_parsear(r1cs)
+            wtns = rb_parsear_wtns(wtns_datos)
+        except ValueError:
+            fallos.append("%s: los artefactos no reparsean" % sub)
+            continue
+        if binario["p"] != p or wtns["p"] != p:
+            fallos.append("%s: el primo no coincide" % sub)
+            continue
+        n_wires = binario["n_wires"]
+        field_size = binario["field_size"]
+        if resultado.get("n_wires") != n_wires:
+            fallos.append("%s: n_wires no coincide" % sub)
+        if resultado.get("n_constraints") != binario["n_constraints"]:
+            fallos.append("%s: n_constraints no coincide" % sub)
+        if resultado.get("field_size") != field_size:
+            fallos.append("%s: field_size no coincide" % sub)
+        if wtns["field_size"] != field_size:
+            fallos.append("%s: field_size del .wtns no coincide" % sub)
+        if wtns["n_witness"] != n_wires:
+            fallos.append("%s: el .wtns no cubre todos los cables" % sub)
+        testigo = wtns["witness"]
+        if resultado.get("witness_original") != testigo:
+            fallos.append("%s: el testigo original no coincide" % sub)
+        if resultado.get("testigo_valido") is not True:
+            fallos.append("%s: falta la validez del testigo" % sub)
+        salida = resultado.get("var_salida")
+        publicas = resultado.get("variables_publicas")
+        if type(salida) is not int or not 0 <= salida < n_wires:
+            fallos.append("%s: cable de salida invalido" % sub)
+            continue
+        if (not isinstance(publicas, list)
+                or not all(type(x) is int and 0 <= x < n_wires
+                           for x in publicas)):
+            fallos.append("%s: variables publicas invalidas" % sub)
+            continue
+        if salida in publicas or 0 in publicas:
+            fallos.append("%s: la salida no puede ser publica" % sub)
+        sistema = []
+        for restriccion in binario["restricciones"]:
+            sistema.append(
+                v11_restriccion_r1cs(restriccion, n_wires, p))
+        sistema.append(p_restar(
+            p_variable(0, n_wires), p_constante(1, n_wires, p), p))
+        if any(v11_evaluar(f, testigo, p) != 0 for f in sistema):
+            fallos.append("%s: el testigo original no satisface el .r1cs"
+                          % sub)
+        asignaciones = {0: 1}
+        for cable in publicas:
+            asignaciones[cable] = testigo[cable]
+        residual = list(sistema)
+        actuales = list(range(n_wires))
+        for indice in sorted(asignaciones, reverse=True):
+            posicion = actuales.index(indice)
+            residual = p_sustituir(
+                residual, posicion, asignaciones[indice], p)
+            actuales.pop(posicion)
+        residual = [f for f in residual if f]
+        if actuales != resultado.get("restantes"):
+            fallos.append("%s: los cables residuales no coinciden" % sub)
+            continue
+        k2 = len(actuales)
+        try:
+            residual_decl = n_deserializar_sistema(
+                resultado.get("generadores_residuales"), p)
+        except ValueError:
+            fallos.append("%s: generadores residuales invalidos" % sub)
+            continue
+        if ([p_normalizar(f, p) for f in residual_decl]
+                != [p_normalizar(f, p) for f in residual]):
+            fallos.append("%s: los generadores residuales no coinciden"
+                          % sub)
+        if resultado.get("asignaciones_publicas") != [
+                [i, asignaciones[i]] for i in sorted(asignaciones)]:
+            fallos.append("%s: las asignaciones publicas no coinciden" % sub)
+        pos_salida = actuales.index(salida)
+        try:
+            generador = p_generador_univariado(
+                residual, k2, pos_salida, p, 20000)
+        except ValueError:
+            fallos.append("%s: el eliminador de salida no termina" % sub)
+            continue
+        if generador is None:
+            valores = None
+            num_valores = p
+        else:
+            try:
+                valores = v12_raices_fp(generador, p)
+            except ValueError:
+                fallos.append("%s: no se pueden contar las raices" % sub)
+                continue
+            num_valores = len(valores)
+        if resultado.get("m_out_univariado") != (generador or []):
+            fallos.append("%s: el eliminador m_out no coincide" % sub)
+        m_out_decl = resultado.get("m_out")
+        if generador is None:
+            m_out_re = {}
+        else:
+            m_out_re = p_desde_univariada(generador, pos_salida, k2, p)
+        try:
+            m_out_decl = n_deserializar_polinomio(m_out_decl, p)
+        except (TypeError, ValueError):
+            fallos.append("%s: m_out mal serializado" % sub)
+            continue
+        if p_normalizar(m_out_decl, p) != p_normalizar(m_out_re, p):
+            fallos.append("%s: m_out no recomputa" % sub)
+        if resultado.get("num_valores_salida") != num_valores:
+            fallos.append("%s: el numero de salidas no coincide" % sub)
+        if resultado.get("valores_salida") != valores:
+            fallos.append("%s: los valores de salida no coinciden" % sub)
+        ambiguedad = (valores is None) or len(valores) > 1
+        if resultado.get("ambiguedad_de_salida") != ambiguedad:
+            fallos.append("%s: la ambiguedad no coincide" % sub)
+        clasificacion = ("vulnerable_forjable" if ambiguedad
+                         else "seguro_unico")
+        if resultado.get("clasificacion") != clasificacion:
+            fallos.append("%s: la clasificacion no coincide" % sub)
+        if resultado.get("seguro") != (not ambiguedad):
+            fallos.append("%s: la marca de seguridad no coincide" % sub)
+        clasificaciones.add(clasificacion)
+        if resultado.get("hilbert") is None:
+            if residual:
+                fallos.append("%s: falta el certificado de Hilbert" % sub)
+            if resultado.get("dimension_krull") != k2:
+                fallos.append("%s: la dimension de Krull no coincide" % sub)
+            if resultado.get("multiplicidad") is not None:
+                fallos.append("%s: la multiplicidad deberia ser nula" % sub)
+        else:
+            v10_verificar_hilbert(
+                resultado.get("hilbert"), residual, k2, p, 20000,
+                sub + "/hilbert", fallos)
+            if resultado.get("dimension_krull") != resultado["hilbert"].get(
+                    "dimension_krull"):
+                fallos.append("%s: la dimension de Krull no coincide" % sub)
+            if resultado.get("multiplicidad") != resultado["hilbert"].get(
+                    "multiplicidad"):
+                fallos.append("%s: la multiplicidad no coincide" % sub)
+        jacobiano = resultado.get("jacobiano")
+        if not isinstance(jacobiano, dict):
+            fallos.append("%s: jacobiano ausente" % sub)
+        else:
+            if jacobiano.get("columnas") != actuales:
+                fallos.append("%s: las columnas del jacobiano no coinciden"
+                              % sub)
+            punto = [testigo[i] for i in actuales]
+            if jacobiano.get("punto") != punto:
+                fallos.append("%s: el punto del jacobiano no coincide" % sub)
+            filas = []
+            for f in residual:
+                fila = []
+                for variable in range(k2):
+                    fila.append(v11_evaluar(
+                        v12_derivada(f, variable, p), punto, p))
+                filas.append(fila)
+            if jacobiano.get("filas") != filas:
+                fallos.append("%s: el jacobiano no recomputa" % sub)
+            if jacobiano.get("rango") != (rango(filas, p) if filas else 0):
+                fallos.append("%s: el rango jacobiano no coincide" % sub)
+        nombre_salida = None
+        if simbolos is not None:
+            for simbolo in simbolos:
+                if (simbolo["wire"] == salida
+                        and simbolo["componente"] == 0):
+                    nombre_salida = simbolo["nombre"]
+                    break
+        if resultado.get("nombre_salida") != nombre_salida:
+            fallos.append("%s: el nombre de la salida no coincide" % sub)
+        if ambiguedad:
+            if not isinstance(resultado.get("wtns_forjado_hex"), str):
+                fallos.append("%s: falta el .wtns forjado" % sub)
+            else:
+                try:
+                    forjado_datos = bytes.fromhex(
+                        resultado["wtns_forjado_hex"])
+                    forjado = rb_parsear_wtns(forjado_datos)
+                except (TypeError, ValueError):
+                    fallos.append("%s: el .wtns forjado no reparsea" % sub)
+                    continue
+                if hashlib.sha256(forjado_datos).hexdigest() != resultado.get(
+                        "wtns_forjado_sha256"):
+                    fallos.append("%s: el sha256 forjado no recomputa" % sub)
+                if forjado["p"] != p:
+                    fallos.append("%s: el primo forjado no coincide" % sub)
+                wf = forjado["witness"]
+                if len(wf) != n_wires:
+                    fallos.append("%s: el testigo forjado no cubre los cables"
+                                  % sub)
+                    continue
+                if wf != resultado.get("testigo_forjado"):
+                    fallos.append("%s: el testigo forjado no coincide" % sub)
+                if wf[0] != 1:
+                    fallos.append("%s: el testigo forjado no fija el cable 0"
+                                  % sub)
+                for cable in publicas:
+                    if wf[cable] != testigo[cable]:
+                        fallos.append(
+                            "%s: el testigo forjado cambia una entrada publica"
+                            % sub)
+                        break
+                if wf[salida] == testigo[salida]:
+                    fallos.append("%s: el testigo forjado no cambia la salida"
+                                  % sub)
+                if any(v11_evaluar(f, wf, p) != 0 for f in sistema):
+                    fallos.append("%s: el testigo forjado no satisface el "
+                                  ".r1cs" % sub)
+                if wf[salida] not in valores:
+                    fallos.append("%s: la salida forjada no es una raiz" % sub)
+                if resultado.get("forjado_reparsea") is not True:
+                    fallos.append("%s: falta la marca de reparseo" % sub)
+                if resultado.get("forjado_satisface_r1cs") is not True:
+                    fallos.append("%s: falta la marca de satisfaccion" % sub)
+                if resultado.get("num_testigos_forjados") != 1:
+                    fallos.append("%s: el recuento forjado no coincide" % sub)
+        else:
+            if resultado.get("testigo_forjado") is not None:
+                fallos.append("%s: un circuito seguro declara testigo forjado"
+                              % sub)
+            if resultado.get("wtns_forjado_hex") is not None:
+                fallos.append("%s: un circuito seguro declara .wtns forjado"
+                              % sub)
+            if resultado.get("num_testigos_forjados") != 0:
+                fallos.append("%s: el recuento forjado deberia ser nulo" % sub)
+        if resultado.get("verificado") is not True:
+            fallos.append("%s: falta la marca final" % sub)
+    if clasificaciones != {"vulnerable_forjable", "seguro_unico"}:
+        fallos.append("auditoria_binaria: faltan los dos lados de la "
+                      "clasificacion")
+
+# ---------------------------------------------------------------------------
+# v13: H_ZK_25 (lugar discriminante de Noether) y H_ZK_26 (blindaje y
+# composicion binaria sobre BN254).
+# ---------------------------------------------------------------------------
+
+def v13_grado_total(f):
+    return max((sum(m) for m in f), default=0)
+
+
+def v13_constante(f):
+    return len(f) == 1 and (0,) * len(next(iter(f))) in f
+
+
+def v13_coeficiente_lider(g, n_internas, p):
+    grupos = {}
+    for monomio, coeficiente in g.items():
+        grupos.setdefault(tuple(monomio[:n_internas]), {})[monomio] = \
+            coeficiente
+    lider = max(grupos)
+    coeficiente = {}
+    for monomio, coef in grupos[lider].items():
+        proyectado = (0,) * n_internas + tuple(monomio[n_internas:])
+        coeficiente[proyectado] = (
+            coeficiente.get(proyectado, 0) + coef) % p
+    return lider, {m: c for m, c in coeficiente.items() if c}
+
+
+def v13_restriccion_libres(f, U, p):
+    libres = set(U)
+    g = {}
+    for monomio, coeficiente in f.items():
+        if any(monomio[i] for i in range(len(monomio)) if i not in libres):
+            raise ValueError("dependencia fuera de U")
+        clave = tuple(monomio[i] for i in U)
+        g[clave] = (g.get(clave, 0) + coeficiente) % p
+    return {m: c for m, c in g.items() if c}
+
+
+def v13_cuadrado_libre(discriminante, U, p, max_pasos):
+    if not discriminante or v13_constante(discriminante):
+        return True
+    polinomio = v13_restriccion_libres(discriminante, U, p)
+    if not polinomio:
+        return True
+    for posicion in range(len(U)):
+        derivada = {}
+        for monomio, coeficiente in polinomio.items():
+            exponente = monomio[posicion]
+            if not exponente:
+                continue
+            nuevo = list(monomio)
+            nuevo[posicion] -= 1
+            clave = tuple(nuevo)
+            derivada[clave] = (derivada.get(clave, 0)
+                               + coeficiente * exponente) % p
+        derivada = {m: c for m, c in derivada.items() if c}
+        if not derivada:
+            continue
+        base = p_buchberger([polinomio, derivada], p, max_pasos)
+        if not any(g == {(0,) * len(U): 1} for g in base):
+            return False
+    return True
+
+
+def v13_recomputar_discriminante(generadores, U, k, p, max_pasos=20000):
+    """Recomputa ``Delta_Noether(U)`` de forma autocontenida."""
+    base_lex = p_buchberger(generadores, p, max_pasos)
+    dimension = p_dimension_krull(base_lex, k, p)
+    if dimension < 1:
+        raise ValueError("la dimension de Krull es %d (< 1)" % dimension)
+    if len(U) != dimension:
+        raise ValueError(
+            "dimension_insuficiente: |U| = %d y dim(I) = %d"
+            % (len(U), dimension))
+    W = [i for i in range(k) if i not in set(U)]
+    orden = W + U
+    bloque = [e_permutar(f, orden, p) for f in generadores if f]
+    base = p_buchberger(bloque, p, max_pasos)
+    n_internas = len(W)
+    for g in base:
+        if g and all(not any(m[i] for i in range(n_internas)) for m in g):
+            raise ValueError(
+                "no_independiente: I interseccion F_p[U] contiene un "
+                "polinomio no nulo de grado %d" % v13_grado_total(g))
+    purezas = [False] * n_internas
+    coeficientes = []
+    vistos = set()
+    for g in base:
+        if not g:
+            continue
+        lider, coeficiente = v13_coeficiente_lider(g, n_internas, p)
+        soporte = [i for i, exponente in enumerate(lider) if exponente]
+        if len(soporte) == 1:
+            purezas[soporte[0]] = True
+        if not v13_constante(coeficiente):
+            monico = p_monico(coeficiente, p)
+            clave = tuple(sorted(monico.items()))
+            if clave not in vistos:
+                vistos.add(clave)
+                coeficientes.append(monico)
+    if not all(purezas):
+        raise ValueError("finitud_generica: la fibra generica no es cero "
+                         "dimensional")
+    discriminante = {(0,) * k: 1}
+    depermutados = []
+    for coeficiente in coeficientes:
+        original = e_despermutar(coeficiente, orden, k, p)
+        depermutados.append(original)
+        discriminante = p_multiplicar(discriminante, original, p)
+    discriminante = p_normalizar(discriminante, p)
+    libres = set(U)
+    for f in depermutados + [discriminante]:
+        for monomio in f:
+            if any(monomio[i] for i in range(k) if i not in libres):
+                raise ValueError("el discriminante depende de W")
+    return {
+        "dimension_krull": dimension,
+        "variables_internas": W,
+        "orden_bloque": orden,
+        "base_reducida_bloque": p_serializar_base(base),
+        "monomios_principales_bloque": [
+            list(p_termino_principal(g)[0]) for g in base if g],
+        "coeficientes_lideres": [p_serializar_polinomio(f)
+                                 for f in depermutados],
+        "num_factores": len(depermutados),
+        "discriminante": p_serializar_polinomio(discriminante),
+        "grado_discriminante": v13_grado_total(discriminante),
+        "cuadrado_libre": v13_cuadrado_libre(
+            discriminante, U, p, max_pasos),
+    }
+
+
+def v13_verificar_fibra(fibra, generadores, k, U, discriminante, p,
+                        max_pasos, sub, fallos, singular):
+    if not isinstance(fibra, dict):
+        fallos.append("%s: fibra no es objeto" % sub)
+        return
+    valores = fibra.get("valores")
+    if (not isinstance(valores, list) or len(valores) != len(U)
+            or not all(type(v) is int and 0 <= v < p for v in valores)):
+        fallos.append("%s: valores de la fibra invalidos" % sub)
+        return
+    asignaciones = {U[i]: valores[i] for i in range(len(U))}
+    residual, libres = e_especializar(generadores, k, asignaciones, p)
+    residual = [f for f in residual if f]
+    # Evaluacion directa sobre el polinomio de discriminante declarado.
+    valor = 0
+    for monomio, coeficiente in discriminante.items():
+        termino = coeficiente % p
+        for indice, exponente in enumerate(monomio):
+            if exponente:
+                termino = (termino * pow(asignaciones[indice], exponente, p)) \
+                    % p
+        valor = (valor + termino) % p
+    if fibra.get("discriminante_valor") != valor:
+        fallos.append("%s: la evaluacion del discriminante no coincide" % sub)
+    if (valor == 0) != singular:
+        fallos.append("%s: el punto no esta en el lugar esperado" % sub)
+    if fibra.get("punto_singular") != (valor == 0):
+        fallos.append("%s: la marca de punto singular no coincide" % sub)
+    if fibra.get("clase") != ("singular" if valor == 0 else "generica"):
+        fallos.append("%s: la clase del punto no coincide" % sub)
+    if not residual:
+        if fibra.get("hilbert") is not None:
+            fallos.append("%s: una fibra vacia no tiene certificado Hilbert"
+                          % sub)
+        if fibra.get("dimension_krull") != len(libres):
+            fallos.append("%s: la dimension de la fibra vacia no coincide"
+                          % sub)
+        if fibra.get("multiplicidad") is not None:
+            fallos.append("%s: la multiplicidad de la fibra vacia no es nula"
+                          % sub)
+        if fibra.get("ideal_unitario") is not False:
+            fallos.append("%s: la fibra vacia no es unitaria" % sub)
+        if fibra.get("tipo_fibra") != "vacia_unitaria":
+            fallos.append("%s: el tipo de fibra vacia no coincide" % sub)
+        return
+    hilbert = fibra.get("hilbert")
+    v10_verificar_hilbert(hilbert, residual, len(libres), p, max_pasos,
+                          sub + "/hilbert", fallos)
+    if isinstance(hilbert, dict):
+        if fibra.get("dimension_krull") != hilbert.get("dimension_krull"):
+            fallos.append("%s: la dimension de la fibra no coincide" % sub)
+        if fibra.get("multiplicidad") != hilbert.get("multiplicidad"):
+            fallos.append("%s: la multiplicidad de la fibra no coincide" % sub)
+        if fibra.get("ideal_unitario") != hilbert.get("ideal_unitario"):
+            fallos.append("%s: el ideal unitario no coincide" % sub)
+        if fibra.get("dimension_cociente") != hilbert.get(
+                "dimension_cociente"):
+            fallos.append("%s: la dimension del cociente no coincide" % sub)
+        dimension = hilbert.get("dimension_krull")
+        unitario = hilbert.get("ideal_unitario")
+    else:
+        fallos.append("%s: falta el certificado Hilbert de la fibra" % sub)
+        dimension = fibra.get("dimension_krull")
+        unitario = fibra.get("ideal_unitario")
+    if unitario or dimension < 0:
+        tipo = "vacia_unitaria"
+    elif dimension == 0:
+        tipo = "dim0_plana" if valor else "dim0_singular"
+    else:
+        tipo = "dim_positiva_singular"
+    if fibra.get("tipo_fibra") != tipo:
+        fallos.append("%s: el tipo de fibra no coincide" % sub)
+    if fibra.get("verificado") is not True:
+        fallos.append("%s: falta la marca de verificacion" % sub)
+
+
+def v13_verificar_discriminante(entradas, fallos):
+    etiqueta = "discriminante"
+    if not isinstance(entradas, list) or not entradas:
+        fallos.append("%s: faltan casos" % etiqueta)
+        return
+    nombres = set()
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("%s: caso no es objeto" % etiqueta)
+            continue
+        nombre = entrada.get("nombre")
+        if not isinstance(nombre, str) or nombre in nombres:
+            fallos.append("%s: nombre invalido o repetido" % etiqueta)
+            continue
+        nombres.add(nombre)
+        sub = "%s/%s" % (etiqueta, nombre)
+        p = entrada.get("p")
+        k = entrada.get("k")
+        U = entrada.get("variables_libres")
+        if type(p) is not int or p < 3 or not es_primo(p):
+            fallos.append("%s: primo invalido" % sub)
+            continue
+        if type(k) is not int or k < 1:
+            fallos.append("%s: k invalido" % sub)
+            continue
+        if (not isinstance(U, list) or not U
+                or not all(type(i) is int and 0 <= i < k for i in U)
+                or len(set(U)) != len(U)):
+            fallos.append("%s: variables libres invalidas" % sub)
+            continue
+        try:
+            generadores = n_deserializar_sistema(
+                entrada.get("generadores"), p)
+        except ValueError:
+            fallos.append("%s: generadores invalidos" % sub)
+            continue
+        resultado = entrada.get("resultado")
+        if not isinstance(resultado, dict):
+            fallos.append("%s: resultado ausente" % sub)
+            continue
+        try:
+            referencia = v13_recomputar_discriminante(
+                generadores, U, k, p, 20000)
+        except ValueError as error:
+            fallos.append("%s: el discriminante no recomputa: %s"
+                          % (sub, error))
+            continue
+        for campo in ("dimension_krull", "variables_internas", "orden_bloque",
+                      "num_factores", "grado_discriminante",
+                      "cuadrado_libre"):
+            if resultado.get(campo) != referencia[campo]:
+                fallos.append("%s: %s no coincide" % (sub, campo))
+        if resultado.get("discriminante") != referencia["discriminante"]:
+            fallos.append("%s: el discriminante no coincide" % sub)
+        if (sorted(resultado.get("coeficientes_lideres") or [],
+                   key=repr)
+                != sorted(referencia["coeficientes_lideres"], key=repr)):
+            fallos.append("%s: los coeficientes lideres no coinciden" % sub)
+        if (sorted(resultado.get("monomios_principales_bloque") or [],
+                   key=repr)
+                != sorted(referencia["monomios_principales_bloque"],
+                          key=repr)):
+            fallos.append("%s: los monomios principales no coinciden" % sub)
+        if resultado.get("algebraicamente_independiente") is not True:
+            fallos.append("%s: falta la independencia algebraica" % sub)
+        if resultado.get("genericamente_finita") is not True:
+            fallos.append("%s: falta la finitud generica" % sub)
+        try:
+            discriminante = n_deserializar_polinomio(
+                resultado.get("discriminante"), p)
+        except ValueError:
+            fallos.append("%s: el discriminante no reparsea" % sub)
+            continue
+        genericas = entrada.get("fibras_genericas")
+        singulares = entrada.get("fibras_singulares")
+        if not isinstance(genericas, list) or not isinstance(singulares, list):
+            fallos.append("%s: faltan las fibras auditadas" % sub)
+            continue
+        for indice, fibra in enumerate(genericas):
+            v13_verificar_fibra(
+                fibra, generadores, k, U, discriminante, p, 20000,
+                "%s/generica_%d" % (sub, indice), fallos, False)
+        for indice, fibra in enumerate(singulares):
+            v13_verificar_fibra(
+                fibra, generadores, k, U, discriminante, p, 20000,
+                "%s/singular_%d" % (sub, indice), fallos, True)
+        rechazos = entrada.get("rechazos")
+        if not isinstance(rechazos, list):
+            fallos.append("%s: faltan los rechazos" % sub)
+            continue
+        for rechazo in rechazos:
+            if not isinstance(rechazo, dict):
+                fallos.append("%s: rechazo no es objeto" % sub)
+                continue
+            try:
+                v13_recomputar_discriminante(
+                    generadores, rechazo.get("variables_libres"), k, p, 20000)
+            except ValueError as error:
+                motivo = rechazo.get("motivo")
+                if not isinstance(motivo, str) or not str(error).startswith(
+                        motivo.split(":")[0]):
+                    fallos.append("%s: el motivo del rechazo no coincide"
+                                  % sub)
+            else:
+                fallos.append("%s: no se rechazo el conjunto libre %r"
+                              % (sub, rechazo.get("variables_libres")))
+        if entrada.get("verificado") is not True:
+            fallos.append("%s: falta la marca final" % sub)
+
+
+def v13_auditar_salida(binario, testigo, salida, publicas, p,
+                       max_pasos=20000):
+    """Recomputa los valores de salida de un circuito parseado."""
+    n_wires = binario["n_wires"]
+    sistema = [v11_restriccion_r1cs(r, n_wires, p)
+               for r in binario["restricciones"]]
+    sistema.append(p_restar(p_variable(0, n_wires),
+                            p_constante(1, n_wires, p), p))
+    asignaciones = {0: 1}
+    for cable in publicas:
+        asignaciones[cable] = testigo[cable]
+    residual = list(sistema)
+    actuales = list(range(n_wires))
+    for indice in sorted(asignaciones, reverse=True):
+        posicion = actuales.index(indice)
+        residual = p_sustituir(residual, posicion, asignaciones[indice], p)
+        actuales.pop(posicion)
+    residual = [f for f in residual if f]
+    if salida not in actuales:
+        return None, None
+    posicion = actuales.index(salida)
+    generador = p_generador_univariado(
+        residual, len(actuales), posicion, p, max_pasos)
+    if generador is None:
+        return None, None
+    return v12_raices_fp(generador, p), residual
+
+
+def v13_verificar_blindaje_r1cs(entradas, fallos):
+    etiqueta = "blindaje_r1cs"
+    if not isinstance(entradas, list) or not entradas:
+        fallos.append("%s: faltan casos" % etiqueta)
+        return
+    nombres = set()
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("%s: caso no es objeto" % etiqueta)
+            continue
+        nombre = entrada.get("nombre")
+        if not isinstance(nombre, str) or nombre in nombres:
+            fallos.append("%s: nombre invalido o repetido" % etiqueta)
+            continue
+        nombres.add(nombre)
+        sub = "%s/%s" % (etiqueta, nombre)
+        resultado = entrada.get("resultado")
+        original = entrada.get("modulo_original")
+        if not isinstance(resultado, dict) or not isinstance(original, dict):
+            fallos.append("%s: faltan el resultado o el modulo original" % sub)
+            continue
+        p = resultado.get("p")
+        if type(p) is not int or p < 3 or not es_primo(p):
+            fallos.append("%s: primo invalido" % sub)
+            continue
+        try:
+            binario = rb_parsear(bytes.fromhex(original.get("r1cs_hex")))
+            wtns = rb_parsear_wtns(bytes.fromhex(original.get("wtns_hex")))
+            blindado = rb_parsear(bytes.fromhex(resultado.get("r1cs_hex")))
+            wtns_blindado = rb_parsear_wtns(
+                bytes.fromhex(resultado.get("wtns_hex")))
+            simbolos = rb_parsear_sym(resultado.get("sym"))
+        except (TypeError, ValueError):
+            fallos.append("%s: los artefactos no reparsean" % sub)
+            continue
+        if binario["p"] != p or blindado["p"] != p:
+            fallos.append("%s: el primo no coincide" % sub)
+            continue
+        testigo = wtns["witness"]
+        testigo_blindado = wtns_blindado["witness"]
+        if original.get("testigo") != testigo:
+            fallos.append("%s: el testigo original no coincide" % sub)
+        if resultado.get("testigo_original") != testigo:
+            fallos.append("%s: el testigo original declarado no coincide" % sub)
+        if resultado.get("testigo_blindado") != testigo_blindado:
+            fallos.append("%s: el testigo blindado no coincide" % sub)
+        entrada_wire = resultado.get("cable_entrada")
+        salida_wire = resultado.get("cable_salida")
+        inv_wire = resultado.get("cable_inv")
+        n_original = binario["n_wires"]
+        if (type(entrada_wire) is not int or type(salida_wire) is not int
+                or type(inv_wire) is not int
+                or not 0 <= entrada_wire < n_original
+                or not 0 <= salida_wire < n_original
+                or inv_wire != n_original
+                or blindado["n_wires"] != n_original + 1
+                or blindado["n_constraints"]
+                != binario["n_constraints"] + 1):
+            fallos.append("%s: la forma del circuito blindado no coincide"
+                          % sub)
+            continue
+        sistema = [v11_restriccion_r1cs(r, blindado["n_wires"], p)
+                   for r in blindado["restricciones"]]
+        sistema.append(p_restar(p_variable(0, blindado["n_wires"]),
+                                p_constante(1, blindado["n_wires"], p), p))
+        if any(v11_evaluar(f, testigo_blindado, p) != 0 for f in sistema):
+            fallos.append("%s: el testigo blindado no satisface el .r1cs"
+                          % sub)
+        esperado = resultado.get("inv")
+        if type(esperado) is not int or testigo_blindado[inv_wire] != esperado:
+            fallos.append("%s: el cable inv no coincide" % sub)
+        if ((testigo[entrada_wire] * esperado + testigo[salida_wire] - 1)
+                % p) != 0:
+            fallos.append("%s: el escudo in*inv + out = 1 no se cumple" % sub)
+        if not any(s["nombre"] == "inv" and s["wire"] == inv_wire
+                   for s in simbolos):
+            fallos.append("%s: el .sym no nombra el cable inv" % sub)
+        valores, _ = v13_auditar_salida(
+            blindado, testigo_blindado, salida_wire, [entrada_wire], p)
+        if valores != [1] and valores != [0]:
+            fallos.append("%s: la salida blindada no es unica" % sub)
+        if resultado.get("valores_salida") != valores:
+            fallos.append("%s: los valores de salida no coinciden" % sub)
+        if resultado.get("num_valores_salida") != 1:
+            fallos.append("%s: el numero de salidas no es uno" % sub)
+        if resultado.get("clasificacion") != "seguro_unico":
+            fallos.append("%s: la clasificacion no es segura" % sub)
+        if resultado.get("num_testigos_forjados") != 0:
+            fallos.append("%s: el recuento de forjas deberia ser nulo" % sub)
+        esperado_valor = [1] if testigo[entrada_wire] == 0 else [0]
+        if valores != esperado_valor:
+            fallos.append("%s: la salida no corresponde a la entrada" % sub)
+        if entrada.get("verificado") is not True:
+            fallos.append("%s: falta la marca final" % sub)
+
+
+def v13_fusionar(n1, n2, frontera):
+    padre = {}
+
+    def encontrar(nodo):
+        padre.setdefault(nodo, nodo)
+        raiz = nodo
+        while padre[raiz] != raiz:
+            raiz = padre[raiz]
+        while padre[nodo] != raiz:
+            siguiente = padre[nodo]
+            padre[nodo] = raiz
+            nodo = siguiente
+        return raiz
+
+    def unir(a, b):
+        ra, rb = encontrar(a), encontrar(b)
+        if ra == rb:
+            return False
+        if ra > rb:
+            ra, rb = rb, ra
+        padre[rb] = ra
+        return True
+
+    for i in range(n1):
+        encontrar((1, i))
+    for j in range(n2):
+        encontrar((2, j))
+    unir((1, 0), (2, 0))
+    for par in frontera:
+        w1, w2 = par
+        if w1 == 0 or w2 == 0 or not unir((1, w1), (2, w2)):
+            raise ValueError("frontera invalida")
+    componentes = {}
+    for nodo in list(padre):
+        componentes.setdefault(encontrar(nodo), []).append(nodo)
+    raiz_constante = encontrar((1, 0))
+    orden = [raiz_constante] + sorted(
+        (raiz for raiz in componentes if raiz != raiz_constante),
+        key=lambda raiz: min(componentes[raiz]))
+    indice = {}
+    for posicion, raiz in enumerate(orden):
+        for nodo in componentes[raiz]:
+            indice[nodo] = posicion
+    return indice, len(orden)
+
+
+def v13_componer_testigo(m1, m2, indice, n_fusionado, p):
+    valores = {}
+    for modulo, datos in ((1, m1), (2, m2)):
+        for cable, valor in enumerate(datos["testigo"]):
+            destino = indice[(modulo, cable)]
+            if destino in valores and valores[destino] != valor:
+                raise ValueError(
+                    "frontera inconsistente en el cable %d: %d != %d"
+                    % (destino, valores[destino], valor))
+            valores[destino] = valor
+    if set(valores) != set(range(n_fusionado)):
+        raise ValueError("la fusion deja cables sin testigo")
+    return [valores[i] for i in range(n_fusionado)]
+
+
+def v13_verificar_composicion_r1cs(entradas, fallos):
+    etiqueta = "composicion_r1cs"
+    if not isinstance(entradas, list) or not entradas:
+        fallos.append("%s: faltan casos" % etiqueta)
+        return
+    nombres = set()
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("%s: caso no es objeto" % etiqueta)
+            continue
+        nombre = entrada.get("nombre")
+        if not isinstance(nombre, str) or nombre in nombres:
+            fallos.append("%s: nombre invalido o repetido" % etiqueta)
+            continue
+        nombres.add(nombre)
+        sub = "%s/%s" % (etiqueta, nombre)
+        resultado = entrada.get("resultado")
+        m1 = entrada.get("modulo_1")
+        m2 = entrada.get("modulo_2")
+        if (not isinstance(resultado, dict) or not isinstance(m1, dict)
+                or not isinstance(m2, dict)):
+            fallos.append("%s: faltan modulos o resultado" % sub)
+            continue
+        p = resultado.get("p")
+        if type(p) is not int or p < 3 or not es_primo(p):
+            fallos.append("%s: primo invalido" % sub)
+            continue
+        try:
+            b1 = rb_parsear(bytes.fromhex(m1.get("r1cs_hex")))
+            w1 = rb_parsear_wtns(bytes.fromhex(m1.get("wtns_hex")))
+            b2 = rb_parsear(bytes.fromhex(m2.get("r1cs_hex")))
+            w2 = rb_parsear_wtns(bytes.fromhex(m2.get("wtns_hex")))
+            compuesto = rb_parsear(bytes.fromhex(resultado.get("r1cs_hex")))
+            wtns = rb_parsear_wtns(bytes.fromhex(resultado.get("wtns_hex")))
+            simbolos = rb_parsear_sym(resultado.get("sym"))
+        except (TypeError, ValueError):
+            fallos.append("%s: los artefactos no reparsean" % sub)
+            continue
+        if b1["p"] != p or b2["p"] != p or compuesto["p"] != p:
+            fallos.append("%s: el primo no coincide" % sub)
+            continue
+        frontera = resultado.get("frontera")
+        if (not isinstance(frontera, list)
+                or any(not isinstance(par, list) or len(par) != 2
+                       for par in frontera)):
+            fallos.append("%s: la frontera declarada es invalida" % sub)
+            continue
+        if entrada.get("frontera") != frontera:
+            fallos.append("%s: la frontera del caso no coincide" % sub)
+        try:
+            indice, n_fusionado = v13_fusionar(
+                b1["n_wires"], b2["n_wires"], frontera)
+            testigo_fusionado = v13_componer_testigo(
+                {"testigo": w1["witness"]}, {"testigo": w2["witness"]},
+                indice, n_fusionado, p)
+        except (ValueError, KeyError) as error:
+            fallos.append("%s: la fusion no recomputa: %s" % (sub, error))
+            continue
+        if compuesto["n_wires"] != n_fusionado:
+            fallos.append("%s: n_wires no coincide con la fusion" % sub)
+        if wtns["n_witness"] != n_fusionado:
+            fallos.append("%s: el .wtns compuesto no cubre los cables" % sub)
+        if resultado.get("n_wires_fusionado") != n_fusionado:
+            fallos.append("%s: n_wires_fusionado no coincide" % sub)
+        if resultado.get("n_wires") != compuesto["n_wires"]:
+            fallos.append("%s: n_wires no coincide con el .r1cs" % sub)
+        if compuesto["n_pub_out"] != 1:
+            fallos.append("%s: la composicion no tiene una salida publica" % sub)
+        publicas = resultado.get("publicas")
+        if (not isinstance(publicas, list)
+                or not all(type(x) is int and 2 <= x < compuesto["n_wires"]
+                           for x in publicas)
+                or len(set(publicas)) != len(publicas)):
+            fallos.append("%s: las variables publicas son invalidas" % sub)
+            continue
+        if len(publicas) != compuesto["n_pub_in"]:
+            fallos.append("%s: n_pub_in no coincide" % sub)
+        testigo = wtns["witness"]
+        if resultado.get("testigo") != testigo:
+            fallos.append("%s: el testigo compuesto no coincide" % sub)
+        sistema = [v11_restriccion_r1cs(r, compuesto["n_wires"], p)
+                   for r in compuesto["restricciones"]]
+        sistema.append(p_restar(p_variable(0, compuesto["n_wires"]),
+                                p_constante(1, compuesto["n_wires"], p), p))
+        if any(v11_evaluar(f, testigo, p) != 0 for f in sistema):
+            fallos.append("%s: el testigo compuesto no satisface el .r1cs"
+                          % sub)
+        salida = resultado.get("cable_salida")
+        if salida != 1:
+            fallos.append("%s: la salida no esta en el cable 1" % sub)
+        valores, _ = v13_auditar_salida(
+            compuesto, testigo, 1, publicas, p)
+        if valores is None or isinstance(valores, tuple):
+            fallos.append("%s: la salida no se puede eliminar" % sub)
+        else:
+            if resultado.get("valores_salida") != valores:
+                fallos.append("%s: los valores de salida no coinciden" % sub)
+            if resultado.get("num_valores_salida") != len(valores):
+                fallos.append("%s: el numero de salidas no coincide" % sub)
+            ambiguedad = len(valores) > 1
+            clasificacion = ("vulnerable_forjable" if ambiguedad
+                             else "seguro_unico")
+            if resultado.get("clasificacion") != clasificacion:
+                fallos.append("%s: la clasificacion no coincide" % sub)
+            if resultado.get("num_testigos_forjados") != (
+                    1 if ambiguedad else 0):
+                fallos.append("%s: el recuento de forjas no coincide" % sub)
+        if resultado.get("n_pub_in") != len(publicas):
+            fallos.append("%s: n_pub_in declarado no coincide" % sub)
+        if resultado.get("n_prv_in") != (
+                compuesto["n_wires"] - 1 - 1 - len(publicas)):
+            fallos.append("%s: n_prv_in declarado no coincide" % sub)
+        if not any(s["nombre"] == "one" and s["wire"] == 0
+                   for s in simbolos):
+            fallos.append("%s: el .sym no nombra el cable constante" % sub)
+        if resultado.get("clasificacion") == "vulnerable_forjable":
+            if not isinstance(resultado.get("testigo_forjado"), list):
+                fallos.append("%s: falta el testigo forjado" % sub)
+            else:
+                try:
+                    forjado = rb_parsear_wtns(
+                        bytes.fromhex(resultado.get("wtns_forjado_hex")))
+                except (TypeError, ValueError):
+                    fallos.append("%s: el .wtns forjado no reparsea" % sub)
+                else:
+                    wf = forjado["witness"]
+                    if len(wf) != compuesto["n_wires"]:
+                        fallos.append("%s: el testigo forjado no cubre los "
+                                      "cables" % sub)
+                    elif any(v11_evaluar(f, wf, p) != 0 for f in sistema):
+                        fallos.append("%s: el testigo forjado no satisface el "
+                                      ".r1cs" % sub)
+                    elif any(wf[c] != testigo[c] for c in publicas):
+                        fallos.append("%s: el testigo forjado cambia una "
+                                      "entrada publica" % sub)
+                    elif wf[1] == testigo[1]:
+                        fallos.append("%s: el testigo forjado no cambia la "
+                                      "salida" % sub)
+        else:
+            if resultado.get("testigo_forjado") is not None:
+                fallos.append("%s: un compuesto seguro declara forja" % sub)
+            if resultado.get("num_testigos_forjados") != 0:
+                fallos.append("%s: el recuento de forjas deberia ser nulo"
+                              % sub)
+        rechazo = entrada.get("rechazo_frontera")
+        if rechazo is not None:
+            if not isinstance(rechazo, dict):
+                fallos.append("%s: rechazo de frontera invalido" % sub)
+            else:
+                incompatible = rechazo.get("modulo_incompatible")
+                try:
+                    bi = rb_parsear(bytes.fromhex(
+                        incompatible.get("r1cs_hex")))
+                    wi = rb_parsear_wtns(bytes.fromhex(
+                        incompatible.get("wtns_hex")))
+                    indice_i, n_i = v13_fusionar(
+                        bi["n_wires"], b2["n_wires"], frontera)
+                    v13_componer_testigo(
+                        {"testigo": wi["witness"]},
+                        {"testigo": w2["witness"]}, indice_i, n_i, p)
+                except (AttributeError, TypeError, ValueError):
+                    pass
+                else:
+                    fallos.append("%s: la frontera inconsistente no se rechaza"
+                                  % sub)
+                if not isinstance(rechazo.get("motivo"), str):
+                    fallos.append("%s: falta el motivo del rechazo" % sub)
+        if entrada.get("verificado") is not True:
+            fallos.append("%s: falta la marca final" % sub)
 
 
 def main(argv):

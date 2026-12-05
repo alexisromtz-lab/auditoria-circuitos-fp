@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `1.2.0`.
+certifica y las fronteras que el código no cruza. La versión es `1.3.0`.
 
 ## 1. Circuito y testigo
 
@@ -1574,7 +1574,147 @@ Devuelve `RC 0` para `seguro_unico`, `RC 2` para `vulnerable_forjable` y
 el caso vulnerable. La salida y las públicas pueden darse por índice de
 cable o por nombre del `.sym`.
 
-## 30. Recibo y verificación
+## 30. Lugar discriminante de Noether (H_ZK_25)
+
+### 30.1 Definición y cálculo
+
+Sea \(I\subseteq\mathbb F_p[x_0,\dots,x_{k-1}]\) un ideal con
+\(\dim I=d\ge1\) y sea \(U\subset\{x_0,\dots,x_{k-1}\}\) con
+\(|U|=d\) algebraicamente independiente módulo \(I\). Escribimos
+\(W=\{x_i\}\setminus U\) y ordenamos físicamente las coordenadas como
+\(W>U\). Se calcula la base de Gröbner reducida \(G\) respecto del orden de
+bloques, implementado como la permutación \(W+U\) con orden `lex` puro y
+despermutación posterior. Cada \(g\in G\) se escribe como polinomio en las
+variables internas \(W\),
+
+\[
+g=\sum_{\alpha\in\mathbb N^{|W|}}c_{\alpha}(U)\,x^{\alpha},
+\qquad c_\alpha\in\mathbb F_p[U],
+\]
+
+y sea \(c_{\alpha^*}\) el coeficiente líder para el monomio maximal
+\(\alpha^*\) en el orden inducido. El **lugar discriminante de Noether** es
+
+\[
+\Delta_{\mathrm{Noether}}(U)
+=\prod_{c\in C}\operatorname{monic}(c)\in\mathbb F_p[U],
+\]
+
+donde \(C\) es el conjunto de coeficientes líderes no constantes distintos
+de la base, ya despermutados a las coordenadas originales. El producto se
+publica como polinomio denso en \(\mathbb F_p[U]\) y se comprueba que no
+depende de ninguna variable de \(W\).
+
+Se rechaza el cálculo con `DiscriminanteInvalido` si \(p\) no es primo, si
+\(|U|\ne d\), si \(I\cap\mathbb F_p[U]\ne0\) (independencia fallida), o si
+alguna variable interna no tiene potencia pura en \(\mathrm{LM}(G)\)
+(finitud genérica fallida). El estado `no_independiente` publica el grado
+del polinomio no nulo hallado en \(\mathbb F_p[U]\).
+
+### 30.2 Dicotomía genérico/singular
+
+Sobre un punto \(u_0\in\mathbb F_p^d\) con \(\Delta(u_0)\ne0\), la fibra
+\(I_{u_0}\) es cero dimensional, plana y de multiplicidad constante
+\(e_{\mathrm{gen}}\), igual a la del ideal total para la proyección. Sobre
+un punto con \(\Delta(u_0)=0\), la planitud se rompe de forma exacta: se
+mide \(\dim I_{u_0}>0\), o \(I_{u_0}=\langle1\rangle\), o un salto en la
+multiplicidad de Hilbert–Samuel. El certificado registra cada fibra con
+\(\Delta(u_0)\), su dimensión, multiplicidad e ideal unitario, y clasifica
+el punto como `generica` o `singular`, y la fibra como `dim0_plana`,
+`dim0_singular`, `dim_positiva_singular` o `vacia_unitaria`.
+
+### 30.3 Fixtures y resultados medidos
+
+| Fixture | \(\dim\) | \(U\) | \(\Delta\) | \(\deg\) | Genérica \(e\) | Singular |
+|---|---|---|---|---|---|---|
+| `is_zero_blindado_discriminante_bn254` | 1 | [0] | \(u_0\) | 1 | 1 | \(\dim1\) |
+| `num2bits3_vulnerable_discriminante_bn254` | 2 | [0,1] | \(1\) | 0 | 1 | frontera |
+| `mux1_aritmetico_discriminante_bn254` | 2 | [2,3] | \(1\) | 0 | 2 | frontera |
+| `mux1_sin_booleano_discriminante_bn254` | 3 | [2,4,5] | \(u_5\) | 1 | 1 | \(\dim1\) |
+| `ramificacion_nilpotente_discriminante_bn254` | 1 | [1] | \(u_1\) | 1 | 1 | \(e:1\to2\) |
+
+Los fixtures con \(\Delta\) constante no tienen lugar singular sobre
+\(\mathbb F_p\): se declara **frontera**, no una tabla singular ficticia. En
+`mux1_aritmetico` se rechazan además \(U=[2,3,0]\) con
+`dimension_insuficiente` y \(U=[2,3,4]\) con `no_independiente`, certificando
+que la elección de \(U\) es estricta. El discriminante es cuadrado libre en
+todos los casos medidos (`gcd(Δ, ∂Δ/∂u)=1` para cada \(u\in U\)).
+
+## 31. Blindaje constructivo y composición binaria (H_ZK_26)
+
+### 31.1 Blindaje de `IsZero`
+
+El gadget `IsZero` vulnerable (H_ZK_24) impone
+\(w_{\mathrm{out}}^2-w_{\mathrm{out}}=0\) y
+\(w_{\mathrm{in}}w_{\mathrm{out}}=0\). Se detectan ambas restricciones por
+igualdad polinómica y se añade un cable auxiliar \(\mathrm{inv}\) con la
+restricción
+
+\[
+w_{\mathrm{in}}\,w_{\mathrm{inv}}+w_{\mathrm{out}}-1=0.
+\]
+
+El `.r1cs` v1 se reemite con un cable y una restricción más; el `.sym` añade
+la etiqueta `inv`. Dado un `.wtns` v2 válido del circuito original, se
+levanta el testigo con
+
+\[
+w_{\mathrm{inv}}=
+\begin{cases}
+0, & w_{\mathrm{in}}=0\ (\text{y entonces }w_{\mathrm{out}}=1),\\
+(1-w_{\mathrm{out}})\,w_{\mathrm{in}}^{-1}, & w_{\mathrm{in}}\ne0.
+\end{cases}
+\]
+
+Si \(w_{\mathrm{in}}=0\) pero \(w_{\mathrm{out}}\ne1\), se lanza
+`FormatoWtnsInvalido`: no se inventa un testigo. El resultado se reparsea,
+se comprueba que el testigo levantado satisface las tres restricciones y se
+audita con el auditor binario: la salida queda única y no hay forjas.
+
+| Caso | Cables | Restricciones | \(w_{\mathrm{inv}}\) | Salida | Forjas |
+|---|---|---|---|---|---|
+| `is_zero_blindado_r1cs_in_0_bn254` | 4 | 3 | 0 | \(\{1\}\) | 0 |
+| `is_zero_blindado_r1cs_in_7_bn254` | 4 | 3 | \(7^{-1}\) | \(\{0\}\) | 0 |
+
+### 31.2 Composición de dos módulos
+
+La rutina `componer_y_auditar_r1cs` recibe dos módulos, cada uno con
+`.r1cs` v1, `.sym` y `.wtns` v2 sobre el mismo primo y `field_size`, y una
+frontera de pares \((c_1,c_2)\) que identifican el cable \(c_1\) del primer
+módulo con el \(c_2\) del segundo. Un union-find comparte el cable constante
+\(0\); los cables identificados deben tener el mismo valor en ambos
+testigos (si no, `FronteraInconsistente`, `RC 1`). Se reemiten `.r1cs`,
+`.sym` y `.wtns` con la salida en el cable \(1\) y las públicas a
+continuación (convención iden3), y se audita la salida del compuesto.
+
+| Cadena | Cables | Restricciones | Públicas | Salida | Forjas | Clasificación |
+|---|---|---|---|---|---|---|
+| `cadena_is_zero_vulnerable_bn254` | 4 | 4 | 1 | \(\{0,1\}\) | 1 | `vulnerable_forjable` |
+| `cadena_is_zero_blindada_bn254` | 6 | 6 | 1 | \(\{0\}\) | 0 | `seguro_unico` |
+
+La cadena vulnerable encadena \(\mathrm{out}_1\to\mathrm{in}_2\) y conserva
+la ambigüedad: se emite un `.wtns` forjado que cambia la salida y conserva
+las públicas. La cadena blindada hereda el escudo en ambos módulos y fija la
+salida en \(0\). La frontera inconsistente se rechaza con `RC 1`.
+
+La interfaz es:
+
+```sh
+python3 -B auditoria_fp.py --blindar-is-zero circuito.r1cs --sym circuito.sym \
+    --wtns circuito.wtns [--entrada in] [--salida out] \
+    [--salida-r1cs prefijo] [--json]
+
+python3 -B auditoria_fp.py --componer-r1cs a.r1cs --sym a.sym --wtns a.wtns \
+    --r1cs-2 b.r1cs --sym-2 b.sym --wtns-2 b.wtns --frontera "1:2" \
+    --salida "2:1" --publicas "1:2" [--salida-r1cs prefijo] [--json]
+```
+
+`--blindar-is-zero` devuelve `RC 0` al certificar salida única y `RC 1` si
+un artefacto es inválido o mutado. `--componer-r1cs` devuelve `RC 0` para
+`seguro_unico`, `RC 2` para `vulnerable_forjable` y `RC 1` si la frontera es
+inconsistente o un artefacto es inválido.
+
+## 32. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -1684,13 +1824,29 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
   los bytes declarados, verifica sus `sha256`, valida el testigo original,
   recalcula el eliminador \(m_{\mathrm{out}}\), sus raíces, la dimensión y la
   multiplicidad, y reparsea el `.wtns` forjado comprobando
-  \((Aw')\circ(Bw')=Cw'\) y la conservación de las entradas públicas.
+  \((Aw')\circ(Bw')=Cw'\) y la conservación de las entradas públicas;
+* el lugar discriminante `H_ZK_25`: reconstruye los generadores densos,
+  recalcula la dimensión de Krull, rehace la base de bloques \(W>U\),
+  extrae los coeficientes líderes y su producto \(\Delta(U)\), comprueba
+  grado, número de factores y que es cuadrado libre, y evalúa cada fibra
+  genérica y singular comparando \(\Delta(u_0)\), dimensión, multiplicidad e
+  ideal unitario; rehace también los rechazos de conjuntos libres inválidos;
+* el blindaje `H_ZK_26`: reparsea el `.r1cs` y `.wtns` originales y los
+  blindados, comprueba que el cable `inv` es el siguiente libre, verifica
+  que el testigo blindado satisface las tres restricciones y el escudo
+  \(w_{\mathrm{in}}w_{\mathrm{inv}}+w_{\mathrm{out}}-1=0\), y recalcula la
+  unicidad de la salida;
+* la composición `H_ZK_26`: reparsea los dos módulos y el compuesto, rehace
+  el union-find de la frontera, reconstruye el testigo fusionado y comprueba
+  que los valores de frontera coinciden, recalcula la salida, la
+  clasificación y, en su caso, recomputa y valida el `.wtns` forjado.
 
 El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
 el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
 (`0.5.0`), el esquema `v6` (`0.6.0`), el esquema `v7` (`0.7.0`), el esquema
 `v8` (`0.8.0`), el esquema `v9` (`0.9.0`), el esquema `v10` (`1.0.0`), el
-esquema `v11` (`1.1.0`) y el esquema `v12` (`1.2.0`). En
+esquema `v11` (`1.1.0`), el esquema `v12` (`1.2.0`) y el esquema `v13`
+(`1.3.0`). En
 `v2` exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
 `nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`; en
 `v5`, además, `circuitos_binarios`; en `v6`, además, el certificado `cociente`
@@ -1699,13 +1855,14 @@ y el `.wtns` dentro de cada entrada binaria; en `v7`, además, las secciones
 `equivalencia`; en `v9`, además, `saturacion` y `hilbert`; en `v10`, además,
 `radical` y `sizigias`; en `v11`, además, `primaria`, `resolucion` y
 `poda_binaria`; en `v12`, además, `koszul`, `fibra_noether` y
-`auditoria_binaria`.
+`auditoria_binaria`; en `v13`, además, `discriminante`, `blindaje_r1cs` y
+`composicion_r1cs`.
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 31. Hipótesis revisadas
+## 33. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -1869,8 +2026,30 @@ las congruencias y la reparseación se comprueban directamente.
   la decisión depende de que el eliminador y su base de Gröbner cierren
   dentro del presupuesto, y que nada de esto prueba *soundness* del circuito
   fuente ni de un zk-SNARK.
+* **H_ZK_25 (certificada con frontera).** “El lugar discriminante de Noether
+  separa los puntos de fibra plana de los puntos donde la planitud se rompe.”
+  Cierto para los casos medidos: con \(\Delta(u_0)\ne0\) la fibra es cero
+  dimensional y de multiplicidad constante (\(e=1\) o \(e=2\) según el
+  fixture); con \(\Delta(u_0)=0\) se observa \(\dim I_{u_0}>0\)
+  (`is_zero_blindado`, `mux1_sin_booleano`) o un salto \(e:1\to2\)
+  (`ramificacion_nilpotente`). La frontera es que \(\Delta\) depende del
+  conjunto libre \(U\) y del orden de bloques \(W>U\) elegidos; no es un
+  invariante del ideal. Cuando \(\Delta\) es constante no hay lugar singular
+  sobre \(\mathbb F_p\) y se declara frontera en lugar de fabricar una tabla.
+* **H_ZK_26 (certificada con frontera).** “Un `IsZero` vulnerable se puede
+  blindar constructivamente añadiendo un cable inverso, y dos módulos se
+  pueden componer conservando o destruyendo la unicidad según su blindaje.”
+  Cierto para los fixtures: el blindaje con \(w_{\mathrm{in}}=0\) y
+  \(w_{\mathrm{in}}=7\) certifica `seguro_unico` con 0 forjas, y la cadena de
+  dos `IsZero` vulnerables sigue siendo `vulnerable_forjable` mientras la de
+  dos blindados es `seguro_unico`. La frontera es que el blindaje exige las
+  restricciones \(w_{\mathrm{out}}^2=w_{\mathrm{out}}\) y
+  \(w_{\mathrm{in}}w_{\mathrm{out}}=0\) ya presentes; el caso
+  \((w_{\mathrm{in}},w_{\mathrm{out}})=(0,0)\) se rechaza. La composición es
+  relativa a una frontera y a una salida declaradas, y hereda el presupuesto
+  de Buchberger del auditor binario.
 
-## 32. Fronteras
+## 34. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.
@@ -1976,3 +2155,23 @@ la dificultad de encontrarlo en general y no prueba *soundness* del sistema
 R1CS ni del zk-SNARK que lo use. La validación del `.wtns` solo comprueba
 forma, coherencia con el `.r1cs` y satisfacción; no valida la procedencia
 Circom del artefacto.
+
+El lugar discriminante `H_ZK_25` se calcula respecto de un conjunto libre
+\(U\) concreto y de la base de bloques \(W>U\). Otro \(U\) independiente y
+maximal puede producir otro \(\Delta\); el polinomio publicado no es
+invariante del ideal y no se presenta como el discriminante canónico de la
+proyección. La independencia algebraica y la finitud genérica se deciden por
+las potencias puras de la base; si faltan, el conjunto se rechaza. Cuando
+\(\Delta\) es constante no existe lugar singular sobre \(\mathbb F_p\) y se
+declara frontera. La clasificación de una fibra se mide en el punto
+\(u_0\) concreto y no se extrapola a todo el lugar.
+
+El blindaje `H_ZK_26` supone que el circuito de entrada ya contiene las
+restricciones \(w_{\mathrm{out}}^2=w_{\mathrm{out}}\) y
+\(w_{\mathrm{in}}w_{\mathrm{out}}=0\); si no, se rechaza. El levantamiento
+con \(w_{\mathrm{in}}=0\) solo es válido cuando \(w_{\mathrm{out}}=1\). La
+composición identifica cables de dos módulos concretos mediante union-find,
+exige que los testigos coincidan en la frontera y coloca la salida en el
+cable 1. Su clasificación es relativa a esa salida y a las públicas
+declaradas; hereda el presupuesto de Buchberger del auditor binario y no es
+una prueba de *soundness* del R1CS ni de un zk-SNARK.
