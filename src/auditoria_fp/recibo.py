@@ -8,10 +8,13 @@ from . import __version__
 from .algebra import certificar_caso
 from .casos import (P, casos, casos_algebraicos, casos_implicacion,
                     casos_obstruccion, casos_unsat)
-from .circuitos_binarios import (construir_circuitos_binarios,
+from .circuitos_binarios import (construir_auditoria_binaria,
+                                 construir_circuitos_binarios,
                                  construir_eliminacion,
                                  construir_equivalencia,
+                                 construir_fibra_noether,
                                  construir_hilbert, construir_jacobson,
+                                 construir_koszul,
                                  construir_poda_binaria,
                                  construir_primaria,
                                  construir_radical,
@@ -30,7 +33,7 @@ from .obstruccion_p_adica import certificado_obstruccion
 from .polinomios import normalizar as normalizar_polinomio
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v11"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v12"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -276,6 +279,9 @@ def construir_recibo():
         "primaria": construir_primaria(),
         "resolucion": construir_resolucion(),
         "poda_binaria": construir_poda_binaria(),
+        "koszul": construir_koszul(),
+        "fibra_noether": construir_fibra_noether(),
+        "auditoria_binaria": construir_auditoria_binaria(),
     }
     return sellar(recibo)
 
@@ -358,6 +364,12 @@ def verificar_recibo(recibo):
         fallos.append("resolucion no recomputa")
     if recibo.get("poda_binaria") != construir_poda_binaria():
         fallos.append("poda_binaria no recomputa")
+    if recibo.get("koszul") != construir_koszul():
+        fallos.append("koszul no recomputa")
+    if recibo.get("fibra_noether") != construir_fibra_noether():
+        fallos.append("fibra_noether no recomputa")
+    if recibo.get("auditoria_binaria") != construir_auditoria_binaria():
+        fallos.append("auditoria_binaria no recomputa")
     return fallos
 
 

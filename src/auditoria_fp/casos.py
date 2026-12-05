@@ -1057,3 +1057,148 @@ def poda_binaria_bn254():
             {"id": 4, "wire": 4, "componente": 0, "nombre": "prod"},
         ],
     }
+
+
+def koszul_bn254():
+    """Fixtures de H_ZK_23a sobre BN254.
+
+    ``num2bits3_podado_bn254`` es la sucesion de cuatro generadores del
+    propio R1CS de ``Num2Bits(3)`` sin eliminar el cable de entrada
+    (``x0``): ``x0 - x1 - 2 x2 - 4 x3`` y las tres restricciones booleanas.
+    En ``F_p[x0, x1, x2, x3]`` el ideal tiene dimension 0 y codimension 4,
+    de modo que la sucesion de cuatro generadores es regular y
+    ``H_1(K_bullet(F)) = 0``.
+
+    ``no_koszul_bn254`` es ``<x0 x1, x0 x2>``, cuyos generadores no forman
+    sucesion regular: el ideal tiene dimension 2 y codimension 1, luego no
+    es interseccion completa con esos dos generadores y ``H_1`` es no nulo.
+    El testigo explicito es ``s = x2 e_1 - x1 e_2``.
+    """
+    p = P_BN254
+    return [
+        {
+            "nombre": "num2bits3_podado_bn254",
+            "descripcion": ("Num2Bits(3) con la entrada como cable x0: "
+                            "x0 - x1 - 2 x2 - 4 x3 y las tres restricciones "
+                            "booleanas; interseccion completa de codimension "
+                            "4 con H_1 de Koszul nulo"),
+            "k": 4,
+            "dimension_esperada": 0,
+            "num_generadores": 4,
+            "num_koszul_esperado": 6,
+            "dim_h1_esperada": 0,
+            "interseccion_completa_esperada": True,
+            "generadores": [
+                [[[1, 0, 0, 0], 1], [[0, 1, 0, 0], (p - 1) % p],
+                 [[0, 0, 1, 0], (p - 2) % p], [[0, 0, 0, 1], (p - 4) % p]],
+                [[[0, 2, 0, 0], 1], [[0, 1, 0, 0], (p - 1) % p]],
+                [[[0, 0, 2, 0], 1], [[0, 0, 1, 0], (p - 1) % p]],
+                [[[0, 0, 0, 2], 1], [[0, 0, 0, 1], (p - 1) % p]],
+            ],
+        },
+        {
+            "nombre": "no_koszul_bn254",
+            "descripcion": ("<x0 x1, x0 x2>: dos generadores que no forman "
+                            "sucesion regular; dimension 2, codimension 1 y "
+                            "H_1(K_bullet(F)) no nulo con testigo "
+                            "s = x2 e_1 - x1 e_2"),
+            "k": 3,
+            "dimension_esperada": 2,
+            "num_generadores": 2,
+            "num_koszul_esperado": 1,
+            "dim_h1_esperada": 1,
+            "interseccion_completa_esperada": False,
+            "generadores": [
+                [[[1, 1, 0], 1]],
+                [[[1, 0, 1], 1]],
+            ],
+        },
+    ]
+
+
+def fibras_noether_bn254():
+    """Fixtures de H_ZK_23b: especializacion de una fibra de Noether.
+
+    Cada entrada elige un conjunto ``U`` de ``d = dim R/I`` variables. En las
+    familias planas (``num2bits3_vulnerable`` y ``mux1_aritmetico``) la
+    multiplicidad de la fibra coincide con la global. Las otras tres entradas
+    son fronteras no planas: el conjunto ``U`` es algebraicamente
+    independiente pero la proyeccion no es finita o la multiplicidad cae.
+    """
+    return [
+        {
+            "nombre": "num2bits3_vulnerable_fibra_bn254",
+            "origen": "num2bits3_vulnerable_bn254",
+            "descripcion": ("Num2Bits(3) sin booleanos; U = (b0, b1), "
+                            "u0 = (2, 2): fibra cero-dimensional con la "
+                            "misma multiplicidad global"),
+            "libres": [0, 1],
+            "valores": [2, 2],
+            "dimension_esperada": 2,
+            "multiplicidad_global_esperada": 1,
+            "multiplicidad_fibra_esperada": 1,
+            "independiente_esperada": True,
+            "finitud_esperada": True,
+            "plana_esperada": True,
+        },
+        {
+            "nombre": "mux1_aritmetico_fibra_bn254",
+            "origen": "mux1_aritmetico_bn254",
+            "descripcion": ("Mux1 aritmetico; U = (a, b), u0 = (2, 2): la "
+                            "fibra conserva la multiplicidad e = 2 y la "
+                            "proyeccion es finita"),
+            "libres": [2, 3],
+            "valores": [2, 2],
+            "dimension_esperada": 2,
+            "multiplicidad_global_esperada": 2,
+            "multiplicidad_fibra_esperada": 2,
+            "independiente_esperada": True,
+            "finitud_esperada": True,
+            "plana_esperada": True,
+        },
+        {
+            "nombre": "is_zero_blindado_fibra_bn254",
+            "origen": "is_zero_blindado_bn254",
+            "descripcion": ("IsZero blindado; U = (inv), u0 = 2: frontera "
+                            "no plana con multiplicidad global 3 y fibra 2"),
+            "libres": [2],
+            "valores": [2],
+            "dimension_esperada": 1,
+            "multiplicidad_global_esperada": 3,
+            "multiplicidad_fibra_esperada": 2,
+            "independiente_esperada": True,
+            "finitud_esperada": False,
+            "plana_esperada": False,
+        },
+        {
+            "nombre": "mux1_aritmetico_sin_booleano_fibra_bn254",
+            "origen": "mux1_aritmetico_sin_booleano_bn254",
+            "descripcion": ("Mux1 sin restriccion booleana; U = (a, t, u), "
+                            "u0 = (2, 2, 2): frontera no plana con "
+                            "multiplicidad global 3 y fibra 1"),
+            "libres": [2, 4, 5],
+            "valores": [2, 2, 2],
+            "dimension_esperada": 3,
+            "multiplicidad_global_esperada": 3,
+            "multiplicidad_fibra_esperada": 1,
+            "independiente_esperada": True,
+            "finitud_esperada": False,
+            "plana_esperada": False,
+        },
+        {
+            "nombre": "mux1_aritmetico_conjunto_maximal_fibra_bn254",
+            "origen": "mux1_aritmetico_bn254",
+            "descripcion": ("Mux1 aritmetico con el conjunto maximal libre "
+                            "por defecto U = (a, t) de H_ZK_13: es "
+                            "algebraicamente independiente pero la "
+                            "proyeccion no es finita (frontera explicita)"),
+            "libres": None,
+            "valores": None,
+            "dimension_esperada": 2,
+            "multiplicidad_global_esperada": 2,
+            "multiplicidad_fibra_esperada": 1,
+            "independiente_esperada": True,
+            "finitud_esperada": False,
+            "plana_esperada": False,
+        },
+    ]

@@ -10,7 +10,8 @@ import tempfile
 
 from .casos import casos
 from .circuitos_binarios import (NOMBRES_ELIMINACION, NOMBRES_EQUIVALENCIA,
-                                 NOMBRES_HILBERT, NOMBRES_JACOBSON,
+                                 NOMBRES_FIBRA_NOETHER, NOMBRES_HILBERT,
+                                 NOMBRES_JACOBSON, NOMBRES_KOSZUL,
                                  NOMBRES_PODA_BINARIA, NOMBRES_PRIMARIA,
                                  NOMBRES_RADICAL, NOMBRES_RESOLUCION,
                                  NOMBRES_SATURACION, NOMBRES_SIZIGIAS,
@@ -21,6 +22,7 @@ from .circuitos_binarios import (NOMBRES_ELIMINACION, NOMBRES_EQUIVALENCIA,
                                  construir_primaria,
                                  construir_resolucion,
                                  gadget_asignacion_lineal,
+                                 gadget_is_zero,
                                  leer_witness, resumen_inspeccion)
 from .colisiones import decidir
 from .recibo import (NOMBRE_RECIBO, NOMBRE_VERIFICADOR, construir_recibo,
@@ -282,6 +284,96 @@ def podar_r1cs(ruta_r1cs, ruta_sym=None, ruta_wtns=None, ruta_salida=None,
     if ruta_salida is not None:
         _salida("generado: %s" % ruta_salida)
     return 0
+
+
+def auditar_r1cs(ruta_r1cs, ruta_sym, ruta_wtns, salida, publicas=None,
+                 ruta_forjado=None, como_json=False):
+    """H_ZK_24: audita ambiguedad de salida y forja un testigo si aplica."""
+    from .r1cs_binario import auditar_r1cs_binario
+
+    try:
+        with open(ruta_r1cs, "rb") as f:
+            datos = f.read()
+        sym_datos = None
+        if ruta_sym is not None:
+            with open(ruta_sym, "rb") as f:
+                sym_datos = f.read()
+        with open(ruta_wtns, "rb") as f:
+            wtns_datos = f.read()
+        if isinstance(salida, str) and salida.isdigit():
+            salida = int(salida)
+        if publicas is not None:
+            publicas = [int(v) if v.strip().isdigit() else v.strip()
+                        for v in publicas.split(",") if v.strip()]
+        resultado = auditar_r1cs_binario(
+            datos, sym_datos, wtns_datos, salida, publicas)
+    except (OSError, ValueError, FormatoR1CSInvalido,
+            FormatoWtnsInvalido) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    if resultado["clasificacion"] == "vulnerable_forjable":
+        if ruta_forjado is not None:
+            try:
+                with open(ruta_forjado, "wb") as f:
+                    f.write(bytes.fromhex(resultado["wtns_forjado_hex"]))
+            except OSError as error:
+                _salida("RC 1: no se pudo escribir %s: %s"
+                        % (ruta_forjado, error))
+                return 1
+        codigo = 2
+    else:
+        codigo = 0
+    resumen = {
+        "metodo": resultado["metodo"],
+        "p": resultado["p"],
+        "n_wires": resultado["n_wires"],
+        "n_constraints": resultado["n_constraints"],
+        "var_salida": resultado["var_salida"],
+        "nombre_salida": resultado["nombre_salida"],
+        "variables_publicas": resultado["variables_publicas"],
+        "asignaciones_publicas": resultado["asignaciones_publicas"],
+        "restantes": resultado["restantes"],
+        "m_out_univariado": resultado["m_out_univariado"],
+        "valores_salida": resultado["valores_salida"],
+        "num_valores_salida": resultado["num_valores_salida"],
+        "ambiguedad_de_salida": resultado["ambiguedad_de_salida"],
+        "dimension_krull": resultado["dimension_krull"],
+        "multiplicidad": resultado["multiplicidad"],
+        "jacobiano_rango": resultado["jacobiano"]["rango"],
+        "clasificacion": resultado["clasificacion"],
+        "seguro": resultado["seguro"],
+        "testigo_original_valido": resultado["testigo_valido"],
+        "testigo_forjado": resultado["testigo_forjado"],
+        "num_testigos_forjados": resultado["num_testigos_forjados"],
+        "forjado_reparsea": resultado["forjado_reparsea"],
+        "forjado_satisface_r1cs": resultado["forjado_satisface_r1cs"],
+        "wtns_forjado_sha256": resultado["wtns_forjado_sha256"],
+        "r1cs_sha256": resultado["r1cs_sha256"],
+    }
+    if como_json:
+        sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
+                                    ensure_ascii=False) + "\n")
+        return codigo
+    _salida("auditoria binaria: %s" % resultado["clasificacion"])
+    _salida("  salida %s (%s); publicas %s"
+            % (resultado["var_salida"],
+               resultado["nombre_salida"] or "sin nombre",
+               resultado["variables_publicas"]))
+    _salida("  m_out grado %d; valores %s"
+            % (len(resultado["m_out_univariado"]) - 1,
+               resultado["valores_salida"]
+               if resultado["valores_salida"] is not None
+               else "infinitos"))
+    _salida("  dim Krull %d; multiplicidad %s; rango Jacobiano %d"
+            % (resultado["dimension_krull"], resultado["multiplicidad"],
+               resultado["jacobiano"]["rango"]))
+    if resultado["clasificacion"] == "vulnerable_forjable":
+        _salida("  forja: %s" % resultado["testigo_forjado"])
+        _salida("  .wtns forjado: %s"
+                % resultado["wtns_forjado_sha256"])
+        if ruta_forjado is not None:
+            _salida("generado: %s" % ruta_forjado)
+    return codigo
 
 
 def self_test(directorio):
@@ -663,6 +755,107 @@ def self_test(directorio):
             fallos.append("H_ZK_22 el .r1cs podado no reparsea")
         if reparseado["n_constraints"] != 4:
             fallos.append("H_ZK_22 el .r1cs podado no tiene 4 restricciones")
+    koszul = {entrada["nombre"]: entrada["resultado"]
+              for entrada in recibo["koszul"]}
+    if set(koszul) != NOMBRES_KOSZUL:
+        fallos.append("faltan o sobran casos de Koszul")
+    else:
+        podado = koszul["num2bits3_podado_bn254"]
+        if podado["dim_h1_koszul"] != 0:
+            fallos.append("H_ZK_23 no anula H_1 en num2bits3 podado")
+        if not podado["es_interseccion_completa"]:
+            fallos.append("H_ZK_23 no certifica interseccion completa")
+        if podado["codimension"] != 4:
+            fallos.append("H_ZK_23 no mide codimension 4")
+        if podado["testigo_no_koszul"] is not None:
+            fallos.append("H_ZK_23 inventa un testigo no Koszul")
+        no_koszul = koszul["no_koszul_bn254"]
+        if no_koszul["dim_h1_koszul"] != 1:
+            fallos.append("H_ZK_23 no mide dim H_1 = 1 en no Koszul")
+        if no_koszul["es_interseccion_completa"]:
+            fallos.append("H_ZK_23 no refuta la interseccion completa")
+        testigo = no_koszul["testigo_no_koszul"]
+        if not isinstance(testigo, dict):
+            fallos.append("H_ZK_23 no exhibe el testigo no Koszul")
+        elif not testigo.get("no_pertenece_a_k2"):
+            fallos.append("H_ZK_23 el testigo pertenece a K_2")
+        if no_koszul["num_koszul"] != 1:
+            fallos.append("H_ZK_23 no mide una sizigia de Koszul")
+        if no_koszul["identidades_verificadas"] is not True:
+            fallos.append("H_ZK_23 no verifica las identidades de Koszul")
+    fibra = {entrada["nombre"]: entrada["resultado"]
+             for entrada in recibo["fibra_noether"]}
+    if set(fibra) != NOMBRES_FIBRA_NOETHER:
+        fallos.append("faltan o sobran casos de fibra de Noether")
+    else:
+        for nombre in ("num2bits3_vulnerable_fibra_bn254",
+                       "mux1_aritmetico_fibra_bn254"):
+            caso = fibra[nombre]
+            if not caso["plano"]:
+                fallos.append("H_ZK_23 no certifica la planitud en %s"
+                              % nombre)
+            if caso["multiplicidad_global"] != caso["multiplicidad_fibra"]:
+                fallos.append("H_ZK_23 no iguala multiplicidades en %s"
+                              % nombre)
+        for nombre in ("is_zero_blindado_fibra_bn254",
+                       "mux1_aritmetico_sin_booleano_fibra_bn254",
+                       "mux1_aritmetico_conjunto_maximal_fibra_bn254"):
+            caso = fibra[nombre]
+            if caso["plano"]:
+                fallos.append("H_ZK_23 marca plano un caso no plano %s"
+                              % nombre)
+            if caso["multiplicidad_fibra"] == caso["multiplicidad_global"]:
+                fallos.append("H_ZK_23 iguala multiplicidades en %s"
+                              % nombre)
+        for nombre, caso in fibra.items():
+            if caso["dimension_fibra"] != 0:
+                fallos.append("H_ZK_23 la fibra no es finita en %s" % nombre)
+            if not caso["algebraicamente_independiente"]:
+                fallos.append("H_ZK_23 no certifica independencia en %s"
+                              % nombre)
+            if caso["finitud_monica"] != caso["plano"]:
+                fallos.append("H_ZK_23 la finitud monica no coincide en %s"
+                              % nombre)
+    auditoria = {entrada["nombre"]: entrada["resultado"]
+                 for entrada in recibo["auditoria_binaria"]}
+    if set(auditoria) != {"is_zero_vulnerable_bn254",
+                          "is_zero_blindado_binario_bn254"}:
+        fallos.append("faltan o sobran casos de auditoria binaria")
+    else:
+        vulnerable = auditoria["is_zero_vulnerable_bn254"]
+        if vulnerable["clasificacion"] != "vulnerable_forjable":
+            fallos.append("H_ZK_24 no marca el IsZero vulnerable")
+        if vulnerable["valores_salida"] != [0, 1]:
+            fallos.append("H_ZK_24 no enumera las dos salidas")
+        if vulnerable["testigo_forjado"] is None:
+            fallos.append("H_ZK_24 no sintetiza el testigo forjado")
+        elif vulnerable["testigo_forjado"][1] != 0:
+            fallos.append("H_ZK_24 la salida forjada no es cero")
+        if not vulnerable["forjado_reparsea"]:
+            fallos.append("H_ZK_24 el .wtns forjado no reparsea")
+        if not vulnerable["forjado_satisface_r1cs"]:
+            fallos.append("H_ZK_24 el testigo forjado no satisface el .r1cs")
+        if vulnerable["num_testigos_forjados"] != 1:
+            fallos.append("H_ZK_24 no cuenta un unico testigo forjado")
+        if vulnerable["dimension_krull"] != 0:
+            fallos.append("H_ZK_24 no mide dim Krull 0 en el vulnerable")
+        if vulnerable["multiplicidad"] != 2:
+            fallos.append("H_ZK_24 no mide e = 2 en el vulnerable")
+        if vulnerable["jacobiano"]["rango"] != 1:
+            fallos.append("H_ZK_24 no mide rango Jacobiano 1")
+        blindado = auditoria["is_zero_blindado_binario_bn254"]
+        if blindado["clasificacion"] != "seguro_unico":
+            fallos.append("H_ZK_24 no marca el IsZero blindado")
+        if blindado["valores_salida"] != [1]:
+            fallos.append("H_ZK_24 no certifica salida unica en el blindado")
+        if blindado["testigo_forjado"] is not None:
+            fallos.append("H_ZK_24 forja un testigo en el blindado")
+        if blindado["num_testigos_forjados"] != 0:
+            fallos.append("H_ZK_24 cuenta testigos forjados en el blindado")
+        if blindado["dimension_krull"] != 1:
+            fallos.append("H_ZK_24 no mide dim Krull 1 en el blindado")
+        if blindado["multiplicidad"] != 1:
+            fallos.append("H_ZK_24 no mide e = 1 en el blindado")
     with tempfile.TemporaryDirectory() as uno:
         with tempfile.TemporaryDirectory() as dos:
             recibo_uno = escribir_artefactos(uno)
@@ -761,6 +954,59 @@ def self_test(directorio):
                 f.write(bytes(r1cs_corrupto))
             if podar_r1cs(ruta_r1cs_malo, ruta_sym, ruta_wtns) != 1:
                 fallos.append("H_ZK_22 la CLI no rechaza un .r1cs corrupto")
+            for blindado, nombre, esperado in (
+                    (False, "vuln", 2), (True, "blind", 0)):
+                binario_iz, simbolos_iz, testigo_iz = gadget_is_zero(blindado)
+                ruta_iz = os.path.join(uno, "%s.r1cs" % nombre)
+                ruta_sym_iz = os.path.join(uno, "%s.sym" % nombre)
+                ruta_wtns_iz = os.path.join(uno, "%s.wtns" % nombre)
+                ruta_forjado = os.path.join(uno, "%s.forjado.wtns" % nombre)
+                with open(ruta_iz, "wb") as f:
+                    f.write(serializar_r1cs(binario_iz))
+                with open(ruta_sym_iz, "w", encoding="utf-8",
+                          newline="\n") as f:
+                    f.write(serializar_sym(simbolos_iz))
+                with open(ruta_wtns_iz, "wb") as f:
+                    f.write(serializar_wtns(
+                        binario_iz["p"], binario_iz["field_size"],
+                        testigo_iz))
+                rc_iz = auditar_r1cs(
+                    ruta_iz, ruta_sym_iz, ruta_wtns_iz, "out", "in",
+                    ruta_forjado)
+                if rc_iz != esperado:
+                    fallos.append("H_ZK_24 la CLI dio RC %d en %s"
+                                  % (rc_iz, nombre))
+                if blindado:
+                    if os.path.exists(ruta_forjado):
+                        fallos.append("H_ZK_24 la CLI forjo el blindado")
+                else:
+                    if not os.path.isfile(ruta_forjado):
+                        fallos.append("H_ZK_24 la CLI no escribio el forjado")
+                    else:
+                        with open(ruta_forjado, "rb") as f:
+                            datos_forjado = f.read()
+                        forjado = parsear_wtns(datos_forjado)
+                        if forjado["witness"][1] != 0:
+                            fallos.append("H_ZK_24 la forja no cambia "
+                                          "la salida")
+            with open(ruta_iz, "rb") as f:
+                r1cs_bytes = bytearray(f.read())
+            r1cs_bytes[0] ^= 1
+            with open(ruta_iz, "wb") as f:
+                f.write(bytes(r1cs_bytes))
+            if auditar_r1cs(ruta_iz, ruta_sym_iz, ruta_wtns_iz,
+                            "out", "in") != 1:
+                fallos.append("H_ZK_24 la CLI no rechaza un .r1cs mutado")
+            with open(ruta_iz, "wb") as f:
+                f.write(serializar_r1cs(binario_iz))
+            with open(ruta_wtns_iz, "rb") as f:
+                wtns_bytes = bytearray(f.read())
+            wtns_bytes[0] ^= 1
+            with open(ruta_wtns_iz, "wb") as f:
+                f.write(bytes(wtns_bytes))
+            if auditar_r1cs(ruta_iz, ruta_sym_iz, ruta_wtns_iz,
+                            "out", "in") != 1:
+                fallos.append("H_ZK_24 la CLI no rechaza un .wtns mutado")
     if fallos:
         _salida("RC 1: self-test con %d fallo(s)" % len(fallos))
         for fallo in fallos:
@@ -792,8 +1038,20 @@ def main(argv):
     grupo.add_argument("--podar-r1cs", metavar="R1CS",
                        help="poda un .r1cs redundante conservando testigo e "
                             "ideal (H_ZK_22)")
+    grupo.add_argument("--auditar-r1cs", metavar="R1CS",
+                       help="audita ambiguedad de salida de un .r1cs y forja "
+                            "un testigo si es vulnerable (H_ZK_24)")
+    parser.add_argument("--salida", metavar="WIRE",
+                       help="cable de salida para --auditar-r1cs (indice o "
+                            "nombre del .sym)")
+    parser.add_argument("--publicas", metavar="LISTA",
+                       help="variables publicas separadas por comas para "
+                            "--auditar-r1cs")
+    parser.add_argument("--forjar-wtns", metavar="OUT",
+                       help="ruta donde escribir el .wtns forjado")
     parser.add_argument("--sym", metavar="SYM",
-                        help="mapa de senales .sym para --inspeccionar")
+                        help="mapa de senales .sym para --inspeccionar o "
+                             "--auditar-r1cs")
     parser.add_argument("--witness", metavar="LISTA",
                         help="testigo separado por comas para --inspeccionar")
     parser.add_argument("--wtns", metavar="WTNS",
@@ -808,7 +1066,7 @@ def main(argv):
     acciones = (args.generar or args.verificar or args.mutacion
                 or args.self_test or args.inspeccionar is not None
                 or args.exportar_fixtures or args.podar_r1cs is not None
-                or args.json)
+                or args.auditar_r1cs is not None or args.json)
     if not acciones:
         parser.error("se requiere una accion")
     if args.generar:
@@ -823,6 +1081,12 @@ def main(argv):
     if args.podar_r1cs is not None:
         return podar_r1cs(args.podar_r1cs, args.sym, args.wtns,
                           args.salida_r1cs, args.json)
+    if args.auditar_r1cs is not None:
+        if args.salida is None or args.wtns is None:
+            parser.error("--auditar-r1cs requiere --wtns y --salida")
+        return auditar_r1cs(args.auditar_r1cs, args.sym, args.wtns,
+                            args.salida, args.publicas, args.forjar_wtns,
+                            args.json)
     if args.exportar_fixtures:
         return exportar_fixtures(args.directorio)
     if args.json:

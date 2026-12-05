@@ -21,8 +21,9 @@ Cada circuito se serializa tambien como ``.wtns`` v2 de iden3. Todo es
 import hashlib
 
 from .aritmetica import es_primo
-from .casos import (P_BN254, equivalencias_bn254, hilbert_bn254,
-                    ideales_jacobson_bn254, ideales_stickelberger_bn254,
+from .casos import (P_BN254, equivalencias_bn254, fibras_noether_bn254,
+                    hilbert_bn254, ideales_jacobson_bn254,
+                    ideales_stickelberger_bn254, koszul_bn254,
                     pares_compuestos_bn254, poda_binaria_bn254,
                     primarias_bn254, radical_bn254, resoluciones_bn254,
                     saturaciones_bn254, sizigias_bn254,
@@ -1252,3 +1253,179 @@ def construir_poda_binaria():
 NOMBRES_PRIMARIA = {caso["nombre"] for caso in primarias_bn254()}
 NOMBRES_RESOLUCION = {caso["nombre"] for caso in resoluciones_bn254()}
 NOMBRES_PODA_BINARIA = {poda_binaria_bn254()["nombre"]}
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_23: homologia de Koszul y fibra de Noether sobre BN254.
+# ---------------------------------------------------------------------------
+
+def construir_koszul():
+    """Casos canonicos de H_ZK_23a sobre BN254."""
+    from .koszul import auditar_koszul
+
+    entradas = []
+    for caso in koszul_bn254():
+        k = caso["k"]
+        p = P_BN254
+        generadores = [_ideal_denso(k, terminos, p)
+                       for terminos in caso["generadores"]]
+        resultado = auditar_koszul(generadores, k, p)
+        if resultado["num_generadores"] != caso["num_generadores"]:
+            raise AssertionError("numero de generadores inesperado")
+        if resultado["num_koszul"] != caso["num_koszul_esperado"]:
+            raise AssertionError("numero de sizigias de Koszul inesperado")
+        if resultado["dim_h1_koszul"] != caso["dim_h1_esperada"]:
+            raise AssertionError("dim H_1 inesperada")
+        if (resultado["es_interseccion_completa"]
+                != caso["interseccion_completa_esperada"]):
+            raise AssertionError("criterio de interseccion completa inesperado")
+        entradas.append({
+            "nombre": caso["nombre"],
+            "descripcion": caso["descripcion"],
+            "p": p,
+            "resultado": resultado,
+        })
+    return entradas
+
+
+def construir_fibra_noether():
+    """Casos canonicos de H_ZK_23b sobre BN254."""
+    from .koszul import especializar_fibra_noether
+
+    originales = {caso["nombre"]: caso for caso in hilbert_bn254()}
+    entradas = []
+    for caso in fibras_noether_bn254():
+        origen = originales[caso["origen"]]
+        k = origen["k"]
+        p = P_BN254
+        generadores = [_ideal_denso(k, terminos, p)
+                       for terminos in origen["generadores"]]
+        resultado = especializar_fibra_noether(
+            generadores, k, p, libres=caso["libres"],
+            valores=caso["valores"])
+        if resultado["dimension_krull"] != caso["dimension_esperada"]:
+            raise AssertionError("dimension de Krull inesperada")
+        if (resultado["multiplicidad_global"]
+                != caso["multiplicidad_global_esperada"]):
+            raise AssertionError("multiplicidad global inesperada")
+        if (resultado["multiplicidad_fibra"]
+                != caso["multiplicidad_fibra_esperada"]):
+            raise AssertionError("multiplicidad de fibra inesperada")
+        if (resultado["algebraicamente_independiente"]
+                != caso["independiente_esperada"]):
+            raise AssertionError("independencia algebraica inesperada")
+        if resultado["finitud_monica"] != caso["finitud_esperada"]:
+            raise AssertionError("finitud monica inesperada")
+        if resultado["plano"] != caso["plana_esperada"]:
+            raise AssertionError("planitud inesperada")
+        entradas.append({
+            "nombre": caso["nombre"],
+            "descripcion": caso["descripcion"],
+            "origen": caso["origen"],
+            "p": p,
+            "resultado": resultado,
+        })
+    return entradas
+
+
+NOMBRES_KOSZUL = {caso["nombre"] for caso in koszul_bn254()}
+NOMBRES_FIBRA_NOETHER = {caso["nombre"] for caso in fibras_noether_bn254()}
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_24: auditoria binaria de ambiguedad de salida y forja de testigo.
+# ---------------------------------------------------------------------------
+
+def gadget_is_zero(blindado, p=PRIMO_BN254):
+    """IsZero: cables ``0=1``, ``1=out``, ``2=in`` (y ``3=inv`` si blinda).
+
+    Restricciones: ``out^2 = out``, ``in out = 0`` y, en la variante
+    blindada, ``in inv = 1 - out``. Con ``in = 0`` la variante vulnerable
+    admite ``out in {0, 1}``; la blindada fuerza ``out = 1``.
+    """
+    if blindado:
+        n_wires = 4
+        n_prv_in = 1
+    else:
+        n_wires = 3
+        n_prv_in = 0
+    restricciones = [
+        {"A": [[1, 1]], "B": [[1, 1]], "C": [[1, 1]]},
+        {"A": [[2, 1]], "B": [[1, 1]], "C": []},
+    ]
+    if blindado:
+        restricciones.append({
+            "A": [[2, 1]], "B": [[3, 1]],
+            "C": [[0, 1], [1, (p - 1) % p]],
+        })
+    binario = {
+        "field_size": _field_size(p),
+        "p": p,
+        "n_wires": n_wires,
+        "n_pub_out": 1,
+        "n_pub_in": 1,
+        "n_prv_in": n_prv_in,
+        "n_labels": n_wires,
+        "n_constraints": len(restricciones),
+        "restricciones": restricciones,
+        "wire2label": list(range(n_wires)),
+    }
+    validar_binario(binario)
+    simbolos = [
+        {"id": 0, "wire": 0, "componente": 0, "nombre": "one"},
+        {"id": 1, "wire": 1, "componente": 0, "nombre": "out"},
+        {"id": 2, "wire": 2, "componente": 0, "nombre": "in"},
+    ]
+    if blindado:
+        simbolos.append(
+            {"id": 3, "wire": 3, "componente": 0, "nombre": "inv"})
+    testigo = [1, 1, 0] if not blindado else [1, 1, 0, 0]
+    return binario, simbolos, testigo
+
+
+def construir_auditoria_binaria():
+    """Casos canonicos de H_ZK_24 sobre BN254."""
+    from .r1cs_binario import auditar_r1cs_binario
+
+    entradas = []
+    for blindado, nombre, esperado in (
+            (False, "is_zero_vulnerable_bn254", "vulnerable_forjable"),
+            (True, "is_zero_blindado_binario_bn254", "seguro_unico")):
+        binario, simbolos, testigo = gadget_is_zero(blindado)
+        p = binario["p"]
+        r1cs = serializar_r1cs(binario)
+        sym = serializar_sym(simbolos)
+        wtns = serializar_wtns(p, binario["field_size"], testigo)
+        resultado = auditar_r1cs_binario(
+            r1cs, sym.encode("utf-8"), wtns, "out", ["in"])
+        if resultado["clasificacion"] != esperado:
+            raise AssertionError("clasificacion binaria inesperada")
+        if blindado:
+            if resultado["testigo_forjado"] is not None:
+                raise AssertionError("el circuito blindado admitio forja")
+            if resultado["num_valores_salida"] != 1:
+                raise AssertionError("la salida blindada no es unica")
+        else:
+            if resultado["valores_salida"] != [0, 1]:
+                raise AssertionError("valores de salida inesperados")
+            if resultado["testigo_forjado"] is None:
+                raise AssertionError("no se sintetizo el testigo forjado")
+            if resultado["testigo_forjado"][1] != 0:
+                raise AssertionError("la salida forjada no es cero")
+            if not resultado["forjado_satisface_r1cs"]:
+                raise AssertionError("el testigo forjado no satisface el R1CS")
+        entradas.append({
+            "nombre": nombre,
+            "descripcion": (
+                "IsZero blindado: in inv = 1 - out fuerza una salida unica"
+                if blindado else
+                "IsZero vulnerable: out^2 = out e in out = 0 dejan dos "
+                "salidas para la misma entrada publica in = 0"),
+            "p": p,
+            "blindado": blindado,
+            "r1cs_hex": r1cs.hex(),
+            "sym": sym,
+            "wtns_hex": wtns.hex(),
+            "resultado": resultado,
+        })
+    return entradas

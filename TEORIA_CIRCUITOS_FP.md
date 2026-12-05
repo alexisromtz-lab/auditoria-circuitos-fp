@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `1.1.0`.
+certifica y las fronteras que el código no cruza. La versión es `1.2.0`.
 
 ## 1. Circuito y testigo
 
@@ -1391,7 +1391,190 @@ El `.r1cs` podado se reemite y reparsea; su `sha256` es
 La poda conserva el ideal y el punto, pero no afirma que el circuito podado
 sea mínimo en número de cables ni que preserve el coste de testigo.
 
-## 28. Recibo y verificación
+## 28. Homología de Koszul y fibra de Noether (H_ZK_23)
+
+### 28.1 Complejo de Koszul y anulación de \(H_1\)
+
+Sea \(F=(f_1,\dots,f_c)\) una sucesión en
+\(R=\mathbb F_p[x_1,\dots,x_k]\). El complejo de Koszul \(K_\bullet(F)\) es
+
+\[
+K_2=R^{\binom{c}{2}}\xrightarrow{d_2}K_1=R^c\xrightarrow{d_1}R,
+\qquad d_1(e_i)=f_i,\quad
+d_2(e_{ij})=f_j e_i-f_i e_j .
+\]
+
+La imagen de \(d_2\) está generada por las **sizigias triviales de Koszul**
+
+\[
+\kappa_{ij}=f_j e_i-f_i e_j,
+\qquad i<j,
+\]
+
+que satisfacen \(\sum_k\kappa_{ij,k}f_k\equiv0\) por construcción. Con
+\(K_2(F)=\operatorname{im}d_2\), la homología de primer grado es
+
+\[
+H_1(K_\bullet(F))
+=\ker d_1/\operatorname{im}d_2
+=\operatorname{Syz}_1(F)/K_2(F).
+\]
+
+La sucesión \(F\) es regular si y solo si \(H_1(K_\bullet(F))=0\). Para el
+ideal \(I=\langle F\rangle\), la igualdad \(c=\operatorname{codim}I\) junto
+con \(H_1=0\) certifica que \(I\) es **intersección completa** con la
+sucesión dada. El certificado no compara ideales generados por otras bases:
+reduce una base de Gröbner del módulo \(\operatorname{Syz}_1(F)\) módulo el
+submódulo generado por las \(\binom{c}{2}\) sizigias de Koszul, mediante
+división exacta de módulos, y publica el número de generadores residuales
+
+\[
+\dim H_1(K_\bullet(F))=|S_1|-\operatorname{rango}_{K_2}(S_1).
+\]
+
+Cuando el residuo es no nulo se exhibe un testigo explícito
+\(s\in\operatorname{Syz}_1(F)\setminus K_2(F)\), con sus coeficientes y su
+forma normal no nula.
+
+### 28.2 Especialización de una fibra de Noether
+
+Sea \(d=\dim R/I\). Un conjunto \(U=\{x_{u_1},\dots,x_{u_d}\}\) es
+**algebraicamente independiente módulo \(I\)** si
+\(I\cap\mathbb F_p[U]=0\). El certificado lo comprueba por eliminación: la
+base de Gröbner permutada no contiene ningún elemento que dependa solo de
+las variables restantes. Fijado \(u_0\in\mathbb F_p^d\), la fibra es
+
+\[
+I_{u_0}=\{f(u_0,x_{\bar U}):f\in I\}\subset
+\mathbb F_p[x_j:j\notin U].
+\]
+
+El certificado verifica \(\dim I_{u_0}=0\) y mide las multiplicidades de
+Hilbert–Samuel global y de la fibra,
+
+\[
+e(R/I),\qquad e(R_{u_0}/I_{u_0}).
+\]
+
+Si la proyección es plana en \(u_0\), ambas coinciden; la coincidencia es
+una propiedad medida, no una consecuencia de la independencia algebraica.
+Se define `plano = independiente and e_fibra == e_global`. La finitud de la
+proyección se certifica por relaciones mónicas de cada variable restante.
+
+### 28.3 Casos BN254 medidos
+
+| Caso | \(k\) | \(c\) | \(\binom{c}{2}\) | \(\dim H_1\) | \(\dim R/I\) | \(\operatorname{codim}\) | Int. completa | Testigo |
+|---|---|---|---|---|---|---|---|---|
+| `num2bits3_podado_bn254` | 4 | 4 | 6 | 0 | 0 | 4 | sí | no |
+| `no_koszul_bn254` | 3 | 2 | 1 | 1 | 2 | 1 | no | sí, índice 0 |
+
+En `num2bits3_podado_bn254` las cuatro restricciones
+\(b_i^2-b_i\), \(i=0,1,2\), y \(4b_2+2b_1+b_0-1\) forman una sucesión
+regular: las seis sizigias de Koszul agotan \(\operatorname{Syz}_1\) y
+\(H_1=0\). En `no_koszul_bn254` la sucesión \((xy,xz)\) tiene una sola
+sizigia de Koszul \(\kappa=(xz,-xy)\) y una sizigia no Koszul
+\(s=(z,-y)\), pues
+
+\[
+z\cdot(xy)-y\cdot(xz)=0,
+\qquad s\notin R\,(xz,-xy).
+\]
+
+Por eso \(\dim H_1=1\) y el ideal no es intersección completa con esa
+sucesión: \(\operatorname{codim}\langle xy,xz\rangle=1\neq c=2\).
+
+| Caso de fibra | \(U\) | \(u_0\) | \(e(R/I)\) | \(e(R_{u_0}/I_{u_0})\) | Plana |
+|---|---|---|---|---|---|
+| `num2bits3_vulnerable_fibra_bn254` | \(\{0,1\}\) | \((2,2)\) | 1 | 1 | sí |
+| `mux1_aritmetico_fibra_bn254` | \(\{2,3\}\) | \((2,2)\) | 2 | 2 | sí |
+| `is_zero_blindado_fibra_bn254` | \(\{2\}\) | \((2)\) | 3 | 2 | no |
+| `mux1_aritmetico_sin_booleano_fibra_bn254` | \(\{2,4,5\}\) | \((2,2,2)\) | 3 | 1 | no |
+| `mux1_aritmetico_conjunto_maximal_fibra_bn254` | \(\{2,4\}\) | \((2,2)\) | 2 | 1 | no |
+
+En las dos familias planas la fibra conserva la multiplicidad global. En las
+tres fronteras no planas la proyección no es finita o la multiplicidad cae;
+el certificado lo publica como `plano=False` y no extrapola la coincidencia.
+En todos los casos \(\dim I_{u_0}=0\) y la independencia algebraica de \(U\)
+se verifica.
+
+## 29. Auditoría binaria de ambigüedad de salida (H_ZK_24)
+
+### 29.1 Del artefacto al ideal residual
+
+El auditor recibe los tres artefactos iden3: `.r1cs` v1, `.sym` y `.wtns`
+v2. Reparsea el `.r1cs` y el `.sym` con el parser estricto de `H_ZK_10`,
+valida el `.wtns` contra el circuito (primo, número de cables, \(w_0=1\) y
+\((Aw)\circ(Bw)=Cw\)) y rechaza con `RC 1` cualquier artefacto inválido,
+mutado o incoherente. Fija el cable constante \(w_0=1\) y las variables
+públicas declaradas con los valores del testigo original. Las restricciones
+restantes,
+
+\[
+F_k(w)=(A_k\cdot w)(B_k\cdot w)-C_k\cdot w,
+\]
+
+generan un ideal residual \(I\) en los cables privados. Sobre él se calcula:
+
+* \(\dim_{\mathrm{Krull}}I\) y la multiplicidad de Hilbert–Samuel \(e\);
+* el eliminador \(m_{\mathrm{out}}=I\cap\mathbb F_p[\text{out}]\), que es
+  principal, y sus raíces en \(\mathbb F_p\), esto es, los valores de salida
+  compatibles con las entradas públicas fijadas;
+* el jacobiano de \(I\) evaluado en el testigo original y su rango.
+
+Si la salida tiene un único valor admisible el resultado es `seguro_unico`.
+Si admite al menos dos, el resultado es `vulnerable_forjable` y se sintetiza
+un segundo testigo \(w'\) con las mismas entradas públicas y una salida
+distinta. El `.wtns` v2 de \(w'\) se serializa byte a byte, se vuelve a
+parsear y se comprueba contra el mismo `.r1cs`:
+
+\[
+(Aw')\circ(Bw')=Cw'\pmod p.
+\]
+
+La forja es una demostración controlada sobre fixtures propios; no es un
+ataque a un `.r1cs` de terceros ni una prueba de *soundness*.
+
+### 29.2 Fixtures y resultados medidos
+
+El gadget `IsZero` vulnerable usa tres cables \((w_0,w_{\mathrm{out}},
+w_{\mathrm{in}})\) y dos restricciones
+
+\[
+w_{\mathrm{out}}^2-w_{\mathrm{out}}=0,
+\qquad w_{\mathrm{in}}\,w_{\mathrm{out}}=0,
+\]
+
+con público \(w_{\mathrm{in}}\). Con \(w_{\mathrm{in}}=0\) la salida admite
+\(w_{\mathrm{out}}\in\{0,1\}\): el testigo original es \([1,0,0]\) y la forja
+es \([1,1,0]\). El `IsZero` blindado añade un cable inverso
+\(w_{\mathrm{inv}}\) y la restricción \(w_{\mathrm{in}}w_{\mathrm{inv}}+
+w_{\mathrm{out}}-1=0\), que fuerza \(w_{\mathrm{out}}=1\) cuando
+\(w_{\mathrm{in}}=0\).
+
+| Fixture | Cables | Restricciones | \(m_{\mathrm{out}}\) | Valores | \(\dim\) | \(e\) | Rango Jac. | Clasificación |
+|---|---|---|---|---|---|---|---|---|
+| `is_zero_vulnerable_bn254` | 3 | 2 | \(s(s-1)\) | \(\{0,1\}\) | 0 | 2 | 1 | `vulnerable_forjable` |
+| `is_zero_blindado_binario_bn254` | 4 | 3 | \(s-1\) | \(\{1\}\) | 1 | 1 | 1 | `seguro_unico` |
+
+En el fixture vulnerable el `.wtns` forjado tiene `sha256`
+`9a69d8e6865e05b43f394cf998acd133ff9805423b7d6fa6bc4e768ca7a6cb54`,
+reparsea con 3 cables y satisface ambas restricciones. En el blindado no se
+emite forja: `num_testigos_forjados=0`.
+
+La interfaz es:
+
+```sh
+python3 -B auditoria_fp.py --auditar-r1cs circuito.r1cs --sym circuito.sym \
+    --wtns circuito.wtns --salida out --publicas in \
+    [--forjar-wtns forjado.wtns] [--json]
+```
+
+Devuelve `RC 0` para `seguro_unico`, `RC 2` para `vulnerable_forjable` y
+`RC 1` si un artefacto es inválido. `--forjar-wtns` solo escribe archivo en
+el caso vulnerable. La salida y las públicas pueden darse por índice de
+cable o por nombre del `.sym`.
+
+## 30. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -1488,13 +1671,26 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
 * la poda binaria `H_ZK_22`: reparsea el `.r1cs` podado desde sus bytes,
   verifica el `sha256`, el recuento de restricciones y el `wire2label`,
   recomputa las bases y los invariantes de Hilbert, evalúa el testigo en
-  ambos sistemas y rehace la equivalencia de frontera.
+  ambos sistemas y rehace la equivalencia de frontera;
+* la homología de Koszul `H_ZK_23`: recalcula cada
+  \(\kappa_{ij}=f_j e_i-f_i e_j\), comprueba
+  \(\sum_k\kappa_{ij,k}f_k\equiv0\), rehace el módulo de sizigias y su
+  reducción por \(K_2\), y verifica que el testigo no Koszul declarado se
+  anula y no pertenece a \(K_2\);
+* la fibra de Noether `H_ZK_23`: recalcula la independencia de \(U\) por
+  eliminación, especializa \(u_0\), comprueba \(\dim I_{u_0}=0\), rehace las
+  multiplicidades global y de fibra y la decisión de planitud;
+* la auditoría binaria `H_ZK_24`: reparsea `.r1cs`, `.sym` y `.wtns` desde
+  los bytes declarados, verifica sus `sha256`, valida el testigo original,
+  recalcula el eliminador \(m_{\mathrm{out}}\), sus raíces, la dimensión y la
+  multiplicidad, y reparsea el `.wtns` forjado comprobando
+  \((Aw')\circ(Bw')=Cw'\) y la conservación de las entradas públicas.
 
 El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
 el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
 (`0.5.0`), el esquema `v6` (`0.6.0`), el esquema `v7` (`0.7.0`), el esquema
-`v8` (`0.8.0`), el esquema `v9` (`0.9.0`), el esquema `v10` (`1.0.0`) y el
-esquema `v11` (`1.1.0`). En
+`v8` (`0.8.0`), el esquema `v9` (`0.9.0`), el esquema `v10` (`1.0.0`), el
+esquema `v11` (`1.1.0`) y el esquema `v12` (`1.2.0`). En
 `v2` exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
 `nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`; en
 `v5`, además, `circuitos_binarios`; en `v6`, además, el certificado `cociente`
@@ -1502,13 +1698,14 @@ y el `.wtns` dentro de cada entrada binaria; en `v7`, además, las secciones
 `stickelberger` y `eliminacion`; en `v8`, además, `jacobson` y
 `equivalencia`; en `v9`, además, `saturacion` y `hilbert`; en `v10`, además,
 `radical` y `sizigias`; en `v11`, además, `primaria`, `resolucion` y
-`poda_binaria`.
+`poda_binaria`; en `v12`, además, `koszul`, `fibra_noether` y
+`auditoria_binaria`.
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 29. Hipótesis revisadas
+## 31. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -1650,8 +1847,30 @@ las congruencias y la reparseación se comprueban directamente.
   equivalente. La frontera es que la poda no minimiza cables, no reduce el
   coste del testigo y no demuestra que el `.r1cs` provenga de un programa
   Circom correcto; el parser valida forma y satisfacción, no *soundness*.
+* **H_ZK_23 (certificada con frontera).** “La anulación de
+  \(H_1(K_\bullet(F))\) certifica que \(F\) es una sucesión regular y que
+  el ideal es intersección completa; la fibra de Noether conserva la
+  multiplicidad cuando la proyección es plana.” Cierto para los casos
+  medidos: `num2bits3_podado_bn254` tiene \(\dim H_1=0\), \(c=\operatorname{codim}=4\)
+  e `es_interseccion_completa=True`; `no_koszul_bn254` tiene
+  \(\dim H_1=1\) y exhibe \(s=(z,-y)\notin K_2\). En las fibras planas
+  \(e_{\text{fibra}}=e_{\text{global}}\) (\(1=1\) y \(2=2\)); en las tres
+  fronteras no planas la multiplicidad cae o falta la finitud. La frontera
+  es que el criterio se refiere a la sucesión declarada, no a otra base del
+  mismo ideal, y que la planitud se mide en \(u_0\), no se decide para toda
+  la proyección.
+* **H_ZK_24 (certificada con frontera).** “La ambigüedad de salida de un
+  `.r1cs` binario puede decidirse algebraicamente y, si existe, sintetizar
+  un `.wtns` válido con otra salida.” Cierto para los dos fixtures `IsZero`:
+  el vulnerable admite \(w_{\mathrm{out}}\in\{0,1\}\) y se emite un
+  `.wtns` forjado que reparsea y satisface el mismo `.r1cs`; el blindado
+  tiene \(m_{\mathrm{out}}=s-1\), un único valor y cero forjas. La frontera
+  es que la forja es una demostración controlada sobre fixtures propios, que
+  la decisión depende de que el eliminador y su base de Gröbner cierren
+  dentro del presupuesto, y que nada de esto prueba *soundness* del circuito
+  fuente ni de un zk-SNARK.
 
-## 30. Fronteras
+## 32. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.
@@ -1734,3 +1953,26 @@ El `.sym` solo aporta etiquetas: no se valida contra un programa fuente. Un
 `.wtns` estructuralmente válido de otro circuito con el mismo número de cables
 y primo falla la satisfacción, pero nada prueba que el `.r1cs` sea la
 traducción fiel de un circuito Circom.
+
+La homología de Koszul `H_ZK_23` se refiere a la sucesión de generadores
+declarada. \(H_1=0\) y \(c=\operatorname{codim}I\) certifican intersección
+completa para esa sucesión; no identifican si otra base del mismo ideal es
+regular ni descomponen \(I\) en componentes primarias. La reducción módulo
+\(K_2\) usa bases de Gröbner de módulos y división exacta: si Buchberger
+agota `MAX_PASOS_GROEBNER`, no se publica una dimensión parcial. La fibra de
+Noether se especializa en un \(u_0\) concreto; la independencia algebraica de
+\(U\) no implica planitud global, y la coincidencia de multiplicidades se
+mide en ese punto. Los casos no planos se publican como tales, sin
+extrapolar la conservación de \(e\).
+
+La auditoría binaria `H_ZK_24` decide ambigüedad **relativa a las variables
+públicas fijadas** por el `.wtns` de entrada y a la variable de salida
+declarada. El eliminador \(m_{\mathrm{out}}\) se calcula con la base de
+Gröbner del ideal residual; si el presupuesto se agota, el caso se rechaza en
+lugar de publicar una clasificación. La forja es una demostración controlada
+sobre los fixtures `IsZero` del propio corpus: exhibe un segundo testigo
+válido, pero no constituye un ataque a un circuito de terceros, no cuantifica
+la dificultad de encontrarlo en general y no prueba *soundness* del sistema
+R1CS ni del zk-SNARK que lo use. La validación del `.wtns` solo comprueba
+forma, coherencia con el `.r1cs` y satisfacción; no valida la procedencia
+Circom del artefacto.

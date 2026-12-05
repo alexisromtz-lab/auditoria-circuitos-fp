@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `1.1.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `1.2.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -644,6 +644,95 @@ La poda conserva el ideal y el punto, pero no minimiza cables ni el coste
 del testigo, y no demuestra que el `.r1cs` provenga de un programa Circom
 correcto.
 
+## Homología de Koszul y fibra de Noether `v1.2.0`: H_ZK_23
+
+Para \(F=(f_1,\dots,f_c)\) en \(R=\mathbb F_p[x_1,\dots,x_k]\) el complejo
+de Koszul es
+
+\[
+K_2=R^{\binom{c}{2}}\xrightarrow{d_2}K_1=R^c\xrightarrow{d_1}R,
+\qquad d_1(e_i)=f_i,\quad d_2(e_{ij})=f_je_i-f_ie_j .
+\]
+
+Las imágenes \(\kappa_{ij}=f_je_i-f_ie_j\) son las sizigias triviales y
+
+\[
+H_1(K_\bullet(F))=\operatorname{Syz}_1(F)/K_2(F).
+\]
+
+La sucesión es regular —y \(I=\langle F\rangle\) es intersección completa
+cuando \(c=\operatorname{codim}I\)— si y solo si \(H_1=0\). El certificado
+reduce una base de Gröbner del módulo de sizigias módulo el submódulo
+generado por las \(\kappa_{ij}\), publica \(\dim H_1\) y, cuando no se anula,
+exhibe un testigo explícito \(s\in\operatorname{Syz}_1\setminus K_2\).
+
+| Caso BN254 | \(k\) | \(c\) | \(\binom{c}{2}\) | \(\dim H_1\) | \(\dim R/I\) | \(\operatorname{codim}\) | Int. completa |
+|---|---|---|---|---|---|---|---|
+| `num2bits3_podado_bn254` | 4 | 4 | 6 | 0 | 0 | 4 | sí |
+| `no_koszul_bn254` | 3 | 2 | 1 | 1 | 2 | 1 | no |
+
+En el segundo caso \((xy,xz)\) admite la sizigia no Koszul \(s=(z,-y)\),
+pues \(z\cdot xy-y\cdot xz=0\) y \(s\notin R\,(xz,-xy)\).
+
+La segunda mitad elige \(d=\dim R/I\) variables algebraicamente
+independientes módulo \(I\), fija \(u_0\in\mathbb F_p^d\) y especializa
+
+\[
+I_{u_0}=\{f(u_0,x_{\bar U}):f\in I\}.
+\]
+
+Certifica \(\dim I_{u_0}=0\) y mide \(e(R/I)\) y \(e(R_{u_0}/I_{u_0})\).
+La coincidencia de multiplicidades define la planitud medida:
+
+| Caso de fibra | \(U\) | \(u_0\) | \(e(R/I)\) | \(e(R_{u_0}/I_{u_0})\) | Plana |
+|---|---|---|---|---|---|
+| `num2bits3_vulnerable_fibra_bn254` | \(\{0,1\}\) | \((2,2)\) | 1 | 1 | sí |
+| `mux1_aritmetico_fibra_bn254` | \(\{2,3\}\) | \((2,2)\) | 2 | 2 | sí |
+| `is_zero_blindado_fibra_bn254` | \(\{2\}\) | \((2)\) | 3 | 2 | no |
+| `mux1_aritmetico_sin_booleano_fibra_bn254` | \(\{2,4,5\}\) | \((2,2,2)\) | 3 | 1 | no |
+| `mux1_aritmetico_conjunto_maximal_fibra_bn254` | \(\{2,4\}\) | \((2,2)\) | 2 | 1 | no |
+
+Las familias planas conservan la multiplicidad; las fronteras no planas la
+pierden o no son finitas. En todas \(\dim I_{u_0}=0\) y \(U\) es
+algebraicamente independiente.
+
+## Auditoría binaria de ambigüedad de salida `v1.2.0`: H_ZK_24
+
+El auditor recibe `.r1cs` v1, `.sym` y `.wtns` v2, valida el testigo
+original, fija el cable constante y las entradas públicas, y calcula el ideal
+residual en los cables privados. Sobre él obtiene la dimensión de Krull, la
+multiplicidad, el rango jacobiano y el eliminador
+\(m_{\mathrm{out}}=I\cap\mathbb F_p[\text{out}]\), cuyas raíces son los
+valores de salida compatibles.
+
+Si la salida es única, el resultado es `seguro_unico`. Si admite al menos dos
+valores, el resultado es `vulnerable_forjable`: se sintetiza un segundo
+testigo \(w'\) con las mismas públicas y otra salida, se serializa su
+`.wtns` v2, se reparsea y se comprueba
+\((Aw')\circ(Bw')=Cw'\pmod p\).
+
+| Fixture | Cables | Restricciones | \(m_{\mathrm{out}}\) | Valores | \(\dim\) | \(e\) | Clasificación |
+|---|---|---|---|---|---|---|---|
+| `is_zero_vulnerable_bn254` | 3 | 2 | \(s(s-1)\) | \(\{0,1\}\) | 0 | 2 | `vulnerable_forjable` |
+| `is_zero_blindado_binario_bn254` | 4 | 3 | \(s-1\) | \(\{1\}\) | 1 | 1 | `seguro_unico` |
+
+El gadget vulnerable impone \(w_{\mathrm{out}}^2-w_{\mathrm{out}}=0\) y
+\(w_{\mathrm{in}}w_{\mathrm{out}}=0\); con \(w_{\mathrm{in}}=0\) la salida
+\(0\) y \(1\) son válidas. La forja es \([1,1,0]\) con `.wtns` de `sha256`
+`9a69d8e6865e05b43f394cf998acd133ff9805423b7d6fa6bc4e768ca7a6cb54`.
+El blindado añade \(w_{\mathrm{in}}w_{\mathrm{inv}}+w_{\mathrm{out}}-1=0\),
+que fuerza \(w_{\mathrm{out}}=1\), y no emite forja.
+
+```sh
+python3 -B auditoria_fp.py --auditar-r1cs circuito.r1cs --sym circuito.sym \
+    --wtns circuito.wtns --salida out --publicas in \
+    [--forjar-wtns forjado.wtns] [--json]
+```
+
+Devuelve `RC 0` para `seguro_unico`, `RC 2` para `vulnerable_forjable` y
+`RC 1` si un artefacto es inválido o mutado. La forja es una demostración
+controlada sobre fixtures propios, no un ataque a circuitos de terceros.
+
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
 Sea \(w^*\) una solución de \(F\equiv0\pmod p\) con jacobiano \(J=\mathrm dF(w^*)\)
@@ -687,7 +776,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v11`.
+  esquema `auditoria-circuitos-fp/recibo-v12`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 
@@ -716,7 +805,9 @@ Hilbert–Samuel afines `H_ZK_18`, y el esquema `v10` (`1.0.0`) con la
 intersección/decomposición y el Nullstellensatz fuerte `H_ZK_19` y las
 sizigias y la poda certificada de restricciones `H_ZK_20`, y el esquema
 `v11` (`1.1.0`) con la descomposición primaria por la salida y la resolución
-truncada `H_ZK_21` y la poda algebraica end-to-end de `.r1cs` `H_ZK_22`.
+truncada `H_ZK_21` y la poda algebraica end-to-end de `.r1cs` `H_ZK_22`, y el
+esquema `v12` (`1.2.0`) con la homología de Koszul y la fibra de Noether
+`H_ZK_23` y la auditoría binaria de ambigüedad de salida `H_ZK_24`.
 
 ## Hensel univariado
 
@@ -851,6 +942,20 @@ Para \(F:\mathbb Z_p^k\to\mathbb Z_p^k\) con \(F(w^*)\equiv0\pmod p\):
   \(w_0-1\), pero no minimiza cables ni el coste del testigo, y no valida el
   `.sym` contra un programa Circom fuente; la igualdad de ideales depende de
   que Buchberger cierre dentro de `MAX_PASOS_GROEBNER`.
+* La homología de Koszul `H_ZK_23` se refiere a la sucesión de generadores
+  declarada; \(H_1=0\) con \(c=\operatorname{codim}I\) certifica intersección
+  completa para esa sucesión, no para otra base del mismo ideal. Si
+  Buchberger agota `MAX_PASOS_GROEBNER`, no se publica una dimensión parcial.
+* La fibra de Noether `H_ZK_23` se especializa en un \(u_0\) concreto. La
+  independencia algebraica de \(U\) no implica planitud global: la igualdad
+  \(e(R/I_{u_0})=e(R/I)\) se mide en ese punto y las fronteras no planas se
+  publican como tales, sin extrapolar la coincidencia.
+* La auditoría binaria `H_ZK_24` decide ambigüedad relativa a las variables
+  públicas y a la salida declaradas. La forja es una demostración controlada
+  sobre los fixtures `IsZero` del corpus: no es un ataque a un circuito de
+  terceros ni una prueba de *soundness* del R1CS o del zk-SNARK. El
+  eliminador y su base dependen de que Buchberger cierre dentro del
+  presupuesto; si no, el caso se rechaza en vez de clasificarse.
 * No hay formalización en Lean 4 en esta versión.
 
 ## Estructura
@@ -878,6 +983,7 @@ src/auditoria_fp/hilbert.py         Hilbert afín, polinomio y multiplicidad (H_
 src/auditoria_fp/radical.py         intersección, descomposición y Nullstellensatz fuerte (H_ZK_19)
 src/auditoria_fp/sizigias.py        sizigias y poda certificada de restricciones (H_ZK_20)
 src/auditoria_fp/primaria.py        descomposición primaria por la salida (H_ZK_21)
+src/auditoria_fp/koszul.py          homología de Koszul y fibra de Noether (H_ZK_23)
 src/auditoria_fp/circuitos_binarios.py  gadgets BN254, colision y unicidad
 src/auditoria_fp/casos.py           circuitos canonicos, algebraicos y UNSAT
 src/auditoria_fp/recibo.py          sellado y verificación en proceso

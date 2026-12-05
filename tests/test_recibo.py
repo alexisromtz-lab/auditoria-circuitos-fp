@@ -44,8 +44,8 @@ class TestRecibo(unittest.TestCase):
         self.assertEqual(verificar_recibo(recibo), [])
         self.assertEqual(recibo["sha256"], sha256_canonico(recibo))
         self.assertTrue(_sin_float(recibo))
-        self.assertEqual(recibo["version"], "1.1.0")
-        self.assertEqual(recibo["esquema"], "auditoria-circuitos-fp/recibo-v11")
+        self.assertEqual(recibo["version"], "1.2.0")
+        self.assertEqual(recibo["esquema"], "auditoria-circuitos-fp/recibo-v12")
 
     def test_contenido_de_los_casos(self):
         recibo = construir_recibo()
@@ -220,8 +220,8 @@ class TestRecibo(unittest.TestCase):
     def test_recibo_declara_esquema_v8(self):
         recibo = construir_recibo()
         self.assertEqual(recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v11")
-        self.assertEqual(recibo["version"], "1.1.0")
+                         "auditoria-circuitos-fp/recibo-v12")
+        self.assertEqual(recibo["version"], "1.2.0")
         self.assertIn("implicacion", recibo)
         self.assertIn("obstruccion_p_adica", recibo)
         self.assertIn("circuitos_binarios", recibo)

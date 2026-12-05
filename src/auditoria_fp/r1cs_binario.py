@@ -902,3 +902,361 @@ def podar_r1cs_binario(r1cs_bytes, sym_bytes=None, wtns_bytes=None,
         "frontera_equivalente": True,
         "verificado": True,
     }
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_24: ambiguedad de salida y forja controlada de testigo.
+# ---------------------------------------------------------------------------
+
+def _resolver_cable(valor, simbolos, n_wires, que):
+    """Traduce un cable (indice) o un nombre del ``.sym`` a un indice."""
+    if type(valor) is int:
+        if not 0 <= valor < n_wires:
+            raise FormatoR1CSInvalido("%s fuera de rango" % que)
+        return valor
+    if isinstance(valor, str):
+        candidatos = []
+        if simbolos is not None:
+            for simbolo in simbolos:
+                if simbolo["nombre"] == valor:
+                    candidatos.append(simbolo["wire"])
+        candidatos = sorted(set(candidatos))
+        if len(candidatos) != 1:
+            raise FormatoR1CSInvalido(
+                "%s %r no identifica un cable unico" % (que, valor))
+        return candidatos[0]
+    raise FormatoR1CSInvalido("%s debe ser un cable o un nombre" % que)
+
+
+def _derivada_parcial(f, variable, k, p):
+    g = {}
+    for monomio, coef in f.items():
+        exponente = monomio[variable]
+        if not exponente:
+            continue
+        nuevo = list(monomio)
+        nuevo[variable] -= 1
+        clave = tuple(nuevo)
+        g[clave] = (g.get(clave, 0) + coef * exponente) % p
+    return {m: c for m, c in g.items() if c}
+
+
+def _gcd_univariados(polinomios, variable, k, p):
+    """``gcd`` de los eliminadores univariados en ``variable``."""
+    from .polinomios import gcd_univariado, univariada
+
+    acumulado = []
+    for f in polinomios:
+        coeficientes = univariada(f, variable, k)
+        if coeficientes is None:
+            raise FormatoR1CSInvalido(
+                "un eliminador conserva variables internas")
+        if coeficientes:
+            acumulado = (coeficientes if not acumulado
+                         else gcd_univariado(acumulado, coeficientes, p))
+    return acumulado
+
+
+def _monico_univariado(coeficientes, p):
+    from .aritmetica import inv_mod
+
+    coefs = [c % p for c in coeficientes]
+    while coefs and coefs[-1] == 0:
+        coefs.pop()
+    if not coefs:
+        return []
+    inverso = inv_mod(coefs[-1], p)
+    return [(c * inverso) % p for c in coefs]
+
+
+def _punto_racional(generadores, k, p, max_pasos):
+    """Busca un punto en ``F_p^k`` que anule el sistema, sin enumerar ``F_p``."""
+    from .eliminacion import especializar, ideal_eliminacion
+    from .polinomios import gcd_univariado, raices_fp, univariada
+
+    generadores = [f for f in generadores if f]
+    if any(f == {(0,) * k: 1} for f in generadores):
+        return None
+    if k == 0:
+        return [] if not generadores else None
+    if k == 1:
+        acumulado = []
+        for f in generadores:
+            coeficientes = univariada(f, 0, 1)
+            if coeficientes is None:
+                return None
+            acumulado = (coeficientes if not acumulado
+                         else gcd_univariado(acumulado, coeficientes, p))
+        if not acumulado:
+            return [0]
+        raices = raices_fp(acumulado, p)
+        return [raices[0]] if raices else None
+
+    internas = list(range(k - 1))
+    elim = ideal_eliminacion(
+        generadores, k, internas, [k - 1], p, max_pasos)
+    from .nullstellensatz import deserializar_polinomio
+
+    eliminadores = [deserializar_polinomio(g, p)
+                    for g in elim["eliminacion"]]
+    acumulado = []
+    for f in eliminadores:
+        coeficientes = univariada(f, k - 1, k)
+        if coeficientes is None:
+            raise FormatoR1CSInvalido(
+                "la eliminacion no es univariada")
+        if coeficientes:
+            acumulado = (coeficientes if not acumulado
+                         else gcd_univariado(acumulado, coeficientes, p))
+    candidatos = raices_fp(acumulado, p) if acumulado else [0, 2]
+    for raiz in candidatos:
+        sub, libres = especializar(generadores, k, {k - 1: raiz}, p)
+        if libres != list(range(k - 1)):
+            raise FormatoR1CSInvalido("renumeracion inesperada")
+        solucion = _punto_racional(sub, k - 1, p, max_pasos)
+        if solucion is not None:
+            return list(solucion) + [raiz]
+    return None
+
+
+def auditar_r1cs_binario(r1cs_bytes, sym_bytes, wtns_bytes, var_salida,
+                         vars_publicas=None, max_pasos=None):
+    """H_ZK_24: auditoria algebraica de ambiguedad de salida de un R1CS.
+
+    Convierte las restricciones ``(A . w)(B . w) = C . w`` en polinomios
+    sobre ``F_p`` y fija el cable constante y las entradas publicas con los
+    valores del ``.wtns`` original. El ideal residual ``I`` vive en los
+    cables restantes (salida incluida). Se calcula:
+
+    * ``dim_Krull(I)`` y su multiplicidad de Hilbert-Samuel;
+    * el eliminador ``m_out = I interseccion F_p[out]`` y sus raices en
+      ``F_p``, que son los valores de salida compatibles;
+    * el jacobiano de ``I`` evaluado en el testigo original.
+
+    Si la salida admite al menos dos valores se clasifica
+    ``vulnerable_forjable`` y se sintetiza un segundo testigo ``w'`` con las
+    mismas entradas publicas y otra salida. El ``.wtns`` forjado se vuelve a
+    parsear y se comprueba contra el mismo ``.r1cs``. Con un unico valor de
+    salida se clasifica ``seguro_unico``.
+    """
+    from .aritmetica import rango
+    from .eliminacion import especializar, ideal_eliminacion
+    from .hilbert import auditar_hilbert
+    from .nullstellensatz import (MAX_PASOS_GROEBNER, deserializar_polinomio,
+                                  serializar_polinomio)
+    from .polinomios import raices_fp
+
+    if max_pasos is None:
+        max_pasos = MAX_PASOS_GROEBNER
+    binario = parsear_r1cs(r1cs_bytes)
+    p = binario["p"]
+    n_wires = binario["n_wires"]
+    field_size = binario["field_size"]
+
+    simbolos = None
+    if sym_bytes is not None:
+        texto = sym_bytes
+        if isinstance(texto, (bytes, bytearray)):
+            texto = bytes(texto).decode("utf-8")
+        simbolos = parsear_sym(texto)
+
+    wtns = parsear_wtns(wtns_bytes)
+    validar_wtns_para_circuito(wtns, binario)
+    testigo = list(wtns["witness"])
+
+    salida = _resolver_cable(var_salida, simbolos, n_wires, "la salida")
+    if vars_publicas is None:
+        publicas = [i for i in range(
+            1, 1 + binario["n_pub_out"] + binario["n_pub_in"])
+            if i != salida]
+    else:
+        publicas = []
+        for valor in vars_publicas:
+            cable = _resolver_cable(valor, simbolos, n_wires,
+                                    "una variable publica")
+            if cable in (0, salida) or cable in publicas:
+                continue
+            publicas.append(cable)
+    publicas.sort()
+
+    restricciones = binario["restricciones"]
+    generadores = [_restriccion_a_polinomio(restriccion, n_wires, p)
+                   for restriccion in restricciones]
+    constante = _ecuacion_constante(n_wires, p)
+    sistema = [constante] + generadores
+    if any(_evaluar_polinomio(g, testigo, p) != 0 for g in sistema):
+        raise FormatoWtnsInvalido(
+            "el testigo original no satisface el .r1cs")
+
+    asignaciones = {0: 1}
+    for cable in publicas:
+        asignaciones[cable] = testigo[cable]
+    residual, libres = especializar(sistema, n_wires, asignaciones, p)
+    residual = [f for f in residual if f]
+    if salida not in libres:
+        raise FormatoR1CSInvalido(
+            "la salida no queda entre las variables residuales")
+    pos_salida = libres.index(salida)
+
+    if residual:
+        hilbert = auditar_hilbert(residual, len(libres), p, max_pasos)
+        dimension_krull = hilbert["dimension_krull"]
+        multiplicidad = hilbert["multiplicidad"]
+    else:
+        hilbert = None
+        dimension_krull = len(libres)
+        multiplicidad = None
+
+    if not residual:
+        eliminadores = []
+        m_out = []
+    elif len(libres) == 1:
+        eliminadores = residual
+        m_out = _gcd_univariados(eliminadores, pos_salida, len(libres), p)
+    else:
+        internas = [i for i in range(len(libres)) if i != pos_salida]
+        eliminacion = ideal_eliminacion(
+            residual, len(libres), internas, [pos_salida], p, max_pasos)
+        eliminadores = [deserializar_polinomio(g, p)
+                        for g in eliminacion["eliminacion"]]
+        m_out = _gcd_univariados(eliminadores, pos_salida, len(libres), p)
+    m_out = _monico_univariado(m_out, p)
+    if m_out:
+        valores_salida = raices_fp(m_out, p)
+        num_valores_salida = len(valores_salida)
+    else:
+        valores_salida = None
+        num_valores_salida = p
+
+    w_restante = [testigo[i] for i in libres]
+    matriz_jacobiana = []
+    for f in residual:
+        fila = []
+        for variable in range(len(libres)):
+            derivada = _derivada_parcial(f, variable, len(libres), p)
+            fila.append(_evaluar_polinomio(derivada, w_restante, p))
+        matriz_jacobiana.append(fila)
+    rango_jacobiano = rango(matriz_jacobiana, p) if matriz_jacobiana else 0
+
+    ambiguedad = num_valores_salida > 1
+    clasificacion = ("vulnerable_forjable" if ambiguedad
+                     else "seguro_unico")
+
+    testigo_forjado = None
+    wtns_forjado = None
+    if ambiguedad and valores_salida is not None:
+        for valor in valores_salida:
+            if valor == testigo[salida]:
+                continue
+            asignaciones_forjadas = dict(asignaciones)
+            asignaciones_forjadas[salida] = valor
+            sub, libres_sub = especializar(
+                sistema, n_wires, asignaciones_forjadas, p)
+            sub = [f for f in sub if f]
+            solucion = _punto_racional(sub, len(libres_sub), p, max_pasos)
+            if solucion is None:
+                continue
+            candidato = [None] * n_wires
+            for indice, val in asignaciones_forjadas.items():
+                candidato[indice] = val % p
+            for posicion, indice in enumerate(libres_sub):
+                candidato[indice] = solucion[posicion] % p
+            if any(val is None for val in candidato):
+                continue
+            if any(_evaluar_polinomio(g, candidato, p) != 0
+                   for g in sistema):
+                continue
+            if candidato[salida] == testigo[salida]:
+                continue
+            testigo_forjado = candidato
+            break
+
+    forjado_reparsea = False
+    forjado_satisface = False
+    if testigo_forjado is not None:
+        wtns_forjado = serializar_wtns(p, field_size, testigo_forjado)
+        reparseado = parsear_wtns(wtns_forjado)
+        validar_wtns_para_circuito(reparseado, binario)
+        forjado_reparsea = reparseado["witness"] == testigo_forjado
+        forjado_satisface = all(
+            _evaluar_polinomio(g, testigo_forjado, p) == 0
+            for g in generadores)
+        if not (forjado_reparsea and forjado_satisface):
+            raise AssertionError("el testigo forjado no se sostiene")
+    if clasificacion == "vulnerable_forjable" and testigo_forjado is None:
+        raise AssertionError(
+            "la ambiguedad declarada no produjo un testigo forjado")
+
+    nombre_salida = None
+    if simbolos is not None:
+        for simbolo in simbolos:
+            if simbolo["wire"] == salida and simbolo["componente"] == 0:
+                nombre_salida = simbolo["nombre"]
+                break
+
+    return {
+        "metodo": "auditoria_binaria_ambiguedad_salida",
+        "p": p,
+        "field_size": field_size,
+        "n_wires": n_wires,
+        "n_constraints": len(restricciones),
+        "n_pub_out": binario["n_pub_out"],
+        "n_pub_in": binario["n_pub_in"],
+        "n_prv_in": binario["n_prv_in"],
+        "simbolos": simbolos,
+        "r1cs_bytes": len(r1cs_bytes),
+        "r1cs_sha256": hashlib.sha256(r1cs_bytes).hexdigest(),
+        "sym_sha256": (None if sym_bytes is None else hashlib.sha256(
+            sym_bytes if isinstance(sym_bytes, (bytes, bytearray))
+            else sym_bytes.encode("utf-8")).hexdigest()),
+        "wtns_sha256": hashlib.sha256(wtns_bytes).hexdigest(),
+        "wtns_parseado": {
+            "formato": wtns["formato"],
+            "version": wtns["version"],
+            "n_witness": wtns["n_witness"],
+            "sha256": wtns["sha256"],
+        },
+        "witness_original": testigo,
+        "testigo_valido": True,
+        "var_salida": salida,
+        "nombre_salida": nombre_salida,
+        "variables_publicas": publicas,
+        "asignaciones_publicas": [[i, asignaciones[i]]
+                                  for i in sorted(asignaciones)],
+        "restantes": libres,
+        "generadores_residuales": [serializar_polinomio(f)
+                                   for f in residual],
+        "eliminadores": [serializar_polinomio(f) for f in eliminadores],
+        "m_out": ([] if not m_out else serializar_polinomio(
+            _univariado_a_polinomio(m_out, pos_salida, len(libres), p))),
+        "m_out_univariado": m_out,
+        "valores_salida": valores_salida,
+        "num_valores_salida": num_valores_salida,
+        "ambiguedad_de_salida": ambiguedad,
+        "jacobiano": {
+            "columnas": libres,
+            "punto": w_restante,
+            "filas": matriz_jacobiana,
+            "rango": rango_jacobiano,
+        },
+        "dimension_krull": dimension_krull,
+        "multiplicidad": multiplicidad,
+        "hilbert": hilbert,
+        "clasificacion": clasificacion,
+        "seguro": not ambiguedad,
+        "testigo_forjado": testigo_forjado,
+        "wtns_forjado_hex": (None if wtns_forjado is None
+                             else wtns_forjado.hex()),
+        "wtns_forjado_sha256": (None if wtns_forjado is None
+                                else hashlib.sha256(wtns_forjado).hexdigest()),
+        "forjado_reparsea": forjado_reparsea,
+        "forjado_satisface_r1cs": forjado_satisface,
+        "num_testigos_forjados": (0 if testigo_forjado is None else 1),
+        "verificado": True,
+    }
+
+
+def _univariado_a_polinomio(coeficientes, variable, k, p):
+    from .polinomios import desde_univariada
+
+    return desde_univariada(coeficientes, variable, k, p)
