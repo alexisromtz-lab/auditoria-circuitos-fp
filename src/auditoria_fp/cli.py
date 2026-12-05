@@ -11,7 +11,8 @@ import tempfile
 from .casos import casos
 from .circuitos_binarios import (NOMBRES_ELIMINACION, NOMBRES_EQUIVALENCIA,
                                  NOMBRES_HILBERT, NOMBRES_JACOBSON,
-                                 NOMBRES_SATURACION, NOMBRES_STICKELBERGER,
+                                 NOMBRES_RADICAL, NOMBRES_SATURACION,
+                                 NOMBRES_SIZIGIAS, NOMBRES_STICKELBERGER,
                                  casos_binarios,
                                  construir_circuitos_binarios,
                                  leer_witness, resumen_inspeccion)
@@ -431,6 +432,82 @@ def self_test(directorio):
             if resultado["grado_polinomio"] != resultado["dimension_krull"]:
                 fallos.append("H_ZK_18 no iguala grado y dimension en %s"
                               % nombre)
+    radical = {entrada["nombre"]: entrada["resultado"]
+               for entrada in recibo["radical"]}
+    if set(radical) != NOMBRES_RADICAL:
+        fallos.append("faltan o sobran casos de radical")
+    else:
+        interseccion = radical["interseccion_ideal_simple_bn254"]
+        if interseccion["base"] != [[[[1, 1], 1]]]:
+            fallos.append("H_ZK_19 no calcula <x0> interseccion <x1>")
+        for nombre in ("is_zero_vulnerable_descomposicion_bn254",
+                       "is_zero_blindado_descomposicion_bn254"):
+            caso = radical[nombre]
+            if caso["exponente_m"] != 1 or not caso["igual_a_ideal"]:
+                fallos.append("H_ZK_19 no descompone %s" % nombre)
+            if not all(prueba["igual_a_I"] for prueba in caso["pruebas"]):
+                fallos.append("H_ZK_19 no verifica las pruebas de %s"
+                              % nombre)
+        raiz = radical["raiz_doble_nilpotente_radical_bn254"]
+        if (raiz["comparacion"]["multiplicidad_original"] != 2
+                or raiz["comparacion"]["multiplicidad_radical"] != 1):
+            fallos.append("H_ZK_19 no hace caer la multiplicidad de 2 a 1")
+        if not raiz["comparacion"]["estrictamente_mayor"]:
+            fallos.append("H_ZK_19 no marca la desigualdad estricta")
+        fuerte = raiz["strong_nullstellensatz"]
+        if (fuerte is None or not fuerte["en_radical"]
+                or fuerte["en_ideal"] or fuerte["exponente_minimo"] != 2):
+            fallos.append("H_ZK_19 no certifica el Nullstellensatz fuerte")
+        elif (not fuerte["identidad_verificada"]
+                or not fuerte["minimalidad_verificada"]):
+            fallos.append("H_ZK_19 no verifica los cofactores fuertes")
+        bifurcacion = radical["bifurcacion_semisimple_radical_bn254"]
+        if (bifurcacion["comparacion"]["multiplicidad_original"] != 2
+                or bifurcacion["comparacion"]["multiplicidad_radical"] != 2):
+            fallos.append("H_ZK_19 no conserva la multiplicidad en la "
+                          "bifurcacion")
+        blindado = radical["num2bits3_blindado_radical_bn254"]
+        if (blindado["comparacion"]["multiplicidad_original"] != 1
+                or blindado["comparacion"]["multiplicidad_radical"] != 1):
+            fallos.append("H_ZK_19 no conserva la multiplicidad en Num2Bits")
+        for nombre, resultado in radical.items():
+            if (resultado.get("tipo") == "radical"
+                    and not resultado["radical"]["radical_idempotente"]):
+                fallos.append("H_ZK_19 radical no idempotente en %s"
+                              % nombre)
+    sizigias = {entrada["nombre"]: entrada["resultado"]
+                for entrada in recibo["sizigias"]}
+    if set(sizigias) != NOMBRES_SIZIGIAS:
+        fallos.append("faltan o sobran casos de sizigias")
+    else:
+        for nombre, esperado in (("num2bits3_redundante_bn254", 4),
+                                 ("mux1_redundante_bn254", 4)):
+            caso = sizigias[nombre]
+            if caso["sizigias"]["numero_sizigias"] < 1:
+                fallos.append("H_ZK_20 no exhibe sizigias en %s" % nombre)
+            if caso["poda"]["m_podado"] != esperado:
+                fallos.append("H_ZK_20 no poda %s a %d generadores"
+                              % (nombre, esperado))
+            if [registro["indice"]
+                    for registro in caso["poda"]["eliminados"]] != [4]:
+                fallos.append("H_ZK_20 no elimina el generador redundante "
+                              "en %s" % nombre)
+            if not caso["poda"]["ideal_igual"]:
+                fallos.append("H_ZK_20 no conserva el ideal en %s" % nombre)
+            for clave in ("dimension_igual", "multiplicidad_igual",
+                          "grado_igual", "hilbert_polynomial_igual",
+                          "valores_hilbert_iguales",
+                          "conteos_por_grado_iguales"):
+                if not caso["invariantes"][clave]:
+                    fallos.append("H_ZK_20 altera %s en %s"
+                                  % (clave, nombre))
+            for registro in caso["sizigias"]["sizigias"]:
+                if not registro["verificada"]:
+                    fallos.append("H_ZK_20 sizigia no verificada en %s"
+                                  % nombre)
+        mux = sizigias["mux1_redundante_bn254"]
+        if mux["invariantes"]["multiplicidad_podado"] != 2:
+            fallos.append("H_ZK_20 no conserva e = 2 en Mux1")
     with tempfile.TemporaryDirectory() as uno:
         with tempfile.TemporaryDirectory() as dos:
             recibo_uno = escribir_artefactos(uno)

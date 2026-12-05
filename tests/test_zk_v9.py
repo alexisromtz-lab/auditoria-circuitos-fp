@@ -1,4 +1,4 @@
-"""Pruebas de H_ZK_17 (saturacion) y H_ZK_18 (Hilbert) en v0.9.0."""
+"""Pruebas de H_ZK_17 (saturacion) y H_ZK_18 (Hilbert), vigentes en v1.0.0."""
 
 import json
 import os
@@ -459,9 +459,9 @@ class TestReciboV9(unittest.TestCase):
         cls.recibo = construir_recibo()
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "0.9.0")
+        self.assertEqual(self.recibo["version"], "1.0.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v9")
+                         "auditoria-circuitos-fp/recibo-v10")
 
     def test_recibo_verifica(self):
         self.assertEqual(verificar_recibo(self.recibo), [])

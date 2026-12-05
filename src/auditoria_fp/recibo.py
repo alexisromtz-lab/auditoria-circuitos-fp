@@ -12,7 +12,9 @@ from .circuitos_binarios import (construir_circuitos_binarios,
                                  construir_eliminacion,
                                  construir_equivalencia,
                                  construir_hilbert, construir_jacobson,
+                                 construir_radical,
                                  construir_saturacion,
+                                 construir_sizigias,
                                  construir_stickelberger)
 from .colisiones import decidir
 from .hensel import certificado_unico, contar_raices
@@ -25,7 +27,7 @@ from .obstruccion_p_adica import certificado_obstruccion
 from .polinomios import normalizar as normalizar_polinomio
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v9"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v10"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -266,6 +268,8 @@ def construir_recibo():
         "equivalencia": construir_equivalencia(),
         "saturacion": construir_saturacion(),
         "hilbert": construir_hilbert(),
+        "radical": construir_radical(),
+        "sizigias": construir_sizigias(),
     }
     return sellar(recibo)
 
@@ -338,6 +342,10 @@ def verificar_recibo(recibo):
         fallos.append("saturacion no recomputa")
     if recibo.get("hilbert") != construir_hilbert():
         fallos.append("hilbert no recomputa")
+    if recibo.get("radical") != construir_radical():
+        fallos.append("radical no recomputa")
+    if recibo.get("sizigias") != construir_sizigias():
+        fallos.append("sizigias no recomputa")
     return fallos
 
 

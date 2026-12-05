@@ -23,7 +23,8 @@ import hashlib
 from .aritmetica import es_primo
 from .casos import (P_BN254, equivalencias_bn254, hilbert_bn254,
                     ideales_jacobson_bn254, ideales_stickelberger_bn254,
-                    pares_compuestos_bn254, saturaciones_bn254,
+                    pares_compuestos_bn254, radical_bn254,
+                    saturaciones_bn254, sizigias_bn254,
                     testigos_compuestos_bn254)
 from .cociente import auditar_cociente
 from .eliminacion import (certificado_unicidad_por_pares, ideal_eliminacion)
@@ -1047,3 +1048,74 @@ def construir_hilbert():
 
 NOMBRES_SATURACION = {caso["nombre"] for caso in saturaciones_bn254()}
 NOMBRES_HILBERT = {caso["nombre"] for caso in hilbert_bn254()}
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_19: interseccion, descomposicion y radical exactos sobre BN254.
+# ---------------------------------------------------------------------------
+
+def construir_radical():
+    """Casos canonicos de H_ZK_19 sobre BN254."""
+    from .radical import (auditar_radical, descomponer_ideal,
+                          interseccion_ideales)
+
+    entradas = []
+    for caso in radical_bn254():
+        k = caso["k"]
+        p = P_BN254
+        tipo = caso["tipo"]
+        if tipo == "interseccion":
+            gen_I = [_ideal_denso(k, terminos, p)
+                     for terminos in caso["generadores_I"]]
+            gen_J = [_ideal_denso(k, terminos, p)
+                     for terminos in caso["generadores_J"]]
+            resultado = interseccion_ideales(gen_I, gen_J, k, p)
+        elif tipo == "descomposicion":
+            generadores = [_ideal_denso(k, terminos, p)
+                           for terminos in caso["generadores"]]
+            saturante = _ideal_denso(k, caso["saturante"], p)
+            resultado = descomponer_ideal(
+                generadores, saturante, k, p)
+        else:
+            generadores = [_ideal_denso(k, terminos, p)
+                           for terminos in caso["generadores"]]
+            objetivo = None
+            if caso.get("objetivo") is not None:
+                objetivo = _ideal_denso(k, caso["objetivo"], p)
+            resultado = auditar_radical(generadores, k, p, objetivo)
+        entradas.append({
+            "nombre": caso["nombre"],
+            "descripcion": caso["descripcion"],
+            "tipo": tipo,
+            "p": p,
+            "resultado": resultado,
+        })
+    return entradas
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_20: sizigias y poda certificada de restricciones sobre BN254.
+# ---------------------------------------------------------------------------
+
+def construir_sizigias():
+    """Casos canonicos de H_ZK_20 sobre BN254."""
+    from .sizigias import auditar_sizigias
+
+    entradas = []
+    for caso in sizigias_bn254():
+        k = caso["k"]
+        p = P_BN254
+        generadores = [_ideal_denso(k, terminos, p)
+                       for terminos in caso["generadores"]]
+        resultado = auditar_sizigias(generadores, k, p)
+        entradas.append({
+            "nombre": caso["nombre"],
+            "descripcion": caso["descripcion"],
+            "p": p,
+            "resultado": resultado,
+        })
+    return entradas
+
+
+NOMBRES_RADICAL = {caso["nombre"] for caso in radical_bn254()}
+NOMBRES_SIZIGIAS = {caso["nombre"] for caso in sizigias_bn254()}

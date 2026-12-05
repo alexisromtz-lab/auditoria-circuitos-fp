@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `0.9.0`.
+certifica y las fronteras que el código no cruza. La versión es `1.0.0`.
 
 ## 1. Circuito y testigo
 
@@ -1026,7 +1026,192 @@ igual a la dimensión de Krull certifica que la filtración por grado total
 detecta correctamente la dimensión; la multiplicidad mide el crecimiento
 asintótico del cociente, no el número de puntos racionales.
 
-## 24. Recibo y verificación
+## 24. Intersección, descomposición y Nullstellensatz fuerte (H_ZK_19)
+
+### 24.1 Intersección por eliminación de bloques
+
+Sean \(I=\langle f_1,\dots,f_r\rangle\) y
+\(J=\langle g_1,\dots,g_s\rangle\) ideales de
+\(R=\mathbb F_p[x_1,\dots,x_k]\). Se introduce una variable \(t\) y se
+considera el ideal de \(R[t]\)
+
+\[
+L=t\,I+(1-t)\,J
+=\langle t f_i,\ (1-t) g_j\rangle_{i,j}.
+\]
+
+Como \(L\) está generado por polinomios lineales en \(t\), se tiene la
+identidad de eliminación
+
+\[
+L\cap R=I\cap J.
+\]
+
+El certificado calcula la base de Gröbner reducida de \(L\) con el orden de
+bloques \(t>x_1>\dots>x_k\), conserva los generadores que no contienen
+\(t\), los normaliza en \(R\) y vuelve a reducir. Después comprueba que cada
+generador de la base declarada se reduce a cero módulo las bases de \(I\) y
+de \(J\); por tanto vive en ambos ideales.
+
+### 24.2 Descomposición por saturación y fibra
+
+Para \(f\in R\), la saturación \(I:f^\infty\) se calcula por Rabinowitsch
+como en la sección 22. La descomposición exacta que se certifica es
+
+\[
+I=(I:f^\infty)\cap(I+\langle f^m\rangle),\qquad m\ge1.
+\]
+
+El certificado busca el menor \(m\) de la lista declarada \((1,2,3)\) para
+el que la intersección reproduce \(I\), y para cada generador \(h\) de esa
+intersección exhibe cofactores \(c_i\in R\) con
+
+\[
+h=\sum_i c_i f_i\pmod p.
+\]
+
+La cota \(m\le3\) es una elección de presupuesto, no una afirmación de que
+no exista un exponente mayor.
+
+### 24.3 Nullstellensatz fuerte y exponente mínimo
+
+Para \(g\in R\), el criterio de Rabinowitsch en \(R[t]\) es
+
+\[
+g\in\sqrt I\iff 1\in I+\langle1-tg\rangle.
+\]
+
+El certificado construye la base de Gröbner del ideal aumentado. Si \(1\)
+aparece en la base, busca el menor \(r\ge1\) con \(g^r\in I\) dividiendo
+\(g^r\) por la base reducida de \(I\), y transporta los cocientes por la
+matriz de transformación de Buchberger para obtener \(h_i\) con
+
+\[
+g^r=\sum_i h_i f_i\pmod p.
+\]
+
+La minimalidad se comprueba dividiendo \(g^{r-1}\) por \(I\): si \(g^{r-1}\)
+no pertenece a \(I\), el exponente \(r\) es mínimo. La búsqueda se acota por
+`LIMITE_EXPONENTE_RADICAL = 64`.
+
+### 24.4 Radical exacto en dimensión cero
+
+Si \(\dim(R/I)=0\), para cada variable \(x_j\) se permuta el orden para
+dejarla al final y se elimina el resto de variables; la base de Gröbner
+contiene un generador univariado \(p_j(x_j)\). Se toma su parte sin
+cuadrados
+
+\[
+p_j^{\mathrm{sf}}=\frac{p_j}{\gcd(p_j,p_j')},
+\]
+
+y se añaden todos los \(p_j^{\mathrm{sf}}\) al sistema. La base de Gröbner
+recomputada es \(\sqrt I\). El certificado comprueba la idempotencia
+\(\sqrt{\sqrt I}=\sqrt I\) comparando bases reducidas, y la desigualdad
+
+\[
+e(R/I)\ge e(R/\sqrt I),
+\]
+
+que es estricta cuando \(I\) tiene componentes nilpotentes y se conserva
+cuando \(I\) ya es radical.
+
+### 24.5 Casos BN254
+
+La intersección canónica es
+\(\langle x_0\rangle\cap\langle x_1\rangle=\langle x_0x_1\rangle\) en
+\(\mathbb F_p[x_0,x_1]\). Las dos descomposiciones de IsZero tienen
+\(m=1\), y las pruebas para \(m=1,2,3\) reproducen \(I\).
+
+| Caso | \(k\) | \(\dim\) | \(e(R/I)\) | \(e(R/\sqrt I)\) | Lectura |
+|---|---|---|---|---|---|
+| `raiz_doble_nilpotente_radical_bn254` | 1 | 0 | 2 | 1 | \(\sqrt{\langle(x-1)^2\rangle}=\langle x-1\rangle\); \(x-1\notin I\), \(r=2\) |
+| `bifurcacion_semisimple_radical_bn254` | 2 | 0 | 2 | 2 | ideal radical; \(e\) se conserva |
+| `num2bits3_blindado_radical_bn254` | 3 | 0 | 1 | 1 | ideal radical; \(e\) se conserva |
+
+En la raíz doble, \(g=x-1\) satisface \(g\notin I\), \(g\in\sqrt I\) y
+\(g^2=(x-1)^2\in I\), con exponente mínimo \(r=2\). En la bifurcación y en
+Num2Bits(3) el radical no cambia la multiplicidad.
+
+## 25. Sizigias y poda certificada de restricciones (H_ZK_20)
+
+### 25.1 Módulo de sizigias
+
+Para \(F=(f_1,\dots,f_m)\in R^m\), el módulo de sizigias es
+
+\[
+\operatorname{Syz}(F)=\left\{(s_1,\dots,s_m)\in R^m:
+\sum_{i=1}^m s_i f_i=0\right\}.
+\]
+
+El certificado calcula la base de Gröbner reducida \(G=(G_1,\dots,G_\ell)\)
+junto con la matriz de transformación
+
+\[
+G_j=\sum_{i=1}^m a_{ji}f_i.
+\]
+
+Para cada par \(i<j\) se forma el S-polinomio
+
+\[
+S(G_i,G_j)=\frac{\operatorname{lcm}(LM_i,LM_j)}{LT_i}G_i
+-\frac{\operatorname{lcm}(LM_i,LM_j)}{LT_j}G_j,
+\]
+
+se divide por \(G\) y se obtienen cocientes \(q_k\) con
+
+\[
+S(G_i,G_j)=\sum_k q_kG_k.
+\]
+
+Sustituyendo \(G_k=\sum_t a_{kt}f_t\) y despejando los dos términos
+originales se obtiene una tupla \(S\in R^m\) con \(\sum_i s_i f_i=0\).
+Cada sizigia se verifica multiplicando y sumando directamente los
+generadores, sin confiar en \(G\) ni en la matriz declarada.
+
+### 25.2 Detección de redundancia y poda
+
+Un generador \(f_k\) es redundante si pertenece al ideal de los demás:
+
+\[
+f_k\in\left\langle f_i:\ i\ne k\right\rangle.
+\]
+
+El certificado busca cofactores \(h_i\) con
+
+\[
+f_k=\sum_{i\ne k}h_i f_i\pmod p.
+\]
+
+La poda recorre los índices activos de mayor a menor, elimina el primero
+que resulte redundante, y recomputa la pertenencia con el sistema ya
+podado. El resultado es un sistema irredundante \(F_{\text{podado}}\) que
+genera el mismo ideal \(I\).
+
+### 25.3 Invariantes certificados
+
+La poda no solo conserva \(I\): también conserva la dimensión de Krull, la
+función de Hilbert \(HF_{R/I}(s)\), el polinomio \(HP_{R/I}(s)\), sus
+conteos por grado y la multiplicidad \(e(R/I)\). El certificado recalcula
+la base reducida del sistema podado y compara todos esos objetos con los
+del sistema original. La igualdad de ideales se comprueba por doble
+inclusión de bases reducidas.
+
+### 25.4 Casos BN254
+
+En ambos casos se añade el generador redundante \(f_0+f_1\) en el índice
+\(4\). La poda lo elimina y conserva el ideal y todos los invariantes.
+
+| Caso | \(m\) | \(m_{\text{podado}}\) | Sizigias | \(\dim\) | \(e\) |
+|---|---|---|---|---|---|
+| `num2bits3_redundante_bn254` | 5 | 4 | 3 | 0 | 1 |
+| `mux1_redundante_bn254` | 5 | 4 | 13 | 2 | 2 |
+
+En Mux1 la multiplicidad preservada es \(e=2\): la poda elimina una
+restricción redundante, pero no simplifica el cociente ni reduce la
+multiplicidad.
+
+## 26. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -1093,24 +1278,42 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
   monomios principales, las bases estándar, los valores \(HF(s)\), el
   polinomio interpolado por diferencias finitas, el índice \(s_0\), el grado y
   la multiplicidad entera \(e=r!\operatorname{lc}(HP)\); en dimensión 0 exige
-  \(e=\dim R/I\).
+  \(e=\dim R/I\);
+* la intersección `H_ZK_19`: reconstruye el ideal aumentado
+  \(tI+(1-t)J\), recalcula la base de bloques, extrae los elementos sin \(t\),
+  reduce en \(R\), comprueba la pertenencia a \(I\) y a \(J\), y en las
+  descomposiciones rehace la saturación, la fibra y la intersección para cada
+  exponente, verificando los cofactores;
+* el Nullstellensatz fuerte `H_ZK_19`: reconstruye
+  \(I+\langle1-tg\rangle\), decide si \(1\) está en el ideal aumentado,
+  recalcula el exponente mínimo, multiplica y suma los cofactores para
+  verificar \(g^r\), y comprueba la minimalidad dividiendo \(g^{r-1}\) por
+  \(I\); recalcula la base radical por eliminación univariada, su
+  idempotencia, las multiplicidades y la desigualdad \(e(R/I)\ge
+  e(R/\sqrt I)\);
+* las sizigias `H_ZK_20`: recalcula la base reducida y sus monomios
+  principales, verifica cada sizigia declarada multiplicando y sumando los
+  generadores, comprueba el número de sizigias, y rehace la poda de mayor a
+  menor índice con sus cofactores; por último comprueba la igualdad de ideales
+  y de los invariantes de Hilbert originales y podados.
 
 El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
 el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
 (`0.5.0`), el esquema `v6` (`0.6.0`), el esquema `v7` (`0.7.0`), el esquema
-`v8` (`0.8.0`) y el esquema `v9` (`0.9.0`). En `v2`
-exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
+`v8` (`0.8.0`), el esquema `v9` (`0.9.0`) y el esquema `v10` (`1.0.0`). En
+`v2` exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
 `nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`; en
 `v5`, además, `circuitos_binarios`; en `v6`, además, el certificado `cociente`
 y el `.wtns` dentro de cada entrada binaria; en `v7`, además, las secciones
 `stickelberger` y `eliminacion`; en `v8`, además, `jacobson` y
-`equivalencia`; en `v9`, además, `saturacion` y `hilbert`.
+`equivalencia`; en `v9`, además, `saturacion` y `hilbert`; en `v10`, además,
+`radical` y `sizigias`.
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 25. Hipótesis revisadas
+## 27. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -1206,8 +1409,34 @@ las congruencias y la reparseación se comprueban directamente.
   produce un testigo separador. La frontera es que la igualdad de clausura
   no es igualdad de esquemas; por eso `is_zero` se distingue por
   especialización, no por la sola base de frontera.
+* **H_ZK_17 (certificada con frontera).** “La saturación \(I:f^\infty\)
+  puede certificarse con exponente mínimo y cofactores explícitos.” Cierto
+  por Rabinowitsch: la base aumentada con \(1-tf\) se elimina y cada
+  generador saturado lleva \(f^{r}h=\sum_i c_i f_i\). La frontera es el
+  presupuesto `LIMITE_EXPONENTE_SATURACION = 64`; fuera de él no se publica
+  una saturación parcial.
+* **H_ZK_18 (certificada con frontera).** “La función y la multiplicidad de
+  Hilbert–Samuel se leen de la base `grlex`.” Cierto cuando la ventana de
+  estabilización se localiza dentro de las cotas; \(e=r!\operatorname{lc}(HP)\)
+  es entero y coincide con \(\dim R/I\) en dimensión 0. La frontera son
+  `LIMITE_MONOMIOS_HILBERT` y `LIMITE_GRADO_HILBERT`: al superarlas el estado
+  es `presupuesto_agotado`.
+* **H_ZK_19 (certificada con frontera).** “La intersección, la descomposición
+  y la pertenencia al radical se certifican por eliminación de bloques y
+  Rabinowitsch.” Cierto para los casos tratados: la intersección se extrae
+  del bloque \(tI+(1-t)J\), la descomposición reproduce \(I\) para \(m=1\),
+  y \(x-1\in\sqrt{\langle(x-1)^2\rangle}\setminus I\) con \(r=2\). La frontera
+  es la dimensión 0 para el radical exacto y la lista finita de exponentes
+  para la descomposición.
+* **H_ZK_20 (certificada con frontera).** “Las sizigias de los S-polinomios
+  detectan restricciones redundantes y la poda conserva los invariantes.”
+  Cierto para Num2Bits(3) y Mux1: se exhiben 3 y 13 sizigias, se elimina el
+  generador añadido y se conservan \(I\), \(\dim\), \(HP\) y \(e\). La
+  frontera es que el conjunto exhibido no se afirma como base mínima de todo
+  el módulo de sizigias, y que la poda solo garantiza irredundancia respecto
+  de la pertenencia a ideales.
 
-## 26. Fronteras
+## 28. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.
@@ -1256,3 +1485,18 @@ eliminación que Buchberger pueda calcular: la doble inclusión certifica
 igualdad de clausura de Zariski, no igualdad de esquemas ni de coste de
 testigo. Las especializaciones que separan `is_zero` son evidencia adicional,
 no una clasificación de todos los esquemas de un gadget.
+
+La intersección `H_ZK_19` depende de que la base del ideal de bloques cierre
+dentro del presupuesto. La descomposición certifica el menor exponente de la
+lista declarada \((1,2,3)\), no la ausencia de exponentes mayores. El radical
+exacto se limita a dimensión 0 y a \(p\ge3\); fuera de ese caso se rechaza en
+lugar de publicar una base parcial. El Nullstellensatz fuerte busca \(r\) hasta
+`LIMITE_EXPONENTE_RADICAL = 64`: agotar la cota no demuestra \(g\notin\sqrt I\).
+
+Las sizigias `H_ZK_20` se generan a partir de los S-polinomios de la base
+reducida; el certificado verifica que cada tupla se anula, pero no afirma que
+sea una base mínima de todo el módulo. La poda elimina generadores redundantes
+de mayor a menor índice y conserva el ideal y los invariantes de Hilbert, pero
+no minimiza el grado de las restricciones restantes ni el coste del testigo.
+La invariancia se mide sobre la ventana de Hilbert declarada; si la ventana no
+estabiliza dentro de las cotas, el estado es `presupuesto_agotado`.

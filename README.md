@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `0.9.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `1.0.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -464,6 +464,104 @@ En dimensión \(0\) esto coincide con \(\dim_{\mathbb F_p}R/I\). La base
 | `mux1_aritmetico_bn254` | 2 | \(s^2+3s+2\) | 2 | 1 |
 | `mux1_aritmetico_sin_booleano_bn254` | 3 | \(\tfrac12s^3+2s^2+\tfrac52s+1\) | 3 | 0 |
 
+## Intersección, descomposición y Nullstellensatz fuerte `v1.0.0`: H_ZK_19
+
+Para dos ideales \(I=\langle f_1,\dots,f_r\rangle\) y
+\(J=\langle g_1,\dots,g_s\rangle\) en \(R=\mathbb F_p[x_1,\dots,x_k]\), la
+intersección se calcula por eliminación de bloques con una variable nueva
+\(t\):
+
+\[
+I\cap J=(t\,I+(1-t)\,J)\cap\mathbb F_p[x_1,\dots,x_k].
+\]
+
+El certificado construye la base de Gröbner reducida del ideal aumentado en
+\(R[t]\) con el orden de bloques \(t>x_1>\dots>x_k\), conserva los elementos
+sin \(t\), y vuelve a reducir ya en \(R\). Cada generador de la base
+declarada se divide por las bases de \(I\) y de \(J\) para comprobar que vive
+en ambos.
+
+La descomposición de un ideal respecto de \(f\) se certifica con
+
+\[
+I=(I:f^\infty)\cap(I+\langle f^m\rangle),
+\]
+
+donde la saturación se obtiene por Rabinowitsch y la fibra se intersecta por
+el mismo método de bloques. El certificado busca el menor exponente
+\(m\ge1\) de una lista declarada y exhibe, para cada generador de la
+intersección, cofactores explícitos en \(I\).
+
+El Nullstellensatz fuerte decide \(g\in\sqrt I\) con el criterio de
+Rabinowitsch
+
+\[
+g\in\sqrt I\iff 1\in I+\langle1-tg\rangle,
+\]
+
+y, cuando la respuesta es afirmativa, busca el menor \(r\ge1\) con
+\(g^r\in I\) y exhibe cofactores \(h_i\) tales que
+
+\[
+g^r=\sum_i h_i f_i\pmod p.
+\]
+
+En dimensión \(0\), el radical \(\sqrt I\) se construye eliminando cada
+variable a un generador univariado, tomando su parte sin cuadrados y
+recomputando la base de Gröbner. El certificado comprueba
+\(I\subseteq\sqrt I\subseteq\sqrt{\sqrt I}\), la idempotencia y la
+desigualdad de multiplicidades \(e(R/I)\ge e(R/\sqrt I)\).
+
+| Caso BN254 | \(\dim\) | \(e(R/I)\) | \(e(R/\sqrt I)\) | Lectura |
+|---|---|---|---|---|
+| `raiz_doble_nilpotente_radical_bn254` | 0 | 2 | 1 | \(\sqrt{\langle(x-1)^2\rangle}=\langle x-1\rangle\); \(x-1\notin I\), \(r=2\) |
+| `bifurcacion_semisimple_radical_bn254` | 0 | 2 | 2 | el ideal ya es radical; \(e\) se conserva |
+| `num2bits3_blindado_radical_bn254` | 0 | 1 | 1 | ideal radical; \(e\) se conserva |
+
+La intersección canónica es \(\langle x_0\rangle\cap\langle x_1\rangle
+=\langle x_0x_1\rangle\) en \(\mathbb F_p[x_0,x_1]\). En las dos
+descomposiciones de IsZero, el menor exponente medido es \(m=1\) y las
+pruebas para \(m=1,2,3\) reproducen exactamente \(I\).
+
+## Sizigias y poda certificada de restricciones `v1.0.0`: H_ZK_20
+
+Para \(F=(f_1,\dots,f_m)\in R^m\), una sizigia es una tupla
+\(S=(s_1,\dots,s_m)\in R^m\) con
+
+\[
+\sum_{i=1}^m s_i f_i=0.
+\]
+
+El certificado calcula la base de Gröbner reducida \(G\) junto con su matriz
+de transformación \(G_j=\sum_i a_{ji}f_i\). Para cada par de S-polinomios
+\(S(G_i,G_j)\) se divide por \(G\), se transportan los cocientes por la
+matriz de transformación y se obtiene una sizigia de \(F\). Cada sizigia se
+verifica multiplicando y sumando directamente los generadores, sin confiar
+en la base declarada.
+
+Una restricción \(f_k\) es redundante si \(f_k\in\langle f_i:i\ne k\rangle\).
+El certificado busca cofactores \(h_i\) con
+
+\[
+f_k=\sum_{i\ne k} h_i f_i\pmod p,
+\]
+
+y poda de mayor a menor índice, recomputando la pertenencia tras cada
+eliminación hasta obtener un sistema irredundante. La poda se certifica
+preservando el ideal \(I\), la dimensión de Krull, la función y el polinomio
+de Hilbert, los conteos por grado y la multiplicidad \(e(R/I)\).
+
+| Caso BN254 | \(m\) | \(m_{\text{podado}}\) | Sizigias | \(\dim\) | \(e\) |
+|---|---|---|---|---|---|
+| `num2bits3_redundante_bn254` | 5 | 4 | 3 | 0 | 1 |
+| `mux1_redundante_bn254` | 5 | 4 | 13 | 2 | 2 |
+
+En ambos casos el generador añadido es \(f_0+f_1\), el índice eliminado es
+el \(4\), y el sistema podado conserva exactamente el mismo ideal y los
+mismos invariantes de Hilbert. En Mux1 la multiplicidad preservada es
+\(e=2\), no \(1\): la poda no simplifica el cociente, solo elimina una
+restricción redundante.
+
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
 Sea \(w^*\) una solución de \(F\equiv0\pmod p\) con jacobiano \(J=\mathrm dF(w^*)\)
@@ -507,7 +605,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v9`.
+  esquema `auditoria-circuitos-fp/recibo-v10`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 
@@ -530,9 +628,11 @@ el esquema `v6` (`0.6.0`) que añade el cociente algebraico `H_ZK_11`, el
 (`0.7.0`) con los operadores de multiplicación `H_ZK_13` y la eliminación
 composicional `H_ZK_14`, y el esquema `v8` (`0.8.0`) con el radical de
 Jacobson por traza de Dickson `H_ZK_15` y la equivalencia bilateral de
-frontera `H_ZK_16`, y el esquema `v9` (`0.9.0`) con la saturación exacta y
+frontera `H_ZK_16`, el esquema `v9` (`0.9.0`) con la saturación exacta y
 sus cofactores `H_ZK_17` y la función, polinomio y multiplicidad de
-Hilbert–Samuel afines `H_ZK_18`.
+Hilbert–Samuel afines `H_ZK_18`, y el esquema `v10` (`1.0.0`) con la
+intersección/decomposición y el Nullstellensatz fuerte `H_ZK_19` y las
+sizigias y la poda certificada de restricciones `H_ZK_20`.
 
 ## Hensel univariado
 
@@ -634,6 +734,25 @@ Para \(F:\mathbb Z_p^k\to\mathbb Z_p^k\) con \(F(w^*)\equiv0\pmod p\):
   coste; al superarlas el estado es `presupuesto_agotado`.
 * `e(R/I)` coincide con \(\dim_{\mathbb F_p}R/I\) solo en dimensión \(0\); en
   dimensión positiva mide el crecimiento asintótico y no el número de puntos.
+* La intersección `H_ZK_19` usa eliminación de bloques y presupuesto
+  determinista de Buchberger; si el ideal aumentado no cierra dentro de
+  `MAX_PASOS_GROEBNER`, el caso se rechaza, no se publica una base parcial.
+* La descomposición certifica el menor exponente dentro de la lista declarada
+  \((1,2,3)\); no demuestra que no exista otro exponente fuera de esa lista.
+* El radical exacto `H_ZK_19` se limita a dimensión \(0\) y a primos
+  \(p\ge3\). En dimensión positiva el certificado se rechaza explícitamente.
+* El Nullstellensatz fuerte busca el exponente \(r\) hasta
+  `LIMITE_EXPONENTE_RADICAL` (64). Si no aparece, el estado es
+  `presupuesto_agotado`; no se concluye \(g\notin\sqrt I\).
+* Las sizigias `H_ZK_20` son las generadas por los S-polinomios de la base
+  reducida declarada. El certificado verifica que cada una se anula, pero no
+  afirma que ese conjunto sea una base mínima de todo el módulo de sizigias.
+* La poda `H_ZK_20` elimina generadores redundantes de mayor a menor índice y
+  conserva el ideal; no garantiza que el sistema podado sea mínimo en otro
+  sentido ni reduce el grado de las restricciones restantes.
+* La invariancia de la poda se mide con la ventana de Hilbert declarada. Si la
+  ventana no estabiliza dentro de las cotas, el estado es
+  `presupuesto_agotado`.
 * No hay formalización en Lean 4 en esta versión.
 
 ## Estructura
@@ -658,6 +777,8 @@ src/auditoria_fp/jacobson.py        traza de Dickson, radical e idempotentes (H_
 src/auditoria_fp/equivalencia.py    equivalencia bilateral de frontera (H_ZK_16)
 src/auditoria_fp/saturacion.py      saturación de Rabinowitsch y cofactores (H_ZK_17)
 src/auditoria_fp/hilbert.py         Hilbert afín, polinomio y multiplicidad (H_ZK_18)
+src/auditoria_fp/radical.py         intersección, descomposición y Nullstellensatz fuerte (H_ZK_19)
+src/auditoria_fp/sizigias.py        sizigias y poda certificada de restricciones (H_ZK_20)
 src/auditoria_fp/circuitos_binarios.py  gadgets BN254, colision y unicidad
 src/auditoria_fp/casos.py           circuitos canonicos, algebraicos y UNSAT
 src/auditoria_fp/recibo.py          sellado y verificación en proceso

@@ -845,3 +845,116 @@ def hilbert_bn254():
             ],
         },
     ]
+
+
+def _suma_terminos(a, b, p):
+    """Suma dos polinomios en formato ``[exponentes, coeficiente]``."""
+    acumulado = {}
+    for terminos in (a, b):
+        for exponentes, coeficiente in terminos:
+            clave = tuple(exponentes)
+            acumulado[clave] = (acumulado.get(clave, 0) + coeficiente) % p
+    return [[list(clave), coeficiente]
+            for clave, coeficiente in sorted(acumulado.items())
+            if coeficiente]
+
+
+def radical_bn254():
+    """Casos canonicos de H_ZK_19 sobre BN254.
+
+    Incluye una interseccion de ideales monomiales, las dos descomposiciones
+    ``I = (I : in^infinito) interseccion (I + <in^m>)`` del circuito IsZero
+    y tres radicales de dimension cero: la raiz doble nilpotente (donde la
+    multiplicidad cae de 2 a 1), la bifurcacion semisimple (2 a 2) y el
+    Num2Bits(3) blindado (1 a 1).
+    """
+    p = P_BN254
+    saturaciones = {caso["nombre"]: caso for caso in saturaciones_bn254()}
+    hilbert = {caso["nombre"]: caso for caso in hilbert_bn254()}
+    casos = [{
+        "nombre": "interseccion_ideal_simple_bn254",
+        "tipo": "interseccion",
+        "descripcion": ("<x0> interseccion <x1> = <x0 x1> en "
+                        "F_p[x0, x1] por eliminacion de bloques"),
+        "k": 2,
+        "generadores_I": [[[[1, 0], 1]]],
+        "generadores_J": [[[[0, 1], 1]]],
+        "base_esperada": [[[[1, 1], 1]]],
+    }]
+    for nombre in ("is_zero_vulnerable_saturacion_bn254",
+                   "is_zero_blindado_saturacion_bn254"):
+        origen = saturaciones[nombre]
+        casos.append({
+            "nombre": nombre.replace("_saturacion_", "_descomposicion_"),
+            "tipo": "descomposicion",
+            "descripcion": ("Descomposicion exacta de %s por la saturacion "
+                            "y la fibra del saturante in" % nombre),
+            "k": origen["k"],
+            "generadores": origen["generadores"],
+            "saturante": [[[1, 0, 0, 0], 1]],
+        })
+    for nombre, descripcion, objetivo in (
+            ("raiz_doble_nilpotente_bn254",
+             ("Radical de <(x - 1)^2>: la base pasa a <x - 1> y la "
+              "multiplicidad cae de 2 a 1; x - 1 esta en el radical pero "
+              "no en el ideal, con exponente minimo r = 2"),
+             [[[1], 1], [[0], (p - 1) % p]]),
+            ("bifurcacion_semisimple_bn254",
+             ("Radical de <x0 - x1, x1^2 - x1>: el ideal ya es radical, "
+              "la multiplicidad se conserva en 2"),
+             None),
+            ("num2bits3_blindado_bn254",
+             ("Radical del Num2Bits(3) blindado: ideal radical de "
+              "dimension cero y multiplicidad 1"),
+             None)):
+        origen = hilbert[nombre]
+        casos.append({
+            "nombre": nombre.replace("_bn254", "_radical_bn254"),
+            "tipo": "radical",
+            "descripcion": descripcion,
+            "k": origen["k"],
+            "generadores": origen["generadores"],
+            "objetivo": objetivo,
+            "multiplicidad_esperada": origen["multiplicidad_esperada"],
+        })
+    return casos
+
+
+def sizigias_bn254():
+    """Casos canonicos de H_ZK_20 sobre BN254.
+
+    Se parte de los sistemas blindados de Num2Bits(3) y del Mux1 aritmetico
+    y se anade el generador redundante ``f0 + f1``. La poda certificada
+    elimina ese generador y conserva el ideal, la dimension de Krull, la
+    funcion de Hilbert y la multiplicidad.
+    """
+    p = P_BN254
+    hilbert = {caso["nombre"]: caso for caso in hilbert_bn254()}
+    casos = []
+    for origen_nombre, nombre, descripcion, multiplicidad in (
+            ("num2bits3_blindado_bn254",
+             "num2bits3_redundante_bn254",
+             ("Num2Bits(3) blindado con el generador redundante f0 + f1: "
+              "la poda lo elimina y conserva el cociente de dimension 1"),
+             1),
+            ("mux1_aritmetico_bn254",
+             "mux1_redundante_bn254",
+             ("Mux1 aritmetico con el generador redundante f0 + f1: la "
+              "poda lo elimina y conserva la dimension 2 y la "
+              "multiplicidad 2"),
+             2)):
+        origen = hilbert[origen_nombre]
+        generadores = [list(terminos) for terminos in origen["generadores"]]
+        extra = _suma_terminos(generadores[0], generadores[1], p)
+        casos.append({
+            "nombre": nombre,
+            "descripcion": descripcion,
+            "k": origen["k"],
+            "generadores": generadores + [extra],
+            "dimension_esperada": origen["dimension_esperada"],
+            "multiplicidad_esperada": multiplicidad,
+            "indice_redundante": len(generadores),
+            "m_podado_esperado": len(generadores),
+        })
+    return casos
+
