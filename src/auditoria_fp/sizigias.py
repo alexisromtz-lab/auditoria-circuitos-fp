@@ -316,9 +316,162 @@ def auditar_sizigias(generadores, k, p, max_pasos=MAX_PASOS_GROEBNER):
     }
 
 
+def _componentes_no_nulas(sizigia, p):
+    """Posiciones y polinomios no nulos de una sizigia serializada."""
+    from .nullstellensatz import deserializar_polinomio
+
+    coeficientes = [deserializar_polinomio(c, p)
+                    for c in sizigia["coeficientes"]]
+    posiciones = [i for i, c in enumerate(coeficientes) if c]
+    return posiciones, [coeficientes[i] for i in posiciones]
+
+
+def reducir_base_sizigias(componentes, variables, p,
+                          max_pasos=MAX_PASOS_GROEBNER):
+    """Poda los generadores de una sizigia antes de recalcular sus sizigias.
+
+    Una primera sizigia ``s_1`` se interpreta como el sistema de sus
+    componentes no nulas. Sus propias sizigias ``b`` cumplen
+
+        sum_i b_i s_1[i] = 0,
+
+    que es la relacion buscada ``Syz_2(F) = Syz(Syz_1(F))`` restringida al
+    bloque de ``s_1``. La poda elimina componentes de ``s_1`` que viven en el
+    ideal de los demas: al recalcular sobre el sistema irredundante se
+    obtiene ``S_red`` con ``|S_red| <= |S_bruto|``.
+    """
+    k = _dimension(variables)
+    _validar_p(p)
+    componentes = _validar_sistema(componentes, k, p)
+    poda = podar_sistema(componentes, k, p, max_pasos)
+    activos = [componentes[i] for i in poda["indices_activos"]]
+    return {
+        "poda": poda,
+        "componentes_reducidas": activos,
+        "indices_activos": poda["indices_activos"],
+        "m": len(componentes),
+        "m_reducido": len(activos),
+        "ideal_igual": poda["ideal_igual"],
+    }
+
+
+def _verificar_segundo_orden(sizigias, componentes, p):
+    """Comprueba ``sum_j b_j s_1[j] = 0`` para cada segunda sizigia ``b``."""
+    from .nullstellensatz import deserializar_polinomio
+
+    registros = []
+    for sizigia in sizigias:
+        coeficientes = [deserializar_polinomio(c, p)
+                        for c in sizigia["coeficientes"]]
+        total = {}
+        for coef, componente in zip(coeficientes, componentes):
+            total = sumar(total, multiplicar(coef, componente, p), p)
+        if normalizar(total, p):
+            raise AssertionError(
+                "una segunda sizigia no anula a la primera")
+        registros.append({
+            "coeficientes": sizigia["coeficientes"],
+            "producto_nulo": True,
+        })
+    return registros
+
+
+def sizigias_segundo_orden(generadores, variables, p,
+                           max_pasos=MAX_PASOS_GROEBNER):
+    """Sizigias de cada primera sizigia, con su reduccion certificada.
+
+    Para cada sizigia ``s_1`` de ``F`` se toma el ideal ``J = <s_1[i]>``
+    generado por sus componentes no nulas. Sus sizigias ``b`` son las
+    relaciones de segundo orden del bloque:
+
+        sum_i b_i s_1[i] = 0.
+
+    El bloque bruto usa todas las componentes; el reducido poda primero los
+    generadores redundantes de ``J``. Se certifica en ambos casos que el
+    producto anula a la primera sizigia y que la poda conserva el ideal.
+    """
+    k = _dimension(variables)
+    _validar_p(p)
+    generadores = _validar_sistema(generadores, k, p)
+    primero = sizigias_ideales(generadores, k, p, max_pasos)
+    bloques = []
+    total_bruto = 0
+    total_reducido = 0
+    for indice, sizigia in enumerate(primero["sizigias"]):
+        posiciones, componentes = _componentes_no_nulas(sizigia, p)
+        bloque = {
+            "indice_primera": indice,
+            "posiciones": posiciones,
+            "componentes": [serializar_polinomio(c) for c in componentes],
+            "bruto": [],
+            "reducido": [],
+            "m_componentes": len(componentes),
+            "m_reducido": len(componentes),
+            "segundo_orden_nulo": True,
+        }
+        if len(componentes) >= 2:
+            bruto = sizigias_ideales(componentes, k, p, max_pasos)
+            reduccion = reducir_base_sizigias(
+                componentes, k, p, max_pasos)
+            activos = reduccion["componentes_reducidas"]
+            reducido = (sizigias_ideales(activos, k, p, max_pasos)
+                        if len(activos) >= 2 else None)
+            registros_bruto = _verificar_segundo_orden(
+                bruto["sizigias"], componentes, p)
+            registros_reducido = (
+                _verificar_segundo_orden(reducido["sizigias"], activos, p)
+                if reducido is not None else [])
+            bloque["bruto"] = registros_bruto
+            bloque["reducido"] = registros_reducido
+            bloque["m_reducido"] = len(activos)
+            bloque["poda"] = {
+                "indices_activos": reduccion["indices_activos"],
+                "m": reduccion["m"],
+                "m_reducido": reduccion["m_reducido"],
+                "ideal_igual": reduccion["ideal_igual"],
+            }
+            bloque["numero_bruto"] = len(registros_bruto)
+            bloque["numero_reducido"] = len(registros_reducido)
+        else:
+            bloque["numero_bruto"] = 0
+            bloque["numero_reducido"] = 0
+        total_bruto += bloque["numero_bruto"]
+        total_reducido += bloque["numero_reducido"]
+        bloques.append(bloque)
+    if total_reducido > total_bruto:
+        raise AssertionError(
+            "la reduccion de sizigias aumenta el numero de relaciones")
+    return {
+        "metodo": "sizigias_segundo_orden_por_componentes",
+        "k": k,
+        "max_pasos": max_pasos,
+        "generadores": serializar_sistema(generadores),
+        "primero": primero,
+        "bloques": bloques,
+        "numero_primero": primero["numero_sizigias"],
+        "total_bruto": total_bruto,
+        "total_reducido": total_reducido,
+        "reduccion_no_aumenta": True,
+        "segundo_orden_nulo": True,
+        "verificado": True,
+    }
+
+
+def auditar_resolucion(generadores, k, p, max_pasos=MAX_PASOS_GROEBNER):
+    """H_ZK_21: resolucion truncada con segundas sizigias certificadas."""
+    resultado = sizigias_segundo_orden(generadores, k, p, max_pasos)
+    resultado["tipo"] = "resolucion_truncada"
+    resultado["complejo_truncado"] = True
+    resultado["numero_bloques"] = len(resultado["bloques"])
+    return resultado
+
+
 __all__ = [
+    "auditar_resolucion",
     "auditar_sizigias",
     "detectar_redundantes",
     "podar_sistema",
+    "reducir_base_sizigias",
     "sizigias_ideales",
+    "sizigias_segundo_orden",
 ]

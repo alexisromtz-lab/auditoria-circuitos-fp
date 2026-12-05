@@ -23,7 +23,8 @@ import hashlib
 from .aritmetica import es_primo
 from .casos import (P_BN254, equivalencias_bn254, hilbert_bn254,
                     ideales_jacobson_bn254, ideales_stickelberger_bn254,
-                    pares_compuestos_bn254, radical_bn254,
+                    pares_compuestos_bn254, poda_binaria_bn254,
+                    primarias_bn254, radical_bn254, resoluciones_bn254,
                     saturaciones_bn254, sizigias_bn254,
                     testigos_compuestos_bn254)
 from .cociente import auditar_cociente
@@ -35,7 +36,8 @@ from .polinomios import (constante, escala, multiplicar, normalizar, restar,
                          sumar, variable)
 from .r1cs import dimension_tangente, es_valido, evaluar_restriccion, publico
 from .r1cs_binario import (a_circuito_interno, parsear_r1cs, parsear_sym,
-                           serializar_r1cs, serializar_sym, serializar_wtns,
+                           podar_r1cs_binario, serializar_r1cs,
+                           serializar_sym, serializar_wtns,
                            parsear_wtns, validar_binario,
                            validar_wtns_para_circuito)
 
@@ -1119,3 +1121,134 @@ def construir_sizigias():
 
 NOMBRES_RADICAL = {caso["nombre"] for caso in radical_bn254()}
 NOMBRES_SIZIGIAS = {caso["nombre"] for caso in sizigias_bn254()}
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_21: descomposicion primaria y resolucion truncada sobre BN254.
+# ---------------------------------------------------------------------------
+
+def construir_primaria():
+    """Casos canonicos de H_ZK_21: componentes primarias y aditividad."""
+    from .primaria import auditar_primaria
+
+    entradas = []
+    for caso in primarias_bn254():
+        k = caso["k"]
+        p = P_BN254
+        generadores = [_ideal_denso(k, terminos, p)
+                       for terminos in caso["generadores"]]
+        resultado = auditar_primaria(generadores, k, p, caso["salida"])
+        entradas.append({
+            "nombre": caso["nombre"],
+            "descripcion": caso["descripcion"],
+            "p": p,
+            "salida": caso["salida"],
+            "multiplicidad_esperada": caso["multiplicidad_esperada"],
+            "componentes_esperadas": caso["componentes_esperadas"],
+            "suma_componentes_esperada": caso["suma_componentes_esperada"],
+            "resultado": resultado,
+        })
+    return entradas
+
+
+def construir_resolucion():
+    """Casos canonicos de H_ZK_21: segundas sizigias y su reduccion."""
+    from .sizigias import auditar_resolucion
+
+    por_nombre = {caso["nombre"]: caso for caso in sizigias_bn254()}
+    entradas = []
+    for caso in resoluciones_bn254():
+        origen = por_nombre[caso["salida_sizigias"]]
+        k = origen["k"]
+        p = P_BN254
+        generadores = [_ideal_denso(k, terminos, p)
+                       for terminos in origen["generadores"]]
+        resultado = auditar_resolucion(generadores, k, p)
+        entradas.append({
+            "nombre": caso["nombre"],
+            "descripcion": caso["descripcion"],
+            "p": p,
+            "primero_esperado": caso["primero_esperado"],
+            "bruto_esperado": caso["bruto_esperado"],
+            "reducido_esperado": caso["reducido_esperado"],
+            "resultado": resultado,
+        })
+    return entradas
+
+
+def gadget_asignacion_lineal(p=PRIMO_BN254):
+    """Circuito lineal de 5 restricciones con una redundante certificable."""
+    caso = poda_binaria_bn254()
+    if caso["p"] != p:
+        raise ValueError("el primo no coincide con el fixture")
+    binario = {
+        "field_size": _field_size(p),
+        "p": p,
+        "n_wires": caso["n_wires"],
+        "n_pub_out": 1,
+        "n_pub_in": 1,
+        "n_prv_in": 2,
+        "n_labels": caso["n_wires"],
+        "n_constraints": len(caso["restricciones"]),
+        "restricciones": [dict(restriccion)
+                          for restriccion in caso["restricciones"]],
+        "wire2label": list(range(caso["n_wires"])),
+    }
+    validar_binario(binario)
+    identidad = [dict(simbolo) for simbolo in caso["simbolos"]]
+    return binario, identidad, list(caso["testigo"])
+
+
+def construir_poda_binaria():
+    """H_ZK_22: poda end-to-end de un ``.r1cs`` con testigo e invariantes."""
+    caso = poda_binaria_bn254()
+    p = caso["p"]
+    binario, simbolos, testigo = gadget_asignacion_lineal(p)
+    r1cs = serializar_r1cs(binario)
+    sym = serializar_sym(simbolos)
+    wtns = serializar_wtns(p, binario["field_size"], testigo)
+    resultado = podar_r1cs_binario(r1cs, sym, wtns)
+    if resultado["multiplicidad"] != caso["multiplicidad_esperada"]:
+        raise AssertionError("el fixture no tiene la multiplicidad esperada")
+    if resultado["m_antes"] != caso["m_antes"]:
+        raise AssertionError("el fixture no tiene m_antes esperado")
+    if resultado["m_despues"] != caso["m_despues"]:
+        raise AssertionError("el fixture no tiene m_despues esperado")
+    return {
+        "nombre": caso["nombre"],
+        "descripcion": caso["descripcion"],
+        "p": p,
+        "field_size": binario["field_size"],
+        "n_wires": binario["n_wires"],
+        "m_antes": resultado["m_antes"],
+        "m_despues": resultado["m_despues"],
+        "multiplicidad_esperada": caso["multiplicidad_esperada"],
+        "testigo": resultado["testigo"],
+        "simbolos": simbolos,
+        "r1cs_original_sha256": resultado["r1cs_original_sha256"],
+        "r1cs_podado_sha256": resultado["r1cs_podado_sha256"],
+        "r1cs_podado_hex": resultado["r1cs_podado_hex"],
+        "r1cs_podado_parseado": resultado["r1cs_podado_parseado"],
+        "indices_activos": resultado["indices_activos"],
+        "eliminados": resultado["eliminados"],
+        "sistema_original": resultado["sistema_original"],
+        "sistema_podado": resultado["sistema_podado"],
+        "base_original": resultado["base_original"],
+        "base_podada": resultado["base_podada"],
+        "ideal_igual": resultado["ideal_igual"],
+        "hilbert_original": resultado["hilbert_original"],
+        "hilbert_podado": resultado["hilbert_podado"],
+        "hilbert_igual": resultado["hilbert_igual"],
+        "multiplicidad": resultado["multiplicidad"],
+        "multiplicidad_igual": resultado["multiplicidad_igual"],
+        "testigo_original_valido": resultado["testigo_original_valido"],
+        "testigo_podado_valido": resultado["testigo_podado_valido"],
+        "equivalencia_frontera": resultado["equivalencia_frontera"],
+        "frontera_equivalente": resultado["frontera_equivalente"],
+        "verificado": resultado["verificado"],
+    }
+
+
+NOMBRES_PRIMARIA = {caso["nombre"] for caso in primarias_bn254()}
+NOMBRES_RESOLUCION = {caso["nombre"] for caso in resoluciones_bn254()}
+NOMBRES_PODA_BINARIA = {poda_binaria_bn254()["nombre"]}

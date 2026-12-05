@@ -958,3 +958,102 @@ def sizigias_bn254():
         })
     return casos
 
+
+
+def primarias_bn254():
+    """Casos canonicos de H_ZK_21 (descomposicion primaria por la salida).
+
+    * ``bifurcacion_semisimple_bn254``: ``<out - x1, x1^2 - x1>`` tiene dos
+      componentes reducidas ``<out, x1>`` y ``<out - 1, x1 - 1>``; la
+      multiplicidad global ``2`` se reparte como ``1 + 1``.
+    * ``raiz_doble_nilpotente_bn254``: ``<(x - 1)^2>`` es una unica
+      componente no reducida con multiplicidad ``2``; la aditividad es
+      ``2 = 2``.
+    """
+    p = P_BN254
+    origen = {caso["nombre"]: caso for caso in hilbert_bn254()}
+    return [
+        {
+            "nombre": "raiz_doble_nilpotente_bn254",
+            "descripcion": ("<(x - 1)^2> con x = out: una sola componente "
+                            "primaria no reducida, e(R/I) = 2 = 2"),
+            "k": 1,
+            "salida": 0,
+            "generadores": origen["raiz_doble_nilpotente_bn254"][
+                "generadores"],
+            "multiplicidad_esperada": 2,
+            "componentes_esperadas": 1,
+            "suma_componentes_esperada": [2],
+        },
+        {
+            "nombre": "bifurcacion_semisimple_bn254",
+            "descripcion": ("out = x1 con x1^2 - x1 = 0: dos componentes "
+                            "reducidas, e(R/I) = 2 = 1 + 1"),
+            "k": 2,
+            "salida": 0,
+            "generadores": origen["bifurcacion_semisimple_bn254"][
+                "generadores"],
+            "multiplicidad_esperada": 2,
+            "componentes_esperadas": 2,
+            "suma_componentes_esperada": [1, 1],
+        },
+    ]
+
+
+def resoluciones_bn254():
+    """Casos de H_ZK_21 para la resolucion truncada con Syz_2."""
+    return [
+        {
+            "nombre": "num2bits3_redundante_bn254",
+            "descripcion": ("Num2Bits(3) con f0 + f1 redundante: 3 primeras "
+                            "sizigias y Syz_2 con 4 relaciones brutas"),
+            "k": 3,
+            "salida_sizigias": "num2bits3_redundante_bn254",
+            "primero_esperado": 3,
+            "bruto_esperado": 4,
+            "reducido_esperado": 4,
+        },
+        {
+            "nombre": "mux1_redundante_bn254",
+            "descripcion": ("Mux1 aritmetico con f0 + f1 redundante: 13 "
+                            "primeras sizigias y Syz_2 con 37 relaciones "
+                            "brutas que se reducen a 36"),
+            "k": 5,
+            "salida_sizigias": "mux1_redundante_bn254",
+            "primero_esperado": 13,
+            "bruto_esperado": 37,
+            "reducido_esperado": 36,
+        },
+    ]
+
+
+def poda_binaria_bn254():
+    """Fixture de H_ZK_22: R1CS con 5 restricciones y una redundante."""
+    p = P_BN254
+    return {
+        "nombre": "asignacion_lineal_redundante_bn254",
+        "descripcion": ("circuito lineal con 5 restricciones donde "
+                        "w1 + w2 - 5 = 0 es combinacion de w1 - 2 y "
+                        "w2 - 3; la poda deja 4 restricciones, conserva el "
+                        "testigo y el ideal de un unico punto (e = 1)"),
+        "p": p,
+        "m_antes": 5,
+        "m_despues": 4,
+        "multiplicidad_esperada": 1,
+        "n_wires": 5,
+        "testigo": [1, 2, 3, 4, 6],
+        "restricciones": [
+            {"A": [[1, 1], [0, (p - 2) % p]], "B": [[0, 1]], "C": []},
+            {"A": [[2, 1], [0, (p - 3) % p]], "B": [[0, 1]], "C": []},
+            {"A": [[1, 1]], "B": [[1, 1]], "C": [[3, 1]]},
+            {"A": [[1, 1]], "B": [[2, 1]], "C": [[4, 1]]},
+            {"A": [[1, 1], [2, 1], [0, (p - 5) % p]], "B": [[0, 1]], "C": []},
+        ],
+        "simbolos": [
+            {"id": 0, "wire": 0, "componente": 0, "nombre": "one"},
+            {"id": 1, "wire": 1, "componente": 0, "nombre": "out"},
+            {"id": 2, "wire": 2, "componente": 0, "nombre": "in"},
+            {"id": 3, "wire": 3, "componente": 0, "nombre": "sq"},
+            {"id": 4, "wire": 4, "componente": 0, "nombre": "prod"},
+        ],
+    }

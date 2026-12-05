@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `1.0.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `1.1.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -562,6 +562,88 @@ mismos invariantes de Hilbert. En Mux1 la multiplicidad preservada es
 \(e=2\), no \(1\): la poda no simplifica el cociente, solo elimina una
 restricción redundante.
 
+## Descomposición primaria por la salida `v1.1.0`: H_ZK_21
+
+Sea \(I\subset R=\mathbb F_p[x_1,\dots,x_k]\) cero-dimensional y \(x_s\)
+una variable de salida. El ideal \(I\cap\mathbb F_p[x_s]\) es principal y su
+generador mónico \(m_s(x_s)\) es el polinomio mínimo de la clase de \(x_s\) en
+\(R/I\). El certificado lo obtiene por eliminación y lo factoriza sobre
+\(\mathbb F_p\). Bajo la hipótesis de separación de la salida
+(\(m_s=\prod_i P_i^{k_i}\), sin factor residual \(q_0\neq1\)) construye las
+componentes
+
+\[
+Q_i=I+\left\langle P_i(x_s)^{k_i}\right\rangle,
+\qquad i=1,\dots,t,
+\]
+
+recalcula cada radical \(\sqrt{Q_i}\) y las multiplicidades
+\(e(R/Q_i)=r_i!\,\operatorname{lc}(HP_{R/Q_i})\) y
+\(e(R/\sqrt{Q_i})\), y certifica la reconstrucción \(I=Q_1\cap\cdots\cap Q_t\)
+por doble inclusión con cofactores explícitos. La aditividad de
+Hilbert–Samuel \(e(R/I)=\sum_i e(R/Q_i)\) se mide.
+
+| Caso BN254 | \(m_s\) | \(t\) | \(e(Q_i)\) | \(e(R/I)\) | Aditividad |
+|---|---|---|---|---|---|
+| `bifurcacion_semisimple_bn254` | \(x_s(x_s-1)\) | 2 | \(1,1\) | 2 | \(2=1+1\) |
+| `raiz_doble_nilpotente_bn254` | \((x_s-1)^2\) | 1 | \(2\) | 2 | \(2=2\) |
+
+En la bifurcación las dos componentes son reducidas y aportan \(e=1\); en
+la raíz doble hay una sola componente no reducida con \(e=2\) y radical de
+multiplicidad \(1\). La aditividad distingue ambos fenómenos sin enumerar
+puntos.
+
+La misma sección entrega la **resolución truncada**. Para cada primera
+sizigia \(s_1=(s_{1,i})\) se toma el ideal \(J=\langle s_{1,i}:s_{1,i}\neq0\rangle\)
+y se calculan las relaciones \(\sum_i b_i s_{1,i}=0\) en versión bruta y en
+versión reducida por `podar_sistema`. Se verifica componente a componente
+\(\partial_1\circ\partial_2=0\) y se mide \(|S_{\text{red}}|\le|S_{\text{bruto}}|\).
+
+| Caso BN254 | \(S_1\) | \(S_2\) bruto | \(S_2\) reducido | \(\partial_1\circ\partial_2\) |
+|---|---|---|---|---|
+| `num2bits3_redundante_bn254` | 3 | 4 | 4 | \(0\) |
+| `mux1_redundante_bn254` | 13 | 37 | 36 | \(0\) |
+
+Son las sizigias de las primeras sizigias; no se afirma que sean una base
+mínima del módulo homológico completo de segundo orden.
+
+## Poda algebraica end-to-end de `.r1cs` `v1.1.0`: H_ZK_22
+
+Cada restricción iden3 \((A_k,B_k,C_k)\) se interpreta como
+\(F_k(w)=(A_k\cdot w)(B_k\cdot w)-C_k\cdot w\in\mathbb F_p[w]\). El
+certificado lee el `.r1cs` v1 con el parser estricto de `H_ZK_10`, añade
+\(w_0-1\), aplica `podar_sistema` de `H_ZK_20`, reemite el `.r1cs` podado
+byte a byte y lo reparsea. El `.sym` solo conserva el mapa `wire2label`.
+
+El resultado certifica a la vez estructura (primo, `field_size`, cables,
+`wire2label`, recuento de restricciones, `sha256` del archivo emitido),
+igualdad de bases de Gröbner reducidas del ideal original y podado,
+invariantes de Hilbert \(HP_{R/I}(s)\), \(\dim\) y \(e(R/I)\), satisfacción
+del `.wtns` v2 original en ambos sistemas y equivalencia bilateral de
+frontera `H_ZK_16`.
+
+| Magnitud | Antes | Después |
+|---|---|---|
+| Restricciones | 5 | 4 |
+| Ideal con \(w_0-1\) | \(I\) | \(I\) |
+| \(HP_{R/I}(s)\) | mismo | mismo |
+| \(e(R/I)\) | 1 | 1 |
+| Testigo válido | sí | sí |
+
+El fixture `asignacion_lineal_redundante_bn254` tiene \(w_1+w_2-5=0\)
+combinación de \(w_1-2=0\) y \(w_2-3=0\) y testigo \([1,2,3,4,6]\). La
+interfaz es:
+
+```sh
+python3 -B auditoria_fp.py --podar-r1cs circuito.r1cs --sym circuito.sym \
+    --wtns circuito.wtns --salida-r1cs podado.r1cs --json
+```
+
+Devuelve `RC 1` ante un `.wtns` inválido, un binario corrupto o truncado.
+La poda conserva el ideal y el punto, pero no minimiza cables ni el coste
+del testigo, y no demuestra que el `.r1cs` provenga de un programa Circom
+correcto.
+
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
 Sea \(w^*\) una solución de \(F\equiv0\pmod p\) con jacobiano \(J=\mathrm dF(w^*)\)
@@ -605,7 +687,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v10`.
+  esquema `auditoria-circuitos-fp/recibo-v11`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 
@@ -632,7 +714,9 @@ frontera `H_ZK_16`, el esquema `v9` (`0.9.0`) con la saturación exacta y
 sus cofactores `H_ZK_17` y la función, polinomio y multiplicidad de
 Hilbert–Samuel afines `H_ZK_18`, y el esquema `v10` (`1.0.0`) con la
 intersección/decomposición y el Nullstellensatz fuerte `H_ZK_19` y las
-sizigias y la poda certificada de restricciones `H_ZK_20`.
+sizigias y la poda certificada de restricciones `H_ZK_20`, y el esquema
+`v11` (`1.1.0`) con la descomposición primaria por la salida y la resolución
+truncada `H_ZK_21` y la poda algebraica end-to-end de `.r1cs` `H_ZK_22`.
 
 ## Hensel univariado
 
@@ -753,6 +837,20 @@ Para \(F:\mathbb Z_p^k\to\mathbb Z_p^k\) con \(F(w^*)\equiv0\pmod p\):
 * La invariancia de la poda se mide con la ventana de Hilbert declarada. Si la
   ventana no estabiliza dentro de las cotas, el estado es
   `presupuesto_agotado`.
+* La descomposición primaria `H_ZK_21` exige que el polinomio mínimo de la
+  salida se descomponga por completo en \(\mathbb F_p\) (\(q_0=1\)) y que la
+  salida separe las componentes; si no, el caso se rechaza en lugar de
+  publicar una descomposición parcial. El grado del mínimo se limita a 8 y
+  cada radical a dimensión \(0\). La intersección se certifica por
+  cofactores, pero no se afirma que las \(Q_i\) sean irredundantes ni que la
+  descomposición sea única.
+* Las segundas sizigias `H_ZK_21` son las de cada primera sizigia por
+  separado. El complejo truncado no se presenta como resolución libre mínima
+  ni como cálculo de \(\operatorname{Tor}\).
+* La poda binaria `H_ZK_22` conserva el ideal y los invariantes con
+  \(w_0-1\), pero no minimiza cables ni el coste del testigo, y no valida el
+  `.sym` contra un programa Circom fuente; la igualdad de ideales depende de
+  que Buchberger cierre dentro de `MAX_PASOS_GROEBNER`.
 * No hay formalización en Lean 4 en esta versión.
 
 ## Estructura
@@ -779,6 +877,7 @@ src/auditoria_fp/saturacion.py      saturación de Rabinowitsch y cofactores (H_
 src/auditoria_fp/hilbert.py         Hilbert afín, polinomio y multiplicidad (H_ZK_18)
 src/auditoria_fp/radical.py         intersección, descomposición y Nullstellensatz fuerte (H_ZK_19)
 src/auditoria_fp/sizigias.py        sizigias y poda certificada de restricciones (H_ZK_20)
+src/auditoria_fp/primaria.py        descomposición primaria por la salida (H_ZK_21)
 src/auditoria_fp/circuitos_binarios.py  gadgets BN254, colision y unicidad
 src/auditoria_fp/casos.py           circuitos canonicos, algebraicos y UNSAT
 src/auditoria_fp/recibo.py          sellado y verificación en proceso

@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `1.0.0`.
+certifica y las fronteras que el código no cruza. La versión es `1.1.0`.
 
 ## 1. Circuito y testigo
 
@@ -1211,7 +1211,187 @@ En Mux1 la multiplicidad preservada es \(e=2\): la poda elimina una
 restricción redundante, pero no simplifica el cociente ni reduce la
 multiplicidad.
 
-## 26. Recibo y verificación
+## 26. Descomposición primaria por la salida y resolución truncada (H_ZK_21)
+
+### 26.1 Polinomio mínimo de la variable de salida
+
+Sea \(I\subset R=\mathbb F_p[x_1,\dots,x_k]\) un ideal cero-dimensional y
+\(x_s\) una variable de salida. La intersección \(I\cap\mathbb F_p[x_s]\) es
+un ideal principal; su generador mónico \(m_s(x_s)\) es el polinomio mínimo
+de la clase de \(x_s\) en \(R/I\). El certificado lo obtiene por eliminación
+univariada dentro de una base de Gröbner y lo factoriza sobre
+\(\mathbb F_p\):
+
+\[
+m_s(x_s)=q_0(x_s)\prod_{i=1}^{t}P_i(x_s)^{k_i},
+\qquad P_i \text{ irreducible y mónico}.
+\]
+
+La descomposición primaria propuesta solo se emite cuando \(q_0=1\), es
+decir, cuando \(m_s\) se descompone por completo en factores lineales
+\(P_i(x_s)=x_s-a_i\). Es la **hipótesis de separación de la salida**: la
+variable \(x_s\) distingue las componentes primarias y cada factor aísla una
+de ellas.
+
+### 26.2 Componentes, radicales y multiplicidades
+
+Bajo esa hipótesis se construyen las componentes
+
+\[
+Q_i=I+\left\langle P_i(x_s)^{k_i}\right\rangle,
+\qquad i=1,\dots,t.
+\]
+
+Para cada \(Q_i\) el certificado recalcula una base de Gröbner reducida, su
+radical exacto \(\sqrt{Q_i}\) por eliminación univariada e idempotencia, y
+las multiplicidades de Hilbert–Samuel
+
+\[
+e(R/Q_i)=r_i!\,\operatorname{lc}\!\left(HP_{R/Q_i}\right),
+\qquad
+e\!\left(R/\sqrt{Q_i}\right).
+\]
+
+La reconstrucción \(I=Q_1\cap\cdots\cap Q_t\) se certifica por doble
+inclusión. La inclusión \(I\subseteq Q_i\) es inmediata porque \(Q_i\)
+contiene todos los generadores de \(I\). Para la otra, cada generador de la
+intersección \(h\) se escribe con cofactores explícitos
+
+\[
+h=\sum_{j=1}^{m}c_j f_j,
+\]
+
+que se verifican multiplicando y sumando. Así la igualdad no depende de que
+el algoritmo de intersección sea correcto: se comprueba sobre la base
+reducida.
+
+La **aditividad de Hilbert–Samuel** se mide, no se postula:
+
+\[
+e(R/I)=\sum_{i=1}^{t}e(R/Q_i).
+\]
+
+También se comprueba que cada componente radical aporta \(e=1\), de modo que
+la suma de multiplicidades radicales coincide con el número de componentes.
+
+### 26.3 Resolución truncada y segundas sizigias
+
+Para \(F=(f_1,\dots,f_m)\) se calcula primero
+\(S_1=\operatorname{Syz}(F)\) como en `H_ZK_20`. Para cada primera sizigia
+\(s_1=(s_{1,1},\dots,s_{1,m})\) se considera el ideal \(J=\langle s_{1,i}:
+s_{1,i}\neq0\rangle\) generado por sus componentes no nulas. Las segundas
+sizigias del bloque son las relaciones
+
+\[
+S_2(s_1)=\left\{(b_i):\ \sum_i b_i s_{1,i}=0\right\}.
+\]
+
+El certificado construye dos versiones: la **bruta**, con todas las
+componentes no nulas, y la **reducida**, que poda primero \(J\) con
+`podar_sistema` y recalcula las relaciones sobre los generadores activos.
+En ambos casos se verifica componente a componente
+
+\[
+\partial_1\circ\partial_2=0
+\quad\Longleftrightarrow\quad
+\sum_j s_{2,j}s_{1,j}\equiv0,
+\]
+
+y se mide \(|S_{\text{red}}|\le|S_{\text{bruto}}|\). El complejo truncado
+\(S_1\to R^m\to R\) queda certificado hasta segundo orden. No se afirma que
+\(S_2\) sea una base mínima de todo el módulo homológico de segundo orden:
+el objeto certificado son las sizigias de las primeras sizigias.
+
+### 26.4 Casos BN254 medidos
+
+| Caso | \(m_s\) | \(t\) | \(e(Q_i)\) | \(e(R/I)\) | Aditividad |
+|---|---|---|---|---|---|
+| `bifurcacion_semisimple_bn254` | \(x_s(x_s-1)\) | 2 | \(1,1\) | 2 | \(2=1+1\) |
+| `raiz_doble_nilpotente_bn254` | \((x_s-1)^2\) | 1 | \(2\) | 2 | \(2=2\) |
+
+En la bifurcación semisimple las dos componentes son reducidas y cada una
+aporta \(e=1\). En la raíz doble hay una sola componente no reducida: el
+radical tiene multiplicidad \(1\), pero \(Q\) conserva \(e=2\). La
+aditividad distingue ambos fenómenos sin enumerar puntos.
+
+| Caso | \(S_1\) | \(S_2\) bruto | \(S_2\) reducido | \(\partial_1\circ\partial_2\) |
+|---|---|---|---|---|
+| `num2bits3_redundante_bn254` | 3 | 4 | 4 | \(0\) |
+| `mux1_redundante_bn254` | 13 | 37 | 36 | \(0\) |
+
+En Mux1 la poda de componentes elimina una relación de segundo orden; en
+Num2Bits(3) no hay nada que eliminar, pero la anulación se verifica igual.
+
+## 27. Poda algebraica end-to-end de un `.r1cs` binario (H_ZK_22)
+
+### 27.1 De la restricción R1CS al polinomio
+
+Cada restricción iden3 \((A_k,B_k,C_k)\) se interpreta sobre
+\(\mathbb F_p[w_0,\dots,w_{n-1}]\) como
+
+\[
+F_k(w)=(A_k\cdot w)(B_k\cdot w)-C_k\cdot w\in\mathbb F_p[w].
+\]
+
+El certificado lee el `.r1cs` v1 con el parser estricto de `H_ZK_10`, añade
+la ecuación del cable constante \(w_0-1\) y aplica `podar_sistema` de
+`H_ZK_20` al sistema \((F_k)\). La poda elige índices activos y elimina los
+generadores redundantes exhibiendo cofactores
+
+\[
+F_k=\sum_{i\in\text{activos}}h_iF_i.
+\]
+
+El `.r1cs` podado se vuelve a serializar byte a byte y se reparsea. El
+`.sym` se usa solo para conservar el mapa de etiquetas `wire2label`; la
+poda es algebraica, no textual.
+
+### 27.2 Certificación end-to-end
+
+El resultado certifica simultáneamente:
+
+1. **Estructura binaria.** El `.r1cs` podado tiene el mismo primo,
+   `field_size`, número de cables y `wire2label`; el recuento de
+   restricciones baja de \(m\) a \(m_{\text{podado}}\). El `sha256` del
+   archivo emitido se recalcula sobre los bytes.
+2. **Ideal.** Las bases de Gröbner reducidas del sistema original y del
+   podado, con \(w_0-1\), coinciden; la igualdad se comprueba por doble
+   inclusión.
+3. **Hilbert–Samuel.** Ambos sistemas tienen el mismo
+   \(HP_{R/I}(s)\), la misma dimensión de Krull y la misma multiplicidad
+   \(e(R/I)\).
+4. **Testigo.** El `.wtns` v2 original satisface el sistema original y el
+   podado. Un testigo que satisface uno pero no el otro se rechaza.
+5. **Frontera.** La equivalencia bilateral de `H_ZK_16` sobre la frontera
+   declarada (por defecto, el cable constante es la única variable interna)
+   sigue siendo cierta tras la poda.
+
+La interfaz `--podar-r1cs` emite el `.r1cs` podado con `--salida-r1cs`,
+resume el certificado con `--json` y devuelve `RC 1` ante un `.wtns`
+inválido, un binario corrupto o un truncamiento.
+
+### 27.3 Caso BN254 medido
+
+El fixture `asignacion_lineal_redundante_bn254` tiene 5 cables y 5
+restricciones. La restricción \(w_1+w_2-5=0\) es combinación de \(w_1-2=0\)
+y \(w_2-3=0\). El testigo \([1,2,3,4,6]\) satisface el sistema original y el
+podado.
+
+| Magnitud | Antes | Después |
+|---|---|---|
+| Restricciones | 5 | 4 |
+| Ideal con \(w_0-1\) | \(I\) | \(I\) |
+| \(HP_{R/I}(s)\) | mismo | mismo |
+| \(e(R/I)\) | 1 | 1 |
+| Testigo válido | sí | sí |
+| Frontera equivalente | — | sí |
+
+El `.r1cs` podado se reemite y reparsea; su `sha256` es
+`e31a6a18eeb0a7123c129cc7df239f86ba756789ad73486f37ad5c89a0722141`.
+La poda conserva el ideal y el punto, pero no afirma que el circuito podado
+sea mínimo en número de cables ni que preserve el coste de testigo.
+
+## 28. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -1295,25 +1475,40 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
   principales, verifica cada sizigia declarada multiplicando y sumando los
   generadores, comprueba el número de sizigias, y rehace la poda de mayor a
   menor índice con sus cofactores; por último comprueba la igualdad de ideales
-  y de los invariantes de Hilbert originales y podados.
+  y de los invariantes de Hilbert originales y podados;
+* la descomposición primaria `H_ZK_21`: recalcula el mínimo de la salida y su
+  factorización, verifica que cada \(Q_i=I+\langle P_i^{k_i}\rangle\)
+  reproduce sus generadores y su base reducida, rehace el radical y los
+  invariantes de Hilbert de cada componente, y comprueba la intersección por
+  cofactores junto con la aditividad \(e(R/I)=\sum_i e(R/Q_i)\);
+* la resolución truncada `H_ZK_21`: recalcula las primeras sizigias y
+  comprueba cada relación de segundo orden multiplicando y sumando las
+  componentes, tanto en el bloque bruto como en el reducido, y rehace la
+  poda de componentes;
+* la poda binaria `H_ZK_22`: reparsea el `.r1cs` podado desde sus bytes,
+  verifica el `sha256`, el recuento de restricciones y el `wire2label`,
+  recomputa las bases y los invariantes de Hilbert, evalúa el testigo en
+  ambos sistemas y rehace la equivalencia de frontera.
 
 El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
 el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
 (`0.5.0`), el esquema `v6` (`0.6.0`), el esquema `v7` (`0.7.0`), el esquema
-`v8` (`0.8.0`), el esquema `v9` (`0.9.0`) y el esquema `v10` (`1.0.0`). En
+`v8` (`0.8.0`), el esquema `v9` (`0.9.0`), el esquema `v10` (`1.0.0`) y el
+esquema `v11` (`1.1.0`). En
 `v2` exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
 `nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`; en
 `v5`, además, `circuitos_binarios`; en `v6`, además, el certificado `cociente`
 y el `.wtns` dentro de cada entrada binaria; en `v7`, además, las secciones
 `stickelberger` y `eliminacion`; en `v8`, además, `jacobson` y
 `equivalencia`; en `v9`, además, `saturacion` y `hilbert`; en `v10`, además,
-`radical` y `sizigias`.
+`radical` y `sizigias`; en `v11`, además, `primaria`, `resolucion` y
+`poda_binaria`.
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 27. Hipótesis revisadas
+## 29. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -1435,8 +1630,28 @@ las congruencias y la reparseación se comprueban directamente.
   frontera es que el conjunto exhibido no se afirma como base mínima de todo
   el módulo de sizigias, y que la poda solo garantiza irredundancia respecto
   de la pertenencia a ideales.
+* **H_ZK_21 (certificada con frontera).** “La descomposición primaria por la
+  variable de salida y la resolución truncada pueden certificarse sin
+  enumerar \(\mathbb F_p^k\).” Cierto bajo la hipótesis de separación de la
+  salida (\(m_s\) se descompone por completo y \(q_0=1\)): las componentes
+  \(Q_i=I+\langle P_i^{k_i}\rangle\) reconstruyen \(I\) por doble inclusión
+  con cofactores, cada radical es idempotente y la aditividad
+  \(e(R/I)=\sum_i e(R/Q_i)\) se mide. En los casos BN254 se obtiene
+  \(2=1+1\) para la bifurcación y \(2=2\) para la raíz doble. Las segundas
+  sizigias anulan a las primeras componente a componente y la poda no
+  aumenta su número. La frontera es que el mínimo de la salida debe partirse
+  en \(\mathbb F_p\) (grado máximo 8) y que \(S_2\) son las sizigias de las
+  primeras sizigias, no una base mínima del módulo homológico completo.
+* **H_ZK_22 (certificada con frontera).** “La poda algebraica de un `.r1cs`
+  binario conserva el ideal, el testigo y los invariantes de Hilbert.” Cierto
+  para el fixture lineal: se elimina la quinta restricción, el `.r1cs`
+  reemitido reparsea con 4 restricciones, ambas bases coinciden, \(HP\) y
+  \(e=1\) se conservan, el `.wtns` satisface ambos sistemas y la frontera es
+  equivalente. La frontera es que la poda no minimiza cables, no reduce el
+  coste del testigo y no demuestra que el `.r1cs` provenga de un programa
+  Circom correcto; el parser valida forma y satisfacción, no *soundness*.
 
-## 28. Fronteras
+## 30. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.
@@ -1500,3 +1715,22 @@ de mayor a menor índice y conserva el ideal y los invariantes de Hilbert, pero
 no minimiza el grado de las restricciones restantes ni el coste del testigo.
 La invariancia se mide sobre la ventana de Hilbert declarada; si la ventana no
 estabiliza dentro de las cotas, el estado es `presupuesto_agotado`.
+
+La descomposición primaria `H_ZK_21` depende de que el polinomio mínimo de la
+salida se descomponga por completo en \(\mathbb F_p\) (\(q_0=1\)) y de que la
+salida separe las componentes; si no, el certificado se rechaza en lugar de
+publicar una descomposición parcial. El grado del mínimo se limita a 8 y el
+radical de cada componente a dimensión 0. La intersección se certifica por
+cofactores, pero no se afirma que las \(Q_i\) sean irredundantes entre sí ni
+que la descomposición sea única. Las segundas sizigias son las de cada primera
+sizigia por separado: el complejo truncado no se presenta como resolución
+libre mínima ni como cálculo de \(\operatorname{Tor}\).
+
+La poda binaria `H_ZK_22` conserva el ideal y los invariantes, pero puede
+dejar restricciones de grado alto y no reduce el número de cables ni el coste
+del testigo. La igualdad de ideales se certifica con \(w_0-1\) y depende de que
+Buchberger cierre dentro de `max_pasos`; si no, no se emite el `.r1cs` podado.
+El `.sym` solo aporta etiquetas: no se valida contra un programa fuente. Un
+`.wtns` estructuralmente válido de otro circuito con el mismo número de cables
+y primo falla la satisfacción, pero nada prueba que el `.r1cs` sea la
+traducción fiel de un circuito Circom.

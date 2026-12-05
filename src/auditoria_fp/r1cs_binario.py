@@ -663,3 +663,242 @@ def lectura_de_archivo(ruta):
 def escritura_de_archivo(ruta, datos):
     with open(ruta, "wb") as f:
         f.write(datos)
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_22: poda algebraica de un R1CS binario conservando testigo e ideal.
+# ---------------------------------------------------------------------------
+
+def _combinacion_a_polinomio(terminos, n_wires, p):
+    """Convierte ``[(wire, coef)]`` en un polinomio disperso."""
+    f = {}
+    for wire, coef in terminos:
+        if not 0 <= wire < n_wires:
+            raise FormatoR1CSInvalido("cable fuera de rango en la poda")
+        monomio = [0] * n_wires
+        monomio[wire] = 1
+        clave = tuple(monomio)
+        f[clave] = (f.get(clave, 0) + coef) % p
+    return {monomio: coef for monomio, coef in f.items() if coef}
+
+
+def _restriccion_a_polinomio(restriccion, n_wires, p):
+    """Polinomio ``(A . w)(B . w) - C . w`` de una restriccion R1CS."""
+    from .polinomios import multiplicar, restar
+
+    A = _combinacion_a_polinomio(restriccion["A"], n_wires, p)
+    B = _combinacion_a_polinomio(restriccion["B"], n_wires, p)
+    C = _combinacion_a_polinomio(restriccion["C"], n_wires, p)
+    return restar(multiplicar(A, B, p), C, p)
+
+
+def _ecuacion_constante(n_wires, p):
+    """Polinomio ``w_0 - 1`` que fija el cable constante."""
+    uno = {}
+    monomio = [0] * n_wires
+    monomio[0] = 1
+    uno[tuple(monomio)] = 1
+    uno[(0,) * n_wires] = (p - 1) % p
+    return {monomio: coef for monomio, coef in uno.items() if coef}
+
+
+def _evaluar_polinomio(f, witness, p):
+    total = 0
+    for monomio, coef in f.items():
+        valor = coef % p
+        for variable, exponente in enumerate(monomio):
+            if exponente:
+                valor = (valor * pow(witness[variable] % p, exponente, p)) % p
+        total = (total + valor) % p
+    return total
+
+
+def _resumen_hilbert(resultado):
+    return {
+        "dimension_krull": resultado["dimension_krull"],
+        "dimension_cociente": resultado["dimension_cociente"],
+        "multiplicidad": resultado["multiplicidad"],
+        "grado_polinomio": resultado["grado_polinomio"],
+        "hilbert_polynomial": resultado["hilbert_polynomial"],
+        "s_max": resultado["s_max"],
+        "s_0": resultado["s_0"],
+        "valores_hilbert": resultado["valores_hilbert"],
+        "conteos_por_grado": resultado["conteos_por_grado"],
+    }
+
+
+def _modelo_serializable(binario, restricciones):
+    modelo = {clave: binario[clave] for clave in (
+        "field_size", "p", "n_wires", "n_pub_out", "n_pub_in", "n_prv_in",
+        "n_labels", "wire2label")}
+    modelo["restricciones"] = restricciones
+    modelo["n_constraints"] = len(restricciones)
+    return modelo
+
+
+def podar_r1cs_binario(r1cs_bytes, sym_bytes=None, wtns_bytes=None,
+                       variables_internas=None, max_pasos=None):
+    """H_ZK_22: poda algebraica de restricciones redundantes certificada.
+
+    Convierte cada restriccion ``(A . w)(B . w) - C . w = 0`` en un
+    polinomio sobre ``F_p`` y poda el sistema con ``podar_sistema`` (H_ZK_20),
+    que elimina generadores redundantes exhibiendo cofactores. Se vuelve a
+    serializar el ``.r1cs`` y se certifica:
+
+    * el testigo original satisface el sistema original y el podado;
+    * ambos sistemas generan el mismo ideal (misma base de Groebner con la
+      ecuacion del cable constante ``w_0 - 1``);
+    * tienen el mismo polinomio de Hilbert y la misma multiplicidad;
+    * la equivalencia bilateral en la frontera (H_ZK_16) es cierta.
+
+    El parametro ``variables_internas`` elige las variables que se eliminan
+    para la comprobacion de frontera; por defecto se elimina el cable
+    constante y la frontera son los cables restantes.
+    """
+    from .equivalencia import equivalencia_frontera
+    from .hilbert import auditar_hilbert
+    from .polinomios import buchberger
+    from .sizigias import podar_sistema
+    from .nullstellensatz import MAX_PASOS_GROEBNER, serializar_polinomio
+
+    if max_pasos is None:
+        max_pasos = MAX_PASOS_GROEBNER
+    binario = parsear_r1cs(r1cs_bytes)
+    p = binario["p"]
+    n_wires = binario["n_wires"]
+    simbolos = None
+    if sym_bytes is not None:
+        texto = sym_bytes
+        if isinstance(texto, (bytes, bytearray)):
+            texto = bytes(texto).decode("utf-8")
+        simbolos = parsear_sym(texto)
+    testigo = None
+    wtns = None
+    if wtns_bytes is not None:
+        wtns = parsear_wtns(wtns_bytes)
+        validar_wtns_para_circuito(wtns, binario)
+        testigo = wtns["witness"]
+
+    restricciones = binario["restricciones"]
+    generadores = [_restriccion_a_polinomio(restriccion, n_wires, p)
+                   for restriccion in restricciones]
+    if any(not generador for generador in generadores):
+        raise FormatoR1CSInvalido(
+            "una restriccion es el polinomio nulo y no se puede podar")
+    poda = podar_sistema(generadores, n_wires, p, max_pasos)
+    activos = list(poda["indices_activos"])
+    eliminados = list(poda["eliminados"])
+    restricciones_podadas = [restricciones[i] for i in activos]
+    modelo = _modelo_serializable(binario, restricciones_podadas)
+    r1cs_podado = serializar_r1cs(modelo)
+    podado = parsear_r1cs(r1cs_podado)
+    if podado["n_constraints"] != len(restricciones_podadas):
+        raise AssertionError("el .r1cs podado no conserva el recuento")
+    if podado["n_wires"] != n_wires:
+        raise AssertionError("el .r1cs podado altera el numero de cables")
+
+    generadores_podados = [_restriccion_a_polinomio(
+        restriccion, n_wires, p) for restriccion in restricciones_podadas]
+    constante = _ecuacion_constante(n_wires, p)
+    sistema_original = [constante] + generadores
+    sistema_podado = [constante] + generadores_podados
+    G_original = buchberger(sistema_original, p, max_pasos)
+    G_podado = buchberger(sistema_podado, p, max_pasos)
+    ideal_igual = G_original == G_podado
+    if not ideal_igual:
+        raise AssertionError("la poda binaria altera el ideal")
+
+    hilbert_original = auditar_hilbert(
+        sistema_original, n_wires, p, max_pasos)
+    hilbert_podado = auditar_hilbert(
+        sistema_podado, n_wires, p, max_pasos)
+    hilbert_igual = (
+        hilbert_original["hilbert_polynomial"]
+        == hilbert_podado["hilbert_polynomial"]
+        and hilbert_original["multiplicidad"]
+        == hilbert_podado["multiplicidad"]
+        and hilbert_original["dimension_krull"]
+        == hilbert_podado["dimension_krull"])
+    if not hilbert_igual:
+        raise AssertionError(
+            "la poda binaria altera el polinomio de Hilbert o la multiplicidad")
+
+    testigo_original = None
+    testigo_podado = None
+    if testigo is not None:
+        testigo_original = all(
+            _evaluar_polinomio(g, testigo, p) == 0 for g in generadores)
+        testigo_podado = all(
+            _evaluar_polinomio(g, testigo, p) == 0
+            for g in generadores_podados)
+        if not testigo_original:
+            raise FormatoWtnsInvalido(
+                "el testigo no satisface el sistema original")
+        if not testigo_podado:
+            raise FormatoWtnsInvalido(
+                "el testigo no satisface el sistema podado")
+
+    internas = ([0] if variables_internas is None
+                else list(variables_internas))
+    frontera = [i for i in range(n_wires) if i not in set(internas)]
+    if not internas:
+        raise FormatoR1CSInvalido("hace falta al menos una variable interna")
+    if not frontera:
+        raise FormatoR1CSInvalido("hace falta al menos una variable de frontera")
+    equivalencia = equivalencia_frontera(
+        sistema_original, sistema_podado, internas, internas, frontera, p,
+        max_pasos)
+    if not equivalencia["equivalencia"]["equivalentes"]:
+        raise AssertionError("la poda binaria rompe la equivalencia de frontera")
+
+    return {
+        "metodo": "poda_r1cs_binario_ideal_frontera",
+        "p": p,
+        "field_size": binario["field_size"],
+        "n_wires": n_wires,
+        "n_constraints_antes": len(restricciones),
+        "n_constraints_despues": len(restricciones_podadas),
+        "m_antes": len(restricciones),
+        "m_despues": len(restricciones_podadas),
+        "indices_activos": activos,
+        "eliminados": eliminados,
+        "sistema_original": [serializar_polinomio(g)
+                             for g in sistema_original],
+        "sistema_podado": [serializar_polinomio(g)
+                           for g in sistema_podado],
+        "base_original": [serializar_polinomio(g) for g in G_original],
+        "base_podada": [serializar_polinomio(g) for g in G_podado],
+        "ideal_igual": ideal_igual,
+        "hilbert_original": _resumen_hilbert(hilbert_original),
+        "hilbert_podado": _resumen_hilbert(hilbert_podado),
+        "hilbert_igual": hilbert_igual,
+        "multiplicidad": hilbert_original["multiplicidad"],
+        "multiplicidad_igual": (
+            hilbert_original["multiplicidad"]
+            == hilbert_podado["multiplicidad"]),
+        "testigo_original_valido": testigo_original,
+        "testigo_podado_valido": testigo_podado,
+        "testigo": None if testigo is None else list(testigo),
+        "wtns": wtns,
+        "simbolos": simbolos,
+        "r1cs_original_bytes": len(r1cs_bytes),
+        "r1cs_original_sha256": hashlib.sha256(r1cs_bytes).hexdigest(),
+        "r1cs_podado_bytes": r1cs_podado,
+        "r1cs_podado_sha256": hashlib.sha256(r1cs_podado).hexdigest(),
+        "r1cs_podado_hex": r1cs_podado.hex(),
+        "r1cs_podado_parseado": {
+            "n_wires": podado["n_wires"],
+            "n_constraints": podado["n_constraints"],
+            "wire2label": podado["wire2label"],
+            "sha256": podado["sha256"],
+        },
+        "equivalencia_frontera": {
+            "internas": internas,
+            "frontera": frontera,
+            "equivalentes": equivalencia["equivalencia"]["equivalentes"],
+            "base_frontera_1": equivalencia["sistema_1"]["base_frontera"],
+            "base_frontera_2": equivalencia["sistema_2"]["base_frontera"],
+        },
+        "frontera_equivalente": True,
+        "verificado": True,
+    }

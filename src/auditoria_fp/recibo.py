@@ -12,7 +12,10 @@ from .circuitos_binarios import (construir_circuitos_binarios,
                                  construir_eliminacion,
                                  construir_equivalencia,
                                  construir_hilbert, construir_jacobson,
+                                 construir_poda_binaria,
+                                 construir_primaria,
                                  construir_radical,
+                                 construir_resolucion,
                                  construir_saturacion,
                                  construir_sizigias,
                                  construir_stickelberger)
@@ -27,7 +30,7 @@ from .obstruccion_p_adica import certificado_obstruccion
 from .polinomios import normalizar as normalizar_polinomio
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v10"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v11"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -270,6 +273,9 @@ def construir_recibo():
         "hilbert": construir_hilbert(),
         "radical": construir_radical(),
         "sizigias": construir_sizigias(),
+        "primaria": construir_primaria(),
+        "resolucion": construir_resolucion(),
+        "poda_binaria": construir_poda_binaria(),
     }
     return sellar(recibo)
 
@@ -346,6 +352,12 @@ def verificar_recibo(recibo):
         fallos.append("radical no recomputa")
     if recibo.get("sizigias") != construir_sizigias():
         fallos.append("sizigias no recomputa")
+    if recibo.get("primaria") != construir_primaria():
+        fallos.append("primaria no recomputa")
+    if recibo.get("resolucion") != construir_resolucion():
+        fallos.append("resolucion no recomputa")
+    if recibo.get("poda_binaria") != construir_poda_binaria():
+        fallos.append("poda_binaria no recomputa")
     return fallos
 
 

@@ -11,10 +11,16 @@ import tempfile
 from .casos import casos
 from .circuitos_binarios import (NOMBRES_ELIMINACION, NOMBRES_EQUIVALENCIA,
                                  NOMBRES_HILBERT, NOMBRES_JACOBSON,
-                                 NOMBRES_RADICAL, NOMBRES_SATURACION,
-                                 NOMBRES_SIZIGIAS, NOMBRES_STICKELBERGER,
+                                 NOMBRES_PODA_BINARIA, NOMBRES_PRIMARIA,
+                                 NOMBRES_RADICAL, NOMBRES_RESOLUCION,
+                                 NOMBRES_SATURACION, NOMBRES_SIZIGIAS,
+                                 NOMBRES_STICKELBERGER,
                                  casos_binarios,
                                  construir_circuitos_binarios,
+                                 construir_poda_binaria,
+                                 construir_primaria,
+                                 construir_resolucion,
+                                 gadget_asignacion_lineal,
                                  leer_witness, resumen_inspeccion)
 from .colisiones import decidir
 from .recibo import (NOMBRE_RECIBO, NOMBRE_VERIFICADOR, construir_recibo,
@@ -22,7 +28,8 @@ from .recibo import (NOMBRE_RECIBO, NOMBRE_VERIFICADOR, construir_recibo,
                      sellar, verificar_recibo)
 from .r1cs import es_valido
 from .r1cs_binario import (FormatoR1CSInvalido, FormatoWtnsInvalido,
-                           parsear_r1cs, parsear_wtns)
+                           parsear_r1cs, parsear_wtns, podar_r1cs_binario,
+                           serializar_r1cs, serializar_sym, serializar_wtns)
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
 
@@ -204,6 +211,76 @@ def inspeccionar(ruta_r1cs, ruta_sym=None, texto_witness=None,
     if resumen["witness"] is not None and not resumen["witness"]["valido"]:
         _salida("RC 1: el testigo no satisface el circuito")
         return 1
+    return 0
+
+
+def podar_r1cs(ruta_r1cs, ruta_sym=None, ruta_wtns=None, ruta_salida=None,
+               como_json=False):
+    """H_ZK_22: poda un ``.r1cs`` conservando testigo e ideal."""
+    try:
+        with open(ruta_r1cs, "rb") as f:
+            datos = f.read()
+        sym_datos = None
+        if ruta_sym is not None:
+            with open(ruta_sym, "rb") as f:
+                sym_datos = f.read()
+        wtns_datos = None
+        if ruta_wtns is not None:
+            with open(ruta_wtns, "rb") as f:
+                wtns_datos = f.read()
+        resultado = podar_r1cs_binario(datos, sym_datos, wtns_datos)
+    except (OSError, ValueError, FormatoR1CSInvalido,
+            FormatoWtnsInvalido) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    if ruta_salida is not None:
+        try:
+            with open(ruta_salida, "wb") as f:
+                f.write(resultado["r1cs_podado_bytes"])
+        except OSError as error:
+            _salida("RC 1: no se pudo escribir %s: %s"
+                    % (ruta_salida, error))
+            return 1
+    resumen = {
+        "metodo": resultado["metodo"],
+        "p": resultado["p"],
+        "n_wires": resultado["n_wires"],
+        "m_antes": resultado["m_antes"],
+        "m_despues": resultado["m_despues"],
+        "indices_activos": resultado["indices_activos"],
+        "eliminados": resultado["eliminados"],
+        "ideal_igual": resultado["ideal_igual"],
+        "hilbert_igual": resultado["hilbert_igual"],
+        "multiplicidad": resultado["multiplicidad"],
+        "multiplicidad_igual": resultado["multiplicidad_igual"],
+        "testigo_original_valido": resultado["testigo_original_valido"],
+        "testigo_podado_valido": resultado["testigo_podado_valido"],
+        "frontera_equivalente": resultado["frontera_equivalente"],
+        "r1cs_original_sha256": resultado["r1cs_original_sha256"],
+        "r1cs_podado_sha256": resultado["r1cs_podado_sha256"],
+        "r1cs_podado_parseado": resultado["r1cs_podado_parseado"],
+        "verificado": resultado["verificado"],
+    }
+    if como_json:
+        sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
+                                    ensure_ascii=False) + "\n")
+        return 0
+    _salida("poda: %d -> %d restricciones" % (resultado["m_antes"],
+                                              resultado["m_despues"]))
+    _salida("  eliminados: %s"
+            % [registro["indice"] for registro in resultado["eliminados"]])
+    _salida("  ideal igual: %s" % resultado["ideal_igual"])
+    _salida("  Hilbert igual: %s (e = %d)"
+            % (resultado["hilbert_igual"], resultado["multiplicidad"]))
+    if wtns_datos is not None:
+        _salida("  testigo original/podado: %s/%s"
+                % (resultado["testigo_original_valido"],
+                   resultado["testigo_podado_valido"]))
+    _salida("  frontera equivalente: %s"
+            % resultado["frontera_equivalente"])
+    _salida("  sha256 podado: %s" % resultado["r1cs_podado_sha256"])
+    if ruta_salida is not None:
+        _salida("generado: %s" % ruta_salida)
     return 0
 
 
@@ -508,6 +585,84 @@ def self_test(directorio):
         mux = sizigias["mux1_redundante_bn254"]
         if mux["invariantes"]["multiplicidad_podado"] != 2:
             fallos.append("H_ZK_20 no conserva e = 2 en Mux1")
+    primaria = {entrada["nombre"]: entrada
+                for entrada in recibo["primaria"]}
+    if set(primaria) != NOMBRES_PRIMARIA:
+        fallos.append("faltan o sobran casos de primaria")
+    else:
+        semisimple = primaria["bifurcacion_semisimple_bn254"]
+        if semisimple["resultado"]["aditividad"][
+                "multiplicidades_componentes"] != [1, 1]:
+            fallos.append("H_ZK_21 no reparte 2 = 1 + 1 en la bifurcacion")
+        if semisimple["resultado"]["aditividad"][
+                "numero_componentes"] != 2:
+            fallos.append("H_ZK_21 no separa las dos ramas")
+        doble = primaria["raiz_doble_nilpotente_bn254"]
+        if doble["resultado"]["aditividad"][
+                "multiplicidades_componentes"] != [2]:
+            fallos.append("H_ZK_21 no concentra 2 = 2 en una componente")
+        for entrada in primaria.values():
+            resultado = entrada["resultado"]
+            if not resultado["aditividad"]["suma_igual_global"]:
+                fallos.append("H_ZK_21 no verifica la aditividad en %s"
+                              % entrada["nombre"])
+            if not resultado["interseccion"]["doble_inclusion"]:
+                fallos.append("H_ZK_21 no certifica la interseccion en %s"
+                              % entrada["nombre"])
+            if resultado["interseccion"]["base_igual_a_I"] is not True:
+                fallos.append("H_ZK_21 no reconstruye I en %s"
+                              % entrada["nombre"])
+            for componente in resultado["componentes"]:
+                if not componente["radical"]["radical_idempotente"]:
+                    fallos.append("H_ZK_21 radical no idempotente en %s"
+                                  % entrada["nombre"])
+    resolucion = {entrada["nombre"]: entrada
+                  for entrada in recibo["resolucion"]}
+    if set(resolucion) != NOMBRES_RESOLUCION:
+        fallos.append("faltan o sobran casos de resolucion")
+    else:
+        for nombre, primero, bruto, reducido in (
+                ("num2bits3_redundante_bn254", 3, 4, 4),
+                ("mux1_redundante_bn254", 13, 37, 36)):
+            caso = resolucion[nombre]["resultado"]
+            if caso["numero_primero"] != primero:
+                fallos.append("H_ZK_21 no mide %d primeras sizigias en %s"
+                              % (primero, nombre))
+            if caso["total_bruto"] != bruto:
+                fallos.append("H_ZK_21 no mide %d relaciones brutas en %s"
+                              % (bruto, nombre))
+            if caso["total_reducido"] != reducido:
+                fallos.append("H_ZK_21 no reduce a %d en %s"
+                              % (reducido, nombre))
+            if not caso["segundo_orden_nulo"]:
+                fallos.append("H_ZK_21 no anula d1 . d2 en %s" % nombre)
+        if (resolucion["mux1_redundante_bn254"]["resultado"]["total_reducido"]
+                > resolucion["mux1_redundante_bn254"]["resultado"][
+                    "total_bruto"]):
+            fallos.append("H_ZK_21 no verifica |S_red| <= |S_bruto|")
+    poda_binaria = recibo["poda_binaria"]
+    if poda_binaria["nombre"] not in NOMBRES_PODA_BINARIA:
+        fallos.append("el caso de poda binaria no es canonico")
+    else:
+        if (poda_binaria["m_antes"], poda_binaria["m_despues"]) != (5, 4):
+            fallos.append("H_ZK_22 no poda 5 -> 4 restricciones")
+        if not poda_binaria["ideal_igual"]:
+            fallos.append("H_ZK_22 no conserva el ideal binario")
+        if not poda_binaria["hilbert_igual"]:
+            fallos.append("H_ZK_22 no conserva el polinomio de Hilbert")
+        if poda_binaria["multiplicidad"] != 1:
+            fallos.append("H_ZK_22 no certifica e = 1")
+        if not poda_binaria["testigo_original_valido"]:
+            fallos.append("H_ZK_22 el testigo no satisface el original")
+        if not poda_binaria["testigo_podado_valido"]:
+            fallos.append("H_ZK_22 el testigo no satisface el podado")
+        if not poda_binaria["frontera_equivalente"]:
+            fallos.append("H_ZK_22 no certifica la equivalencia de frontera")
+        reparseado = parsear_r1cs(bytes.fromhex(poda_binaria["r1cs_podado_hex"]))
+        if reparseado["sha256"] != poda_binaria["r1cs_podado_sha256"]:
+            fallos.append("H_ZK_22 el .r1cs podado no reparsea")
+        if reparseado["n_constraints"] != 4:
+            fallos.append("H_ZK_22 el .r1cs podado no tiene 4 restricciones")
     with tempfile.TemporaryDirectory() as uno:
         with tempfile.TemporaryDirectory() as dos:
             recibo_uno = escribir_artefactos(uno)
@@ -570,6 +725,42 @@ def self_test(directorio):
                 if rc_copia != 1:
                     fallos.append(
                         "el verificador no rechazo la mutacion de %s" % campo)
+            binario, simbolos, testigo = gadget_asignacion_lineal()
+            ruta_orig = os.path.join(uno, "orig.r1cs")
+            ruta_sym = os.path.join(uno, "orig.sym")
+            ruta_wtns = os.path.join(uno, "orig.wtns")
+            ruta_podado = os.path.join(uno, "podado.r1cs")
+            with open(ruta_orig, "wb") as f:
+                f.write(serializar_r1cs(binario))
+            with open(ruta_sym, "w", encoding="utf-8", newline="\n") as f:
+                f.write(serializar_sym(simbolos))
+            with open(ruta_wtns, "wb") as f:
+                f.write(serializar_wtns(
+                    binario["p"], binario["field_size"], testigo))
+            rc_poda = podar_r1cs(ruta_orig, ruta_sym, ruta_wtns, ruta_podado)
+            if rc_poda != 0:
+                fallos.append("H_ZK_22 la CLI no poda el fixture canonico")
+            else:
+                with open(ruta_podado, "rb") as f:
+                    bytes_podado = f.read()
+                if parsear_r1cs(bytes_podado)["n_constraints"] != 4:
+                    fallos.append("H_ZK_22 la CLI no escribe 4 restricciones")
+            with open(ruta_wtns, "rb") as f:
+                wtns_original = f.read()
+            wtns_corrupto = bytearray(wtns_original)
+            wtns_corrupto[-1] ^= 1
+            ruta_wtns_malo = os.path.join(uno, "malo.wtns")
+            with open(ruta_wtns_malo, "wb") as f:
+                f.write(bytes(wtns_corrupto))
+            if podar_r1cs(ruta_orig, ruta_sym, ruta_wtns_malo) != 1:
+                fallos.append("H_ZK_22 la CLI no rechaza un .wtns corrupto")
+            r1cs_corrupto = bytearray(serializar_r1cs(binario))
+            r1cs_corrupto[0] ^= 1
+            ruta_r1cs_malo = os.path.join(uno, "malo.r1cs")
+            with open(ruta_r1cs_malo, "wb") as f:
+                f.write(bytes(r1cs_corrupto))
+            if podar_r1cs(ruta_r1cs_malo, ruta_sym, ruta_wtns) != 1:
+                fallos.append("H_ZK_22 la CLI no rechaza un .r1cs corrupto")
     if fallos:
         _salida("RC 1: self-test con %d fallo(s)" % len(fallos))
         for fallo in fallos:
@@ -598,6 +789,9 @@ def main(argv):
                        help="lee un .r1cs iden3 v1 y resume su estructura")
     grupo.add_argument("--exportar-fixtures", action="store_true",
                        help="escribe los fixtures .r1cs y .sym de ejemplo")
+    grupo.add_argument("--podar-r1cs", metavar="R1CS",
+                       help="poda un .r1cs redundante conservando testigo e "
+                            "ideal (H_ZK_22)")
     parser.add_argument("--sym", metavar="SYM",
                         help="mapa de senales .sym para --inspeccionar")
     parser.add_argument("--witness", metavar="LISTA",
@@ -606,12 +800,15 @@ def main(argv):
                         help="testigo iden3 .wtns v2 para --inspeccionar")
     parser.add_argument("--json", action="store_true",
                         help="salida JSON (recibo canonico o inspeccion)")
+    parser.add_argument("--salida-r1cs", metavar="OUT",
+                        help="ruta del .r1cs podado de salida")
     parser.add_argument("--directorio", default=".",
                         help="directorio de los artefactos (por defecto .)")
     args = parser.parse_args(argv)
     acciones = (args.generar or args.verificar or args.mutacion
                 or args.self_test or args.inspeccionar is not None
-                or args.exportar_fixtures or args.json)
+                or args.exportar_fixtures or args.podar_r1cs is not None
+                or args.json)
     if not acciones:
         parser.error("se requiere una accion")
     if args.generar:
@@ -623,6 +820,9 @@ def main(argv):
     if args.inspeccionar is not None:
         return inspeccionar(args.inspeccionar, args.sym, args.witness,
                             args.json, args.wtns)
+    if args.podar_r1cs is not None:
+        return podar_r1cs(args.podar_r1cs, args.sym, args.wtns,
+                          args.salida_r1cs, args.json)
     if args.exportar_fixtures:
         return exportar_fixtures(args.directorio)
     if args.json:
