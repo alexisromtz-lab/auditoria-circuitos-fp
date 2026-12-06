@@ -507,6 +507,70 @@ def auditar_flujo_malla_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
         _salida("  .wtns forjado: %s" % resultado["wtns_forjado_hex"])
     return resultado["rc"]
 
+def auditar_estrella_triangulo_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
+                                    como_json=False):
+    """H_ZK_36: audita la condensacion delta-estrella de un R1CS binario."""
+    from .r1cs_binario import (auditar_estrella_triangulo_r1cs as _auditar)
+
+    try:
+        with open(ruta_r1cs, "rb") as f:
+            datos = f.read()
+        if ruta_sym is None:
+            raise ValueError("la auditoria delta-estrella exige --sym")
+        with open(ruta_sym, "rb") as f:
+            sym_datos = f.read()
+        with open(ruta_wtns, "rb") as f:
+            wtns_datos = f.read()
+        resultado = _auditar(datos, sym_datos, wtns_datos)
+    except (OSError, ValueError, FormatoR1CSInvalido,
+            FormatoWtnsInvalido) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    resumen = {
+        "metodo": resultado["metodo"],
+        "p": resultado["p"],
+        "n_wires": resultado["n_wires"],
+        "n_constraints": resultado["n_constraints"],
+        "cables": resultado["cables"],
+        "residuos": resultado["residuos"],
+        "conductancias_originales": resultado["conductancias_originales"],
+        "productos_originales": resultado["productos_originales"],
+        "potencia_original": resultado["potencia_original"],
+        "original_valido": resultado["original_valido"],
+        "kennelly_sellada": resultado["kennelly_sellada"],
+        "dimension_krull": resultado["dimension_krull"],
+        "multiplicidad": resultado["multiplicidad"],
+        "testigo_forjado": resultado["testigo_forjado"],
+        "potencia_forjada": resultado["potencia_forjada"],
+        "diferencia_potencia": resultado["diferencia_potencia"],
+        "hay_forja": resultado["hay_forja"],
+        "forjado_satisface_r1cs": resultado["forjado_satisface_r1cs"],
+        "num_testigos_forjados": resultado["num_testigos_forjados"],
+        "clasificacion": resultado["clasificacion"],
+        "rc": resultado["rc"],
+    }
+    if como_json:
+        sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
+                                    ensure_ascii=False) + "\n")
+        return resultado["rc"]
+    _salida("auditoria delta-estrella: %s (RC %d)"
+            % (resultado["clasificacion"], resultado["rc"]))
+    _salida("  conductancias: %s; productos: %s; P = %d"
+            % (resultado["conductancias_originales"],
+               resultado["productos_originales"],
+               resultado["potencia_original"]))
+    _salida("  Kennelly sellada por el ideal: %s; dim Krull %d; mult %s"
+            % (resultado["kennelly_sellada"], resultado["dimension_krull"],
+               resultado["multiplicidad"]))
+    if resultado["hay_forja"]:
+        _salida("  triangulo forjado: %s"
+                % resultado["testigo_forjado"][2:5])
+        _salida("  potencia forjada: %d (+%d)"
+                % (resultado["potencia_forjada"],
+                   resultado["diferencia_potencia"]))
+        _salida("  .wtns forjado: %s" % resultado["wtns_forjado_hex"])
+    return resultado["rc"]
+
 
 def _parsear_referencia(texto):
     """Convierte ``mod:cable`` en ``(mod, cable)`` o devuelve el texto."""
@@ -1592,6 +1656,9 @@ def main(argv):
     grupo.add_argument("--auditar-flujo-malla-r1cs", metavar="R1CS",
                        help="audita el flujo de malla Thomson de un .r1cs y "
                             "detecta corrientes circulantes (H_ZK_34)")
+    grupo.add_argument("--auditar-estrella-triangulo-r1cs", metavar="R1CS",
+                       help="audita la condensacion delta-estrella de un "
+                            ".r1cs y detecta triangulos forjados (H_ZK_36)")
     grupo.add_argument("--componer-dag-r1cs", metavar="LISTA",
                        help="compone un DAG de modulos .r1cs con abanico y "
                             "calcula el corte minimo de blindaje (H_ZK_30)")
@@ -1652,7 +1719,9 @@ def main(argv):
                 or args.componer_cadena_r1cs is not None
                 or args.componer_dag_r1cs is not None
                 or args.auditar_energia_r1cs is not None
-                or args.auditar_flujo_malla_r1cs is not None or args.json)
+                or args.auditar_flujo_malla_r1cs is not None
+                or args.auditar_estrella_triangulo_r1cs is not None
+                or args.json)
     if not acciones:
         parser.error("se requiere una accion")
     if args.generar:
@@ -1719,6 +1788,13 @@ def main(argv):
                 "--auditar-flujo-malla-r1cs requiere --sym y --wtns")
         return auditar_flujo_malla_r1cs(
             args.auditar_flujo_malla_r1cs, args.sym, args.wtns, args.json)
+    if args.auditar_estrella_triangulo_r1cs is not None:
+        if args.sym is None or args.wtns is None:
+            parser.error(
+                "--auditar-estrella-triangulo-r1cs requiere --sym y --wtns")
+        return auditar_estrella_triangulo_r1cs(
+            args.auditar_estrella_triangulo_r1cs, args.sym, args.wtns,
+            args.json)
     if args.exportar_fixtures:
         return exportar_fixtures(args.directorio)
     if args.json:

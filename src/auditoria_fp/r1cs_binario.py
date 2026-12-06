@@ -24,6 +24,7 @@ determinista y reconstruye exactamente los mismos bytes.
 
 import hashlib
 import struct
+from fractions import Fraction
 
 from .aritmetica import es_primo
 
@@ -3185,6 +3186,373 @@ def auditar_flujo_malla_r1cs(r1cs_bytes, sym_bytes, wtns_bytes,
         "hay_corriente_circulante": hay_fantasma,
         "num_testigos_forjados": (0 if testigo_forjado is None else 1),
         "resistencias": list(RESISTENCIAS_MALLA),
+        "clasificacion": clasificacion,
+        "rc": codigo,
+        "verificado": True,
+    }
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_36: condensacion delta-estrella de Kennelly sobre R1CS binario.
+# ---------------------------------------------------------------------------
+
+NOMBRES_ESTRELLA_TRIANGULO = [
+    "one", "P", "g_ab", "g_bc", "g_ca",
+    "D_ab", "D_bc", "D_ca", "inv_ab",
+]
+
+CABLE_P_ESTRELLA = 1
+CABLE_ONE_ESTRELLA = 0
+CABLE_G_AB = 2
+CABLE_G_BC = 3
+CABLE_G_CA = 4
+CABLE_D_AB = 5
+CABLE_D_BC = 6
+CABLE_D_CA = 7
+CABLE_INV_AB = 8
+
+# Estrella equivalente al triangulo (3, 6, 9): g_a = 2/3, g_b = 1, g_c = 1/3.
+GA_ESTRELLA = Fraction(2, 3)
+GB_ESTRELLA = Fraction(1)
+GC_ESTRELLA = Fraction(1, 3)
+TENSIONES_ESTRELLA = (Fraction(21), Fraction(10), Fraction(0))
+COEFICIENTES_POTENCIA = (121, 100, 441)
+
+CONDUCTANCIAS_CANONICAS = (Fraction(1, 3), Fraction(1, 6), Fraction(1, 9))
+POTENCIA_CANONICA_ESTRELLA = 106
+
+CONDUCTANCIAS_FORJADAS = (Fraction(1, 2), Fraction(1, 2), Fraction(1, 2))
+POTENCIA_FORJADA_ESTRELLA = 331
+
+
+def _entero_estrella(valor, p):
+    """Inmersion exacta de un racional en ``F_p``."""
+    from .aritmetica import inv_mod
+
+    valor = Fraction(valor)
+    return valor.numerator % p * inv_mod(valor.denominator % p, p) % p
+
+
+def _estrella_triangulo_binario(blindada):
+    """Construye el R1CS de la condensacion delta-estrella (sellado o no)."""
+    from .aritmetica import inv_mod
+
+    p = PRIMO_MICRORED_BN254
+    n_wires = len(NOMBRES_ESTRELLA_TRIANGULO)
+    ga = _entero_estrella(GA_ESTRELLA, p)
+    gb = _entero_estrella(GB_ESTRELLA, p)
+    gc = _entero_estrella(GC_ESTRELLA, p)
+
+    restricciones = [
+        {"A": [[CABLE_G_AB, 1]], "B": [[CABLE_G_BC, 1]],
+         "C": [[CABLE_D_AB, 1]]},
+        {"A": [[CABLE_G_BC, 1]], "B": [[CABLE_G_CA, 1]],
+         "C": [[CABLE_D_BC, 1]]},
+        {"A": [[CABLE_G_CA, 1]], "B": [[CABLE_G_AB, 1]],
+         "C": [[CABLE_D_CA, 1]]},
+        {"A": [[CABLE_G_AB, 1]], "B": [[CABLE_INV_AB, 1]],
+         "C": [[CABLE_ONE_ESTRELLA, 1]]},
+        _restriccion_lineal(
+            [(CABLE_P_ESTRELLA, 1),
+             (CABLE_G_AB, -COEFICIENTES_POTENCIA[0]),
+             (CABLE_G_BC, -COEFICIENTES_POTENCIA[1]),
+             (CABLE_G_CA, -COEFICIENTES_POTENCIA[2])], n_wires, p),
+    ]
+    if blindada:
+        # Tres ecuaciones de Kennelly: g_a g_bc = g_b g_ca = g_c g_ab
+        # = D_ab + D_bc + D_ca.
+        for cable_g, constante in ((CABLE_G_BC, ga),
+                                   (CABLE_G_CA, gb),
+                                   (CABLE_G_AB, gc)):
+            restricciones.append(_restriccion_lineal(
+                [(cable_g, constante),
+                 (CABLE_D_AB, -1), (CABLE_D_BC, -1),
+                 (CABLE_D_CA, -1)], n_wires, p))
+
+    binario = {
+        "field_size": (p.bit_length() + 7) // 8,
+        "p": p,
+        "n_wires": n_wires,
+        "n_pub_out": 1,
+        "n_pub_in": 0,
+        "n_prv_in": n_wires - 2,
+        "n_labels": n_wires,
+        "n_constraints": len(restricciones),
+        "restricciones": restricciones,
+        "wire2label": list(range(n_wires)),
+    }
+    validar_binario(binario)
+
+    gab, gbc, gca = CONDUCTANCIAS_CANONICAS
+    dab = gab * gbc
+    dbc = gbc * gca
+    dca = gca * gab
+    potencia = (COEFICIENTES_POTENCIA[0] * gab
+                + COEFICIENTES_POTENCIA[1] * gbc
+                + COEFICIENTES_POTENCIA[2] * gca)
+    if potencia != POTENCIA_CANONICA_ESTRELLA:
+        raise AssertionError("la potencia canonica no es 106")
+    testigo = [
+        1,
+        _entero_estrella(potencia, p),
+        _entero_estrella(gab, p),
+        _entero_estrella(gbc, p),
+        _entero_estrella(gca, p),
+        _entero_estrella(dab, p),
+        _entero_estrella(dbc, p),
+        _entero_estrella(dca, p),
+        _entero_estrella(1 / gab, p),
+    ]
+    return binario, testigo
+
+
+def construir_estrella_triangulo_r1cs_bn254(blindada=True):
+    """H_ZK_36: serializa la condensacion delta-estrella como R1CS."""
+    binario, testigo = _estrella_triangulo_binario(bool(blindada))
+    simbolos = [{"id": i, "wire": i, "componente": 0, "nombre": nombre}
+                for i, nombre in enumerate(NOMBRES_ESTRELLA_TRIANGULO)]
+    return {
+        "blindada": bool(blindada),
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_ESTRELLA_TRIANGULO),
+        "testigo": testigo,
+        "r1cs_hex": serializar_r1cs(binario).hex(),
+        "sym": serializar_sym(simbolos),
+        "wtns_hex": serializar_wtns(
+            binario["p"], binario["field_size"], testigo).hex(),
+    }
+
+
+def _residuos_estrella_triangulo(cables, testigo, p):
+    """Residuos exactos de productos, inverso, potencia y Kennelly."""
+    uno = testigo[cables["one"]] % p
+    if uno != 1:
+        raise FormatoWtnsInvalido("el cable constante no vale 1")
+    gab = testigo[cables["g_ab"]] % p
+    gbc = testigo[cables["g_bc"]] % p
+    gca = testigo[cables["g_ca"]] % p
+    dab = testigo[cables["D_ab"]] % p
+    dbc = testigo[cables["D_bc"]] % p
+    dca = testigo[cables["D_ca"]] % p
+    inverso = testigo[cables["inv_ab"]] % p
+    potencia = testigo[cables["P"]] % p
+    ga = _entero_estrella(GA_ESTRELLA, p)
+    gb = _entero_estrella(GB_ESTRELLA, p)
+    gc = _entero_estrella(GC_ESTRELLA, p)
+    suma_d = (dab + dbc + dca) % p
+    potencia_esperada = (
+        COEFICIENTES_POTENCIA[0] * gab
+        + COEFICIENTES_POTENCIA[1] * gbc
+        + COEFICIENTES_POTENCIA[2] * gca) % p
+    return {
+        "producto_ab": (dab - gab * gbc) % p,
+        "producto_bc": (dbc - gbc * gca) % p,
+        "producto_ca": (dca - gca * gab) % p,
+        "inverso": (gab * inverso - uno) % p,
+        "potencia": (potencia - potencia_esperada) % p,
+        "kennelly_a": (ga * gbc - suma_d) % p,
+        "kennelly_b": (gb * gca - suma_d) % p,
+        "kennelly_c": (gc * gab - suma_d) % p,
+        "conductancias": [gab, gbc, gca],
+        "productos": [dab, dbc, dca],
+        "inverso_valor": inverso,
+        "potencia_valor": potencia,
+        "suma_productos": suma_d,
+        "productos_validos": (
+            dab == gab * gbc % p and dbc == gbc * gca % p
+            and dca == gca * gab % p),
+        "inverso_valido": gab * inverso % p == uno,
+        "kennelly_sellada": (ga * gbc % p == suma_d
+                             and gb * gca % p == suma_d
+                             and gc * gab % p == suma_d),
+    }
+
+
+def _sintetizar_triangulo_forjado(binario, testigo, p):
+    """Forja ``g_ab = g_bc = g_ca = 1/2`` (misma suma, otra potencia)."""
+    from .aritmetica import inv_mod
+
+    mitad = inv_mod(2, p)
+    cuarto = inv_mod(4, p)
+    gab = gbc = gca = mitad
+    dab = dbc = dca = cuarto
+    potencia = (COEFICIENTES_POTENCIA[0] * gab
+                + COEFICIENTES_POTENCIA[1] * gbc
+                + COEFICIENTES_POTENCIA[2] * gca) % p
+    candidato = [0] * len(NOMBRES_ESTRELLA_TRIANGULO)
+    candidato[CABLE_ONE_ESTRELLA] = 1
+    candidato[CABLE_P_ESTRELLA] = potencia
+    candidato[CABLE_G_AB] = gab
+    candidato[CABLE_G_BC] = gbc
+    candidato[CABLE_G_CA] = gca
+    candidato[CABLE_D_AB] = dab
+    candidato[CABLE_D_BC] = dbc
+    candidato[CABLE_D_CA] = dca
+    candidato[CABLE_INV_AB] = inv_mod(gab, p)
+    if not _verificar_satisfaccion(binario, candidato):
+        raise AssertionError("la forja no satisface el modelo vulnerable")
+    return candidato
+
+
+def _formas_kennelly(n_wires, p):
+    """Las tres ecuaciones de Kennelly como polinomios lineales."""
+    ga = _entero_estrella(GA_ESTRELLA, p)
+    gb = _entero_estrella(GB_ESTRELLA, p)
+    gc = _entero_estrella(GC_ESTRELLA, p)
+    formas = []
+    for cable_g, constante in ((CABLE_G_BC, ga),
+                               (CABLE_G_CA, gb),
+                               (CABLE_G_AB, gc)):
+        formas.append(_restriccion_a_polinomio(
+            _restriccion_lineal(
+                [(cable_g, constante),
+                 (CABLE_D_AB, -1), (CABLE_D_BC, -1),
+                 (CABLE_D_CA, -1)], n_wires, p), n_wires, p))
+    return formas
+
+
+def auditar_estrella_triangulo_r1cs(r1cs_bytes, sym_bytes, wtns_bytes,
+                                    max_pasos=None):
+    """H_ZK_36: audita la condensacion delta-estrella de un R1CS binario.
+
+    Localiza los cables ``g_ab, g_bc, g_ca, D_ab, D_bc, D_ca, inv_ab, P``,
+    comprueba los residuos de los tres productos, del inverso y de la
+    potencia de disipacion ``P = 121 g_ab + 100 g_bc + 441 g_ca``.
+    Despues reduce las tres formas de Kennelly modulo la base de Groebner
+    del ideal R1CS: si las tres pertenecen al ideal, el modelo sella la
+    equivalencia delta-estrella y ``P`` es unica (``seguro_unico``, RC 0).
+
+    Si el modelo solo fija la suma de productos ``D_ab + D_bc + D_ca``, el
+    ideal deja libres las conductancias y admite la forja
+    ``(1/2, 1/2, 1/2)``, que respeta el 100 % de las restricciones y todas
+    las entradas publicas, pero disipa ``331`` en lugar de ``106``. Se
+    clasifica ``vulnerable_forjable`` (RC 2).
+    """
+    from .hilbert import auditar_hilbert
+    from .nullstellensatz import MAX_PASOS_GROEBNER, serializar_polinomio
+    from .polinomios import buchberger, dividir
+
+    binario = parsear_r1cs(r1cs_bytes)
+    p = binario["p"]
+    wtns = parsear_wtns(wtns_bytes)
+    validar_wtns_para_circuito(wtns, binario)
+    testigo = list(wtns["witness"])
+
+    if sym_bytes is None:
+        raise FormatoR1CSInvalido(
+            "la auditoria delta-estrella exige un .sym")
+    texto = sym_bytes
+    if isinstance(texto, (bytes, bytearray)):
+        texto = bytes(texto).decode("utf-8")
+    simbolos = parsear_sym(texto)
+    cables = {nombre: _cable_por_nombre(simbolos, nombre)
+              for nombre in NOMBRES_ESTRELLA_TRIANGULO}
+
+    if not _verificar_satisfaccion(binario, testigo):
+        raise FormatoWtnsInvalido(
+            "el testigo original no satisface la red delta-estrella")
+
+    residuos = _residuos_estrella_triangulo(cables, testigo, p)
+    original_valido = bool(
+        residuos["productos_validos"] and residuos["inverso_valido"]
+        and residuos["potencia"] == 0)
+
+    if max_pasos is None:
+        max_pasos = MAX_PASOS_GROEBNER
+    n_wires = binario["n_wires"]
+    generadores = [_restriccion_a_polinomio(restriccion, n_wires, p)
+                   for restriccion in binario["restricciones"]]
+    constante = _ecuacion_constante(n_wires, p)
+    base = buchberger([constante] + generadores, p, max_pasos)
+
+    formas_kennelly = []
+    for indice, forma in enumerate(_formas_kennelly(n_wires, p)):
+        resto = dividir(forma, base, p)[1]
+        formas_kennelly.append({
+            "indice": indice,
+            "forma_normal": serializar_polinomio(resto),
+            "kennelly_sellada": not resto,
+        })
+    kennelly_sellada = all(forma["kennelly_sellada"]
+                           for forma in formas_kennelly)
+
+    hilbert = auditar_hilbert([constante] + generadores, n_wires, p,
+                              max_pasos)
+    dimension_krull = hilbert["dimension_krull"]
+    multiplicidad = hilbert["multiplicidad"]
+
+    testigo_forjado = None
+    if not kennelly_sellada:
+        testigo_forjado = _sintetizar_triangulo_forjado(
+            binario, testigo, p)
+        if testigo_forjado is None:
+            raise AssertionError(
+                "un modelo sin Kennelly debe admitir triangulo forjado")
+
+    reservas_forjadas = None
+    potencia_forjada = None
+    diferencia_potencia = None
+    wtns_forjado_hex = None
+    wtns_forjado_sha256 = None
+    forjado_reparsea = False
+    forjado_satisface = False
+    if testigo_forjado is not None:
+        wtns_forjado = serializar_wtns(
+            p, binario["field_size"], testigo_forjado)
+        wtns_forjado_hex = wtns_forjado.hex()
+        wtns_forjado_sha256 = hashlib.sha256(wtns_forjado).hexdigest()
+        reparseado = parsear_wtns(wtns_forjado)
+        validar_wtns_para_circuito(reparseado, binario)
+        forjado_reparsea = reparseado["witness"] == testigo_forjado
+        forjado_satisface = _verificar_satisfaccion(
+            binario, testigo_forjado)
+        reservas_forjadas = _residuos_estrella_triangulo(
+            cables, testigo_forjado, p)
+        potencia_forjada = reservas_forjadas["potencia_valor"]
+        diferencia_potencia = (
+            potencia_forjada - residuos["potencia_valor"]) % p
+
+    clasificacion = ("seguro_unico" if kennelly_sellada
+                     else "vulnerable_forjable")
+    codigo = 0 if kennelly_sellada else 2
+    valores_salida = [residuos["potencia_valor"]] if kennelly_sellada else None
+    num_valores_salida = 1 if kennelly_sellada else p
+
+    return {
+        "metodo": "auditoria_condensacion_estrella_triangulo_r1cs",
+        "p": p,
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_ESTRELLA_TRIANGULO),
+        "cables": cables,
+        "witness_original": testigo,
+        "residuos": {clave: valor for clave, valor in residuos.items()
+                     if clave not in ("conductancias", "productos")},
+        "conductancias_originales": residuos["conductancias"],
+        "productos_originales": residuos["productos"],
+        "potencia_original": residuos["potencia_valor"],
+        "original_valido": original_valido,
+        "formas_kennelly": formas_kennelly,
+        "kennelly_sellada": kennelly_sellada,
+        "var_salida": cables["P"],
+        "valores_salida": valores_salida,
+        "num_valores_salida": num_valores_salida,
+        "ambiguedad_de_salida": not kennelly_sellada,
+        "dimension_krull": dimension_krull,
+        "multiplicidad": multiplicidad,
+        "testigo_forjado": testigo_forjado,
+        "residuos_forjados": reservas_forjadas,
+        "potencia_forjada": potencia_forjada,
+        "diferencia_potencia": diferencia_potencia,
+        "wtns_forjado_hex": wtns_forjado_hex,
+        "wtns_forjado_sha256": wtns_forjado_sha256,
+        "forjado_reparsea": forjado_reparsea,
+        "forjado_satisface_r1cs": forjado_satisface,
+        "hay_forja": bool(testigo_forjado is not None
+                          and forjado_satisface
+                          and diferencia_potencia),
+        "num_testigos_forjados": (0 if testigo_forjado is None else 1),
         "clasificacion": clasificacion,
         "rc": codigo,
         "verificado": True,

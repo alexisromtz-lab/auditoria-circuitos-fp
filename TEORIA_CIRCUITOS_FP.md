@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `1.7.0`.
+certifica y las fronteras que el código no cruza. La versión es `1.8.0`.
 
 ## 1. Circuito y testigo
 
@@ -2251,7 +2251,183 @@ python3 -B auditoria_fp.py --auditar-flujo-malla-r1cs malla.r1cs \
 Devuelve `RC 0` para una malla sellada con flujo único, `RC 2` para una
 malla con corriente circulante forjable y `RC 1` si un artefacto es inválido.
 
-## 40. Recibo y verificación
+## 40. Kennelly, reducción de Kron y regularidad \(S_\Delta\) (H_ZK_35)
+
+Sea \(p\) primo y consideremos seis variables
+\(R_{ab},R_{bc},R_{ca},R_a,R_b,R_c\in\mathbb F_p\). Escribimos
+
+\[
+S=R_{ab}+R_{bc}+R_{ca},\qquad
+T=R_aR_b+R_bR_c+R_cR_a.
+\]
+
+La transformación de Kennelly afirma que el triángulo
+\((R_{ab},R_{bc},R_{ca})\) y la estrella \((R_a,R_b,R_c)\) presentan la
+misma respuesta en los tres nudos terminales. Algebraicamente, el lugar de
+equivalencia es el ideal
+
+\[
+I_K=\langle R_cR_{ab}-T,\ R_aR_{bc}-T,\ R_bR_{ca}-T\rangle.
+\]
+
+**Proposición 40.1.** \(I_K\) tiene la base de Gröbner `lex`
+
+\[
+G_K=\{R_{ca}R_b-T,\ R_{bc}R_a-T,\ R_{ab}R_c-T\}
+\]
+
+con términos principales \(R_{ca}R_b\), \(R_{bc}R_a\), \(R_{ab}R_c\),
+coprimos por pares.
+
+*Demostración.* Los tres generadores declarados son los del ideal. Sus
+términos principales son productos de una variable de triángulo y una de
+estrella, y dos de ellos nunca comparten una variable: \(R_{ca}R_b\) y
+\(R_{bc}R_a\) son coprimos, y lo mismo ocurre con los otros dos pares. Por el
+criterio de Buchberger, todos los \(S\)-polinomios reducen a cero y la lista
+es una base de Gröbner. \(\square\)
+
+El auditor no acepta la proposición por la marca: recomputa `buchberger`,
+compara la base elemento a elemento, comprueba los términos principales y
+recalcula la coprimalidad. La ventaja es que el certificado es barato
+(\(\approx0{,}005\) s) y no depende de un barrido pesado.
+
+La reducción de Kron elimina los nudos internos. Para la estrella, el
+laplaciano simbólico \(M\) dividido por \(T\) da \(L_Y=M/T\); para el
+triángulo, \(L_\Delta=N/D\) con \(D=R_{ab}R_{bc}R_{ca}\). Las entradas son
+
+\[
+M=\begin{pmatrix}R_b+R_c&-R_c&-R_b\\
+-R_c&R_a+R_c&-R_a\\-R_b&-R_a&R_a+R_b\end{pmatrix},
+\]
+
+\[
+N=\begin{pmatrix}R_{bc}(R_{ca}+R_{ab})&-R_{bc}R_{ca}&-R_{ab}R_{bc}\\
+-R_{bc}R_{ca}&R_{ca}(R_{ab}+R_{bc})&-R_{ab}R_{ca}\\
+-R_{ab}R_{bc}&-R_{ab}R_{ca}&R_{ab}(R_{bc}+R_{ca})\end{pmatrix}.
+\]
+
+**Proposición 40.2.** Para todo par \(i,j\),
+\(TN_{ij}-DM_{ij}\in I_K\). Si \(V=(V_1,V_2,V_3)\) es un vector de
+tensiones externas, entonces
+
+\[
+T\,(V^{\mathsf T}NV)-D\,(V^{\mathsf T}MV)\in I_K.
+\]
+
+*Demostración.* Basta reducir cada una de las nueve diferencias y la forma
+cuadrática por la base \(G_K\); los restos son todos nulos. La segunda
+identidad es la combinación lineal de las nueve primeras con coeficientes
+\(V_iV_j\). \(\square\)
+
+Así, la invariancia de la disipación no se comprueba en un punto: se
+comprueba sobre el ideal entero. La instancia canónica es el triángulo
+\((3,6,9)\), \(S=18\), con estrella \((3/2,1,3)\), \(T=9\). El laplaciano
+común es
+
+\[
+L=\begin{pmatrix}4/9&-1/3&-1/9\\
+-1/3&1/2&-1/6\\-1/9&-1/6&5/18\end{pmatrix}.
+\]
+
+Con corrientes inyectadas \(J=(6,-2,-4)\), los potenciales son
+\(V=(21,10,0)\) y la potencia \(P=V^{\mathsf T}J=106\).
+
+La condensación puede presentarse de dos maneras. Si se dan la estrella y
+las tres ecuaciones de Kennelly, el ideal tiene dimensión de Krull 0 y
+multiplicidad 1: el triángulo queda determinado. Si solo se da la estrella y
+la suma \(S=18\), el ideal tiene dimensión 2 y multiplicidad 1: quedan dos
+grados de libertad. La forja
+
+\[
+(R_{ab},R_{bc},R_{ca})=(6,6,6),\qquad (R_a,R_b,R_c)=(2,2,2)
+\]
+
+conserva \(S=18\) y las corrientes, pero tiene \(T=12\) y potencia
+\(P=112\). La identidad \(SR_a-R_{ab}R_{ca}\) vale \(0\) en el físico y
+\(-9\) en la forja, de modo que separa ambas ramas sin evaluar la potencia.
+
+La regularidad de la familia se estudia en la variedad
+\(S_\Delta\subset\mathbb A^5\) con coordenadas
+\((R_{ab},R_{bc},R_{ca},S,R_a)\):
+
+\[
+J_{S_\Delta}=\langle SR_a-R_{ab}R_{ca},\ S-(R_{ab}+R_{bc}+R_{ca})\rangle.
+\]
+
+La proyección \(\pi\colon S_\Delta\to\mathbb A^3\) olvida \(S\) y \(R_a\).
+
+| Punto | \(\ker d\pi\) | Cono tangente | Clasificación |
+|---|---|---|---|
+| \((3,6,9,18,3/2)\) | 0 | \(\dim 3\), \(\mu=1\) | `liso_reducido`, `etale` |
+| \((0,0,0,0,0)\) | 1 | \(\dim 3\), \(\mu=2\) | `singular_ramas`, ramificado |
+| \((2,3,-5,0,0)\) | 1 | \(\dim-1\), \(\mu=0\) | `fuera_de_variedad` |
+
+En el punto regular \(d\pi\) es inyectiva sobre el tangente y la fibra es
+lisa de multiplicidad 1. En el origen aparece una dirección tangente
+vertical: la multiplicidad del cono es 2 y la proyección no es etale. El
+polo \(S=0\), \((R_{ab},R_{bc},R_{ca})=(2,3,-5)\) no satisface la variedad;
+el ideal aumentado con las ecuaciones del punto es unitario y su dimensión
+se registra como \(-1\).
+
+## 41. Condensación Δ–Y en R1CS binario (H_ZK_36)
+
+El módulo binario usa nueve cables
+
+\[
+\texttt{one},\ \texttt{P},\ g_{ab},g_{bc},g_{ca},
+D_{ab},D_{bc},D_{ca},\texttt{inv}_{ab}.
+\]
+
+Las restricciones comunes son los tres productos, el inverso y la potencia:
+
+\[
+D_{ab}=g_{ab}g_{bc},\quad D_{bc}=g_{bc}g_{ca},\quad D_{ca}=g_{ca}g_{ab},
+\]
+
+\[
+g_{ab}\,\texttt{inv}_{ab}=\texttt{one},\qquad
+P=121g_{ab}+100g_{bc}+441g_{ca}.
+\]
+
+Los coeficientes \(121=11^2\), \(100=10^2\), \(441=21^2\) son los
+cuadrados de las tensiones \((21,10,0)\). El testigo físico es
+\((1,106,1/3,1/6,1/9,1/18,1/54,1/27,3)\) en \(\mathbb F_p\). La estrella
+equivalente tiene conductancias \(g_a=2/3\), \(g_b=1\), \(g_c=1/3\).
+
+La variante blindada añade las tres relaciones de Kennelly
+\(g_ag_{bc}=D_{ab}+D_{bc}+D_{ca}\), \(g_bg_{ca}=\sum D\) y
+\(g_cg_{ab}=\sum D\), que fijan la equivalencia y sellan \(P\). La variante
+vulnerable solo conserva los productos, el inverso y la potencia.
+
+| Variante | Restricciones | \(\dim\) de Krull | \(\mu\) | Clasificación | RC |
+|---|---|---|---|---|---|
+| `estrella_triangulo_sellada_bn254` | 8 | 0 | 1 | `seguro_unico` | 0 |
+| `estrella_triangulo_suma_forjable_bn254` | 5 | 3 | 7 | `vulnerable_forjable` | 2 |
+
+La forja \((1/2,1/2,1/2)\) tiene \(D=1/4\), \(inv_{ab}=2\) y
+\(P=331\). Satisface las cinco restricciones y todas las entradas públicas,
+pero viola las tres formas de Kennelly y difiere del físico en
+\(331-106=225\). El auditor resuelve los cables por nombre en el `.sym`,
+verifica los residuos exactos, reduce cada forma de Kennelly módulo la base
+de Gröbner del ideal R1CS, decide el sellado por pertenencia al ideal, mide
+dimensión y multiplicidad, sintetiza el `.wtns` forjado y lo reparsea para
+comprobar que también satisface el `.r1cs`.
+
+La clasificación no depende de la potencia exhibida: depende de si las tres
+formas de Kennelly pertenecen al ideal. Un modelo puede producir \(P=106\)
+con el testigo físico y, aun así, ser vulnerable si admite otra rama con
+\(P=331\). Por eso el recibo publica el testigo forjado y su `sha256`, no
+solo la diferencia de potencia.
+
+```sh
+python3 -B auditoria_fp.py --auditar-estrella-triangulo-r1cs red.r1cs \
+    --sym red.sym --wtns red.wtns [--json]
+```
+
+Devuelve `RC 0` para una condensación sellada, `RC 2` para una condensación
+forjable y `RC 1` si un artefacto es inválido.
+
+## 42. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -2424,6 +2600,21 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
   multiplicidad, reparsea el `.wtns` forjado, comprueba que satisface el
   circuito y que \(\delta\) respeta KCL, y exige disipación extra
   \(\delta^{\mathsf T}R\delta>0\).
+* el certificado de Kennelly `H_ZK_35`: reconstruye el ideal
+  \(I_K\), recalcula la base de Gröbner y sus términos principales, comprueba
+  la coprimalidad, reduce las nueve entradas de \(TN-DM\) y la forma de
+  potencia, verifica los laplacianos canónicos y la potencia 106,
+  reconstruye las ramas sellada y vulnerable con su dimensión y
+  multiplicidad, comprueba la forja \(106\to112\), las identidades \(0\) y
+  \(-9\), y rehace los tres casos \(S_\Delta\): rango jacobiano, núcleo de la
+  proyección, cono tangente, ideal unitario y clasificación.
+* la condensación Δ–Y `H_ZK_36`: reparsea `.r1cs`, `.sym` y `.wtns`,
+  verifica el testigo físico y los residuos de productos, inverso, potencia
+  y Kennelly, reduce las tres formas de Kennelly módulo la base de Gröbner,
+  decide el sellado, mide dimensión y multiplicidad, reparsea el `.wtns`
+  forjado, comprueba que satisface el `.r1cs`, exige la potencia 331 y la
+  diferencia 225, y verifica que la forja viola al menos una forma de
+  Kennelly.
 
 El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
 el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
@@ -2431,7 +2622,8 @@ el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
 `v8` (`0.8.0`), el esquema `v9` (`0.9.0`), el esquema `v10` (`1.0.0`), el
 esquema `v11` (`1.1.0`), el esquema `v12` (`1.2.0`), el esquema `v13`
 (`1.3.0`), el esquema `v14` (`1.4.0`), el esquema `v15` (`1.5.0`), el
-esquema `v16` (`1.6.0`) y el esquema `v17` (`1.7.0`). En
+esquema `v16` (`1.6.0`), el esquema `v17` (`1.7.0`) y el esquema `v18`
+(`1.8.0`). En
 `v2` exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
 `nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`; en
 `v5`, además, `circuitos_binarios`; en `v6`, además, el certificado `cociente`
@@ -2443,13 +2635,14 @@ y el `.wtns` dentro de cada entrada binaria; en `v7`, además, las secciones
 `auditoria_binaria`; en `v13`, además, `discriminante`, `blindaje_r1cs` y
 `composicion_r1cs`; en `v14`, además, `jacobiana` y `cadena_r1cs`; en `v15`,
 además, `cono_tangente` y `dag_r1cs`; en `v16`, además, `energia_red` y
-`energia_r1cs`; en `v17`, además, `thomson_malla` y `flujo_malla`.
+`energia_r1cs`; en `v17`, además, `thomson_malla` y `flujo_malla`; en
+`v18`, además, `kron_kennelly` y `estrella_triangulo`.
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 41. Hipótesis revisadas
+## 43. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -2720,8 +2913,29 @@ las congruencias y la reparseación se comprueban directamente.
   el que encuentra el auditor con los cables declarados y el presupuesto de
   Buchberger, no se prueba *soundness* del circuito y la multiplicidad 4
   depende de las variables auxiliares \(S_e\).
+* **H_ZK_35 (certificada con frontera).** “La equivalencia Δ–Y de Kennelly
+  reduce el triángulo a la estrella con la misma disipación; sellar Kennelly
+  fija el triángulo y omitirlo deja dos grados de libertad.” Cierto: la base
+  de Gröbner de \(I_K\) tiene tres términos principales coprimos, las nueve
+  entradas \(TN-DM\) y la forma de potencia se anulan sobre el ideal, el
+  modelo sellado es cero-dimensional de multiplicidad 1 y el vulnerable
+  tiene dimensión 2. La forja \((6,6,6)\) conserva \(S=18\) y las corrientes,
+  cambia \(T\) de 9 a 12, la potencia de 106 a 112 y la identidad
+  \(SR_a-R_{ab}R_{ca}\) de \(0\) a \(-9\). La frontera es que todo se decide
+  en \(\mathbb F_p\), no sobre los reales; no se prueba que toda forja de la
+  familia viole la identidad y la regularidad \(S_\Delta\) se mide en los
+  tres puntos declarados.
+* **H_ZK_36 (certificada con frontera).** “Una condensación Δ–Y R1CS que
+  fija la suma de productos pero omite Kennelly permite forjar la potencia.”
+  Cierto: el modelo vulnerable admite
+  \((g_{ab},g_{bc},g_{ca})=(1/2,1/2,1/2)\) con el 100 % de las restricciones
+  satisfechas, potencia 331 y diferencia 225; el sellado es `seguro_unico`
+  con salida 106. La frontera es que el testigo forjado es el que encuentra
+  el auditor con los cables declarados y el presupuesto de Buchberger, no se
+  prueba *soundness* del circuito y la multiplicidad 7 depende de los tres
+  productos y del inverso auxiliares.
 
-## 42. Fronteras
+## 44. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

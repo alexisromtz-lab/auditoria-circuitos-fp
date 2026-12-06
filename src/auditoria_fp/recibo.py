@@ -32,7 +32,8 @@ from .circuitos_binarios import (construir_auditoria_binaria,
                                  construir_sizigias,
                                  construir_stickelberger,
                                  construir_thomson_malla,
-                                 construir_flujo_malla_r1cs)
+                                 construir_flujo_malla_r1cs,
+                                 construir_condensacion_estrella_triangulo)
 from .colisiones import decidir
 from .hensel import certificado_unico, contar_raices
 from .hensel_mv import (certificado_hensel_mv, testigos_fantasma_cuspide)
@@ -42,9 +43,10 @@ from .nullstellensatz import (MAX_PASOS_GROEBNER,
                               serializar_polinomio, serializar_sistema)
 from .obstruccion_p_adica import certificado_obstruccion
 from .polinomios import normalizar as normalizar_polinomio
+from .kron_kennelly import auditar_kennelly_kron
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v17"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v18"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -256,6 +258,11 @@ def construir_obstruccion_p_adica():
     return entradas
 
 
+def construir_kron_kennelly():
+    """H_ZK_35: Kennelly, Kron y condensacion sobre el primo de BN254."""
+    return auditar_kennelly_kron()
+
+
 def construir_recibo():
     entradas = []
     for caso in casos():
@@ -304,6 +311,8 @@ def construir_recibo():
         "energia_r1cs": construir_energia_r1cs(),
         "thomson_malla": construir_thomson_malla(),
         "flujo_malla": construir_flujo_malla_r1cs(),
+        "kron_kennelly": construir_kron_kennelly(),
+        "estrella_triangulo": construir_condensacion_estrella_triangulo(),
     }
     return sellar(recibo)
 
@@ -414,6 +423,11 @@ def verificar_recibo(recibo):
         fallos.append("thomson_malla no recomputa")
     if recibo.get("flujo_malla") != construir_flujo_malla_r1cs():
         fallos.append("flujo_malla no recomputa")
+    if recibo.get("kron_kennelly") != construir_kron_kennelly():
+        fallos.append("kron_kennelly no recomputa")
+    if (recibo.get("estrella_triangulo")
+            != construir_condensacion_estrella_triangulo()):
+        fallos.append("estrella_triangulo no recomputa")
     return fallos
 
 

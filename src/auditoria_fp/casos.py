@@ -2038,3 +2038,63 @@ def flujo_malla_r1cs_bn254():
             "forjas_esperadas": 1,
         },
     ]
+
+
+def condensacion_estrella_triangulo_bn254():
+    """Fixtures de H_ZK_36: condensacion delta-estrella sellada y forjable.
+
+    El testigo fisico es ``[1, 106, 1/3, 1/6, 1/9, 1/18, 1/54, 1/27, 3]``
+    en ``F_p`` (``one, P, g_ab, g_bc, g_ca, D_ab, D_bc, D_ca, inv_ab``),
+    con estrella equivalente ``g_a = 2/3, g_b = 1, g_c = 1/3``. La variante
+    sellada anade las tres ecuaciones de Kennelly y fija ``P = 106``. Sin
+    ellas, el triangulo ``(1/2, 1/2, 1/2)`` satisface el mismo R1CS con
+    ``P = 331``: la diferencia de disipacion es 225.
+    """
+    from .aritmetica import inv_mod
+
+    def entero(numerador, denominador):
+        return numerador * inv_mod(denominador, P_BN254) % P_BN254
+
+    testigo = [
+        1, 106,
+        entero(1, 3), entero(1, 6), entero(1, 9),
+        entero(1, 18), entero(1, 54), entero(1, 27),
+        entero(3, 1),
+    ]
+    forjado = [
+        1, 331,
+        entero(1, 2), entero(1, 2), entero(1, 2),
+        entero(1, 4), entero(1, 4), entero(1, 4),
+        entero(2, 1),
+    ]
+    return [
+        {
+            "nombre": "estrella_triangulo_sellada_bn254",
+            "descripcion": ("condensacion delta-estrella con Kennelly "
+                            "sellada: potencia unica 106"),
+            "blindada": True,
+            "testigo": testigo,
+            "clasificacion_esperada": "seguro_unico",
+            "rc_esperado": 0,
+            "n_constraints_esperado": 8,
+            "dimension_krull_esperada": 0,
+            "multiplicidad_esperada": 1,
+            "forjas_esperadas": 0,
+        },
+        {
+            "nombre": "estrella_triangulo_suma_forjable_bn254",
+            "descripcion": ("condensacion sin Kennelly: triangulo "
+                            "(1/2,1/2,1/2) forjable con potencia 331"),
+            "blindada": False,
+            "testigo": testigo,
+            "testigo_forjado": forjado,
+            "potencia_forjada": 331,
+            "diferencia_potencia": 225,
+            "clasificacion_esperada": "vulnerable_forjable",
+            "rc_esperado": 2,
+            "n_constraints_esperado": 5,
+            "dimension_krull_esperada": 3,
+            "multiplicidad_esperada": 7,
+            "forjas_esperadas": 1,
+        },
+    ]

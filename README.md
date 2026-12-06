@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `1.7.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `1.8.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -1097,6 +1097,90 @@ python3 -B auditoria_fp.py --auditar-flujo-malla-r1cs malla.r1cs \
 Devuelve `RC 0` para una malla sellada con flujo único, `RC 2` para una
 malla con corriente circulante forjable y `RC 1` si un artefacto es inválido.
 
+## Kennelly, Kron y condensación Δ–Y `v1.8.0`: H_ZK_35
+
+Un triángulo de resistencias \(R_{ab},R_{bc},R_{ca}\) es equivalente, para
+toda tensión aplicada a sus tres nudos, a una estrella
+\(R_a,R_b,R_c\) cuando se cumple la transformación de Kennelly. Con
+\(S=R_{ab}+R_{bc}+R_{ca}\) y \(T=R_aR_b+R_bR_c+R_cR_a\), el ideal
+
+\[
+I_K=\langle R_cR_{ab}-T,\ R_aR_{bc}-T,\ R_bR_{ca}-T\rangle
+\subseteq\mathbb F_p[R_{ab},R_{bc},R_{ca},R_a,R_b,R_c]
+\]
+
+tiene una base de Gröbner `lex` de tres elementos con términos principales
+\(R_{ca}R_b\), \(R_{bc}R_a\) y \(R_{ab}R_c\), coprimos por pares. Por el
+criterio de los pares coprimos, la base es de Gröbner sin calcular
+\(S\)-polinomios, y el auditor la recomputa con Buchberger para no confiar en
+la marca.
+
+La reducción de Kron de la estrella da \(L_Y=M/T\) y la del triángulo
+\(L_\Delta=N/D\) con \(D=R_{ab}R_{bc}R_{ca}\). Los nueve residuos simbólicos
+\(TN_{ij}-DM_{ij}\) y el residuo de potencia
+\(T(V^{\mathsf T}NV)-D(V^{\mathsf T}MV)\) se reducen a cero módulo \(I_K\);
+no se comprueba la identidad en un punto, sino sobre todo el ideal.
+
+| Instancia | Triángulo | \(S\) | Estrella | \(T\) | \(V\) | \(P\) |
+|---|---|---|---|---|---|---|
+| canónica | (3, 6, 9) | 18 | (3/2, 1, 3) | 9 | (21, 10, 0) | 106 |
+| forjada | (6, 6, 6) | 18 | (2, 2, 2) | 12 | (20, 4, 0) | 112 |
+
+El laplaciano canónico es
+\(L=\begin{pmatrix}4/9&-1/3&-1/9\\-1/3&1/2&-1/6\\-1/9&-1/6&5/18\end{pmatrix}\),
+con corrientes \(J=(6,-2,-4)\) y potencia \(P=106\). La forja conserva
+\(S=18\) y las corrientes, pero cambia \(T\) de 9 a 12 y la potencia de 106 a
+112; la identidad \(SR_a-R_{ab}R_{ca}\) vale \(0\) en el físico y \(-9\) en la
+forja.
+
+| Modelo | Ecuaciones | \(\dim\) de Krull | \(\mu\) | Lectura |
+|---|---|---|---|---|
+| sellado | Kennelly + estrella fija | 0 | 1 | triángulo único |
+| vulnerable | estrella fija + \(S=18\) | 2 | 1 | dos grados de libertad |
+
+La variedad \(S_\Delta\) de la familia \(\Delta\)–\(Y\) añade
+\(J=\langle SR_a-R_{ab}R_{ca},\ S-(R_{ab}+R_{bc}+R_{ca})\rangle\) en cinco
+variables. En el punto regular \((3,6,9,18,3/2)\) la proyección a
+\((R_{ab},R_{bc},R_{ca})\) es `etale`: \(\ker d\pi=0\), cono de multiplicidad
+1 y clasificación `liso_reducido`. En el origen \(\ker d\pi=1\), la
+multiplicidad del cono es 2 y la clasificación es `singular_ramas`. El polo
+\(S=0\) con \((R_{ab},R_{bc},R_{ca})=(2,3,-5)\) no pertenece a la variedad: el
+ideal aumentado por las ecuaciones del punto es unitario, \(\dim=-1\), y se
+clasifica `fuera_de_variedad`.
+
+## Condensación Δ–Y en R1CS `v1.8.0`: H_ZK_36
+
+`construir_estrella_triangulo_r1cs_bn254(blindada)` serializa nueve cables
+`one, P, g_ab, g_bc, g_ca, D_ab, D_bc, D_ca, inv_ab`. Las restricciones
+comunes fijan los tres productos \(D_{ij}=g_{ij}g_{jk}\), el inverso
+\(g_{ab}\cdot inv_{ab}=1\) y la potencia lineal
+\(P=121g_{ab}+100g_{bc}+441g_{ca}\). Las tensiones de la estrella son
+\((21,10,0)\) y las conductancias físicas \((1/3,1/6,1/9)\), con
+\(P=106\). La variante blindada añade las tres ecuaciones de Kennelly
+\(g_a g_{bc}=D_{ab}+D_{bc}+D_{ca}\), \(g_b g_{ca}=\sum D\) y
+\(g_c g_{ab}=\sum D\).
+
+| Variante | Restricciones | \(\dim\) de Krull | \(\mu\) | Clasificación | RC |
+|---|---|---|---|---|---|
+| `estrella_triangulo_sellada_bn254` | 8 | 0 | 1 | `seguro_unico` | 0 |
+| `estrella_triangulo_suma_forjable_bn254` | 5 | 3 | 7 | `vulnerable_forjable` | 2 |
+
+Sin Kennelly, el triángulo \((1/2,1/2,1/2)\) satisface el 100 % de las
+restricciones, conserva las entradas públicas y eleva la potencia de 106 a
+331, con diferencia 225. El auditor resuelve los cables por nombre en el
+`.sym`, verifica el testigo original, reduce cada forma de Kennelly módulo la
+base de Gröbner, mide dimensión y multiplicidad, sintetiza el `.wtns` forjado
+y comprueba que también satisface el `.r1cs`.
+
+```sh
+python3 -B auditoria_fp.py --auditar-estrella-triangulo-r1cs red.r1cs \
+    --sym red.sym --wtns red.wtns [--json]
+```
+
+Devuelve `RC 0` para una condensación sellada con potencia única, `RC 2` para
+una condensación que admite triángulos forjados y `RC 1` si un artefacto es
+inválido.
+
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
 Sea \(w^*\) una solución de \(F\equiv0\pmod p\) con jacobiano \(J=\mathrm dF(w^*)\)
@@ -1140,7 +1224,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v17`.
+  esquema `auditoria-circuitos-fp/recibo-v18`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 
@@ -1184,7 +1268,9 @@ simetría trifásica y el colapso de tensión `H_ZK_31` y la micro-red de
 energía en R1CS binario `H_ZK_32`, y el esquema `v17` (`1.7.0`) con el
 principio variacional de Thomson, las corrientes circulantes y la
 bifurcación silla-nodo `H_ZK_33` y el flujo de malla Thomson en R1CS binario
-`H_ZK_34`.
+`H_ZK_34`, y el esquema `v18` (`1.8.0`) con la transformación de Kennelly, la
+reducción de Kron y la regularidad `S_Delta` `H_ZK_35` y la condensación
+Δ–Y en R1CS binario `H_ZK_36`.
 
 ## Hensel univariado
 
@@ -1379,6 +1465,19 @@ Para \(F:\mathbb Z_p^k\to\mathbb Z_p^k\) con \(F(w^*)\equiv0\pmod p\):
   4 depende de las cinco variables auxiliares \(S_e\); sin ellas la malla sin
   KVL tiene multiplicidad 2. El `.wtns` forjado se valida por forma,
   reparseo y satisfacción, no por procedencia Circom.
+* La transformación de Kennelly `H_ZK_35` se certifica en \(\mathbb F_p\) y
+  sobre el ideal simbólico, no sobre los reales; el recibo no afirma que una
+  red física sea positiva definida. La forja conserva \(S\) y las corrientes
+  y cambia \(T\); la identidad \(SR_a-R_{ab}R_{ca}\) la separa, pero no se
+  prueba que toda forja de esa familia la viole. La regularidad `S_Delta` se
+  decide en los tres puntos declarados y la lectura `etale` se refiere a la
+  proyección a \((R_{ab},R_{bc},R_{ca})\), no a una propiedad global.
+* La condensación Δ–Y `H_ZK_36` certifica la forja \((1/2,1/2,1/2)\) con
+  potencia 331 y diferencia 225 dentro del presupuesto de Buchberger; no
+  prueba *soundness* del circuito. La multiplicidad 7 del modelo vulnerable
+  depende de los tres productos y del inverso auxiliares; la sellada tiene
+  multiplicidad 1. El `.wtns` forjado se valida por reparseo y satisfacción,
+  no por procedencia Circom.
 * No hay formalización en Lean 4 en esta versión.
 
 ## Estructura
@@ -1411,6 +1510,7 @@ src/auditoria_fp/discriminante.py   lugar discriminante de Noether y fibras plan
 src/auditoria_fp/jacobiana.py       jacobiano formal, dimension tangente y Sing(I) (H_ZK_27)
 src/auditoria_fp/energia_red.py     Tellegen-Joule, trifasico y colapso de tension (H_ZK_31)
 src/auditoria_fp/thomson_malla.py   Thomson, circulantes y silla-nodo de carga (H_ZK_33)
+src/auditoria_fp/kron_kennelly.py   Kennelly, Kron, condensacion y S_Delta (H_ZK_35)
 src/auditoria_fp/r1cs_binario.py    parser/serializador .r1cs, cadenas y DAG (H_ZK_28, H_ZK_30)
 src/auditoria_fp/circuitos_binarios.py  gadgets BN254, colision y unicidad
 src/auditoria_fp/casos.py           circuitos canonicos, algebraicos y UNSAT

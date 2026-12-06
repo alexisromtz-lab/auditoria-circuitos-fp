@@ -6934,7 +6934,8 @@ def verificar(recibo):
                  ("auditoria-circuitos-fp/recibo-v14", "1.4.0"),
                  ("auditoria-circuitos-fp/recibo-v15", "1.5.0"),
                  ("auditoria-circuitos-fp/recibo-v16", "1.6.0"),
-                 ("auditoria-circuitos-fp/recibo-v17", "1.7.0"))
+                 ("auditoria-circuitos-fp/recibo-v17", "1.7.0"),
+                 ("auditoria-circuitos-fp/recibo-v18", "1.8.0"))
     if (esquema, version) not in admitidos:
         fallos.append("esquema o version desconocidos")
     declarado = recibo.get("sha256")
@@ -6966,7 +6967,11 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
+                   "auditoria-circuitos-fp/recibo-v14",
+                   "auditoria-circuitos-fp/recibo-v15",
+                   "auditoria-circuitos-fp/recibo-v16",
+                   "auditoria-circuitos-fp/recibo-v17",
+                   "auditoria-circuitos-fp/recibo-v18"):
         verificar_algebra(recibo.get("algebra"), fallos)
         verificar_hensel_multivariado(recibo.get("hensel_multivariado"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v3",
@@ -6980,7 +6985,11 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
+                   "auditoria-circuitos-fp/recibo-v14",
+                   "auditoria-circuitos-fp/recibo-v15",
+                   "auditoria-circuitos-fp/recibo-v16",
+                   "auditoria-circuitos-fp/recibo-v17",
+                   "auditoria-circuitos-fp/recibo-v18"):
         verificar_nullstellensatz(recibo.get("nullstellensatz"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v4",
                    "auditoria-circuitos-fp/recibo-v5",
@@ -6992,7 +7001,11 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
+                   "auditoria-circuitos-fp/recibo-v14",
+                   "auditoria-circuitos-fp/recibo-v15",
+                   "auditoria-circuitos-fp/recibo-v16",
+                   "auditoria-circuitos-fp/recibo-v17",
+                   "auditoria-circuitos-fp/recibo-v18"):
         verificar_implicacion(recibo.get("implicacion"), fallos)
         verificar_obstruccion(recibo.get("obstruccion_p_adica"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v5",
@@ -7004,7 +7017,11 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
+                   "auditoria-circuitos-fp/recibo-v14",
+                   "auditoria-circuitos-fp/recibo-v15",
+                   "auditoria-circuitos-fp/recibo-v16",
+                   "auditoria-circuitos-fp/recibo-v17",
+                   "auditoria-circuitos-fp/recibo-v18"):
         verificar_circuitos_binarios(
             recibo.get("circuitos_binarios"), fallos,
             es_v6=(esquema in ("auditoria-circuitos-fp/recibo-v6",
@@ -7018,7 +7035,8 @@ def verificar(recibo):
                                "auditoria-circuitos-fp/recibo-v14",
                                "auditoria-circuitos-fp/recibo-v15",
                                "auditoria-circuitos-fp/recibo-v16",
-                               "auditoria-circuitos-fp/recibo-v17")))
+                               "auditoria-circuitos-fp/recibo-v17",
+                               "auditoria-circuitos-fp/recibo-v18")))
     if esquema in ("auditoria-circuitos-fp/recibo-v7",
                    "auditoria-circuitos-fp/recibo-v8",
                    "auditoria-circuitos-fp/recibo-v9",
@@ -7026,7 +7044,11 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
+                   "auditoria-circuitos-fp/recibo-v14",
+                   "auditoria-circuitos-fp/recibo-v15",
+                   "auditoria-circuitos-fp/recibo-v16",
+                   "auditoria-circuitos-fp/recibo-v17",
+                   "auditoria-circuitos-fp/recibo-v18"):
         verificar_stickelberger(recibo.get("stickelberger"), fallos)
         verificar_eliminacion(recibo.get("eliminacion"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v8",
@@ -7035,7 +7057,11 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
+                   "auditoria-circuitos-fp/recibo-v14",
+                   "auditoria-circuitos-fp/recibo-v15",
+                   "auditoria-circuitos-fp/recibo-v16",
+                   "auditoria-circuitos-fp/recibo-v17",
+                   "auditoria-circuitos-fp/recibo-v18"):
         verificar_jacobson(recibo.get("jacobson"), fallos)
         verificar_equivalencia(recibo.get("equivalencia"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v9",
@@ -7043,52 +7069,80 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
+                   "auditoria-circuitos-fp/recibo-v14",
+                   "auditoria-circuitos-fp/recibo-v15",
+                   "auditoria-circuitos-fp/recibo-v16",
+                   "auditoria-circuitos-fp/recibo-v17",
+                   "auditoria-circuitos-fp/recibo-v18"):
         verificar_saturacion(recibo.get("saturacion"), fallos)
         verificar_hilbert(recibo.get("hilbert"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v10",
                    "auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
+                   "auditoria-circuitos-fp/recibo-v14",
+                   "auditoria-circuitos-fp/recibo-v15",
+                   "auditoria-circuitos-fp/recibo-v16",
+                   "auditoria-circuitos-fp/recibo-v17",
+                   "auditoria-circuitos-fp/recibo-v18"):
         verificar_radical(recibo.get("radical"), fallos)
         verificar_sizigias(recibo.get("sizigias"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v11",
                    "auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
+                   "auditoria-circuitos-fp/recibo-v14",
+                   "auditoria-circuitos-fp/recibo-v15",
+                   "auditoria-circuitos-fp/recibo-v16",
+                   "auditoria-circuitos-fp/recibo-v17",
+                   "auditoria-circuitos-fp/recibo-v18"):
         v11_verificar_primaria(recibo.get("primaria"), fallos)
         v11_verificar_resolucion(recibo.get("resolucion"), fallos)
         v11_verificar_poda_binaria(recibo.get("poda_binaria"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v12",
                    "auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
+                   "auditoria-circuitos-fp/recibo-v14",
+                   "auditoria-circuitos-fp/recibo-v15",
+                   "auditoria-circuitos-fp/recibo-v16",
+                   "auditoria-circuitos-fp/recibo-v17",
+                   "auditoria-circuitos-fp/recibo-v18"):
         v12_verificar_koszul(recibo.get("koszul"), fallos)
         v12_verificar_fibra_noether(recibo.get("fibra_noether"), fallos)
         v12_verificar_auditoria_binaria(recibo.get("auditoria_binaria"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v13",
-                   "auditoria-circuitos-fp/recibo-v14") or esquema in ("auditoria-circuitos-fp/recibo-v15", "auditoria-circuitos-fp/recibo-v16", "auditoria-circuitos-fp/recibo-v17"):
+                   "auditoria-circuitos-fp/recibo-v14",
+                   "auditoria-circuitos-fp/recibo-v15",
+                   "auditoria-circuitos-fp/recibo-v16",
+                   "auditoria-circuitos-fp/recibo-v17",
+                   "auditoria-circuitos-fp/recibo-v18"):
         v13_verificar_discriminante(recibo.get("discriminante"), fallos)
         v13_verificar_blindaje_r1cs(recibo.get("blindaje_r1cs"), fallos)
         v13_verificar_composicion_r1cs(recibo.get("composicion_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v14",
                    "auditoria-circuitos-fp/recibo-v15",
                    "auditoria-circuitos-fp/recibo-v16",
-                   "auditoria-circuitos-fp/recibo-v17"):
+                   "auditoria-circuitos-fp/recibo-v17",
+                   "auditoria-circuitos-fp/recibo-v18"):
         v14_verificar_jacobiana(recibo.get("jacobiana"), fallos)
         v14_verificar_cadena_r1cs(recibo.get("cadena_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v15",
                    "auditoria-circuitos-fp/recibo-v16",
-                   "auditoria-circuitos-fp/recibo-v17"):
+                   "auditoria-circuitos-fp/recibo-v17",
+                   "auditoria-circuitos-fp/recibo-v18"):
         v15_verificar_cono_tangente(recibo.get("cono_tangente"), fallos)
         v15_verificar_dag_r1cs(recibo.get("dag_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v16",
-                   "auditoria-circuitos-fp/recibo-v17"):
+                   "auditoria-circuitos-fp/recibo-v17",
+                   "auditoria-circuitos-fp/recibo-v18"):
         v16_verificar_energia_red(recibo.get("energia_red"), fallos)
         v16_verificar_energia_r1cs(recibo.get("energia_r1cs"), fallos)
-    if esquema == "auditoria-circuitos-fp/recibo-v17":
+    if esquema in ("auditoria-circuitos-fp/recibo-v17",
+                   "auditoria-circuitos-fp/recibo-v18"):
         v17_verificar_thomson_malla(recibo.get("thomson_malla"), fallos)
         v17_verificar_flujo_malla(recibo.get("flujo_malla"), fallos)
+    if esquema == "auditoria-circuitos-fp/recibo-v18":
+        v18_verificar_kron_kennelly(recibo.get("kron_kennelly"), fallos)
+        v18_verificar_estrella_triangulo(
+            recibo.get("estrella_triangulo"), fallos)
     return fallos
 
 
@@ -11042,6 +11096,828 @@ def v17_verificar_flujo_malla(entradas, fallos):
             fallos.append("%s: falta la marca final" % sub)
     if nombres != {"malla_thomson_sellada_bn254",
                    "malla_thomson_sin_kvl_bn254"}:
+        fallos.append("%s: faltan o sobran casos" % etiqueta)
+
+
+V18_NOMBRES_ESTRELLA = (
+    "estrella_triangulo_sellada_bn254",
+    "estrella_triangulo_suma_forjable_bn254",
+)
+V18_VARIABLES_KENNELLY = (
+    "R_ab", "R_bc", "R_ca", "R_a", "R_b", "R_c",
+)
+V18_TERMINOS_KENNELLY = (
+    (0, 0, 1, 0, 1, 0),
+    (0, 1, 0, 1, 0, 0),
+    (1, 0, 0, 0, 0, 1),
+)
+V18_CABLES_ESTRELLA = (
+    "one", "P", "g_ab", "g_bc", "g_ca",
+    "D_ab", "D_bc", "D_ca", "inv_ab",
+)
+V18_COEFICIENTES_POTENCIA = (121, 100, 441)
+
+
+def v18_entero(valor, p):
+    """Inmersion exacta de una fraccion en ``F_p``."""
+    valor = Fraction(valor)
+    return (valor.numerator % p
+            * pow(valor.denominator % p, p - 2, p)) % p
+
+
+def v18_fraccion(datos, etiqueta, fallos):
+    if (not isinstance(datos, list) or len(datos) != 2
+            or any(type(x) is not int or isinstance(x, bool) for x in datos)
+            or datos[1] == 0):
+        fallos.append("%s: fraccion invalida" % etiqueta)
+        return None
+    return Fraction(datos[0], datos[1])
+
+
+def v18_matriz_fracciones(datos, etiqueta, fallos):
+    if not isinstance(datos, list) or len(datos) != 3:
+        fallos.append("%s: matriz invalida" % etiqueta)
+        return None
+    matriz = []
+    for fila in datos:
+        if not isinstance(fila, list) or len(fila) != 3:
+            fallos.append("%s: matriz invalida" % etiqueta)
+            return None
+        valores = [v18_fraccion(x, etiqueta, fallos) for x in fila]
+        if any(valor is None for valor in valores):
+            return None
+        matriz.append(valores)
+    return matriz
+
+
+def v18_polinomio_producto(i, j, n):
+    monomio = [0] * n
+    monomio[i] += 1
+    monomio[j] += 1
+    return {tuple(monomio): 1}
+
+
+def v18_generadores_kennelly(p):
+    n = 6
+    T = p_sumar(
+        p_sumar(v18_polinomio_producto(3, 4, n),
+                v18_polinomio_producto(4, 5, n), p),
+        v18_polinomio_producto(5, 3, n), p)
+    crudos = [
+        p_restar(v18_polinomio_producto(5, 0, n), T, p),
+        p_restar(v18_polinomio_producto(3, 1, n), T, p),
+        p_restar(v18_polinomio_producto(4, 2, n), T, p),
+    ]
+    return [p_normalizar(f, p) for f in crudos]
+
+
+def v18_matrizes_laplaciano(p):
+    n = 6
+
+    def lineal(i, j):
+        return p_normalizar(
+            p_sumar(p_variable(i, n), p_variable(j, n), p), p)
+
+    def negativo(i):
+        return p_escala(p_variable(i, n), -1, p)
+
+    M = [[lineal(4, 5), negativo(5), negativo(4)],
+         [negativo(5), lineal(3, 5), negativo(3)],
+         [negativo(4), negativo(3), lineal(3, 4)]]
+    N00 = p_sumar(v18_polinomio_producto(1, 2, n),
+                  v18_polinomio_producto(1, 0, n), p)
+    N01 = p_escala(v18_polinomio_producto(1, 2, n), -1, p)
+    N02 = p_escala(v18_polinomio_producto(0, 1, n), -1, p)
+    N11 = p_sumar(v18_polinomio_producto(2, 1, n),
+                  v18_polinomio_producto(2, 0, n), p)
+    N12 = p_escala(v18_polinomio_producto(0, 2, n), -1, p)
+    N22 = p_sumar(v18_polinomio_producto(0, 1, n),
+                  v18_polinomio_producto(0, 2, n), p)
+    N = [[p_normalizar(N00, p), p_normalizar(N01, p),
+          p_normalizar(N02, p)],
+         [p_normalizar(N01, p), p_normalizar(N11, p),
+          p_normalizar(N12, p)],
+         [p_normalizar(N02, p), p_normalizar(N12, p),
+          p_normalizar(N22, p)]]
+    return M, N
+
+
+def v18_verificar_kron_kennelly(resultado, fallos):
+    etiqueta = "kron_kennelly"
+    if not isinstance(resultado, dict):
+        fallos.append("%s: bloque ausente" % etiqueta)
+        return
+    p = resultado.get("p")
+    if type(p) is not int or p < 3 or not es_primo(p):
+        fallos.append("%s: primo invalido" % etiqueta)
+        return
+    if p != R1CS_PRIMO_BN254:
+        fallos.append("%s: el primo no es el de BN254" % etiqueta)
+    if resultado.get("variables") != list(V18_VARIABLES_KENNELLY):
+        fallos.append("%s: variables incorrectas" % etiqueta)
+    kennelly = resultado.get("kennelly")
+    if not isinstance(kennelly, dict):
+        fallos.append("%s: falta el ideal de Kennelly" % etiqueta)
+        return
+    try:
+        declarados = [n_deserializar_polinomio(f, p)
+                      for f in kennelly["generadores"]]
+        base_declarada = [n_deserializar_polinomio(f, p)
+                          for f in kennelly["base_groebner"]]
+    except (KeyError, TypeError, ValueError):
+        fallos.append("%s: los polinomios no reparsean" % etiqueta)
+        return
+    generadores = v18_generadores_kennelly(p)
+    if declarados != generadores:
+        fallos.append("%s: los generadores no recomputan" % etiqueta)
+    base = p_buchberger(generadores, p, 20000)
+    if base_declarada != base:
+        fallos.append("%s: la base de Groebner no recomputa" % etiqueta)
+    if kennelly.get("es_groebner") != p_es_groebner(base, p):
+        fallos.append("%s: la marca de Groebner no coincide" % etiqueta)
+    if kennelly.get("tamano_base") != len(base):
+        fallos.append("%s: el tamano de la base no coincide" % etiqueta)
+    principales = [p_termino_principal(g)[0] for g in base]
+    if kennelly.get("terminos_principales") != [list(m)
+                                                for m in principales]:
+        fallos.append("%s: los terminos principales no coinciden"
+                      % etiqueta)
+    if tuple(tuple(m) for m in principales) != V18_TERMINOS_KENNELLY:
+        fallos.append("%s: la base no tiene los terminos esperados"
+                      % etiqueta)
+    coprimos = True
+    for i in range(len(principales)):
+        for j in range(i + 1, len(principales)):
+            if not p_coprimos(principales[i], principales[j]):
+                coprimos = False
+    if kennelly.get("pares_coprimos") != coprimos:
+        fallos.append("%s: la coprimalidad no coincide" % etiqueta)
+
+    laplacianos = resultado.get("laplacianos")
+    if not isinstance(laplacianos, dict):
+        fallos.append("%s: faltan los laplacianos" % etiqueta)
+        return
+    M, N = v18_matrizes_laplaciano(p)
+    T = p_sumar(
+        p_sumar(v18_polinomio_producto(3, 4, 6),
+                v18_polinomio_producto(4, 5, 6), p),
+        v18_polinomio_producto(5, 3, 6), p)
+    D = v18_polinomio_producto(0, 1, 6)
+    D = p_multiplicar(D, p_variable(2, 6), p)
+    entradas = laplacianos.get("entradas")
+    if not isinstance(entradas, list) or len(entradas) != 9:
+        fallos.append("%s: faltan las nueve entradas" % etiqueta)
+        return
+    posicion = 0
+    todas = True
+    for i in range(3):
+        for j in range(3):
+            residuo = p_normalizar(
+                p_restar(p_multiplicar(T, N[i][j], p),
+                         p_multiplicar(D, M[i][j], p), p), p)
+            resto = p_dividir(residuo, base, p)[1]
+            registro = entradas[posicion]
+            posicion += 1
+            if not isinstance(registro, dict):
+                fallos.append("%s: entrada de laplaciano invalida"
+                              % etiqueta)
+                continue
+            if (registro.get("i"), registro.get("j")) != (i, j):
+                fallos.append("%s: indices de laplaciano incorrectos"
+                              % etiqueta)
+            if registro.get("residuo") != p_serializar_polinomio(resto):
+                fallos.append("%s: el residuo %d,%d no coincide"
+                              % (etiqueta, i, j))
+            if registro.get("anula") != (not resto):
+                fallos.append("%s: la anulacion %d,%d no coincide"
+                              % (etiqueta, i, j))
+            if resto:
+                todas = False
+    if laplacianos.get("todas_anulan") != todas:
+        fallos.append("%s: la marca global no coincide" % etiqueta)
+    V = (21, 10, 0)
+    Q_D = {}
+    Q_Y = {}
+    for i in range(3):
+        for j in range(3):
+            factor = V[i] * V[j]
+            if factor:
+                Q_D = p_sumar(Q_D, p_escala(
+                    N[i][j], v18_entero(factor, p), p), p)
+                Q_Y = p_sumar(Q_Y, p_escala(
+                    M[i][j], v18_entero(factor, p), p), p)
+    potencia = p_normalizar(
+        p_restar(p_multiplicar(T, Q_D, p),
+                 p_multiplicar(D, Q_Y, p), p), p)
+    resto_potencia = p_dividir(potencia, base, p)[1]
+    if laplacianos.get("residuo_potencia") != p_serializar_polinomio(
+            resto_potencia):
+        fallos.append("%s: el residuo de potencia no coincide" % etiqueta)
+    if laplacianos.get("potencia_anula") != (not resto_potencia):
+        fallos.append("%s: la potencia no se anula como se declara"
+                      % etiqueta)
+
+    canonico = resultado.get("canonico")
+    if not isinstance(canonico, dict):
+        fallos.append("%s: falta la instancia canonica" % etiqueta)
+        return
+    triangulo = [v18_fraccion(x, etiqueta, fallos)
+                 for x in canonico.get("triangulo", [])]
+    estrella = [v18_fraccion(x, etiqueta, fallos)
+                for x in canonico.get("estrella", [])]
+    if any(x is None for x in triangulo + estrella) or len(triangulo) != 3 \
+            or len(estrella) != 3:
+        fallos.append("%s: la instancia canonica no reparsea" % etiqueta)
+        return
+    if tuple(triangulo) != (Fraction(3), Fraction(6), Fraction(9)):
+        fallos.append("%s: el triangulo canonico no coincide" % etiqueta)
+    if tuple(estrella) != (Fraction(3, 2), Fraction(1), Fraction(3)):
+        fallos.append("%s: la estrella canonica no coincide" % etiqueta)
+    S = canonico.get("S")
+    if S != sum(triangulo):
+        fallos.append("%s: la suma S no coincide" % etiqueta)
+    T_canonico = (estrella[0] * estrella[1] + estrella[1] * estrella[2]
+                  + estrella[2] * estrella[0])
+    if canonico.get("T") != T_canonico:
+        fallos.append("%s: T no coincide" % etiqueta)
+    D_canonico = triangulo[0] * triangulo[1] * triangulo[2]
+    if D_canonico == 0:
+        fallos.append("%s: el triangulo es degenerado" % etiqueta)
+        return
+    M_val = [[estrella[1] + estrella[2], -estrella[2], -estrella[1]],
+             [-estrella[2], estrella[0] + estrella[2], -estrella[0]],
+             [-estrella[1], -estrella[0], estrella[0] + estrella[1]]]
+    N_val = [[triangulo[1] * (triangulo[2] + triangulo[0]),
+              -triangulo[1] * triangulo[2],
+              -triangulo[0] * triangulo[1]],
+             [-triangulo[1] * triangulo[2],
+              triangulo[2] * (triangulo[0] + triangulo[1]),
+              -triangulo[0] * triangulo[2]],
+             [-triangulo[0] * triangulo[1],
+              -triangulo[0] * triangulo[2],
+              triangulo[0] * (triangulo[1] + triangulo[2])]]
+    L_Y = [[M_val[i][j] / T_canonico for j in range(3)] for i in range(3)]
+    L_D = [[N_val[i][j] / D_canonico for j in range(3)] for i in range(3)]
+    declarado_Y = v18_matriz_fracciones(
+        canonico.get("laplaciano_estrella"), etiqueta, fallos)
+    declarado_D = v18_matriz_fracciones(
+        canonico.get("laplaciano_triangulo"), etiqueta, fallos)
+    if declarado_Y != L_Y:
+        fallos.append("%s: el laplaciano de la estrella no recomputa"
+                      % etiqueta)
+    if declarado_D != L_D:
+        fallos.append("%s: el laplaciano del triangulo no recomputa"
+                      % etiqueta)
+    if canonico.get("laplacianos_iguales") != (L_Y == L_D):
+        fallos.append("%s: la igualdad de laplacianos no coincide"
+                      % etiqueta)
+    corrientes = [v18_fraccion(x, etiqueta, fallos)
+                  for x in canonico.get("corrientes", [])]
+    tensiones = [v18_fraccion(x, etiqueta, fallos)
+                 for x in canonico.get("tensiones", [])]
+    potencia_declarada = v18_fraccion(
+        canonico.get("potencia"), etiqueta, fallos)
+    if (any(x is None for x in corrientes + tensiones)
+            or len(corrientes) != 3 or len(tensiones) != 3
+            or potencia_declarada is None):
+        fallos.append("%s: corrientes o tensiones invalidas" % etiqueta)
+        return
+    for i in range(3):
+        if sum(L_Y[i][j] * tensiones[j] for j in range(3)) != corrientes[i]:
+            fallos.append("%s: la corriente %d no cierra" % (etiqueta, i))
+    potencia = sum(tensiones[i] * corrientes[i] for i in range(3))
+    if potencia != potencia_declarada:
+        fallos.append("%s: la potencia no coincide con Tellegen" % etiqueta)
+    if tuple(corrientes) != (Fraction(6), Fraction(-2), Fraction(-4)):
+        fallos.append("%s: las corrientes canonicas no coinciden" % etiqueta)
+    if tuple(tensiones) != (Fraction(21), Fraction(10), Fraction(0)):
+        fallos.append("%s: las tensiones canonicas no coinciden" % etiqueta)
+    if potencia != 106:
+        fallos.append("%s: la potencia canonica no es 106" % etiqueta)
+
+    condensacion = resultado.get("condensacion")
+    if not isinstance(condensacion, dict):
+        fallos.append("%s: falta la condensacion" % etiqueta)
+        return
+    n = 6
+    fijaciones = [
+        p_normalizar(p_restar(
+            p_variable(3, n), p_constante(v18_entero(Fraction(3, 2), p),
+                                          n, p), p), p),
+        p_normalizar(p_restar(
+            p_variable(4, n), p_constante(1, n, p), p), p),
+        p_normalizar(p_restar(
+            p_variable(5, n), p_constante(3, n, p), p), p),
+    ]
+    suma_triangulo = p_normalizar(p_restar(
+        p_sumar(p_sumar(p_variable(0, n), p_variable(1, n), p),
+                p_variable(2, n), p), p_constante(18, n, p), p), p)
+    ideal_sellado = generadores + fijaciones
+    ideal_vulnerable = fijaciones + [suma_triangulo]
+    for nombre, ideal, dim_esperada, mult_esperada in (
+            ("sellado", ideal_sellado, 0, 1),
+            ("vulnerable", ideal_vulnerable, 2, 1)):
+        registro = condensacion.get(nombre)
+        if not isinstance(registro, dict):
+            fallos.append("%s: falta la rama %s" % (etiqueta, nombre))
+            continue
+        G = p_buchberger([g for g in ideal if g], p, 20000)
+        dim = p_dimension_krull(G, n, p)
+        G_grlex = p_buchberger_orden([g for g in ideal if g], p, 20000,
+                                     "grlex")
+        principales = [tuple(p_termino_principal_orden(g, "grlex")[0])
+                       for g in G_grlex if g]
+        mult = v15_multiplicidad_hilbert(principales, n, dim)
+        if registro.get("dimension_krull") != dim:
+            fallos.append("%s: la dimension %s no recomputa"
+                          % (etiqueta, nombre))
+        if registro.get("multiplicidad") != mult:
+            fallos.append("%s: la multiplicidad %s no recomputa"
+                          % (etiqueta, nombre))
+        if registro.get("cero_dim") != (dim == 0):
+            fallos.append("%s: cero_dim de %s no coincide"
+                          % (etiqueta, nombre))
+        if (dim, mult) != (dim_esperada, mult_esperada):
+            fallos.append("%s: la rama %s no tiene la forma esperada"
+                          % (etiqueta, nombre))
+    forja = condensacion.get("forja")
+    if not isinstance(forja, dict):
+        fallos.append("%s: falta la forja" % etiqueta)
+        return
+    fisico = [v18_fraccion(x, etiqueta, fallos)
+              for x in forja.get("triangulo_fisico", [])]
+    forjado = [v18_fraccion(x, etiqueta, fallos)
+               for x in forja.get("triangulo_forjado", [])]
+    estrella_forjada = [v18_fraccion(x, etiqueta, fallos)
+                        for x in forja.get("estrella_forjada", [])]
+    if (any(x is None for x in fisico + forjado + estrella_forjada)
+            or len(fisico) != 3 or len(forjado) != 3
+            or len(estrella_forjada) != 3):
+        fallos.append("%s: la forja no reparsea" % etiqueta)
+        return
+    if tuple(fisico) != tuple(triangulo):
+        fallos.append("%s: el triangulo fisico no coincide" % etiqueta)
+    if tuple(forjado) != (Fraction(6), Fraction(6), Fraction(6)):
+        fallos.append("%s: el triangulo forjado no coincide" % etiqueta)
+    if sum(forjado) != sum(fisico):
+        fallos.append("%s: la forja no conserva la suma" % etiqueta)
+    T_fisica = (estrella[0] * estrella[1] + estrella[1] * estrella[2]
+                + estrella[2] * estrella[0])
+    T_forjada = (estrella_forjada[0] * estrella_forjada[1]
+                 + estrella_forjada[1] * estrella_forjada[2]
+                 + estrella_forjada[2] * estrella_forjada[0])
+    if forja.get("T_fisica") != T_fisica:
+        fallos.append("%s: T fisica no coincide" % etiqueta)
+    if forja.get("T_forjada") != T_forjada:
+        fallos.append("%s: T forjada no coincide" % etiqueta)
+    if T_fisica == T_forjada:
+        fallos.append("%s: la forja no cambia T" % etiqueta)
+    if forja.get("suma_comun") != S:
+        fallos.append("%s: la suma comun no coincide" % etiqueta)
+    identidad_fisica = S * estrella[0] - fisico[0] * fisico[2]
+    identidad_forjada = S * estrella[0] - forjado[0] * forjado[2]
+    if forja.get("identidad_canonica") != [identidad_fisica.numerator,
+                                            identidad_fisica.denominator]:
+        fallos.append("%s: la identidad fisica no coincide" % etiqueta)
+    if forja.get("identidad_forjada") != [identidad_forjada.numerator,
+                                          identidad_forjada.denominator]:
+        fallos.append("%s: la identidad forjada no coincide" % etiqueta)
+    if identidad_fisica != 0 or identidad_forjada == 0:
+        fallos.append("%s: la identidad no distingue la forja" % etiqueta)
+    punto_fisico = [v18_entero(x, p) for x in fisico + estrella]
+    punto_forjado = [v18_entero(x, p) for x in forjado + estrella]
+    if not all(v14_evaluar(f, punto_fisico, p) == 0
+               for f in ideal_sellado):
+        fallos.append("%s: el fisico no anula el modelo sellado" % etiqueta)
+    if not all(v14_evaluar(f, punto_fisico, p) == 0
+               for f in ideal_vulnerable):
+        fallos.append("%s: el fisico no anula el modelo vulnerable"
+                      % etiqueta)
+    if not all(v14_evaluar(f, punto_forjado, p) == 0
+               for f in ideal_vulnerable):
+        fallos.append("%s: la forja no anula el modelo vulnerable"
+                      % etiqueta)
+    if forja.get("forja_satisface_suma") is not True:
+        fallos.append("%s: la forja no declara la suma" % etiqueta)
+    if forja.get("forja_violenta_kennelly") is not True:
+        fallos.append("%s: la forja no viola Kennelly" % etiqueta)
+    if all(v14_evaluar(f, punto_forjado, p) == 0 for f in ideal_sellado):
+        fallos.append("%s: la forja anula el modelo sellado" % etiqueta)
+
+    sdelta = resultado.get("sdelta")
+    if not isinstance(sdelta, list) or len(sdelta) != 3:
+        fallos.append("%s: faltan los casos S_Delta" % etiqueta)
+        return
+    n = 5
+    generadores_sdelta = [
+        p_normalizar(p_restar(
+            p_multiplicar(p_variable(3, n), p_variable(4, n), p),
+            p_multiplicar(p_variable(0, n), p_variable(2, n), p), p), p),
+        p_normalizar(p_restar(
+            p_variable(3, n),
+            p_sumar(p_sumar(p_variable(0, n), p_variable(1, n), p),
+                    p_variable(2, n), p), p), p),
+    ]
+    base_sdelta = p_buchberger(generadores_sdelta, p, 20000)
+    dimension_sdelta = p_dimension_krull(base_sdelta, n, p)
+    jacobiana = [[v14_derivada(f, j, p) for j in range(n)]
+                 for f in generadores_sdelta]
+    nombres_sdelta = {"sdelta_regular_bn254": "regular",
+                      "sdelta_origen_bn254": "singular_ramas",
+                      "sdelta_polo_bn254": "ideal_unitario"}
+    vistos = set()
+    for registro in sdelta:
+        if not isinstance(registro, dict):
+            fallos.append("%s: caso S_Delta invalido" % etiqueta)
+            continue
+        nombre = registro.get("nombre")
+        if nombre not in nombres_sdelta or nombre in vistos:
+            fallos.append("%s: nombre S_Delta invalido" % etiqueta)
+            continue
+        vistos.add(nombre)
+        regimen = nombres_sdelta[nombre]
+        sub = "%s/%s" % (etiqueta, nombre)
+        punto = registro.get("punto")
+        if (not isinstance(punto, list) or len(punto) != n
+                or any(type(x) is not int or isinstance(x, bool)
+                       for x in punto)):
+            fallos.append("%s: punto invalido" % sub)
+            continue
+        punto = [x % p for x in punto]
+        if punto != registro.get("punto"):
+            fallos.append("%s: el punto no esta reducido" % sub)
+        if registro.get("regimen") != regimen:
+            fallos.append("%s: el regimen no coincide" % sub)
+        en_variedad = all(v14_evaluar(f, punto, p) == 0
+                          for f in generadores_sdelta)
+        valorada = [[v14_evaluar(entrada, punto, p) for entrada in fila]
+                    for fila in jacobiana]
+        rango_jacobiano = rango(valorada, p)
+        dimension_tangente = n - rango_jacobiano
+        base_nucleo = v15_base_nucleo(valorada, n, p)
+        dimension_nucleo, _, _ = v15_nucleo_proyeccion(
+            base_nucleo, [0, 1, 2], p)
+        etale = (dimension_tangente == 3 and dimension_nucleo == 0)
+        ramificado = dimension_nucleo > 0
+        if registro.get("dimension_tangente") != dimension_tangente:
+            fallos.append("%s: la dimension tangente no recomputa" % sub)
+        if registro.get("dimension_nucleo_diferencial") != dimension_nucleo:
+            fallos.append("%s: el nucleo diferencial no recomputa" % sub)
+        if registro.get("etale") != etale:
+            fallos.append("%s: la marca etale no coincide" % sub)
+        if registro.get("rama_vertical") != ramificado:
+            fallos.append("%s: la rama vertical no coincide" % sub)
+        if regimen == "ideal_unitario":
+            if en_variedad:
+                fallos.append("%s: el polo pertenece a la variedad" % sub)
+            aumentado = list(generadores_sdelta)
+            for i in range(n):
+                aumentado.append(p_normalizar(p_restar(
+                    p_variable(i, n), p_constante(punto[i], n, p), p), p))
+            G_aumentado = p_buchberger(aumentado, p, 20000)
+            dimension_aumentada = p_dimension_krull(G_aumentado, n, p)
+            if dimension_aumentada != -1:
+                fallos.append("%s: el ideal aumentado no es unitario" % sub)
+            if registro.get("dimension_krull") != dimension_aumentada:
+                fallos.append("%s: la dimension del polo no recomputa" % sub)
+            if registro.get("ideal_unitario") is not True:
+                fallos.append("%s: falta la marca de ideal unitario" % sub)
+            if registro.get("clasificacion") != "fuera_de_variedad":
+                fallos.append("%s: el polo no es fuera_de_variedad" % sub)
+            if registro.get("multiplicidad_cono") != 0:
+                fallos.append("%s: la multiplicidad del polo no es 0" % sub)
+            if registro.get("dimension_cono") != -1:
+                fallos.append("%s: la dimension del cono del polo no es -1"
+                              % sub)
+            if etale or not ramificado:
+                fallos.append("%s: la fibra del polo no es vacia" % sub)
+            continue
+        if not en_variedad:
+            fallos.append("%s: el punto no pertenece a la variedad" % sub)
+        if registro.get("dimension_krull") != dimension_sdelta:
+            fallos.append("%s: la dimension de la variedad no recomputa"
+                          % sub)
+        if registro.get("ideal_unitario") != (dimension_sdelta < 0):
+            fallos.append("%s: la marca de ideal unitario no coincide"
+                          % sub)
+        trasladados = [v15_trasladar(f, punto, p)
+                       for f in generadores_sdelta]
+        componentes = [v15_componente_inicial(f) for f in trasladados]
+        componentes = [f for f in componentes if f]
+        G_cono = p_buchberger(componentes, p, 20000)
+        dimension_cono = p_dimension_krull(G_cono, n, p)
+        G_cono_grlex = p_buchberger_orden(componentes, p, 20000, "grlex")
+        principales = [tuple(p_termino_principal_orden(g, "grlex")[0])
+                       for g in G_cono_grlex if g]
+        multiplicidad_cono = v15_multiplicidad_hilbert(
+            principales, n, dimension_cono)
+        if registro.get("dimension_cono") != dimension_cono:
+            fallos.append("%s: la dimension del cono no recomputa" % sub)
+        if registro.get("multiplicidad_cono") != multiplicidad_cono:
+            fallos.append("%s: la multiplicidad del cono no recomputa"
+                          % sub)
+        if regimen == "regular":
+            if (not etale or multiplicidad_cono != 1
+                    or registro.get("clasificacion") != "liso_reducido"):
+                fallos.append("%s: el punto regular no es liso" % sub)
+        else:
+            if (etale or not ramificado or dimension_nucleo != 1
+                    or multiplicidad_cono != 2
+                    or registro.get("clasificacion") != "singular_ramas"):
+                fallos.append("%s: el origen no ramifica como se declara"
+                              % sub)
+    if vistos != set(nombres_sdelta):
+        fallos.append("%s: faltan o sobran casos S_Delta" % etiqueta)
+    if resultado.get("verificado") is not True:
+        fallos.append("%s: falta la marca final" % etiqueta)
+
+
+def v18_residuos_estrella(cables, testigo, p):
+    gab = testigo[cables["g_ab"]] % p
+    gbc = testigo[cables["g_bc"]] % p
+    gca = testigo[cables["g_ca"]] % p
+    dab = testigo[cables["D_ab"]] % p
+    dbc = testigo[cables["D_bc"]] % p
+    dca = testigo[cables["D_ca"]] % p
+    inverso = testigo[cables["inv_ab"]] % p
+    potencia = testigo[cables["P"]] % p
+    uno = testigo[cables["one"]] % p
+    ga = v18_entero(Fraction(2, 3), p)
+    gb = v18_entero(Fraction(1), p)
+    gc = v18_entero(Fraction(1, 3), p)
+    suma_d = (dab + dbc + dca) % p
+    esperada = (V18_COEFICIENTES_POTENCIA[0] * gab
+                + V18_COEFICIENTES_POTENCIA[1] * gbc
+                + V18_COEFICIENTES_POTENCIA[2] * gca) % p
+    return {
+        "producto_ab": (dab - gab * gbc) % p,
+        "producto_bc": (dbc - gbc * gca) % p,
+        "producto_ca": (dca - gca * gab) % p,
+        "inverso": (gab * inverso - uno) % p,
+        "potencia": (potencia - esperada) % p,
+        "kennelly_a": (ga * gbc - suma_d) % p,
+        "kennelly_b": (gb * gca - suma_d) % p,
+        "kennelly_c": (gc * gab - suma_d) % p,
+        "conductancias": [gab, gbc, gca],
+        "productos": [dab, dbc, dca],
+        "inverso_valor": inverso,
+        "potencia_valor": potencia,
+        "suma_productos": suma_d,
+        "productos_validos": (dab == gab * gbc % p
+                              and dbc == gbc * gca % p
+                              and dca == gca * gab % p),
+        "inverso_valido": gab * inverso % p == uno,
+        "kennelly_sellada": (ga * gbc % p == suma_d
+                             and gb * gca % p == suma_d
+                             and gc * gab % p == suma_d),
+    }
+
+
+def v18_verificar_estrella_triangulo(entradas, fallos):
+    etiqueta = "estrella_triangulo"
+    if not isinstance(entradas, list) or len(entradas) != 2:
+        fallos.append("%s: faltan casos" % etiqueta)
+        return
+    nombres = set()
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("%s: caso no es objeto" % etiqueta)
+            continue
+        nombre = entrada.get("nombre")
+        if not isinstance(nombre, str) or nombre in nombres:
+            fallos.append("%s: nombre invalido o repetido" % etiqueta)
+            continue
+        nombres.add(nombre)
+        sub = "%s/%s" % (etiqueta, nombre)
+        blindada = entrada.get("blindada")
+        if not isinstance(blindada, bool):
+            fallos.append("%s: blindada invalida" % sub)
+            continue
+        if blindada != (nombre == V18_NOMBRES_ESTRELLA[0]):
+            fallos.append("%s: la etiqueta de blindaje no coincide" % sub)
+        modulo = entrada.get("modulo")
+        if not isinstance(modulo, dict):
+            fallos.append("%s: falta el modulo" % sub)
+            continue
+        resultado = entrada.get("resultado")
+        if not isinstance(resultado, dict):
+            fallos.append("%s: falta el resultado" % sub)
+            continue
+        try:
+            binario = rb_parsear(bytes.fromhex(modulo["r1cs_hex"]))
+            simbolos = rb_parsear_sym(modulo.get("sym"))
+            wtns = rb_parsear_wtns(bytes.fromhex(modulo["wtns_hex"]))
+        except (KeyError, TypeError, ValueError):
+            fallos.append("%s: el modulo no reparsea" % sub)
+            continue
+        p = binario["p"]
+        if p != R1CS_PRIMO_BN254:
+            fallos.append("%s: el primo no es el de BN254" % sub)
+            continue
+        n_wires = binario["n_wires"]
+        if n_wires != 9:
+            fallos.append("%s: el modulo no tiene 9 cables" % sub)
+            continue
+        testigo = wtns["witness"]
+        if len(testigo) != n_wires:
+            fallos.append("%s: el testigo no cubre los cables" % sub)
+            continue
+        cables = {simbolo["nombre"]: simbolo["wire"]
+                  for simbolo in simbolos}
+        if sorted(cables) != sorted(V18_CABLES_ESTRELLA):
+            fallos.append("%s: faltan cables con nombre" % sub)
+            continue
+        if resultado.get("cables") != cables:
+            fallos.append("%s: el mapa de cables no coincide" % sub)
+        if resultado.get("nombres") != list(V18_CABLES_ESTRELLA):
+            fallos.append("%s: los nombres declarados no coinciden" % sub)
+        if resultado.get("n_wires") != n_wires:
+            fallos.append("%s: n_wires no coincide" % sub)
+        if resultado.get("n_constraints") != binario["n_constraints"]:
+            fallos.append("%s: n_constraints no coincide" % sub)
+        if resultado.get("witness_original") != testigo:
+            fallos.append("%s: el testigo declarado no coincide" % sub)
+
+        sistema = [v11_restriccion_r1cs(r, n_wires, p)
+                   for r in binario["restricciones"]]
+        sistema.append(p_restar(p_variable(0, n_wires),
+                                p_constante(1, n_wires, p), p))
+        if any(v11_evaluar(f, testigo, p) != 0 for f in sistema):
+            fallos.append("%s: el testigo no satisface el .r1cs" % sub)
+            continue
+        residuos = v18_residuos_estrella(cables, testigo, p)
+        declarados = resultado.get("residuos")
+        if not isinstance(declarados, dict):
+            fallos.append("%s: faltan los residuos" % sub)
+            continue
+        for clave in ("producto_ab", "producto_bc", "producto_ca",
+                      "inverso", "potencia", "kennelly_a", "kennelly_b",
+                      "kennelly_c", "inverso_valor", "potencia_valor",
+                      "suma_productos", "productos_validos",
+                      "inverso_valido", "kennelly_sellada"):
+            if declarados.get(clave) != residuos[clave]:
+                fallos.append("%s: el residuo %s no coincide"
+                              % (sub, clave))
+        if resultado.get("conductancias_originales") != residuos[
+                "conductancias"]:
+            fallos.append("%s: las conductancias no coinciden" % sub)
+        if resultado.get("productos_originales") != residuos["productos"]:
+            fallos.append("%s: los productos no coinciden" % sub)
+        if resultado.get("potencia_original") != residuos["potencia_valor"]:
+            fallos.append("%s: la potencia original no coincide" % sub)
+        valido = bool(residuos["productos_validos"]
+                      and residuos["inverso_valido"]
+                      and residuos["potencia"] == 0)
+        if resultado.get("original_valido") != valido:
+            fallos.append("%s: la validez fisica no coincide" % sub)
+
+        ga = v18_entero(Fraction(2, 3), p)
+        gb = v18_entero(Fraction(1), p)
+        gc = v18_entero(Fraction(1, 3), p)
+        formas = []
+        for cable_g, constante in ((cables["g_bc"], ga),
+                                   (cables["g_ca"], gb),
+                                   (cables["g_ab"], gc)):
+            forma = p_escala(p_variable(cable_g, n_wires), constante, p)
+            forma = p_restar(
+                forma, p_variable(cables["D_ab"], n_wires), p)
+            forma = p_restar(
+                forma, p_variable(cables["D_bc"], n_wires), p)
+            forma = p_restar(
+                forma, p_variable(cables["D_ca"], n_wires), p)
+            formas.append(p_normalizar(forma, p))
+        G = p_buchberger([f for f in sistema if f], p, 20000)
+        selladas = []
+        registros = resultado.get("formas_kennelly")
+        if not isinstance(registros, list) or len(registros) != 3:
+            fallos.append("%s: faltan las formas de Kennelly" % sub)
+            continue
+        for indice, forma in enumerate(formas):
+            resto = p_dividir(forma, G, p)[1]
+            selladas.append(not resto)
+            registro = registros[indice]
+            if not isinstance(registro, dict):
+                fallos.append("%s: forma de Kennelly invalida" % sub)
+                continue
+            if registro.get("indice") != indice:
+                fallos.append("%s: el indice de Kennelly no coincide"
+                              % sub)
+            if registro.get("kennelly_sellada") != (not resto):
+                fallos.append("%s: la Kennelly declarada no coincide"
+                              % sub)
+            if registro.get("forma_normal") != p_serializar_polinomio(
+                    resto):
+                fallos.append("%s: la forma normal no coincide" % sub)
+        kennelly_sellada = all(selladas)
+        if resultado.get("kennelly_sellada") != kennelly_sellada:
+            fallos.append("%s: el sellado global no coincide" % sub)
+        dimension = p_dimension_krull(G, n_wires, p)
+        G_grlex = p_buchberger_orden([f for f in sistema if f], p, 20000,
+                                     "grlex")
+        principales = [tuple(p_termino_principal_orden(g, "grlex")[0])
+                       for g in G_grlex if g]
+        multiplicidad = v15_multiplicidad_hilbert(
+            principales, n_wires, dimension)
+        if resultado.get("dimension_krull") != dimension:
+            fallos.append("%s: la dimension de Krull no coincide" % sub)
+        if resultado.get("multiplicidad") != multiplicidad:
+            fallos.append("%s: la multiplicidad no coincide" % sub)
+        clasificacion = ("seguro_unico" if kennelly_sellada
+                         else "vulnerable_forjable")
+        if resultado.get("clasificacion") != clasificacion:
+            fallos.append("%s: la clasificacion no coincide" % sub)
+        if resultado.get("rc") != (0 if kennelly_sellada else 2):
+            fallos.append("%s: el RC declarado no coincide" % sub)
+        if resultado.get("ambiguedad_de_salida") != (not kennelly_sellada):
+            fallos.append("%s: la ambiguedad no coincide" % sub)
+        if binario["n_constraints"] != (8 if kennelly_sellada else 5):
+            fallos.append("%s: el numero de restricciones no coincide"
+                          % sub)
+        if kennelly_sellada:
+            if resultado.get("valores_salida") != [
+                    residuos["potencia_valor"]]:
+                fallos.append("%s: los valores de salida no coinciden"
+                              % sub)
+            if resultado.get("num_valores_salida") != 1:
+                fallos.append("%s: el numero de salidas no coincide"
+                              % sub)
+            if resultado.get("testigo_forjado") is not None:
+                fallos.append("%s: un modelo sellado declara forja" % sub)
+            if resultado.get("num_testigos_forjados") != 0:
+                fallos.append("%s: el recuento de forjas no es cero" % sub)
+            if resultado.get("hay_forja") is not False:
+                fallos.append("%s: un modelo sellado declara forja" % sub)
+            if resultado.get("forjado_satisface_r1cs") is not False:
+                fallos.append("%s: un modelo sellado declara forja valida"
+                              % sub)
+        else:
+            if resultado.get("valores_salida") is not None:
+                fallos.append("%s: un modelo forjable declara salida unica"
+                              % sub)
+            if resultado.get("num_valores_salida") != p:
+                fallos.append("%s: el numero de salidas no coincide"
+                              % sub)
+            if resultado.get("num_testigos_forjados") != 1:
+                fallos.append("%s: el recuento de forjas no coincide"
+                              % sub)
+            if resultado.get("hay_forja") is not True:
+                fallos.append("%s: no se declara la forja" % sub)
+            forjado = resultado.get("testigo_forjado")
+            if not isinstance(forjado, list) or len(forjado) != n_wires:
+                fallos.append("%s: falta el testigo forjado" % sub)
+                continue
+            try:
+                wf = rb_parsear_wtns(
+                    bytes.fromhex(resultado.get("wtns_forjado_hex")))
+            except (TypeError, ValueError):
+                fallos.append("%s: el .wtns forjado no reparsea" % sub)
+                continue
+            if wf["witness"] != forjado:
+                fallos.append("%s: el .wtns forjado no coincide" % sub)
+            if any(v11_evaluar(f, forjado, p) != 0 for f in sistema):
+                fallos.append("%s: el testigo forjado no satisface el "
+                              ".r1cs" % sub)
+            if resultado.get("forjado_satisface_r1cs") is not True:
+                fallos.append("%s: la marca de forja no coincide" % sub)
+            if resultado.get("forjado_reparsea") is not True:
+                fallos.append("%s: la marca de reparseo no coincide" % sub)
+            residuos_forjados = v18_residuos_estrella(
+                cables, forjado, p)
+            declarados_forjados = resultado.get("residuos_forjados")
+            if not isinstance(declarados_forjados, dict):
+                fallos.append("%s: faltan los residuos forjados" % sub)
+                continue
+            for clave in ("producto_ab", "producto_bc", "producto_ca",
+                          "inverso", "potencia", "kennelly_a",
+                          "kennelly_b", "kennelly_c", "inverso_valor",
+                          "potencia_valor", "suma_productos",
+                          "productos_validos", "inverso_valido",
+                          "kennelly_sellada"):
+                if declarados_forjados.get(clave) != residuos_forjados[
+                        clave]:
+                    fallos.append("%s: el residuo forjado %s no coincide"
+                                  % (sub, clave))
+            potencia_f = residuos_forjados["potencia_valor"]
+            if resultado.get("potencia_forjada") != potencia_f:
+                fallos.append("%s: la potencia forjada no coincide" % sub)
+            diferencia = (potencia_f - residuos["potencia_valor"]) % p
+            if resultado.get("diferencia_potencia") != diferencia:
+                fallos.append("%s: la diferencia de potencia no coincide"
+                              % sub)
+            if potencia_f != 331:
+                fallos.append("%s: la potencia forjada no es 331" % sub)
+            if diferencia != 225:
+                fallos.append("%s: la diferencia no es 225" % sub)
+            if not any(residuos_forjados[clave]
+                       for clave in ("kennelly_a", "kennelly_b",
+                                     "kennelly_c")):
+                fallos.append("%s: la forja satisface Kennelly" % sub)
+            if residuos_forjados["kennelly_sellada"]:
+                fallos.append("%s: la forja anula la suma de Kennelly"
+                              % sub)
+        if entrada.get("verificado") is not True:
+            fallos.append("%s: falta la marca final" % sub)
+    if nombres != set(V18_NOMBRES_ESTRELLA):
         fallos.append("%s: faltan o sobran casos" % etiqueta)
 
 

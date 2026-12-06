@@ -2384,3 +2384,74 @@ NOMBRES_FLUJO_MALLA = {
     "malla_thomson_sellada_bn254",
     "malla_thomson_sin_kvl_bn254",
 }
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_36: condensacion delta-estrella de Kennelly sobre R1CS (v1.8.0).
+# ---------------------------------------------------------------------------
+
+def construir_condensacion_estrella_triangulo():
+    """Casos sellado y vulnerable de H_ZK_36 sobre BN254."""
+    from .r1cs_binario import (auditar_estrella_triangulo_r1cs,
+                               construir_estrella_triangulo_r1cs_bn254)
+
+    entradas = []
+    for blindada in (True, False):
+        modulo = construir_estrella_triangulo_r1cs_bn254(blindada)
+        resultado = auditar_estrella_triangulo_r1cs(
+            bytes.fromhex(modulo["r1cs_hex"]),
+            modulo["sym"].encode("utf-8"),
+            bytes.fromhex(modulo["wtns_hex"]))
+        if not resultado["original_valido"]:
+            raise AssertionError(
+                "el testigo fisico no respeta delta-estrella")
+        if blindada:
+            if resultado["clasificacion"] != "seguro_unico":
+                raise AssertionError("la estrella sellada no es unica")
+            if resultado["rc"] != 0 or resultado["num_testigos_forjados"]:
+                raise AssertionError("la estrella sellada admite forjas")
+            if not resultado["kennelly_sellada"]:
+                raise AssertionError("la estrella sellada no contiene Kennelly")
+            if resultado["dimension_krull"] != 0:
+                raise AssertionError("la estrella sellada no es cero-dimensional")
+            if resultado["multiplicidad"] != 1:
+                raise AssertionError("la estrella sellada no es simple")
+        else:
+            if resultado["clasificacion"] != "vulnerable_forjable":
+                raise AssertionError("la estrella sin Kennelly no es forjable")
+            if resultado["rc"] != 2:
+                raise AssertionError("la estrella sin Kennelly no da RC 2")
+            if resultado["kennelly_sellada"]:
+                raise AssertionError("la estrella sin Kennelly contiene Kennelly")
+            if not resultado["forjado_satisface_r1cs"]:
+                raise AssertionError("la forja no satisface el .r1cs")
+            if not resultado["hay_forja"]:
+                raise AssertionError("la forja no exhibe otra potencia")
+            if resultado["diferencia_potencia"] % P_BN254 != 225:
+                raise AssertionError("la diferencia de potencia no es 225")
+            if resultado["potencia_forjada"] % P_BN254 != 331:
+                raise AssertionError("la potencia forjada no es 331")
+        entradas.append({
+            "nombre": ("estrella_triangulo_sellada_bn254" if blindada
+                       else "estrella_triangulo_suma_forjable_bn254"),
+            "descripcion": (
+                "condensacion delta-estrella con Kennelly sellada: potencia "
+                "unica 106" if blindada
+                else "condensacion sin Kennelly: triangulo (1/2,1/2,1/2) "
+                     "forjable con potencia 331"),
+            "blindada": blindada,
+            "modulo": {
+                "r1cs_hex": modulo["r1cs_hex"],
+                "sym": modulo["sym"],
+                "wtns_hex": modulo["wtns_hex"],
+            },
+            "resultado": resultado,
+            "verificado": True,
+        })
+    return entradas
+
+
+NOMBRES_CONDENSACION_ESTRELLA_TRIANGULO = {
+    "estrella_triangulo_sellada_bn254",
+    "estrella_triangulo_suma_forjable_bn254",
+}
