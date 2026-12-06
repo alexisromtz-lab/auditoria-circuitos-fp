@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `1.9.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `2.0.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -1267,6 +1267,68 @@ python3 -B auditoria_fp.py --auditar-simanzik-whitney-r1cs red.r1cs \
 Devuelve `RC 0` para una red de Schur no singular, `RC 2` para una red con
 resonancia fantasma y `RC 1` si un artefacto es inválido.
 
+## Polinomio de Tutte y flujos `v2.0.0`: H_ZK_39
+
+El polinomio bivariado de Tutte se calcula con la recurrencia exacta de
+contracción–delección y memoización canónica del multigrafo: una arista
+regular aporta \(T_{G\setminus e}+T_{G/e}\), un puente \(x\,T_{G/e}\) y un
+lazo \(y\,T_{G\setminus e}\). En el tetraedro
+
+\[
+T_{K_4}(x,y)=x^3+3x^2+2x+4xy+2y+3y^2+y^3 .
+\]
+
+Las evaluaciones estructurales se contrastan con conteos brutos
+independientes sobre subconjuntos y orientaciones:
+
+| Grafo | \(T_G\) | \(T(1,1)\) | \(T(2,1)\) | \(T(1,2)\) | \(T(2,0)\) | \(T(0,2)\) | \(F_G(5)\) |
+|---|---|---|---|---|---|---|---|
+| \(K_4\) | \(x^3+3x^2+2x+4xy+2y+3y^2+y^3\) | 16 | 38 | 38 | 24 | 24 | 24 |
+| \(C_3\) | \(x^2+x+y\) | 3 | 7 | 4 | 6 | 2 | 4 |
+| \(B_3\) | \(y^2+y+x\) | 3 | 4 | 7 | 2 | 6 | 12 |
+| \(K_{1,3}\) | \(x^3\) | 1 | 8 | 1 | 8 | 0 | 0 |
+| \(L_3\) | \(y^3\) | 1 | 1 | 8 | 0 | 8 | 64 |
+
+Los duales se construyen con sistemas de rotación \(\sigma\), \(\alpha\) y
+\(\varphi=\sigma\circ\alpha\), sin incrustación geométrica, y se certifica
+\(T_{G^*}(x,y)=T_G(y,x)\) para \(K_4\) (autodual), \(C_3\sim B_3\),
+\(K_{1,3}\sim L_3\), \(C_4\) y el puente de Wheatstone. El polinomio de
+flujos nulos en ningún lugar sobre \(\mathbb F_p\) es
+\(F_G(p)=(-1)^{|E|-|V|+c}T_G(0,1-p)\) y se contrasta con la enumeración
+completa de flujos en \((\mathbb F_5^\times)^E\) que cierran KCL. La pata
+anula \(F_G(p)\) porque ningún ciclo atraviesa su puente.
+
+## Flujos en R1CS `v2.0.0`: H_ZK_40
+
+`construir_tutte_flujos_r1cs_bn254(blindada)` usa trece cables
+`one, f01..f23, nu01..nu23`, con \(\nu_e=f_e^{-1}\). Las seis aristas se
+orientan con \(u<v\). La variante sellada impone las cuatro KCL y, por cada
+arista, el sello de Bézout \(f_e\nu_e=\texttt{one}\): 10 restricciones en
+total. El testigo válido es \(f=(3,-1,-2,4,-1,3)\) con
+\(\nu_e=f_e^{-1}\), sin ceros, y clasifica `flujo_valido_sin_ceros` con
+`RC 0`.
+
+Sin los sellos solo quedan las cuatro KCL. Entonces
+\(f=(3,-1,-2,1,2,0)\) mata la arista \(f_{23}\) y sigue cerrando todas las
+KCL. El auditor sintetiza ese testigo, comprueba que satisface el `.r1cs`
+con cero fallos, serializa su `.wtns` y lo reparsea. La variante forjable
+tiene 4 restricciones, clasifica `vulnerable_flujo_con_ceros` y devuelve
+`RC 2`. La incidencia de \(K_4\) tiene rango 3, así que el espacio de ciclos
+tiene dimensión 3.
+
+| Variante | Restricciones | Bézout | Ceros | Forja | Clasificación | RC |
+|---|---|---|---|---|---|---|
+| `tutte_flujos_sellada_bn254` | 10 | sí | 0 | no | `flujo_valido_sin_ceros` | 0 |
+| `tutte_flujos_forjable_bn254` | 4 | no | 0 | sí | `vulnerable_flujo_con_ceros` | 2 |
+
+```sh
+python3 -B auditoria_fp.py --auditar-tutte-flujos-r1cs flujos.r1cs \
+    --sym flujos.sym --wtns flujos.wtns [--json]
+```
+
+Devuelve `RC 0` para un flujo sin ceros con Bézout sellado, `RC 2` para un
+flujo con arista muerta y `RC 1` si un artefacto es inválido.
+
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
 Sea \(w^*\) una solución de \(F\equiv0\pmod p\) con jacobiano \(J=\mathrm dF(w^*)\)
@@ -1310,7 +1372,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v19`.
+  esquema `auditoria-circuitos-fp/recibo-v20`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 
@@ -1359,7 +1421,10 @@ reducción de Kron y la regularidad `S_Delta` `H_ZK_35` y la condensación
 Δ–Y en R1CS binario `H_ZK_36`, y el esquema `v19` (`1.9.0`) con la
 factorización de Symanzik–Kirchhoff, la dualidad plana de Whitney y la
 resonancia de Schur `H_ZK_37` y la red K4 de Schur en R1CS binario
-`H_ZK_38`.
+`H_ZK_38`, y el esquema `v20` (`2.0.0`) con el polinomio bivariado de
+Tutte, la dualidad de Whitney por sistemas de rotación y los flujos nulos
+en ningún lugar sobre \(\mathbb F_p\) `H_ZK_39` y la auditoría binaria de
+esos flujos en R1CS `H_ZK_40`.
 
 ## Hensel univariado
 
@@ -1615,6 +1680,7 @@ src/auditoria_fp/energia_red.py     Tellegen-Joule, trifasico y colapso de tensi
 src/auditoria_fp/thomson_malla.py   Thomson, circulantes y silla-nodo de carga (H_ZK_33)
 src/auditoria_fp/kron_kennelly.py   Kennelly, Kron, condensacion y S_Delta (H_ZK_35)
 src/auditoria_fp/simanzik_whitney.py  Symanzik-Kirchhoff, dualidad y Schur (H_ZK_37)
+src/auditoria_fp/tutte.py           Tutte bivariado, Whitney y flujos F_p (H_ZK_39)
 src/auditoria_fp/r1cs_binario.py    parser/serializador .r1cs, cadenas y DAG (H_ZK_28, H_ZK_30)
 src/auditoria_fp/circuitos_binarios.py  gadgets BN254, colision y unicidad
 src/auditoria_fp/casos.py           circuitos canonicos, algebraicos y UNSAT

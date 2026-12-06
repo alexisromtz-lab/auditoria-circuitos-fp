@@ -1,0 +1,654 @@
+"""H_ZK_39: polinomio bivariado de Tutte, dualidad de Whitney y flujos.
+
+Se calcula el polinomio de Tutte
+
+    T_G(x, y) = sum_{A subconjunto de aristas} (x-1)^{c(A)-c(G)}
+                (y-1)^{|A|-|V|+c(A)}
+
+de forma exacta mediante la recurrencia de contraccion-delecion:
+
+* arista regular: ``T_G = T_{G \\ e} + T_{G / e}``;
+* puente: ``T_G = x T_{G / e}``;
+* lazo: ``T_G = y T_{G \\ e}``.
+
+El resultado es un diccionario ``(i, j) -> coeficiente`` con coeficientes
+enteros. La implementacion usa solo ``int``; las evaluaciones se hacen con
+``Fraction`` cuando el punto no es entero. La memoizacion compara formas
+canonicas de los multigrafos ( componentes conexas y minimo sobre todas las
+permutaciones de sus vertices), de modo que dos grafos isomorfos comparten
+entrada sin confundir grafos distintos.
+
+Evaluaciones certificadas:
+
+    T_G(1, 1) = arboles abarcadores
+    T_G(2, 1) = bosques abarcadores
+    T_G(1, 2) = subgrafos conexos abarcadores
+    T_G(2, 0) = orientaciones aciclicas
+    T_G(0, 2) = orientaciones totalmente ciclicas
+
+La dualidad plana de Whitney se comprueba con el constructor de duales por
+sistemas de rotacion (dardos y permutacion de caras): ``T_{G*}(x, y) =
+T_G(y, x)``. Se certifican ``K4 ~ K4*``, ``C3 ~ B3`` (triangulo y banana de
+tres aristas paralelas), ``K_{1,3} ~ L3`` (estrella y vertice con tres
+lazos) y el puente de Wheatstone frente a su dual.
+
+Finalmente, el polinomio de flujos ``F_p`` nulos en ningun lugar es
+
+    F_G(p) = (-1)^{|E|-|V|+c} T_G(0, 1-p),
+
+y se contrasta con el conteo bruto sobre ``F_p``. En ``K4`` y ``p = 5`` hay
+24 flujos sin ceros; en la pata (dos triangulos unidos por un puente) el
+polinomio se anula porque todo flujo mata el puente.
+
+Todo es exacto: cero ``float``, cero red, cero reloj.
+"""
+
+from fractions import Fraction
+from itertools import combinations, permutations, product
+
+PRIMO_FLUJOS = 5
+
+# ---------------------------------------------------------------------------
+# Grafos canonicos y sistemas de rotacion.
+# ---------------------------------------------------------------------------
+
+ARISTAS_K4 = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+ROTACION_K4 = [[1, 2, 3], [0, 3, 2], [0, 1, 3], [0, 2, 1]]
+
+ARISTAS_C3 = [(0, 1), (0, 2), (1, 2)]
+ROTACION_C3 = [[1, 2], [2, 0], [0, 1]]
+
+ARISTAS_B3 = [(0, 1), (0, 1), (0, 1)]
+
+ARISTAS_K13 = [(0, 1), (0, 2), (0, 3)]
+ROTACION_K13 = [[1, 2, 3], [0], [0], [0]]
+
+ARISTAS_L3 = [(0, 0), (0, 0), (0, 0)]
+
+ARISTAS_C4 = [(0, 1), (1, 2), (2, 3), (3, 0)]
+ROTACION_C4 = [[1, 3], [2, 0], [3, 1], [0, 2]]
+
+# Puente de Wheatstone: K4 menos la arista 0-3.
+ARISTAS_WHEATSTONE = [(0, 1), (0, 2), (1, 2), (1, 3), (2, 3)]
+ROTACION_WHEATSTONE = [[1, 2], [2, 3, 0], [0, 3, 1], [1, 2]]
+
+# Pata: dos triangulos (0,1,2) y (3,4,5) unidos por el puente 2-3.
+ARISTAS_PATA = [(0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (4, 5), (2, 3)]
+
+GRAFOS = {
+    "K4": {"nodos": 4, "aristas": ARISTAS_K4,
+           "rotacion": ROTACION_K4},
+    "C3": {"nodos": 3, "aristas": ARISTAS_C3,
+           "rotacion": ROTACION_C3},
+    "B3": {"nodos": 2, "aristas": ARISTAS_B3, "rotacion": None},
+    "K13": {"nodos": 4, "aristas": ARISTAS_K13,
+            "rotacion": ROTACION_K13},
+    "L3": {"nodos": 1, "aristas": ARISTAS_L3, "rotacion": None},
+    "C4": {"nodos": 4, "aristas": ARISTAS_C4,
+           "rotacion": ROTACION_C4},
+    "W": {"nodos": 4, "aristas": ARISTAS_WHEATSTONE,
+          "rotacion": ROTACION_WHEATSTONE},
+    "Pata": {"nodos": 6, "aristas": ARISTAS_PATA, "rotacion": None},
+}
+
+PARES_DUALES = ("K4", "C3", "K13", "C4", "W")
+
+T_K4 = {
+    (3, 0): 1, (2, 0): 3, (1, 0): 2, (1, 1): 4,
+    (0, 1): 2, (0, 2): 3, (0, 3): 1,
+}
+
+
+# ---------------------------------------------------------------------------
+# Utilidades de polinomios exactos.
+# ---------------------------------------------------------------------------
+
+def _sumar(a, b):
+    resultado = dict(a)
+    for monomio, coeficiente in b.items():
+        resultado[monomio] = resultado.get(monomio, 0) + coeficiente
+        if not resultado[monomio]:
+            del resultado[monomio]
+    return resultado
+
+
+def _desplazar(polinomio, x=0, y=0):
+    return {(i + x, j + y): coeficiente
+            for (i, j), coeficiente in polinomio.items()
+            if coeficiente}
+
+
+def _evaluar(polinomio, x, y):
+    total = Fraction(0)
+    for (i, j), coeficiente in polinomio.items():
+        total += Fraction(coeficiente) * Fraction(x) ** i * Fraction(y) ** j
+    return total
+
+
+def _intercambiar(polinomio):
+    return {(j, i): coeficiente for (i, j), coeficiente in polinomio.items()}
+
+
+def _serializar(polinomio):
+    return [[i, j, coeficiente]
+            for (i, j), coeficiente in sorted(polinomio.items())
+            if coeficiente]
+
+
+# ---------------------------------------------------------------------------
+# Grafos: componentes, puentes, contraccion y forma canonica.
+# ---------------------------------------------------------------------------
+
+def _raices(nodos, aristas):
+    padre = list(range(nodos))
+
+    def raiz(x):
+        while padre[x] != x:
+            padre[x] = padre[padre[x]]
+            x = padre[x]
+        return x
+
+    for u, v in aristas:
+        if u != v:
+            ru, rv = raiz(u), raiz(v)
+            if ru != rv:
+                padre[ru] = rv
+    return [raiz(i) for i in range(nodos)]
+
+
+def _componentes(nodos, aristas):
+    return len(set(_raices(nodos, aristas)))
+
+
+def _es_puente(nodos, aristas, indice):
+    u, v = aristas[indice]
+    if u == v:
+        return False
+    antes = _componentes(nodos, aristas)
+    despues = _componentes(
+        nodos, [arista for k, arista in enumerate(aristas) if k != indice])
+    return despues == antes + 1
+
+
+def _contratar(nodos, aristas, indice):
+    """Contrae la arista ``indice`` (``u`` y ``v`` se fusionan en ``u``)."""
+    u, v = aristas[indice]
+    if u == v:
+        return nodos, list(aristas)
+    mapa = {u: u, v: u}
+    nuevas = []
+    for k, (a, b) in enumerate(aristas):
+        if k == indice:
+            continue
+        nuevas.append((mapa.get(a, a), mapa.get(b, b)))
+    return nodos, nuevas
+
+
+def _clave_componente(vertices, aristas):
+    """Minimo de la lista de aristas sobre todas las reetiquetaciones."""
+    vertices = sorted(vertices)
+    conjunto = set(vertices)
+    propias = [(u, v) for (u, v) in aristas
+               if u in conjunto and v in conjunto]
+    mejor = None
+    for perm in permutations(vertices):
+        mapa = {viejo: nuevo for nuevo, viejo in enumerate(perm)}
+        etiquetadas = sorted(
+            (min(mapa[u], mapa[v]), max(mapa[u], mapa[v]))
+            for u, v in propias)
+        clave = tuple(etiquetadas)
+        if mejor is None or clave < mejor:
+            mejor = clave
+    return mejor
+
+
+def _clave_canonica(nodos, aristas):
+    """Forma canonica exacta salvo isomorfismo (ignora vertices aislados)."""
+    raices = _raices(nodos, aristas)
+    grupos = {}
+    for vertice, raiz in enumerate(raices):
+        grupos.setdefault(raiz, []).append(vertice)
+    componentes = []
+    for vertices in grupos.values():
+        conjunto = set(vertices)
+        propias = [(u, v) for (u, v) in aristas
+                   if u in conjunto and v in conjunto]
+        if not propias:
+            continue
+        componentes.append(_clave_componente(vertices, propias))
+    componentes.sort()
+    return tuple(componentes)
+
+
+_MEMO_TUTTE = {}
+
+
+def _tutte(nodos, aristas):
+    """Polinomio de Tutte exacto por contraccion-delecion memoizada."""
+    aristas = list(aristas)
+    clave = _clave_canonica(nodos, aristas)
+    if clave in _MEMO_TUTTE:
+        return dict(_MEMO_TUTTE[clave])
+    if not aristas:
+        resultado = {(0, 0): 1}
+    else:
+        u, v = aristas[0]
+        if u == v:
+            resultado = _desplazar(
+                _tutte(nodos, aristas[1:]), y=1)
+        elif _es_puente(nodos, aristas, 0):
+            nodos_c, aristas_c = _contratar(nodos, aristas, 0)
+            resultado = _desplazar(
+                _tutte(nodos_c, aristas_c), x=1)
+        else:
+            borrada = _tutte(nodos, aristas[1:])
+            nodos_c, aristas_c = _contratar(nodos, aristas, 0)
+            resultado = _sumar(borrada, _tutte(nodos_c, aristas_c))
+    _MEMO_TUTTE[clave] = dict(resultado)
+    return resultado
+
+
+def _evaluar_polinomio(nodos, aristas, x, y):
+    return _evaluar(_tutte(nodos, aristas), x, y)
+
+
+# ---------------------------------------------------------------------------
+# Conteos independientes para certificar las evaluaciones.
+# ---------------------------------------------------------------------------
+
+def _subconjuntos(aristas):
+    for mascara in range(1 << len(aristas)):
+        yield [aristas[k] for k in range(len(aristas)) if mascara >> k & 1]
+
+
+def _aciclico(nodos, aristas):
+    padre = list(range(nodos))
+
+    def raiz(x):
+        while padre[x] != x:
+            padre[x] = padre[padre[x]]
+            x = padre[x]
+        return x
+
+    for u, v in aristas:
+        ru, rv = raiz(u), raiz(v)
+        if ru == rv:
+            return False
+        padre[ru] = rv
+    return True
+
+
+def _conexo(nodos, aristas):
+    if nodos == 0:
+        return True
+    return len(set(_raices(nodos, aristas))) == 1
+
+
+def _contar_arboles(nodos, aristas):
+    return sum(1 for sub in _subconjuntos(aristas)
+               if len(sub) == nodos - 1 and _conexo(nodos, sub))
+
+
+def _contar_bosques(nodos, aristas):
+    return sum(1 for sub in _subconjuntos(aristas)
+               if _aciclico(nodos, sub))
+
+
+def _contar_conexos(nodos, aristas):
+    return sum(1 for sub in _subconjuntos(aristas)
+               if _conexo(nodos, sub))
+
+
+def _orientaciones(nodos, aristas):
+    for bits in product((0, 1), repeat=len(aristas)):
+        yield [(u, v) if bit else (v, u)
+               for (u, v), bit in zip(aristas, bits)]
+
+
+def _dir_aciclico(nodos, dirigidas):
+    adyacencia = [[] for _ in range(nodos)]
+    for u, v in dirigidas:
+        adyacencia[u].append(v)
+    color = [0] * nodos
+
+    def visita(x):
+        color[x] = 1
+        for y in adyacencia[x]:
+            if color[y] == 1:
+                return False
+            if color[y] == 0 and not visita(y):
+                return False
+        color[x] = 2
+        return True
+
+    for v in range(nodos):
+        if color[v] == 0 and not visita(v):
+            return False
+    return True
+
+
+def _fuertemente_conexo(nodos, dirigidas):
+    if nodos == 1:
+        return True
+    avance = [[] for _ in range(nodos)]
+    retroceso = [[] for _ in range(nodos)]
+    for u, v in dirigidas:
+        avance[u].append(v)
+        retroceso[v].append(u)
+
+    def alcanza(grafo):
+        visto = [False] * nodos
+        pila = [0]
+        visto[0] = True
+        while pila:
+            x = pila.pop()
+            for y in grafo[x]:
+                if not visto[y]:
+                    visto[y] = True
+                    pila.append(y)
+        return all(visto)
+
+    return alcanza(avance) and alcanza(retroceso)
+
+
+def _contar_orientaciones_aciclicas(nodos, aristas):
+    return sum(1 for dirigidas in _orientaciones(nodos, aristas)
+               if _dir_aciclico(nodos, dirigidas))
+
+
+def _contar_totalmente_ciclicas(nodos, aristas):
+    return sum(1 for dirigidas in _orientaciones(nodos, aristas)
+               if _fuertemente_conexo(nodos, dirigidas))
+
+
+# ---------------------------------------------------------------------------
+# Flujos nulos en ningun lugar sobre F_p.
+# ---------------------------------------------------------------------------
+
+def _kcl(nodos, aristas, flujo, p):
+    residuos = [0] * nodos
+    for (u, v), valor in zip(aristas, flujo):
+        residuos[u] = (residuos[u] + valor) % p
+        residuos[v] = (residuos[v] - valor) % p
+    return residuos
+
+
+def _contar_flujos(nodos, aristas, p):
+    total = 0
+    for flujo in product(range(p), repeat=len(aristas)):
+        if any(valor == 0 for valor in flujo):
+            continue
+        if all(residuo == 0
+               for residuo in _kcl(nodos, aristas, flujo, p)):
+            total += 1
+    return total
+
+
+def _flujos_de_tutte(polinomio, nodos, aristas, p):
+    signo = (-1) ** (len(aristas) - nodos + _componentes(nodos, aristas))
+    return signo * int(_evaluar(polinomio, 0, 1 - p))
+
+
+def _puentes(nodos, aristas):
+    return [indice for indice in range(len(aristas))
+            if _es_puente(nodos, aristas, indice)]
+
+
+# ---------------------------------------------------------------------------
+# Dual plano por sistemas de rotacion.
+# ---------------------------------------------------------------------------
+
+def _dardos(aristas):
+    dardo = {}
+    for indice, (u, v) in enumerate(aristas):
+        if u == v:
+            raise ValueError("el sistema de rotacion no admite lazos")
+        dardo[(u, v)] = 2 * indice
+        dardo[(v, u)] = 2 * indice + 1
+    return dardo, [d ^ 1 for d in range(2 * len(aristas))]
+
+
+def _sigma(nodos, aristas, rotacion):
+    dardo, _ = _dardos(aristas)
+    sigma = [None] * (2 * len(aristas))
+    for vertice in range(nodos):
+        orden = list(rotacion[vertice])
+        if len(set(orden)) != len(orden):
+            raise ValueError("rotacion con vecinos repetidos")
+        dardos_vertice = []
+        for vecino in orden:
+            if (vertice, vecino) not in dardo:
+                raise ValueError("la rotacion usa una arista inexistente")
+            dardos_vertice.append(dardo[(vertice, vecino)])
+        if len(dardos_vertice) != len(orden):
+            raise ValueError("rotacion invalida")
+        for k, d in enumerate(dardos_vertice):
+            sigma[d] = dardos_vertice[(k + 1) % len(dardos_vertice)]
+    if any(s is None for s in sigma):
+        raise ValueError("rotacion incompleta")
+    return sigma
+
+
+def _caras(sigma, alpha):
+    phi = [sigma[alpha[d]] for d in range(len(sigma))]
+    visto = [False] * len(sigma)
+    ciclos = []
+    for d in range(len(sigma)):
+        if visto[d]:
+            continue
+        ciclo = []
+        actual = d
+        while not visto[actual]:
+            visto[actual] = True
+            ciclo.append(actual)
+            actual = phi[actual]
+        ciclos.append(ciclo)
+    orden = sorted(range(len(ciclos)), key=lambda i: min(ciclos[i]))
+    caras = [ciclos[viejo] for viejo in orden]
+    cara_de = [0] * len(sigma)
+    for indice, ciclo in enumerate(caras):
+        for d in ciclo:
+            cara_de[d] = indice
+    return caras, cara_de, phi
+
+
+def _dual(nodos, aristas, rotacion):
+    sigma = _sigma(nodos, aristas, rotacion)
+    _, alpha = _dardos(aristas)
+    caras, cara_de, phi = _caras(sigma, alpha)
+    dual_aristas = [(cara_de[2 * e], cara_de[2 * e + 1])
+                    for e in range(len(aristas))]
+    dual_rotacion = [[cara_de[alpha[d]] for d in ciclo]
+                     for ciclo in caras]
+    return {
+        "nodos": len(caras),
+        "aristas": dual_aristas,
+        "rotacion": dual_rotacion,
+        "sigma": phi,
+    }
+
+
+def _grados(nodos, aristas):
+    grados = [0] * nodos
+    for u, v in aristas:
+        if u == v:
+            grados[u] += 2
+        else:
+            grados[u] += 1
+            grados[v] += 1
+    return grados
+
+
+# ---------------------------------------------------------------------------
+# Resultado H_ZK_39.
+# ---------------------------------------------------------------------------
+
+def _informe_grafo(nombre, nodos, aristas, p, con_orientaciones=True):
+    polinomio = _tutte(nodos, aristas)
+    if polinomio != _tutte(nodos, aristas):
+        raise AssertionError("el polinomio de Tutte no es determinista")
+    flujos = _contar_flujos(nodos, aristas, p)
+    flujos_tutte = _flujos_de_tutte(polinomio, nodos, aristas, p)
+    informe = {
+        "nodos": nodos,
+        "aristas": [list(arista) for arista in aristas],
+        "componentes": _componentes(nodos, aristas),
+        "puentes": _puentes(nodos, aristas),
+        "polinomio": _serializar(polinomio),
+        "T_1_1": int(_evaluar(polinomio, 1, 1)),
+        "T_2_1": int(_evaluar(polinomio, 2, 1)),
+        "T_1_2": int(_evaluar(polinomio, 1, 2)),
+        "T_2_0": int(_evaluar(polinomio, 2, 0)),
+        "T_0_2": int(_evaluar(polinomio, 0, 2)),
+        "flujos_F_p": flujos,
+        "tutte_flujos_F_p": flujos_tutte,
+        "identidad_flujos": flujos == flujos_tutte,
+    }
+    if con_orientaciones:
+        informe["arboles"] = _contar_arboles(nodos, aristas)
+        informe["bosques"] = _contar_bosques(nodos, aristas)
+        informe["conexos"] = _contar_conexos(nodos, aristas)
+        informe["orientaciones_aciclicas"] = _contar_orientaciones_aciclicas(
+            nodos, aristas)
+        informe["orientaciones_totalmente_ciclicas"] = (
+            _contar_totalmente_ciclicas(nodos, aristas))
+        informe["identidad_arboles"] = informe["arboles"] == informe["T_1_1"]
+        informe["identidad_bosques"] = informe["bosques"] == informe["T_2_1"]
+        informe["identidad_conexos"] = informe["conexos"] == informe["T_1_2"]
+        informe["identidad_aciclicas"] = (
+            informe["orientaciones_aciclicas"] == informe["T_2_0"])
+        informe["identidad_totalmente_ciclicas"] = (
+            informe["orientaciones_totalmente_ciclicas"]
+            == informe["T_0_2"])
+    return informe
+
+
+def _informe_dual(nombre, p):
+    grafo = GRAFOS[nombre]
+    nodos = grafo["nodos"]
+    aristas = grafo["aristas"]
+    rotacion = grafo["rotacion"]
+    if rotacion is None:
+        raise ValueError("%s no tiene sistema de rotacion" % nombre)
+    dual = _dual(nodos, aristas, rotacion)
+    polinomio = _tutte(nodos, aristas)
+    polinomio_dual = _tutte(dual["nodos"], dual["aristas"])
+    return {
+        "G": nombre,
+        "dual_nodos": dual["nodos"],
+        "dual_aristas": [list(arista) for arista in dual["aristas"]],
+        "dual_grados": sorted(_grados(dual["nodos"], dual["aristas"])),
+        "polinomio_dual": _serializar(polinomio_dual),
+        "intercambio": _serializar(_intercambiar(polinomio)),
+        "identidad": polinomio_dual == _intercambiar(polinomio),
+        "dual_simple": (len(set((min(u, v), max(u, v))
+                               for u, v in dual["aristas"]))
+                        == len(dual["aristas"])
+                        and all(u != v for u, v in dual["aristas"])),
+    }
+
+
+def auditar_tutte_flujos():
+    """Ejecuta H_ZK_39: Tutte, dualidad de Whitney y flujos en F_p."""
+    p = PRIMO_FLUJOS
+    _MEMO_TUTTE.clear()
+
+    grafos = {}
+    for nombre in ("K4", "C3", "B3", "K13", "L3", "C4", "W", "Pata"):
+        grafo = GRAFOS[nombre]
+        grafos[nombre] = _informe_grafo(
+            nombre, grafo["nodos"], grafo["aristas"], p,
+            con_orientaciones=nombre not in ("L3",))
+
+    dualidad = {nombre: _informe_dual(nombre, p)
+                for nombre in PARES_DUALES}
+
+    resultado = {
+        "metodo": "tutte_polinomio_dualidad_flujos",
+        "p": p,
+        "grafos": grafos,
+        "dualidad": dualidad,
+        "verificado": True,
+    }
+    _comprobar_invariantes(resultado)
+    return resultado
+
+
+def _comprobar_invariantes(resultado):
+    if resultado["p"] != PRIMO_FLUJOS:
+        raise AssertionError("el primo de flujos no es 5")
+    grafos = resultado["grafos"]
+    k4 = grafos["K4"]
+    if k4["polinomio"] != _serializar(T_K4):
+        raise AssertionError("el polinomio de K4 no coincide")
+    if k4["T_1_1"] != 16 or k4["arboles"] != 16:
+        raise AssertionError("K4 no tiene 16 arboles")
+    if k4["T_2_1"] != 38 or k4["bosques"] != 38:
+        raise AssertionError("K4 no tiene 38 bosques")
+    if k4["T_1_2"] != 38 or k4["conexos"] != 38:
+        raise AssertionError("K4 no tiene 38 subgrafos conexos")
+    if k4["T_2_0"] != 24 or k4["orientaciones_aciclicas"] != 24:
+        raise AssertionError("K4 no tiene 24 orientaciones aciclicas")
+    if k4["T_0_2"] != 24 or k4["orientaciones_totalmente_ciclicas"] != 24:
+        raise AssertionError("K4 no tiene 24 orientaciones totalmente ciclicas")
+    if k4["flujos_F_p"] != 24 or k4["tutte_flujos_F_p"] != 24:
+        raise AssertionError("K4 no tiene 24 flujos nulos en ningun lugar")
+
+    c3 = grafos["C3"]
+    if c3["polinomio"] != [[0, 1, 1], [1, 0, 1], [2, 0, 1]]:
+        raise AssertionError("el polinomio de C3 no es x^2 + x + y")
+    if c3["flujos_F_p"] != 4:
+        raise AssertionError("C3 no tiene 4 flujos en F5")
+
+    b3 = grafos["B3"]
+    if b3["polinomio"] != [[0, 1, 1], [0, 2, 1], [1, 0, 1]]:
+        raise AssertionError("el polinomio de B3 no es y^2 + y + x")
+
+    k13 = grafos["K13"]
+    if k13["polinomio"] != [[3, 0, 1]]:
+        raise AssertionError("el polinomio de K13 no es x^3")
+    l3 = grafos["L3"]
+    if l3["polinomio"] != [[0, 3, 1]]:
+        raise AssertionError("el polinomio de L3 no es y^3")
+
+    pata = grafos["Pata"]
+    if not pata["puentes"]:
+        raise AssertionError("la pata no declara su puente")
+    if pata["flujos_F_p"] != 0 or pata["tutte_flujos_F_p"] != 0:
+        raise AssertionError("la pata no anula el polinomio de flujos")
+
+    for nombre, informe in grafos.items():
+        if not informe["identidad_flujos"]:
+            raise AssertionError(
+                "el conteo de flujos de %s no coincide con Tutte" % nombre)
+        if "identidad_arboles" in informe:
+            for clave in ("identidad_arboles", "identidad_bosques",
+                          "identidad_conexos", "identidad_aciclicas",
+                          "identidad_totalmente_ciclicas"):
+                if not informe[clave]:
+                    raise AssertionError(
+                        "%s no cumple %s" % (nombre, clave))
+
+    dualidad = resultado["dualidad"]
+    for nombre, informe in dualidad.items():
+        if not informe["identidad"]:
+            raise AssertionError(
+                "la dualidad de Whitney falla para %s" % nombre)
+    if dualidad["K4"]["dual_nodos"] != 4:
+        raise AssertionError("K4* no tiene 4 caras")
+    if dualidad["K4"]["dual_aristas"].__len__() != 6:
+        raise AssertionError("K4* no tiene 6 aristas")
+    if dualidad["K4"]["dual_grados"] != [3, 3, 3, 3]:
+        raise AssertionError("K4* no es cubico")
+    if dualidad["C3"]["dual_nodos"] != 2:
+        raise AssertionError("C3* no tiene 2 caras")
+    if dualidad["C3"]["dual_grados"] != [3, 3]:
+        raise AssertionError("C3* no es una banana de tres aristas")
+    if dualidad["K13"]["dual_nodos"] != 1:
+        raise AssertionError("K13* no tiene una sola cara")
+    if dualidad["K13"]["dual_grados"] != [6]:
+        raise AssertionError("K13* no es un vertice con tres lazos")
+    if dualidad["C4"]["dual_nodos"] != 2:
+        raise AssertionError("C4* no tiene 2 caras")
+    if dualidad["W"]["dual_nodos"] != 3:
+        raise AssertionError("W* no tiene 3 caras")

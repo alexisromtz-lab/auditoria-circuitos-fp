@@ -647,6 +647,72 @@ def auditar_simanzik_whitney_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
     return resultado["rc"]
 
 
+def auditar_tutte_flujos_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
+                              como_json=False):
+    """H_ZK_40: audita flujos sin ceros de un R1CS binario."""
+    from .r1cs_binario import auditar_tutte_flujos_r1cs as _auditar
+
+    try:
+        with open(ruta_r1cs, "rb") as f:
+            datos = f.read()
+        if ruta_sym is None:
+            raise ValueError("la auditoria de flujos exige --sym")
+        with open(ruta_sym, "rb") as f:
+            sym_datos = f.read()
+        with open(ruta_wtns, "rb") as f:
+            wtns_datos = f.read()
+        resultado = _auditar(datos, sym_datos, wtns_datos)
+    except (OSError, ValueError, FormatoR1CSInvalido,
+            FormatoWtnsInvalido) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    resumen = {
+        "metodo": resultado["metodo"],
+        "p": resultado["p"],
+        "n_wires": resultado["n_wires"],
+        "n_constraints": resultado["n_constraints"],
+        "cables": resultado["cables"],
+        "aristas": resultado["aristas"],
+        "rango_incidencia": resultado["rango_incidencia"],
+        "dimension_ciclos": resultado["dimension_ciclos"],
+        "flujos_originales": resultado["flujos_originales"],
+        "inversos_originales": resultado["inversos_originales"],
+        "residuos": resultado["residuos"],
+        "flujo_sin_ceros": resultado["flujo_sin_ceros"],
+        "num_ceros": resultado["num_ceros"],
+        "sellos_bezout": resultado["sellos_bezout"],
+        "bezout_sellado": resultado["bezout_sellado"],
+        "certificado_bezout": resultado["certificado_bezout"],
+        "testigo_forjado": resultado["testigo_forjado"],
+        "residuos_forjado": resultado["residuos_forjado"],
+        "wtns_forjado_hex": resultado["wtns_forjado_hex"],
+        "hay_forja": resultado["hay_forja"],
+        "num_aristas_muertas": resultado["num_aristas_muertas"],
+        "clasificacion": resultado["clasificacion"],
+        "rc": resultado["rc"],
+    }
+    if como_json:
+        sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
+                                    ensure_ascii=False) + "\n")
+        return resultado["rc"]
+    _salida("auditoria Tutte/flujos F_p: %s (RC %d)"
+            % (resultado["clasificacion"], resultado["rc"]))
+    _salida("  flujos: %s; ceros %d; rango incidencia %d; ciclos %d"
+            % (resultado["flujos_originales"], resultado["num_ceros"],
+               resultado["rango_incidencia"],
+               resultado["dimension_ciclos"]))
+    _salida("  Bezout por arista: %s; certificado: %s"
+            % (resultado["bezout_sellado"],
+               resultado["certificado_bezout"]))
+    if resultado["hay_forja"]:
+        residuos = resultado["residuos_forjado"]
+        _salida("  flujo forjado: %s; KCL %s; ceros %d"
+                % (residuos["flujos"], residuos["kcl_valida"],
+                   residuos["num_ceros"]))
+        _salida("  .wtns forjado: %s" % resultado["wtns_forjado_hex"])
+    return resultado["rc"]
+
+
 def _parsear_referencia(texto):
     """Convierte ``mod:cable`` en ``(mod, cable)`` o devuelve el texto."""
     if isinstance(texto, str) and ":" in texto:
@@ -1737,6 +1803,9 @@ def main(argv):
     grupo.add_argument("--auditar-simanzik-whitney-r1cs", metavar="R1CS",
                        help="audita la red K4 de Schur de un .r1cs y detecta "
                             "resonancia fantasma (H_ZK_38)")
+    grupo.add_argument("--auditar-tutte-flujos-r1cs", metavar="R1CS",
+                       help="audita los flujos sin ceros de un .r1cs sobre "
+                            "K4 (H_ZK_40)")
     grupo.add_argument("--componer-dag-r1cs", metavar="LISTA",
                        help="compone un DAG de modulos .r1cs con abanico y "
                             "calcula el corte minimo de blindaje (H_ZK_30)")
@@ -1800,6 +1869,7 @@ def main(argv):
                 or args.auditar_flujo_malla_r1cs is not None
                 or args.auditar_estrella_triangulo_r1cs is not None
                 or args.auditar_simanzik_whitney_r1cs is not None
+                or args.auditar_tutte_flujos_r1cs is not None
                 or args.json)
     if not acciones:
         parser.error("se requiere una accion")
@@ -1880,6 +1950,13 @@ def main(argv):
                 "--auditar-simanzik-whitney-r1cs requiere --sym y --wtns")
         return auditar_simanzik_whitney_r1cs(
             args.auditar_simanzik_whitney_r1cs, args.sym, args.wtns,
+            args.json)
+    if args.auditar_tutte_flujos_r1cs is not None:
+        if args.sym is None or args.wtns is None:
+            parser.error(
+                "--auditar-tutte-flujos-r1cs requiere --sym y --wtns")
+        return auditar_tutte_flujos_r1cs(
+            args.auditar_tutte_flujos_r1cs, args.sym, args.wtns,
             args.json)
     if args.exportar_fixtures:
         return exportar_fixtures(args.directorio)

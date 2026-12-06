@@ -2542,3 +2542,91 @@ NOMBRES_CONDENSACION_SIMANZIK_WHITNEY = {
     "simanzik_whitney_sellada_bn254",
     "simanzik_whitney_resonante_bn254",
 }
+
+
+def construir_tutte_flujos():
+    """Casos sellado y forjable de H_ZK_40 sobre BN254."""
+    from .r1cs_binario import (auditar_tutte_flujos_r1cs,
+                               construir_tutte_flujos_r1cs_bn254)
+
+    entradas = []
+    for blindada in (True, False):
+        modulo = construir_tutte_flujos_r1cs_bn254(blindada)
+        resultado = auditar_tutte_flujos_r1cs(
+            bytes.fromhex(modulo["r1cs_hex"]),
+            modulo["sym"].encode("utf-8"),
+            bytes.fromhex(modulo["wtns_hex"]))
+        if resultado["rango_incidencia"] != 3:
+            raise AssertionError("la incidencia de K4 no tiene rango 3")
+        if resultado["dimension_ciclos"] != 3:
+            raise AssertionError("el espacio de ciclos no tiene dimension 3")
+        if not resultado["flujo_sin_ceros"]:
+            raise AssertionError("el flujo original tiene un cero")
+        if resultado["num_ceros"] != 0:
+            raise AssertionError("el flujo original no es nulo en ningun lugar")
+        if not resultado["residuos"]["kcl_valida"]:
+            raise AssertionError("el flujo original no conserva las KCL")
+        if blindada:
+            if resultado["clasificacion"] != "flujo_valido_sin_ceros":
+                raise AssertionError("el modelo sellado no es un flujo valido")
+            if resultado["rc"] != 0 or resultado["hay_forja"]:
+                raise AssertionError("el modelo sellado admite una forja")
+            if not resultado["bezout_sellado"]:
+                raise AssertionError("el modelo sellado no contiene Bezout")
+            if not resultado["certificado_bezout"]:
+                raise AssertionError("falta el certificado de Bezout")
+            if resultado["n_constraints"] != 10:
+                raise AssertionError(
+                    "el modelo sellado no tiene 10 restricciones")
+            if resultado["testigo_forjado"] is not None:
+                raise AssertionError(
+                    "el modelo sellado sintetizo un testigo forjado")
+        else:
+            if resultado["clasificacion"] != "vulnerable_flujo_con_ceros":
+                raise AssertionError("el modelo sin Bezout no es forjable")
+            if resultado["rc"] != 2:
+                raise AssertionError("el modelo forjable no da RC 2")
+            if resultado["bezout_sellado"]:
+                raise AssertionError("el modelo sin Bezout contiene Bezout")
+            if resultado["n_constraints"] != 4:
+                raise AssertionError(
+                    "el modelo forjable no tiene 4 restricciones")
+            if not resultado["hay_forja"]:
+                raise AssertionError("falta la forja del flujo muerto")
+            if not resultado["forjado_satisface_r1cs"]:
+                raise AssertionError("el flujo forjado no satisface el .r1cs")
+            if not resultado["forjado_reparsea"]:
+                raise AssertionError("el .wtns forjado no reparsea")
+            residuos = resultado["residuos_forjado"]
+            if not isinstance(residuos, dict):
+                raise AssertionError("falta el testigo forjado")
+            if residuos["flujos"][5] != 0:
+                raise AssertionError("la arista f23 no esta muerta")
+            if residuos["num_ceros"] != 1:
+                raise AssertionError("el flujo forjado no tiene un solo cero")
+            if not residuos["kcl_valida"]:
+                raise AssertionError("el flujo forjado no conserva las KCL")
+        entradas.append({
+            "nombre": ("tutte_flujos_sellada_bn254" if blindada
+                       else "tutte_flujos_forjable_bn254"),
+            "descripcion": (
+                "flujo de K4 sin ceros con certificado de Bezout por arista"
+                if blindada
+                else "flujo de K4 sin Bezout: la arista f23 se puede matar "
+                     "conservando las cuatro KCL"),
+            "blindada": blindada,
+            "modulo": {
+                "r1cs_hex": modulo["r1cs_hex"],
+                "sym": modulo["sym"],
+                "wtns_hex": modulo["wtns_hex"],
+            },
+            "resultado": resultado,
+            "verificado": True,
+        })
+    return entradas
+
+
+NOMBRES_TUTTE_FLUJOS = {
+    "tutte_flujos_sellada_bn254",
+    "tutte_flujos_forjable_bn254",
+}

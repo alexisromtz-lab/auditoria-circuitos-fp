@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `1.9.0`.
+certifica y las fronteras que el código no cruza. La versión es `2.0.0`.
 
 ## 1. Circuito y testigo
 
@@ -2560,7 +2560,148 @@ python3 -B auditoria_fp.py --auditar-simanzik-whitney-r1cs red.r1cs \
 Devuelve `RC 0` para una red de Schur no singular, `RC 2` para una red con
 resonancia fantasma y `RC 1` si un artefacto es inválido.
 
-## 44. Recibo y verificación
+## 44. Polinomio de Tutte, dualidad de Whitney y flujos sobre \(\mathbb F_p\) (H_ZK_39)
+
+El polinomio bivariado de Tutte de un grafo \(G=(V,E)\) con \(c(G)\)
+componentes conexas es
+
+\[
+T_G(x,y)=\sum_{A\subseteq E}(x-1)^{c(A)-c(G)}
+(y-1)^{|A|-|V|+c(A)} .
+\]
+
+Se calcula con la recurrencia exacta de contracción–delección: para una
+arista regular \(e\), \(T_G=T_{G\setminus e}+T_{G/e}\); para un puente,
+\(T_G=x\,T_{G/e}\); para un lazo, \(T_G=y\,T_{G\setminus e}\). La
+implementación usa solo `int` y memoiza la forma canónica del multigrafo
+(componentes conexas y mínimo sobre las reetiquetaciones de cada una), de
+modo que dos grafos isomorfos comparten entrada sin confundir grafos
+distintos. En \(K_4\),
+
+\[
+T_{K_4}(x,y)=x^3+3x^2+2x+4xy+2y+3y^2+y^3,
+\]
+
+es decir `{(3,0):1,(2,0):3,(1,0):2,(1,1):4,(0,1):2,(0,2):3,(0,3):1}`.
+Las evaluaciones estructurales certificadas son
+
+\[
+\begin{aligned}
+T_G(1,1)&=\#\{\text{árboles abarcadores}\},\\
+T_G(2,1)&=\#\{\text{bosques abarcadores}\},\\
+T_G(1,2)&=\#\{\text{subgrafos conexos abarcadores}\},\\
+T_G(2,0)&=\#\{\text{orientaciones acíclicas}\},\\
+T_G(0,2)&=\#\{\text{orientaciones totalmente cíclicas}\}.
+\end{aligned}
+\]
+
+Para \(K_4\) valen \(16,38,38,24,24\), y cada valor se contrasta con un
+conteo bruto independiente sobre subconjuntos u orientaciones. El triángulo
+\(C_3\) tiene \(T=x^2+x+y\), la banana \(B_3\) de tres aristas paralelas
+\(T=y^2+y+x\), la estrella \(K_{1,3}\) \(T=x^3\) y el vértice con tres
+lazos \(L_3\) \(T=y^3\).
+
+La dualidad plana de Whitney se construye con sistemas de rotación:
+\(\sigma\) permuta los dardos alrededor de cada vértice, \(\alpha\) los
+invierte y \(\varphi=\sigma\circ\alpha\) recorre las caras. El dual tiene
+una arista por cada arista de \(G\), y se certifica
+
+\[
+T_{G^*}(x,y)=T_G(y,x).
+\]
+
+Se comprueban \(K_4\sim K_4^*\) (autodual, 4 caras y grado 3),
+\(C_3\sim B_3\), \(K_{1,3}\sim L_3\), \(C_4\sim\) banana de cuatro
+aristas y el puente de Wheatstone frente a su dual de tres caras. La
+dualidad no usa incrustaciones geométricas: solo la permutación de caras.
+
+El polinomio de flujos nulos en ningún lugar sobre \(\mathbb F_p\) es
+
+\[
+F_G(p)=(-1)^{|E|-|V|+c(G)}\,T_G(0,1-p),
+\]
+
+y se contrasta con el conteo bruto de flujos \(f\in(\mathbb F_p^\times)^E\)
+que satisfacen KCL en todos los vértices. En \(K_4\) y \(p=5\) hay 24
+flujos sin ceros; en \(C_3\) hay 4. La pata (dos triángulos unidos por un
+puente) anula \(F_G(p)\) en todo \(p\), porque ningún ciclo atraviesa el
+puente y todo flujo lo mata.
+
+| Grafo | \(T_G\) | \(T(1,1)\) | \(T(2,1)\) | \(T(1,2)\) | \(T(2,0)\) | \(T(0,2)\) | \(F_G(5)\) |
+|---|---|---|---|---|---|---|---|
+| \(K_4\) | \(x^3+3x^2+2x+4xy+2y+3y^2+y^3\) | 16 | 38 | 38 | 24 | 24 | 24 |
+| \(C_3\) | \(x^2+x+y\) | 3 | 7 | 4 | 6 | 2 | 4 |
+| \(B_3\) | \(y^2+y+x\) | 3 | 4 | 7 | 2 | 6 | 12 |
+| \(K_{1,3}\) | \(x^3\) | 1 | 8 | 1 | 8 | 0 | 0 |
+| \(L_3\) | \(y^3\) | 1 | 1 | 8 | 0 | 8 | 64 |
+
+## 45. Flujos nulos en ningún lugar en R1CS binario (H_ZK_40)
+
+El módulo binario de flujos usa trece cables,
+
+\[
+\texttt{one},f_{01},f_{02},f_{03},f_{12},f_{13},f_{23},
+\nu_{01},\nu_{02},\nu_{03},\nu_{12},\nu_{13},\nu_{23},
+\]
+
+donde \(\nu_e\) es el inverso de Bézout de \(f_e\). Las seis aristas se
+orientan con \(u<v\). Las cuatro KCL son
+
+\[
+\begin{aligned}
+f_{01}+f_{02}+f_{03}&=0,\\
+-f_{01}+f_{12}+f_{13}&=0,\\
+-f_{02}-f_{12}+f_{23}&=0,\\
+-f_{03}-f_{13}-f_{23}&=0,
+\end{aligned}
+\]
+
+y la variante sellada añade, por cada arista,
+\(f_e\cdot\nu_e=\texttt{one}\). El testigo válido es
+
+\[
+f=(3,-1,-2,4,-1,3),\qquad \nu_e=f_e^{-1},
+\]
+
+que no tiene ceros, cierra las cuatro KCL y satisface los seis sellos: el
+modelo sellado tiene 10 restricciones, clasifica
+`flujo_valido_sin_ceros` y devuelve `RC 0`.
+
+Sin los sellos de Bézout el circuito solo impone KCL. Entonces el flujo
+
+\[
+f=(3,-1,-2,1,2,0)
+\]
+
+mata la arista \(f_{23}\) y sigue cerrando las cuatro KCL exactamente. El
+auditor sintetiza ese testigo, comprueba que satisface el `.r1cs` con cero
+fallos, serializa su `.wtns` y lo reparsea. El modelo vulnerable tiene 4
+restricciones, clasifica `vulnerable_flujo_con_ceros` y devuelve `RC 2`.
+La matriz de incidencia de \(K_4\) tiene rango 3 sobre \(\mathbb F_p\), de
+modo que el espacio de ciclos tiene dimensión \(6-3=3\): hay tres ciclos
+independientes y el flujo válido circula por ellos sin tocar ningún cero.
+
+| Variante | Restricciones | Bézout | Ceros | Forja | Clasificación | RC |
+|---|---|---|---|---|---|---|
+| `tutte_flujos_sellada_bn254` | 10 | sí | 0 | no | `flujo_valido_sin_ceros` | 0 |
+| `tutte_flujos_forjable_bn254` | 4 | no | 0 | sí | `vulnerable_flujo_con_ceros` | 2 |
+
+El auditor resuelve los cables por nombre en el `.sym`, reconstruye las
+cuatro KCL desde \(f_e\) y decide, arista por arista, si el ideal R1CS
+contiene \(f_e\nu_e-1\) por coincidencia polinómica normalizada o
+envolvente lineal exacta. Es una comprobación suficiente, no una base de
+Gröbner de trece variables. Un puente forzaría el mismo desenlace que una
+arista muerta: ningún ciclo lo atraviesa y todo flujo lo anula.
+
+```sh
+python3 -B auditoria_fp.py --auditar-tutte-flujos-r1cs flujos.r1cs \
+    --sym flujos.sym --wtns flujos.wtns [--json]
+```
+
+Devuelve `RC 0` para un flujo sin ceros con Bézout sellado, `RC 2` para un
+flujo con arista muerta y `RC 1` si un artefacto es inválido.
+
+## 46. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -2760,6 +2901,20 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
   decide la pertenencia de Bézout, recalcula rango, nulidad, núcleo e
   imagen, reconstruye los dos testigos resonantes, reparsea el `.wtns`
   fantasma y exige que compartan la frontera y difieran en el interior.
+* el polinomio de Tutte `H_ZK_39`: recalcula \(T_G\) por
+  contracción–delección con memoización canónica, comprueba el polinomio de
+  \(K_4\), las cinco evaluaciones estructurales contra conteos brutos de
+  árboles, bosques, subgrafos conexos y orientaciones acíclicas o
+  totalmente cíclicas, reconstruye los duales por sistemas de rotación,
+  verifica \(T_{G^*}(x,y)=T_G(y,x)\) en los cinco pares y enumera todos los
+  flujos de \((\mathbb F_5^\times)^E\) comparándolos con
+  \((-1)^{|E|-|V|+c}T_G(0,1-p)\).
+* los flujos en R1CS `H_ZK_40`: reparsea `.r1cs`, `.sym` y `.wtns`,
+  rehace las cuatro KCL y los seis sellos de Bézout, decide la pertenencia
+  de cada \(f_e\nu_e-1\) al ideal, recalcula el rango de incidencia y la
+  dimensión de ciclos, y si falta Bézout sintetiza el flujo forjado
+  \((3,-1,-2,1,2,0)\), comprueba que satisface el `.r1cs`, serializa su
+  `.wtns` y lo reparsea.
 
 El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
 el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
@@ -2768,7 +2923,7 @@ el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
 esquema `v11` (`1.1.0`), el esquema `v12` (`1.2.0`), el esquema `v13`
 (`1.3.0`), el esquema `v14` (`1.4.0`), el esquema `v15` (`1.5.0`), el
 esquema `v16` (`1.6.0`), el esquema `v17` (`1.7.0`), el esquema `v18`
-(`1.8.0`) y el esquema `v19` (`1.9.0`). En
+(`1.8.0`), el esquema `v19` (`1.9.0`) y el esquema `v20` (`2.0.0`). En
 `v2` exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
 `nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`; en
 `v5`, además, `circuitos_binarios`; en `v6`, además, el certificado `cociente`
@@ -2782,13 +2937,13 @@ y el `.wtns` dentro de cada entrada binaria; en `v7`, además, las secciones
 además, `cono_tangente` y `dag_r1cs`; en `v16`, además, `energia_red` y
 `energia_r1cs`; en `v17`, además, `thomson_malla` y `flujo_malla`; en
 `v18`, además, `kron_kennelly` y `estrella_triangulo`; en `v19`, además,
-`simanzik_whitney`.
+`simanzik_whitney`; en `v20`, además, `tutte_y_flujos_fp`.
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 45. Hipótesis revisadas
+## 47. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -3105,7 +3260,7 @@ las congruencias y la reparseación se comprueban directamente.
   de Gröbner de veinte variables, y no se prueba *soundness* del SNARK que
   envuelva el circuito.
 
-## 46. Fronteras
+## 48. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.
@@ -3253,3 +3408,19 @@ sobre esos culpables con la semántica \(w_{\mathrm{out}}=w_{\mathrm{testigo}}\)
 así que puede no ser mínimo para otra familia de blindajes. Un culpable
 puede quedar `enmascarado` porque las variables públicas ya fijan la salida,
 no porque el módulo se haya parcheado.
+
+El polinomio de Tutte `H_ZK_39` se calcula por contracción–delección exacta
+con memoización canónica sobre multigrafos pequeños; no hay algoritmo
+polinómico ni evaluación para grafos grandes. Los duales se certifican solo
+para los cinco pares con sistema de rotación declarado, de modo que la
+dualidad de Whitney no decide la planaridad de una presentación arbitraria.
+Las evaluaciones estructurales y el polinomio de flujos se contrastan por
+fuerza bruta hasta \(K_4\) y \(p=5\); no se extrapolan a primos grandes.
+
+Los flujos en R1CS `H_ZK_40` usan trece cables y seis aristas. La
+pertenencia de Bézout se decide por coincidencia normalizada o envolvente
+lineal exacta, una comprobación suficiente y conservadora, no una base de
+Gröbner de trece variables. La forja exhibida mata una arista y conserva
+las cuatro KCL, pero no se prueba *soundness* del circuito ni se cubren
+topologías con puentes, donde todo flujo sería nulo. El `.wtns` forjado se
+valida por reparseo y satisfacción, no por procedencia Circom.

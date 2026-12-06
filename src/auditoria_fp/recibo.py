@@ -34,7 +34,8 @@ from .circuitos_binarios import (construir_auditoria_binaria,
                                  construir_thomson_malla,
                                  construir_flujo_malla_r1cs,
                                  construir_condensacion_estrella_triangulo,
-                                 construir_condensacion_simanzik_whitney)
+                                 construir_condensacion_simanzik_whitney,
+                                 construir_tutte_flujos)
 from .colisiones import decidir
 from .hensel import certificado_unico, contar_raices
 from .hensel_mv import (certificado_hensel_mv, testigos_fantasma_cuspide)
@@ -46,9 +47,10 @@ from .obstruccion_p_adica import certificado_obstruccion
 from .polinomios import normalizar as normalizar_polinomio
 from .kron_kennelly import auditar_kennelly_kron
 from .simanzik_whitney import auditar_simanzik_whitney
+from .tutte import auditar_tutte_flujos
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v19"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v20"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -273,6 +275,14 @@ def construir_simanzik_whitney():
     }
 
 
+def construir_tutte_y_flujos_fp():
+    """H_ZK_39 y H_ZK_40: Tutte bivariado y flujos nulos en ningun lugar."""
+    return {
+        "teoria": auditar_tutte_flujos(),
+        "r1cs": construir_tutte_flujos(),
+    }
+
+
 def construir_recibo():
     entradas = []
     for caso in casos():
@@ -324,6 +334,7 @@ def construir_recibo():
         "kron_kennelly": construir_kron_kennelly(),
         "estrella_triangulo": construir_condensacion_estrella_triangulo(),
         "simanzik_whitney": construir_simanzik_whitney(),
+        "tutte_y_flujos_fp": construir_tutte_y_flujos_fp(),
     }
     return sellar(recibo)
 
@@ -441,6 +452,8 @@ def verificar_recibo(recibo):
         fallos.append("estrella_triangulo no recomputa")
     if recibo.get("simanzik_whitney") != construir_simanzik_whitney():
         fallos.append("simanzik_whitney no recomputa")
+    if recibo.get("tutte_y_flujos_fp") != construir_tutte_y_flujos_fp():
+        fallos.append("tutte_y_flujos_fp no recomputa")
     return fallos
 
 

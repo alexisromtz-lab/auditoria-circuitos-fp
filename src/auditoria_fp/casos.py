@@ -2173,3 +2173,58 @@ def simanzik_whitney_r1cs_bn254():
             "resonancias_esperadas": 2,
         },
     ]
+
+
+def tutte_flujos_r1cs_bn254():
+    """Fixtures de H_ZK_40: flujo K4 sellado y flujo forjable.
+
+    Cables: ``one, f01..f23, nu01..nu23`` (13). El flujo circulante
+    ``(3, -1, -2, 4, -1, 3)`` no tiene ceros y satisface las cuatro KCL.
+    La variante sellada anade ``f_e * nu_e = 1`` por arista (10
+    restricciones). Sin esos seis sellos, el flujo ``(3, -1, -2, 1, 2, 0)``
+    mata la arista ``f23`` y sigue cerrando las cuatro KCL al 100 %.
+    """
+    from .aritmetica import inv_mod
+
+    flujos = [3, P_BN254 - 1, P_BN254 - 2, 4, P_BN254 - 1, 3]
+    inversos = [inv_mod(valor, P_BN254) for valor in flujos]
+    testigo = [1] + flujos + inversos
+    flujos_forjados = [3, P_BN254 - 1, P_BN254 - 2, 1, 2, 0]
+    inversos_forjados = [inv_mod(valor, P_BN254) if valor % P_BN254 else 1
+                         for valor in flujos_forjados]
+    testigo_forjado = [1] + flujos_forjados + inversos_forjados
+    return [
+        {
+            "nombre": "tutte_flujos_sellada_bn254",
+            "descripcion": ("flujo de K4 sin ceros con certificado de "
+                            "Bezout por arista"),
+            "blindada": True,
+            "testigo": testigo,
+            "flujos_esperados": flujos,
+            "clasificacion_esperada": "flujo_valido_sin_ceros",
+            "rc_esperado": 0,
+            "n_constraints_esperado": 10,
+            "rango_incidencia_esperado": 3,
+            "dimension_ciclos_esperada": 3,
+            "ceros_esperados": 0,
+            "forjas_esperadas": 0,
+        },
+        {
+            "nombre": "tutte_flujos_forjable_bn254",
+            "descripcion": ("flujo de K4 sin Bezout: la arista f23 se puede "
+                            "matar conservando las cuatro KCL"),
+            "blindada": False,
+            "testigo": testigo,
+            "testigo_forjado": testigo_forjado,
+            "flujos_esperados": flujos,
+            "flujos_forjados": flujos_forjados,
+            "clasificacion_esperada": "vulnerable_flujo_con_ceros",
+            "rc_esperado": 2,
+            "n_constraints_esperado": 4,
+            "rango_incidencia_esperado": 3,
+            "dimension_ciclos_esperada": 3,
+            "ceros_esperados": 0,
+            "ceros_forjados_esperados": 1,
+            "forjas_esperadas": 1,
+        },
+    ]
