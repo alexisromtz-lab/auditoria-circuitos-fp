@@ -3557,3 +3557,516 @@ def auditar_estrella_triangulo_r1cs(r1cs_bytes, sym_bytes, wtns_bytes,
         "rc": codigo,
         "verificado": True,
     }
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_38: dualidad plana y resonancia de Schur sobre R1CS binario (v1.9.0).
+# ---------------------------------------------------------------------------
+
+NOMBRES_SCHUR_R1CS = [
+    "one", "det",
+    "V0", "V1", "V2", "V3",
+    "g01", "g02", "g03", "g12", "g13", "g23",
+    "I01", "I02", "I03", "I12", "I13", "I23",
+    "sq23", "invd",
+]
+
+CABLE_ONE_SCHUR = 0
+CABLE_DET_SCHUR = 1
+CABLE_V0_SCHUR = 2
+CABLE_V1_SCHUR = 3
+CABLE_V2_SCHUR = 4
+CABLE_V3_SCHUR = 5
+CABLE_G01_SCHUR = 6
+CABLE_G02_SCHUR = 7
+CABLE_G03_SCHUR = 8
+CABLE_G12_SCHUR = 9
+CABLE_G13_SCHUR = 10
+CABLE_G23_SCHUR = 11
+CABLE_I01_SCHUR = 12
+CABLE_I02_SCHUR = 13
+CABLE_I03_SCHUR = 14
+CABLE_I12_SCHUR = 15
+CABLE_I13_SCHUR = 16
+CABLE_I23_SCHUR = 17
+CABLE_SQ23_SCHUR = 18
+CABLE_INVD_SCHUR = 19
+
+# Aristas orientadas u < v: (conductancia, corriente, tension origen, tension
+# destino).
+ARISTAS_SCHUR_R1CS = [
+    (CABLE_G01_SCHUR, CABLE_I01_SCHUR, CABLE_V0_SCHUR, CABLE_V1_SCHUR),
+    (CABLE_G02_SCHUR, CABLE_I02_SCHUR, CABLE_V0_SCHUR, CABLE_V2_SCHUR),
+    (CABLE_G03_SCHUR, CABLE_I03_SCHUR, CABLE_V0_SCHUR, CABLE_V3_SCHUR),
+    (CABLE_G12_SCHUR, CABLE_I12_SCHUR, CABLE_V1_SCHUR, CABLE_V2_SCHUR),
+    (CABLE_G13_SCHUR, CABLE_I13_SCHUR, CABLE_V1_SCHUR, CABLE_V3_SCHUR),
+    (CABLE_G23_SCHUR, CABLE_I23_SCHUR, CABLE_V2_SCHUR, CABLE_V3_SCHUR),
+]
+
+
+def _entero_schur(valor, p):
+    """Inmersion exacta de un racional en ``F_p``."""
+    from .aritmetica import inv_mod
+
+    valor = Fraction(valor)
+    return valor.numerator % p * inv_mod(valor.denominator % p, p) % p
+
+
+def _testigo_schur_fisico(p):
+    """Testigo fisico canonico: ``g = 1`` y ``V = (0, 1, 1/2, 1/2)``."""
+    mitad = _entero_schur(Fraction(1, 2), p)
+    return [
+        1, 8,
+        0, 1, mitad, mitad,
+        1, 1, 1, 1, 1, 1,
+        p - 1, p - mitad, p - mitad, mitad, mitad, 0,
+        1, _entero_schur(Fraction(1, 8), p),
+    ]
+
+
+def _testigo_schur_resonante(p, t):
+    """Familia resonante ``det = 0``: ``V2 = 1 + t``, ``V3 = t``."""
+    t %= p
+    return [
+        1, 0,
+        0, 1, (1 + t) % p, t,
+        1, p - 1, 1, 1, p - 1, 1,
+        p - 1, (1 + t) % p, (-t) % p, (-t) % p, (t - 1) % p, 1,
+        1, 1,
+    ]
+
+
+def _schur_r1cs_binario(blindada):
+    """Construye el R1CS de H_ZK_38 (sellado con Bezout o vulnerable)."""
+    p = PRIMO_MICRORED_BN254
+    n_wires = len(NOMBRES_SCHUR_R1CS)
+
+    restricciones = []
+    for cable_g, cable_i, cable_u, cable_v in ARISTAS_SCHUR_R1CS:
+        restricciones.append({
+            "A": [[cable_g, 1]],
+            "B": [[cable_u, 1], [cable_v, -1]],
+            "C": [[cable_i, 1]],
+        })
+    restricciones.append(_restriccion_lineal(
+        [(CABLE_I02_SCHUR, 1), (CABLE_I12_SCHUR, 1),
+         (CABLE_I23_SCHUR, -1)], n_wires, p))
+    restricciones.append(_restriccion_lineal(
+        [(CABLE_I03_SCHUR, 1), (CABLE_I13_SCHUR, 1),
+         (CABLE_I23_SCHUR, 1)], n_wires, p))
+    restricciones.append({
+        "A": [[CABLE_G02_SCHUR, 1], [CABLE_G12_SCHUR, 1],
+              [CABLE_G23_SCHUR, 1]],
+        "B": [[CABLE_G03_SCHUR, 1], [CABLE_G13_SCHUR, 1],
+              [CABLE_G23_SCHUR, 1]],
+        "C": [[CABLE_DET_SCHUR, 1], [CABLE_SQ23_SCHUR, 1]],
+    })
+    restricciones.append({
+        "A": [[CABLE_G23_SCHUR, 1]],
+        "B": [[CABLE_G23_SCHUR, 1]],
+        "C": [[CABLE_SQ23_SCHUR, 1]],
+    })
+    restricciones.append(_restriccion_lineal(
+        [(CABLE_V0_SCHUR, 1)], n_wires, p))
+    restricciones.append(_restriccion_lineal(
+        [(CABLE_V1_SCHUR, 1), (CABLE_ONE_SCHUR, -1)], n_wires, p))
+    if blindada:
+        restricciones.append({
+            "A": [[CABLE_DET_SCHUR, 1]],
+            "B": [[CABLE_INVD_SCHUR, 1]],
+            "C": [[CABLE_ONE_SCHUR, 1]],
+        })
+
+    binario = {
+        "field_size": (p.bit_length() + 7) // 8,
+        "p": p,
+        "n_wires": n_wires,
+        "n_pub_out": 1,
+        "n_pub_in": 0,
+        "n_prv_in": n_wires - 2,
+        "n_labels": n_wires,
+        "n_constraints": len(restricciones),
+        "restricciones": restricciones,
+        "wire2label": list(range(n_wires)),
+    }
+    validar_binario(binario)
+    return binario
+
+
+def construir_simanzik_whitney_r1cs_bn254(blindada=True):
+    """H_ZK_38: serializa la red K4 de Schur como R1CS binario."""
+    binario = _schur_r1cs_binario(bool(blindada))
+    testigo = _testigo_schur_fisico(binario["p"])
+    if not _verificar_satisfaccion(binario, testigo):
+        raise AssertionError("el testigo fisico no satisface H_ZK_38")
+    simbolos = [{"id": i, "wire": i, "componente": 0, "nombre": nombre}
+                for i, nombre in enumerate(NOMBRES_SCHUR_R1CS)]
+    return {
+        "blindada": bool(blindada),
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_SCHUR_R1CS),
+        "testigo": testigo,
+        "r1cs_hex": serializar_r1cs(binario).hex(),
+        "sym": serializar_sym(simbolos),
+        "wtns_hex": serializar_wtns(
+            binario["p"], binario["field_size"], testigo).hex(),
+    }
+
+
+def _rango_schur(matriz, p):
+    """Rango de una matriz sobre ``F_p``."""
+    from .aritmetica import inv_mod
+
+    A = [[x % p for x in fila] for fila in matriz]
+    filas = len(A)
+    columnas = len(A[0]) if A else 0
+    rango = 0
+    for columna in range(columnas):
+        pivote = None
+        for fila in range(rango, filas):
+            if A[fila][columna] % p:
+                pivote = fila
+                break
+        if pivote is None:
+            continue
+        A[rango], A[pivote] = A[pivote], A[rango]
+        inverso = inv_mod(A[rango][columna] % p, p)
+        A[rango] = [(x * inverso) % p for x in A[rango]]
+        for fila in range(filas):
+            if fila != rango and A[fila][columna] % p:
+                factor = A[fila][columna] % p
+                A[fila] = [(A[fila][k] - factor * A[rango][k]) % p
+                           for k in range(columnas)]
+        rango += 1
+        if rango == filas:
+            break
+    return rango
+
+
+def _nucleo_schur(matriz, p):
+    """Vector no nulo del nucleo de una matriz 2x2 singular."""
+    a, b = matriz[0][0] % p, matriz[0][1] % p
+    c, d = matriz[1][0] % p, matriz[1][1] % p
+    if a or b:
+        candidato = [b, (-a) % p]
+    elif c or d:
+        candidato = [d, (-c) % p]
+    else:
+        candidato = [1, 0]
+    if all(sum(matriz[i][j] * candidato[j] for j in range(2)) % p == 0
+           for i in range(2)):
+        from .aritmetica import inv_mod
+
+        if candidato[0] % p:
+            escala = inv_mod(candidato[0] % p, p)
+            return [candidato[0] * escala % p,
+                    candidato[1] * escala % p]
+        if candidato[1] % p:
+            escala = inv_mod(candidato[1] % p, p)
+            return [candidato[0] * escala % p,
+                    candidato[1] * escala % p]
+        return candidato
+    return None
+
+
+def _residuos_schur(cables, testigo, p):
+    """Residuos exactos de Ohm, KCL, determinante, cuadrado y Bezout."""
+    from .aritmetica import inv_mod
+
+    c = {nombre: testigo[cables[nombre]] % p
+         for nombre in NOMBRES_SCHUR_R1CS}
+    ohm = {}
+    for cable_g, cable_i, cable_u, cable_v in ARISTAS_SCHUR_R1CS:
+        clave = "ohm_%s" % NOMBRES_SCHUR_R1CS[cable_i][1:]
+        ohm[clave] = (c[NOMBRES_SCHUR_R1CS[cable_i]]
+                      - c[NOMBRES_SCHUR_R1CS[cable_g]]
+                      * (c[NOMBRES_SCHUR_R1CS[cable_u]]
+                         - c[NOMBRES_SCHUR_R1CS[cable_v]])) % p
+    g02, g03 = c["g02"], c["g03"]
+    g12, g13, g23 = c["g12"], c["g13"], c["g23"]
+    fila_2 = (g02 + g12 + g23) % p
+    fila_3 = (g03 + g13 + g23) % p
+    producto = fila_2 * fila_3 % p
+    det_wire = c["det"]
+    sq23_wire = c["sq23"]
+    det_calculado = (producto - g23 * g23) % p
+    kcl_2 = (c["I02"] + c["I12"] - c["I23"]) % p
+    kcl_3 = (c["I03"] + c["I13"] + c["I23"]) % p
+    residuo_det = (producto - det_wire - sq23_wire) % p
+    residuo_sq = (g23 * g23 - sq23_wire) % p
+    residuo_bezout = (det_wire * c["invd"] - c["one"]) % p
+    L_II = [[fila_2, (-g23) % p], [(-g23) % p, fila_3]]
+    rango = _rango_schur(L_II, p)
+    nulidad = 2 - rango
+    nucleo = _nucleo_schur(L_II, p) if nulidad else None
+    L_BI = [[(-g02) % p, (-g03) % p], [(-g12) % p, (-g13) % p]]
+    imagen = None
+    if nucleo is not None:
+        imagen = [sum(L_BI[i][j] * nucleo[j] for j in range(2)) % p
+                  for i in range(2)]
+    potencia = 0
+    for cable_g, cable_i, cable_u, cable_v in ARISTAS_SCHUR_R1CS:
+        delta = (c[NOMBRES_SCHUR_R1CS[cable_u]]
+                 - c[NOMBRES_SCHUR_R1CS[cable_v]]) % p
+        potencia = (potencia
+                    + c[NOMBRES_SCHUR_R1CS[cable_g]] * delta * delta) % p
+    det_inverso = None
+    if det_wire % p:
+        det_inverso = inv_mod(det_wire % p, p)
+    return {
+        "ohm": ohm,
+        "kcl_nodo_2": kcl_2,
+        "kcl_nodo_3": kcl_3,
+        "determinante": residuo_det,
+        "cuadrado": residuo_sq,
+        "bezout": residuo_bezout,
+        "det_testigo": det_wire,
+        "det_calculado": det_calculado,
+        "sq23_testigo": sq23_wire,
+        "sq23_calculado": g23 * g23 % p,
+        "L_II": L_II,
+        "rango_L_II": rango,
+        "nulidad_L_II": nulidad,
+        "nucleo_L_II": nucleo,
+        "imagen_puertos": imagen,
+        "fantasma_invisible": (imagen is not None
+                               and all(x == 0 for x in imagen)),
+        "det_inverso": det_inverso,
+        "potencia_disipada": potencia,
+        "conductancias": [c["g01"], c["g02"], c["g03"],
+                          c["g12"], c["g13"], c["g23"]],
+        "corrientes": [c["I01"], c["I02"], c["I03"],
+                       c["I12"], c["I13"], c["I23"]],
+        "tensiones": [c["V0"], c["V1"], c["V2"], c["V3"]],
+        "ohm_valido": all(v == 0 for v in ohm.values()),
+        "kcl_valida": kcl_2 == 0 and kcl_3 == 0,
+        "det_valido": residuo_det == 0,
+        "cuadrado_valido": residuo_sq == 0,
+        "bezout_valido": residuo_bezout == 0,
+    }
+
+
+def _monico_schur(polinomio, p):
+    """Forma canonica de un polinomio salvo multiplos escalares."""
+    from .aritmetica import inv_mod
+
+    if not polinomio:
+        return ()
+    clave = max(polinomio)
+    escala = inv_mod(polinomio[clave] % p, p)
+    return tuple(sorted((monomio, coef % p * escala % p)
+                        for monomio, coef in polinomio.items()
+                        if coef % p))
+
+
+def _polinomio_bezout_schur(n_wires, p):
+    return _restriccion_a_polinomio(
+        {"A": [[CABLE_DET_SCHUR, 1]],
+         "B": [[CABLE_INVD_SCHUR, 1]],
+         "C": [[CABLE_ONE_SCHUR, 1]]}, n_wires, p)
+
+
+def _en_span_schur(objetivo, generadores, p):
+    """Pertenencia exacta a la envolvente lineal de los generadores."""
+    monomios = sorted({monomio for f in generadores + [objetivo]
+                       for monomio in f})
+    indice = {monomio: i for i, monomio in enumerate(monomios)}
+
+    def vector(f):
+        fila = [0] * len(monomios)
+        for monomio, coef in f.items():
+            fila[indice[monomio]] = coef % p
+        return fila
+
+    filas = [vector(f) for f in generadores if f]
+    objetivo_fila = vector(objetivo)
+    rango = _rango_schur(filas, p) if filas else 0
+    aumentada = _rango_schur(filas + [objetivo_fila], p) if filas else (
+        0 if not any(objetivo_fila) else 1)
+    return rango == aumentada
+
+
+def auditar_simanzik_whitney_r1cs(r1cs_bytes, sym_bytes, wtns_bytes):
+    """H_ZK_38: audita la red K4 de Schur con dualidad plana y Bezout.
+
+    Reconstruye el laplaciano interior ``L_II`` desde las conductancias del
+    testigo y comprueba las leyes de Ohm, las dos KCL interiores, el
+    determinante ``det = (g02+g12+g23)(g03+g13+g23) - g23^2`` y el cuadrado
+    ``sq23 = g23^2``. Despues decide si el ideal R1CS contiene la forma de
+    Bezout ``det * invd - 1`` mediante pertenencia polinomica normalizada
+    (coincidencia literal o envolvente lineal exacta); es una comprobacion
+    suficiente, no una base de Groebner de 20 variables.
+
+    * Si contiene Bezout, ``det`` es invertible para todo testigo: el
+      complemento de Schur no resuena, la fibra interior es etale
+      (``nulidad 0``, multiplicidad 1) y se devuelve ``RC 0`` con
+      clasificacion ``schur_no_singular``.
+    * Si no lo contiene, se sintetiza un testigo resonante con ``det = 0``
+      (familia ``V2 = 1 + t``, ``V3 = t``) y se verifica que satisface el
+      100 % del .r1cs. Las corrientes fantasma del nucleo ``(1, 1)`` no
+      cambian las tensiones ni las corrientes de frontera, pero el estado
+      interno deja de ser unico: ``RC 2`` y clasificacion
+      ``vulnerable_resonancia_schur``.
+    """
+    from .aritmetica import inv_mod
+
+    binario = parsear_r1cs(r1cs_bytes)
+    p = binario["p"]
+    if p != PRIMO_MICRORED_BN254:
+        raise FormatoR1CSInvalido("el primo no es el de BN254")
+    wtns = parsear_wtns(wtns_bytes)
+    validar_wtns_para_circuito(wtns, binario)
+    testigo = list(wtns["witness"])
+
+    if sym_bytes is None:
+        raise FormatoR1CSInvalido(
+            "la auditoria de Schur exige un .sym")
+    texto = sym_bytes
+    if isinstance(texto, (bytes, bytearray)):
+        texto = bytes(texto).decode("utf-8")
+    simbolos = parsear_sym(texto)
+    cables = {nombre: _cable_por_nombre(simbolos, nombre)
+              for nombre in NOMBRES_SCHUR_R1CS}
+    if any(cables[nombre] != indice
+           for indice, nombre in enumerate(NOMBRES_SCHUR_R1CS)):
+        raise FormatoR1CSInvalido(
+            "los cables de Schur no siguen el orden canonico de 20 indices")
+
+    if not _verificar_satisfaccion(binario, testigo):
+        raise FormatoWtnsInvalido(
+            "el testigo original no satisface la red de Schur")
+
+    residuos = _residuos_schur(cables, testigo, p)
+    if not (residuos["ohm_valido"] and residuos["kcl_valida"]
+            and residuos["det_valido"] and residuos["cuadrado_valido"]):
+        raise FormatoWtnsInvalido(
+            "el testigo no cierra Ohm, KCL o el determinante")
+
+    n_wires = binario["n_wires"]
+    generadores = [_restriccion_a_polinomio(restriccion, n_wires, p)
+                   for restriccion in binario["restricciones"]]
+    bezout = _polinomio_bezout_schur(n_wires, p)
+    monico = _monico_schur(bezout, p)
+    bezout_en_generadores = monico in [
+        _monico_schur(g, p) for g in generadores if g]
+    bezout_en_span = _en_span_schur(bezout, generadores, p)
+    bezout_sellado = bool(bezout_en_generadores or bezout_en_span)
+
+    det = residuos["det_testigo"]
+    certificado = bool(
+        bezout_sellado and det % p
+        and det * residuos["det_inverso"] % p == 1
+        and residuos["bezout"] == 0)
+    testigo_fantasma = None
+    testigo_alterno = None
+    residuos_fantasma = None
+    residuos_alterno = None
+    wtns_fantasma_hex = None
+    wtns_fantasma_sha256 = None
+    fantasma_reparsea = False
+    fantasma_satisface = False
+    alterno_satisface = False
+    frontera_invariante = False
+    internos_distintos = False
+
+    if not bezout_sellado:
+        testigo_fantasma = _testigo_schur_resonante(p, 1)
+        testigo_alterno = _testigo_schur_resonante(p, 0)
+        fantasma_satisface = _verificar_satisfaccion(
+            binario, testigo_fantasma)
+        alterno_satisface = _verificar_satisfaccion(
+            binario, testigo_alterno)
+        if not (fantasma_satisface and alterno_satisface):
+            raise AssertionError(
+                "un modelo sin Bezout debe admitir la familia resonante")
+        wtns_fantasma = serializar_wtns(
+            p, binario["field_size"], testigo_fantasma)
+        wtns_fantasma_hex = wtns_fantasma.hex()
+        wtns_fantasma_sha256 = hashlib.sha256(wtns_fantasma).hexdigest()
+        reparseado = parsear_wtns(wtns_fantasma)
+        validar_wtns_para_circuito(reparseado, binario)
+        fantasma_reparsea = reparseado["witness"] == testigo_fantasma
+        residuos_fantasma = _residuos_schur(
+            cables, testigo_fantasma, p)
+        residuos_alterno = _residuos_schur(cables, testigo_alterno, p)
+        frontera = [CABLE_V0_SCHUR, CABLE_V1_SCHUR, CABLE_I01_SCHUR,
+                    CABLE_DET_SCHUR]
+        frontera_invariante = all(
+            testigo_fantasma[cable] % p == testigo_alterno[cable] % p
+            for cable in frontera)
+        internos = [CABLE_V2_SCHUR, CABLE_V3_SCHUR, CABLE_I02_SCHUR,
+                    CABLE_I03_SCHUR, CABLE_I12_SCHUR, CABLE_I13_SCHUR]
+        internos_distintos = any(
+            testigo_fantasma[cable] % p != testigo_alterno[cable] % p
+            for cable in internos)
+
+    clasificacion = ("schur_no_singular" if bezout_sellado
+                     else "vulnerable_resonancia_schur")
+    codigo = 0 if bezout_sellado else 2
+
+    return {
+        "metodo": "auditoria_simanzik_whitney_r1cs",
+        "p": p,
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_SCHUR_R1CS),
+        "cables": cables,
+        "witness_original": testigo,
+        "residuos": {
+            "ohm": residuos["ohm"],
+            "kcl_nodo_2": residuos["kcl_nodo_2"],
+            "kcl_nodo_3": residuos["kcl_nodo_3"],
+            "determinante": residuos["determinante"],
+            "cuadrado": residuos["cuadrado"],
+            "bezout": residuos["bezout"],
+            "ohm_valido": residuos["ohm_valido"],
+            "kcl_valida": residuos["kcl_valida"],
+            "det_valido": residuos["det_valido"],
+            "cuadrado_valido": residuos["cuadrado_valido"],
+        },
+        "conductancias_originales": residuos["conductancias"],
+        "corrientes_originales": residuos["corrientes"],
+        "tensiones_originales": residuos["tensiones"],
+        "det_original": det,
+        "det_calculado": residuos["det_calculado"],
+        "sq23_original": residuos["sq23_testigo"],
+        "L_II_original": residuos["L_II"],
+        "rango_L_II": residuos["rango_L_II"],
+        "nulidad_L_II": residuos["nulidad_L_II"],
+        "nucleo_L_II": residuos["nucleo_L_II"],
+        "imagen_puertos_kernel": residuos["imagen_puertos"],
+        "potencia_disipada": residuos["potencia_disipada"],
+        "bezout_en_generadores": bezout_en_generadores,
+        "bezout_en_span": bezout_en_span,
+        "bezout_sellado": bezout_sellado,
+        "certificado_bezout": certificado,
+        "det_inverso": residuos["det_inverso"],
+        "dimension_fibra_schur": 0 if bezout_sellado else 1,
+        "multiplicidad_schur": 1 if bezout_sellado else None,
+        "testigo_resonante": testigo_fantasma,
+        "testigo_resonante_alterno": testigo_alterno,
+        "residuos_resonante": (
+            None if residuos_fantasma is None else {
+                "det_testigo": residuos_fantasma["det_testigo"],
+                "sq23_testigo": residuos_fantasma["sq23_testigo"],
+                "rango_L_II": residuos_fantasma["rango_L_II"],
+                "nulidad_L_II": residuos_fantasma["nulidad_L_II"],
+                "nucleo_L_II": residuos_fantasma["nucleo_L_II"],
+                "imagen_puertos": residuos_fantasma["imagen_puertos"],
+                "potencia_disipada": residuos_fantasma[
+                    "potencia_disipada"],
+            }),
+        "wtns_resonante_hex": wtns_fantasma_hex,
+        "wtns_resonante_sha256": wtns_fantasma_sha256,
+        "resonante_reparsea": fantasma_reparsea,
+        "resonante_satisface_r1cs": fantasma_satisface,
+        "alterno_satisface_r1cs": alterno_satisface,
+        "frontera_invariante": frontera_invariante,
+        "internos_distintos": internos_distintos,
+        "hay_resonancia": bool(not bezout_sellado and fantasma_satisface),
+        "num_testigos_resonantes": (0 if testigo_fantasma is None else 2),
+        "clasificacion": clasificacion,
+        "rc": codigo,
+        "verificado": True,
+    }

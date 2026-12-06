@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `1.8.0`.
+certifica y las fronteras que el código no cruza. La versión es `1.9.0`.
 
 ## 1. Circuito y testigo
 
@@ -2427,7 +2427,140 @@ python3 -B auditoria_fp.py --auditar-estrella-triangulo-r1cs red.r1cs \
 Devuelve `RC 0` para una condensación sellada, `RC 2` para una condensación
 forjable y `RC 1` si un artefacto es inválido.
 
-## 42. Recibo y verificación
+## 42. Symanzik–Kirchhoff, dualidad de Whitney y resonancia de Schur (H_ZK_37)
+
+Sea \(G=(V,E)\) un grafo conexo con pesos \(g_e\in\mathbb F_p\). El
+laplaciano ponderado \(L=D-A\) tiene un núcleo de dimensión 1 y el
+teorema del árbol matricial (Kirchhoff) afirma que todo menor principal de
+tamaño \(n-1\) vale
+
+\[
+\tau(G)=\sum_{T\in\mathcal T(G)}\prod_{e\in T}g_e .
+\]
+
+Symanzik–Kirchhoff factoriza ese determinante separando los nudos internos
+\(I\) de los de borde \(B\). Si \(L_{II}\) es invertible,
+
+\[
+\det L_{II}\cdot g_{\text{eff}}=\tau(G),\qquad
+g_{\text{eff}}=L_{BB}-L_{BI}L_{II}^{-1}L_{IB}.
+\]
+
+En el tetraedro \(K_4\) con todos los pesos iguales a 1 hay 16 árboles
+abarcadores, \(\tau=16\), la partición \(B=\{0,1\}\), \(I=\{2,3\}\) da
+
+\[
+L_{II}=\begin{pmatrix}3&-1\\-1&3\end{pmatrix},\qquad
+\det L_{II}=8,\qquad g_{\text{eff}}=2,
+\]
+
+y la identidad \(8\cdot2=16\) se cumple sobre \(\mathbb Q\). Con pesos
+\((1,2,3,4,5,6)\) se obtiene \(\tau=556\), \(\det L_{II}=132\) y
+\(g_{\text{eff}}=139/33\), de nuevo \(132\cdot139/33=556\). Ambas
+identidades se recomputan módulo \(p\), incluido el primo de BN254.
+
+La dualidad plana de Whitney relaciona un grafo plano con su dual
+\(G^*\): cada cara es un nudo y cada arista \(e\) cruza su dual \(e^*\).
+Con \(r_e=g_e^{-1}\),
+
+\[
+\tau(G^*)(r)=\Big(\prod_{e\in E}r_e\Big)\tau(G)(g).
+\]
+
+\(K_4\) es autodual: su dual tiene 4 nudos, 6 aristas y grado 3 en todos
+ellos. El prisma triangular \(Y_3\) (6 nudos, 9 aristas) tiene por dual a
+\(K_5\) menos una arista (5 nudos, 9 aristas, grados \(3,3,4,4,4\)), que no
+es autodual. El dual del dual vuelve a ser un grafo cúbico con triángulos:
+el prisma. La construcción usa sistemas de rotación y permutaciones de
+dardos \(\sigma\), \(\alpha\) y \(\varphi=\sigma\circ\alpha\), no una
+incrustación geométrica.
+
+El criterio de regularidad es
+
+\[
+\dim\big(\ker B\cap\operatorname{im}B^{\mathsf T}\big)
+=n-\operatorname{rango}(L)-1,
+\]
+
+que se anula exactamente cuando \(\tau(G)\not\equiv0\pmod p\). Como
+\(\tau(K_4)=16\), en \(p=2\) la dimensión es 2 y la fibra resuena; en el
+primo de BN254 la dimensión es 0 y el modelo es regular.
+
+La resonancia de Schur mide el mismo fenómeno en el complemento interior.
+En BN254, \(\det L_{II}=8\) es invertible y el certificado de Bézout
+\(\det L_{II}\cdot\lambda\equiv1\pmod p\) existe: la fibra interior tiene
+dimensión 0, multiplicidad 1 y es etale. En \(p=2\), \(\det L_{II}=0\), el
+rango baja a 1, la nulidad es 1 y el núcleo \((1,1)\) se proyecta a la
+imagen de puertos \((0,0)\): la corriente fantasma no cambia las tensiones
+ni las corrientes de borde, pero el estado interno deja de ser único.
+
+## 43. Red K4 de Schur en R1CS binario (H_ZK_38)
+
+El módulo binario usa veinte cables
+
+\[
+\texttt{one},\texttt{det},V_0,\dots,V_3,
+g_{01},\dots,g_{23},I_{01},\dots,I_{23},\texttt{sq23},\texttt{invd}.
+\]
+
+Las seis aristas se orientan con \(u<v\) y satisfacen la ley de Ohm
+
+\[
+g_e(V_u-V_w)=I_e .
+\]
+
+Las dos KCL interiores son \(I_{02}+I_{12}-I_{23}=0\) e
+\(I_{03}+I_{13}+I_{23}=0\). El determinante se escribe sin inversos:
+
+\[
+(g_{02}+g_{12}+g_{23})(g_{03}+g_{13}+g_{23})
+=\texttt{det}+g_{23}^2,\qquad g_{23}^2=\texttt{sq23},
+\]
+
+y se fijan \(V_0=0\), \(V_1=1\). La variante sellada añade la forma de
+Bézout \(\texttt{det}\cdot\texttt{invd}=\texttt{one}\), que impide que
+\(\det L_{II}\) se anule. El testigo físico es
+
+\[
+g=(1,1,1,1,1,1),\quad V=(0,1,1/2,1/2),\quad
+I=(-1,-1/2,-1/2,1/2,1/2,0),
+\]
+
+con \(\texttt{det}=8\), \(\texttt{sq23}=1\), \(\texttt{invd}=8^{-1}\) y
+potencia disipada 2.
+
+Sin Bézout, la elección \(g=(1,-1,1,1,-1,1)\) y la familia
+\(V_2=1+t\), \(V_3=t\) tiene \(\det=0\) para todo \(t\). Dos miembros
+distintos, \(t=1\) y \(t=0\), satisfacen el 100 % de las restricciones y
+comparten la frontera \((V_0,V_1,I_{01},\texttt{det})\), pero difieren en
+los cables internos \(V_2,V_3,I_{02},I_{03},I_{12},I_{13}\). El núcleo
+\((1,1)\) de \(L_{II}\) tiene imagen \((0,0)\) en los puertos y disipa
+potencia 0: la vulnerabilidad es maleabilidad del testigo, no un cambio de
+potencia en la frontera.
+
+| Variante | Restricciones | \(\det L_{II}\) | Nulidad | \(\dim\) de fibra | Clasificación | RC |
+|---|---|---|---|---|---|---|
+| `simanzik_whitney_sellada_bn254` | 13 | 8 | 0 | 0, \(\mu=1\) | `schur_no_singular` | 0 |
+| `simanzik_whitney_resonante_bn254` | 12 | 0 | 1 | 1 | `vulnerable_resonancia_schur` | 2 |
+
+El auditor resuelve los cables por nombre en el `.sym`, verifica Ohm, KCL,
+el determinante y el cuadrado, y decide si la forma de Bézout pertenece al
+ideal R1CS mediante coincidencia polinómica normalizada o envolvente lineal
+exacta. Es una comprobación suficiente, no una base de Gröbner de veinte
+variables. Si Bézout está sellado, el complemento de Schur no resuena y se
+devuelve `RC 0`. Si falta, sintetiza los dos testigos resonantes, comprueba
+que satisfacen el `.r1cs`, serializa el `.wtns` fantasma, lo reparsea y
+publica su `sha256` con `RC 2`.
+
+```sh
+python3 -B auditoria_fp.py --auditar-simanzik-whitney-r1cs red.r1cs \
+    --sym red.sym --wtns red.wtns [--json]
+```
+
+Devuelve `RC 0` para una red de Schur no singular, `RC 2` para una red con
+resonancia fantasma y `RC 1` si un artefacto es inválido.
+
+## 44. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -2615,6 +2748,18 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
   forjado, comprueba que satisface el `.r1cs`, exige la potencia 331 y la
   diferencia 225, y verifica que la forja viola al menos una forma de
   Kennelly.
+* la teoría de Simanzik–Kirchhoff `H_ZK_37`: enumera los 16 árboles de
+  \(K_4\), recalcula \(\det L_{II}\), el complemento de Schur y las
+  identidades \(8\cdot2=16\) y \(132\cdot139/33=556\) sobre \(\mathbb Q\)
+  y en \(\mathbb F_p\), reconstruye los sistemas de rotación y las caras de
+  \(K_4\), del prisma y de su doble dual, comprueba la dualidad de Whitney
+  con inversos y el criterio de regularidad en BN254 y en \(p=2\), y rehace
+  la resonancia de Schur con su núcleo y su imagen de puertos.
+* la red K4 de Schur `H_ZK_38`: reparsea `.r1cs`, `.sym` y `.wtns`,
+  comprueba el testigo físico, Ohm, KCL, determinante, cuadrado y potencia,
+  decide la pertenencia de Bézout, recalcula rango, nulidad, núcleo e
+  imagen, reconstruye los dos testigos resonantes, reparsea el `.wtns`
+  fantasma y exige que compartan la frontera y difieran en el interior.
 
 El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
 el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
@@ -2622,8 +2767,8 @@ el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
 `v8` (`0.8.0`), el esquema `v9` (`0.9.0`), el esquema `v10` (`1.0.0`), el
 esquema `v11` (`1.1.0`), el esquema `v12` (`1.2.0`), el esquema `v13`
 (`1.3.0`), el esquema `v14` (`1.4.0`), el esquema `v15` (`1.5.0`), el
-esquema `v16` (`1.6.0`), el esquema `v17` (`1.7.0`) y el esquema `v18`
-(`1.8.0`). En
+esquema `v16` (`1.6.0`), el esquema `v17` (`1.7.0`), el esquema `v18`
+(`1.8.0`) y el esquema `v19` (`1.9.0`). En
 `v2` exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
 `nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`; en
 `v5`, además, `circuitos_binarios`; en `v6`, además, el certificado `cociente`
@@ -2636,13 +2781,14 @@ y el `.wtns` dentro de cada entrada binaria; en `v7`, además, las secciones
 `composicion_r1cs`; en `v14`, además, `jacobiana` y `cadena_r1cs`; en `v15`,
 además, `cono_tangente` y `dag_r1cs`; en `v16`, además, `energia_red` y
 `energia_r1cs`; en `v17`, además, `thomson_malla` y `flujo_malla`; en
-`v18`, además, `kron_kennelly` y `estrella_triangulo`.
+`v18`, además, `kron_kennelly` y `estrella_triangulo`; en `v19`, además,
+`simanzik_whitney`.
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 43. Hipótesis revisadas
+## 45. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -2935,7 +3081,31 @@ las congruencias y la reparseación se comprueban directamente.
   prueba *soundness* del circuito y la multiplicidad 7 depende de los tres
   productos y del inverso auxiliares.
 
-## 44. Fronteras
+* **H_ZK_37 (certificada con frontera).** “La factorización de
+  Symanzik–Kirchhoff separa el determinante interior del complemento de
+  Schur, y la dualidad plana de Whitney intercambia pesos por inversos; la
+  resonancia aparece exactamente cuando \(\tau\equiv0\pmod p\).” Cierto:
+  \(K_4\) tiene 16 árboles, \(\det L_{II}=8\), \(g_{\text{eff}}=2\) y
+  \(8\cdot2=16\); con pesos \((1,\dots,6)\), \(132\cdot139/33=556\); \(K_4\)
+  es autodual, el dual del prisma es \(K_5\) menos una arista y el doble dual
+  recupera el prisma; \(\tau=16\) hace resonar \(p=2\) con dimensión 2 y el
+  primo de BN254 es regular con dimensión 0. La frontera es que todo se
+  decide sobre \(\mathbb Q\) y \(\mathbb F_p\), los grafos son pequeños y la
+  dualidad se certifica con sistemas de rotación declarados, no para
+  cualquier presentación plana.
+* **H_ZK_38 (certificada con frontera).** “Una red K4 de Schur sin Bézout
+  sobre \(L_{II}\) permite una familia de corrientes fantasma invisibles en
+  los puertos.” Cierto: la variante vulnerable admite \(t=1\) y \(t=0\) con
+  el 100 % de las restricciones satisfechas, \(\det=0\), núcleo \((1,1)\),
+  imagen de puertos \((0,0)\) y potencia 0, mientras la frontera
+  \((V_0,V_1,I_{01},\texttt{det})\) permanece fija. La variante sellada es
+  `schur_no_singular` con \(\det=8\), nulidad 0, multiplicidad 1 y
+  certificado de Bézout. La frontera es que la pertenencia de Bézout se
+  decide por coincidencia normalizada o envolvente lineal, no con una base
+  de Gröbner de veinte variables, y no se prueba *soundness* del SNARK que
+  envuelva el circuito.
+
+## 46. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

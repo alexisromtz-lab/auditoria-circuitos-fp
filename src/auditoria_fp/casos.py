@@ -2098,3 +2098,78 @@ def condensacion_estrella_triangulo_bn254():
             "forjas_esperadas": 1,
         },
     ]
+
+
+def simanzik_whitney_r1cs_bn254():
+    """Fixtures de H_ZK_38: red K4 de Schur sellada y resonante.
+
+    Cables: ``one, det, V0..V3, g01..g23, I01..I23, sq23, invd`` (20).
+    El testigo fisico usa ``g = 1`` y ``V = (0, 1, 1/2, 1/2)``: ``det = 8``,
+    ``sq23 = 1``, ``invd = 1/8`` y potencia disipada 2. La variante sellada
+    anade ``det * invd = 1`` (Bezout), de modo que ``L_II`` nunca es
+    singular. Sin esa restriccion, la familia ``V2 = 1 + t, V3 = t`` con
+    ``g = (1, -1, 1, 1, -1, 1)`` tiene ``det = 0`` y corrientes fantasma
+    invisibles en los puertos.
+    """
+    from .aritmetica import inv_mod
+
+    def entero(numerador, denominador):
+        return numerador * inv_mod(denominador, P_BN254) % P_BN254
+
+    mitad = entero(1, 2)
+    testigo = [
+        1, 8,
+        0, 1, mitad, mitad,
+        1, 1, 1, 1, 1, 1,
+        P_BN254 - 1, P_BN254 - mitad, P_BN254 - mitad, mitad, mitad, 0,
+        1, entero(1, 8),
+    ]
+    resonante = [
+        1, 0,
+        0, 1, 2, 1,
+        1, P_BN254 - 1, 1, 1, P_BN254 - 1, 1,
+        P_BN254 - 1, 2, P_BN254 - 1, P_BN254 - 1, 0, 1,
+        1, 1,
+    ]
+    alterno = [
+        1, 0,
+        0, 1, 1, 0,
+        1, P_BN254 - 1, 1, 1, P_BN254 - 1, 1,
+        P_BN254 - 1, 1, 0, 0, P_BN254 - 1, 1,
+        1, 1,
+    ]
+    return [
+        {
+            "nombre": "simanzik_whitney_sellada_bn254",
+            "descripcion": ("dualidad plana de K4 con certificado de Bezout "
+                            "sobre L_II: Schur no singular y fibra etale"),
+            "blindada": True,
+            "testigo": testigo,
+            "clasificacion_esperada": "schur_no_singular",
+            "rc_esperado": 0,
+            "n_constraints_esperado": 13,
+            "det_esperado": 8,
+            "nulidad_esperada": 0,
+            "kernel_esperado": None,
+            "potencia_esperada": 2,
+            "resonancias_esperadas": 0,
+        },
+        {
+            "nombre": "simanzik_whitney_resonante_bn254",
+            "descripcion": ("dualidad plana de K4 sin Bezout: L_II resonante "
+                            "con corrientes fantasma invisibles en los "
+                            "puertos"),
+            "blindada": False,
+            "testigo": testigo,
+            "testigo_resonante": resonante,
+            "testigo_alterno": alterno,
+            "clasificacion_esperada": "vulnerable_resonancia_schur",
+            "rc_esperado": 2,
+            "n_constraints_esperado": 12,
+            "det_esperado": 8,
+            "nulidad_esperada": 0,
+            "kernel_esperado": [1, 1],
+            "potencia_esperada": 2,
+            "resonancias_esperadas": 2,
+        },
+    ]

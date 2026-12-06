@@ -2455,3 +2455,90 @@ NOMBRES_CONDENSACION_ESTRELLA_TRIANGULO = {
     "estrella_triangulo_sellada_bn254",
     "estrella_triangulo_suma_forjable_bn254",
 }
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_38: dualidad plana y resonancia de Schur sobre R1CS (v1.9.0).
+# ---------------------------------------------------------------------------
+
+def construir_condensacion_simanzik_whitney():
+    """Casos sellado y resonante de H_ZK_38 sobre BN254."""
+    from .r1cs_binario import (auditar_simanzik_whitney_r1cs,
+                               construir_simanzik_whitney_r1cs_bn254)
+
+    entradas = []
+    for blindada in (True, False):
+        modulo = construir_simanzik_whitney_r1cs_bn254(blindada)
+        resultado = auditar_simanzik_whitney_r1cs(
+            bytes.fromhex(modulo["r1cs_hex"]),
+            modulo["sym"].encode("utf-8"),
+            bytes.fromhex(modulo["wtns_hex"]))
+        if resultado["det_original"] != 8:
+            raise AssertionError("el testigo fisico no tiene det = 8")
+        if resultado["nulidad_L_II"] != 0:
+            raise AssertionError("el testigo fisico no es no singular")
+        if resultado["potencia_disipada"] != 2:
+            raise AssertionError("la potencia fisica no es 2")
+        if blindada:
+            if resultado["clasificacion"] != "schur_no_singular":
+                raise AssertionError("el modelo sellado no es no singular")
+            if resultado["rc"] != 0 or resultado["hay_resonancia"]:
+                raise AssertionError("el modelo sellado admite resonancia")
+            if not resultado["certificado_bezout"]:
+                raise AssertionError("falta el certificado de Bezout")
+            if resultado["dimension_fibra_schur"] != 0:
+                raise AssertionError("la fibra sellada no es cero-dimensional")
+            if resultado["multiplicidad_schur"] != 1:
+                raise AssertionError("la fibra sellada no es etale")
+            if resultado["n_constraints"] != 13:
+                raise AssertionError("el modelo sellado no tiene 13 restricciones")
+        else:
+            if resultado["clasificacion"] != "vulnerable_resonancia_schur":
+                raise AssertionError("el modelo sin Bezout no resuena")
+            if resultado["rc"] != 2:
+                raise AssertionError("el modelo resonante no da RC 2")
+            if resultado["bezout_sellado"]:
+                raise AssertionError("el modelo sin Bezout contiene Bezout")
+            if resultado["n_constraints"] != 12:
+                raise AssertionError("el modelo resonante no tiene 12 restricciones")
+            residuos = resultado["residuos_resonante"]
+            if not isinstance(residuos, dict):
+                raise AssertionError("falta el testigo resonante")
+            if residuos["det_testigo"] != 0:
+                raise AssertionError("el testigo resonante no tiene det = 0")
+            if residuos["nulidad_L_II"] != 1:
+                raise AssertionError("la resonancia no tiene nulidad 1")
+            if residuos["nucleo_L_II"] != [1, 1]:
+                raise AssertionError("el nucleo de Schur no es (1, 1)")
+            if not resultado["resonante_satisface_r1cs"]:
+                raise AssertionError("el testigo resonante no satisface el .r1cs")
+            if not resultado["alterno_satisface_r1cs"]:
+                raise AssertionError("el testigo alterno no satisface el .r1cs")
+            if not resultado["frontera_invariante"]:
+                raise AssertionError("la frontera no es invariante")
+            if not resultado["internos_distintos"]:
+                raise AssertionError("el estado interno no es maleable")
+        entradas.append({
+            "nombre": ("simanzik_whitney_sellada_bn254" if blindada
+                       else "simanzik_whitney_resonante_bn254"),
+            "descripcion": (
+                "dualidad plana de K4 con certificado de Bezout sobre L_II: "
+                "Schur no singular y fibra etale" if blindada
+                else "dualidad plana de K4 sin Bezout: L_II resonante, "
+                     "familia de corrientes fantasma invisibles en los puertos"),
+            "blindada": blindada,
+            "modulo": {
+                "r1cs_hex": modulo["r1cs_hex"],
+                "sym": modulo["sym"],
+                "wtns_hex": modulo["wtns_hex"],
+            },
+            "resultado": resultado,
+            "verificado": True,
+        })
+    return entradas
+
+
+NOMBRES_CONDENSACION_SIMANZIK_WHITNEY = {
+    "simanzik_whitney_sellada_bn254",
+    "simanzik_whitney_resonante_bn254",
+}

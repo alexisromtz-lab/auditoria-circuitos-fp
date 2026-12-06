@@ -572,6 +572,81 @@ def auditar_estrella_triangulo_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
     return resultado["rc"]
 
 
+def auditar_simanzik_whitney_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
+                                  como_json=False):
+    """H_ZK_38: audita la red K4 de Schur de un R1CS binario."""
+    from .r1cs_binario import (auditar_simanzik_whitney_r1cs as _auditar)
+
+    try:
+        with open(ruta_r1cs, "rb") as f:
+            datos = f.read()
+        if ruta_sym is None:
+            raise ValueError("la auditoria de Schur exige --sym")
+        with open(ruta_sym, "rb") as f:
+            sym_datos = f.read()
+        with open(ruta_wtns, "rb") as f:
+            wtns_datos = f.read()
+        resultado = _auditar(datos, sym_datos, wtns_datos)
+    except (OSError, ValueError, FormatoR1CSInvalido,
+            FormatoWtnsInvalido) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    resumen = {
+        "metodo": resultado["metodo"],
+        "p": resultado["p"],
+        "n_wires": resultado["n_wires"],
+        "n_constraints": resultado["n_constraints"],
+        "cables": resultado["cables"],
+        "residuos": resultado["residuos"],
+        "conductancias_originales": resultado["conductancias_originales"],
+        "det_original": resultado["det_original"],
+        "L_II_original": resultado["L_II_original"],
+        "rango_L_II": resultado["rango_L_II"],
+        "nulidad_L_II": resultado["nulidad_L_II"],
+        "potencia_disipada": resultado["potencia_disipada"],
+        "bezout_en_generadores": resultado["bezout_en_generadores"],
+        "bezout_en_span": resultado["bezout_en_span"],
+        "bezout_sellado": resultado["bezout_sellado"],
+        "certificado_bezout": resultado["certificado_bezout"],
+        "dimension_fibra_schur": resultado["dimension_fibra_schur"],
+        "multiplicidad_schur": resultado["multiplicidad_schur"],
+        "testigo_resonante": resultado["testigo_resonante"],
+        "residuos_resonante": resultado["residuos_resonante"],
+        "hay_resonancia": resultado["hay_resonancia"],
+        "resonante_satisface_r1cs": resultado["resonante_satisface_r1cs"],
+        "frontera_invariante": resultado["frontera_invariante"],
+        "internos_distintos": resultado["internos_distintos"],
+        "num_testigos_resonantes": resultado["num_testigos_resonantes"],
+        "clasificacion": resultado["clasificacion"],
+        "rc": resultado["rc"],
+    }
+    if como_json:
+        sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
+                                    ensure_ascii=False) + "\n")
+        return resultado["rc"]
+    _salida("auditoria Simanzik-Kirchhoff/Whitney: %s (RC %d)"
+            % (resultado["clasificacion"], resultado["rc"]))
+    _salida("  conductancias: %s; det(L_II) = %d; rango %d; nulidad %d"
+            % (resultado["conductancias_originales"],
+               resultado["det_original"], resultado["rango_L_II"],
+               resultado["nulidad_L_II"]))
+    _salida("  Bezout en el ideal: %s; certificado: %s; potencia %d"
+            % (resultado["bezout_sellado"],
+               resultado["certificado_bezout"],
+               resultado["potencia_disipada"]))
+    if resultado["hay_resonancia"]:
+        residuos = resultado["residuos_resonante"]
+        _salida("  resonancia: det = %d, nucleo %s, imagen en puertos %s"
+                % (residuos["det_testigo"], residuos["nucleo_L_II"],
+                   residuos["imagen_puertos"]))
+        _salida("  frontera invariante: %s; estado interno maleable: %s"
+                % (resultado["frontera_invariante"],
+                   resultado["internos_distintos"]))
+        _salida("  .wtns resonante: %s"
+                % resultado["wtns_resonante_hex"])
+    return resultado["rc"]
+
+
 def _parsear_referencia(texto):
     """Convierte ``mod:cable`` en ``(mod, cable)`` o devuelve el texto."""
     if isinstance(texto, str) and ":" in texto:
@@ -1659,6 +1734,9 @@ def main(argv):
     grupo.add_argument("--auditar-estrella-triangulo-r1cs", metavar="R1CS",
                        help="audita la condensacion delta-estrella de un "
                             ".r1cs y detecta triangulos forjados (H_ZK_36)")
+    grupo.add_argument("--auditar-simanzik-whitney-r1cs", metavar="R1CS",
+                       help="audita la red K4 de Schur de un .r1cs y detecta "
+                            "resonancia fantasma (H_ZK_38)")
     grupo.add_argument("--componer-dag-r1cs", metavar="LISTA",
                        help="compone un DAG de modulos .r1cs con abanico y "
                             "calcula el corte minimo de blindaje (H_ZK_30)")
@@ -1721,6 +1799,7 @@ def main(argv):
                 or args.auditar_energia_r1cs is not None
                 or args.auditar_flujo_malla_r1cs is not None
                 or args.auditar_estrella_triangulo_r1cs is not None
+                or args.auditar_simanzik_whitney_r1cs is not None
                 or args.json)
     if not acciones:
         parser.error("se requiere una accion")
@@ -1794,6 +1873,13 @@ def main(argv):
                 "--auditar-estrella-triangulo-r1cs requiere --sym y --wtns")
         return auditar_estrella_triangulo_r1cs(
             args.auditar_estrella_triangulo_r1cs, args.sym, args.wtns,
+            args.json)
+    if args.auditar_simanzik_whitney_r1cs is not None:
+        if args.sym is None or args.wtns is None:
+            parser.error(
+                "--auditar-simanzik-whitney-r1cs requiere --sym y --wtns")
+        return auditar_simanzik_whitney_r1cs(
+            args.auditar_simanzik_whitney_r1cs, args.sym, args.wtns,
             args.json)
     if args.exportar_fixtures:
         return exportar_fixtures(args.directorio)

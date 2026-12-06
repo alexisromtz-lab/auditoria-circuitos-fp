@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `1.8.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `1.9.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -1181,6 +1181,92 @@ Devuelve `RC 0` para una condensación sellada con potencia única, `RC 2` para
 una condensación que admite triángulos forjados y `RC 1` si un artefacto es
 inválido.
 
+## Symanzik–Kirchhoff y dualidad de Whitney `v1.9.0`: H_ZK_37
+
+El teorema del árbol matricial factoriza el determinante del laplaciano
+ponderado \(L=D-A\) de un grafo conexo en el determinante interior y el
+complemento de Schur. Con \(B=\{0,1\}\) e \(I=\{2,3\}\) en el tetraedro
+\(K_4\), todos los pesos iguales a 1 dan
+
+\[
+L_{II}=\begin{pmatrix}3&-1\\-1&3\end{pmatrix},\qquad
+\det L_{II}=8,\qquad g_{\text{eff}}=2,\qquad
+8\cdot2=16=\tau(K_4),
+\]
+
+donde \(\tau(K_4)=16\) es el número de árboles abarcadores. Con pesos
+\((1,2,3,4,5,6)\) resultan \(\tau=556\), \(\det L_{II}=132\) y
+\(g_{\text{eff}}=139/33\), y \(132\cdot139/33=556\). Ambas identidades se
+recomputan sobre \(\mathbb Q\) y módulo \(p\), incluido el primo de BN254.
+
+La dualidad plana de Whitney asocia a cada grafo plano \(G\) un dual
+\(G^*\): cada cara es un nudo y cada arista \(e\) cruza su dual \(e^*\). Con
+\(r_e=g_e^{-1}\),
+
+\[
+\tau(G^*)(r)=\Big(\prod_{e\in E}r_e\Big)\tau(G)(g).
+\]
+
+\(K_4\) es autodual (4 nudos, 6 aristas, grado 3). El prisma triangular
+\(Y_3\) (6 nudos, 9 aristas) tiene por dual a \(K_5\) menos una arista
+(5 nudos, grados \(3,3,4,4,4\)), que no es autodual; el dual del dual
+recupera el prisma. La construcción usa sistemas de rotación y las
+permutaciones de dardos \(\sigma\), \(\alpha\) y \(\varphi\), no una
+incrustación geométrica.
+
+El criterio de regularidad es
+\(\dim(\ker B\cap\operatorname{im}B^{\mathsf T})=n-\operatorname{rango}(L)-1\),
+que se anula exactamente cuando \(\tau(G)\not\equiv0\pmod p\). Como
+\(\tau(K_4)=16\), en \(p=2\) la dimensión es 2 y la fibra resuena; en el
+primo de BN254 es 0 y el modelo es regular. La resonancia de Schur mide lo
+mismo en el complemento interior: en BN254 \(\det L_{II}=8\) es invertible y
+el certificado de Bézout \(\det L_{II}\cdot\lambda\equiv1\) existe (fibra
+de dimensión 0, \(\mu=1\), etale); en \(p=2\), \(\det L_{II}=0\), el rango
+baja a 1, la nulidad es 1 y el núcleo \((1,1)\) se proyecta a la imagen de
+puertos \((0,0)\).
+
+## Red K4 de Schur en R1CS `v1.9.0`: H_ZK_38
+
+`construir_simanzik_whitney_r1cs_bn254(sellada)` usa veinte cables
+`one, det, V0..V3, g01..g23, I01..I23, sq23, invd`. Las seis aristas se
+orientan con \(u<v\) y cumplen la ley de Ohm \(g_e(V_u-V_w)=I_e\), más las
+KCL interiores \(I_{02}+I_{12}-I_{23}=0\) e \(I_{03}+I_{13}+I_{23}=0\). El
+determinante se escribe sin inversos,
+\((g_{02}+g_{12}+g_{23})(g_{03}+g_{13}+g_{23})=\texttt{det}+g_{23}^2\), con
+\(g_{23}^2=\texttt{sq23}\), y se fijan \(V_0=0\), \(V_1=1\). La variante
+sellada añade la forma de Bézout \(\texttt{det}\cdot\texttt{invd}=1\).
+
+El testigo físico es \(g=(1,1,1,1,1,1)\),
+\(V=(0,1,1/2,1/2)\), \(I=(-1,-1/2,-1/2,1/2,1/2,0)\), con
+\(\texttt{det}=8\), \(\texttt{sq23}=1\), \(\texttt{invd}=8^{-1}\) y potencia
+disipada 2.
+
+| Variante | Restricciones | \(\det L_{II}\) | Nulidad | \(\dim\) de fibra | Clasificación | RC |
+|---|---|---|---|---|---|---|
+| `simanzik_whitney_sellada_bn254` | 13 | 8 | 0 | 0, \(\mu=1\) | `schur_no_singular` | 0 |
+| `simanzik_whitney_resonante_bn254` | 12 | 0 | 1 | 1 | `vulnerable_resonancia_schur` | 2 |
+
+Sin Bézout, la elección \(g=(1,-1,1,1,-1,1)\) y la familia \(V_2=1+t\),
+\(V_3=t\) tiene \(\det=0\) para todo \(t\). Dos miembros, \(t=1\) y \(t=0\),
+satisfacen el 100 % de las restricciones y comparten la frontera
+\((V_0,V_1,I_{01},\texttt{det})\), pero difieren en los cables internos
+\(V_2,V_3,I_{02},I_{03},I_{12},I_{13}\). El núcleo \((1,1)\) de \(L_{II}\)
+tiene imagen \((0,0)\) en los puertos y disipa potencia 0: la vulnerabilidad
+es maleabilidad del testigo, no un cambio de potencia en la frontera. El
+auditor resuelve los cables por nombre, verifica Ohm, KCL, determinante y
+cuadrado, decide si Bézout pertenece al ideal R1CS por coincidencia
+polinómica normalizada o envolvente lineal exacta (comprobación suficiente,
+no una base de Gröbner de veinte variables) y, si falta, sintetiza los dos
+testigos resonantes, serializa el `.wtns` fantasma y lo reparsea.
+
+```sh
+python3 -B auditoria_fp.py --auditar-simanzik-whitney-r1cs red.r1cs \
+    --sym red.sym --wtns red.wtns [--json]
+```
+
+Devuelve `RC 0` para una red de Schur no singular, `RC 2` para una red con
+resonancia fantasma y `RC 1` si un artefacto es inválido.
+
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
 Sea \(w^*\) una solución de \(F\equiv0\pmod p\) con jacobiano \(J=\mathrm dF(w^*)\)
@@ -1224,7 +1310,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v18`.
+  esquema `auditoria-circuitos-fp/recibo-v19`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 
@@ -1270,7 +1356,10 @@ principio variacional de Thomson, las corrientes circulantes y la
 bifurcación silla-nodo `H_ZK_33` y el flujo de malla Thomson en R1CS binario
 `H_ZK_34`, y el esquema `v18` (`1.8.0`) con la transformación de Kennelly, la
 reducción de Kron y la regularidad `S_Delta` `H_ZK_35` y la condensación
-Δ–Y en R1CS binario `H_ZK_36`.
+Δ–Y en R1CS binario `H_ZK_36`, y el esquema `v19` (`1.9.0`) con la
+factorización de Symanzik–Kirchhoff, la dualidad plana de Whitney y la
+resonancia de Schur `H_ZK_37` y la red K4 de Schur en R1CS binario
+`H_ZK_38`.
 
 ## Hensel univariado
 
@@ -1478,6 +1567,20 @@ Para \(F:\mathbb Z_p^k\to\mathbb Z_p^k\) con \(F(w^*)\equiv0\pmod p\):
   depende de los tres productos y del inverso auxiliares; la sellada tiene
   multiplicidad 1. El `.wtns` forjado se valida por reparseo y satisfacción,
   no por procedencia Circom.
+* La factorización de Symanzik–Kirchhoff y la dualidad de Whitney `H_ZK_37`
+  se deciden sobre \(\mathbb Q\) y \(\mathbb F_p\) para grafos pequeños
+  (\(K_4\), prisma triangular y \(K_5\) menos una arista). La dualidad se
+  certifica con los sistemas de rotación declarados; no se decide la
+  planaridad de una presentación arbitraria ni se cubren grafos no planos.
+  La resonancia se lee como dimensión del núcleo; no se interpreta como
+  ataque criptográfico al SNARK que envuelva la red.
+* La red K4 de Schur `H_ZK_38` decide la pertenencia de Bézout por
+  coincidencia polinómica normalizada o envolvente lineal exacta, no con una
+  base de Gröbner de veinte variables; es una comprobación suficiente y
+  conservadora. La vulnerabilidad exhibida es maleabilidad del testigo
+  interno invisible en los puertos, no un cambio de potencia en la frontera,
+  y no se prueba *soundness* del circuito. El `.wtns` fantasma se valida por
+  reparseo y satisfacción, no por procedencia Circom.
 * No hay formalización en Lean 4 en esta versión.
 
 ## Estructura
@@ -1511,6 +1614,7 @@ src/auditoria_fp/jacobiana.py       jacobiano formal, dimension tangente y Sing(
 src/auditoria_fp/energia_red.py     Tellegen-Joule, trifasico y colapso de tension (H_ZK_31)
 src/auditoria_fp/thomson_malla.py   Thomson, circulantes y silla-nodo de carga (H_ZK_33)
 src/auditoria_fp/kron_kennelly.py   Kennelly, Kron, condensacion y S_Delta (H_ZK_35)
+src/auditoria_fp/simanzik_whitney.py  Symanzik-Kirchhoff, dualidad y Schur (H_ZK_37)
 src/auditoria_fp/r1cs_binario.py    parser/serializador .r1cs, cadenas y DAG (H_ZK_28, H_ZK_30)
 src/auditoria_fp/circuitos_binarios.py  gadgets BN254, colision y unicidad
 src/auditoria_fp/casos.py           circuitos canonicos, algebraicos y UNSAT

@@ -6935,7 +6935,8 @@ def verificar(recibo):
                  ("auditoria-circuitos-fp/recibo-v15", "1.5.0"),
                  ("auditoria-circuitos-fp/recibo-v16", "1.6.0"),
                  ("auditoria-circuitos-fp/recibo-v17", "1.7.0"),
-                 ("auditoria-circuitos-fp/recibo-v18", "1.8.0"))
+                 ("auditoria-circuitos-fp/recibo-v18", "1.8.0"),
+                 ("auditoria-circuitos-fp/recibo-v19", "1.9.0"))
     if (esquema, version) not in admitidos:
         fallos.append("esquema o version desconocidos")
     declarado = recibo.get("sha256")
@@ -6971,7 +6972,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v15",
                    "auditoria-circuitos-fp/recibo-v16",
                    "auditoria-circuitos-fp/recibo-v17",
-                   "auditoria-circuitos-fp/recibo-v18"):
+                   "auditoria-circuitos-fp/recibo-v18",
+                   "auditoria-circuitos-fp/recibo-v19"):
         verificar_algebra(recibo.get("algebra"), fallos)
         verificar_hensel_multivariado(recibo.get("hensel_multivariado"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v3",
@@ -6989,7 +6991,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v15",
                    "auditoria-circuitos-fp/recibo-v16",
                    "auditoria-circuitos-fp/recibo-v17",
-                   "auditoria-circuitos-fp/recibo-v18"):
+                   "auditoria-circuitos-fp/recibo-v18",
+                   "auditoria-circuitos-fp/recibo-v19"):
         verificar_nullstellensatz(recibo.get("nullstellensatz"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v4",
                    "auditoria-circuitos-fp/recibo-v5",
@@ -7005,7 +7008,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v15",
                    "auditoria-circuitos-fp/recibo-v16",
                    "auditoria-circuitos-fp/recibo-v17",
-                   "auditoria-circuitos-fp/recibo-v18"):
+                   "auditoria-circuitos-fp/recibo-v18",
+                   "auditoria-circuitos-fp/recibo-v19"):
         verificar_implicacion(recibo.get("implicacion"), fallos)
         verificar_obstruccion(recibo.get("obstruccion_p_adica"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v5",
@@ -7021,7 +7025,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v15",
                    "auditoria-circuitos-fp/recibo-v16",
                    "auditoria-circuitos-fp/recibo-v17",
-                   "auditoria-circuitos-fp/recibo-v18"):
+                   "auditoria-circuitos-fp/recibo-v18",
+                   "auditoria-circuitos-fp/recibo-v19"):
         verificar_circuitos_binarios(
             recibo.get("circuitos_binarios"), fallos,
             es_v6=(esquema in ("auditoria-circuitos-fp/recibo-v6",
@@ -7036,7 +7041,8 @@ def verificar(recibo):
                                "auditoria-circuitos-fp/recibo-v15",
                                "auditoria-circuitos-fp/recibo-v16",
                                "auditoria-circuitos-fp/recibo-v17",
-                               "auditoria-circuitos-fp/recibo-v18")))
+                               "auditoria-circuitos-fp/recibo-v18",
+                   "auditoria-circuitos-fp/recibo-v19")))
     if esquema in ("auditoria-circuitos-fp/recibo-v7",
                    "auditoria-circuitos-fp/recibo-v8",
                    "auditoria-circuitos-fp/recibo-v9",
@@ -7048,7 +7054,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v15",
                    "auditoria-circuitos-fp/recibo-v16",
                    "auditoria-circuitos-fp/recibo-v17",
-                   "auditoria-circuitos-fp/recibo-v18"):
+                   "auditoria-circuitos-fp/recibo-v18",
+                   "auditoria-circuitos-fp/recibo-v19"):
         verificar_stickelberger(recibo.get("stickelberger"), fallos)
         verificar_eliminacion(recibo.get("eliminacion"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v8",
@@ -7061,7 +7068,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v15",
                    "auditoria-circuitos-fp/recibo-v16",
                    "auditoria-circuitos-fp/recibo-v17",
-                   "auditoria-circuitos-fp/recibo-v18"):
+                   "auditoria-circuitos-fp/recibo-v18",
+                   "auditoria-circuitos-fp/recibo-v19"):
         verificar_jacobson(recibo.get("jacobson"), fallos)
         verificar_equivalencia(recibo.get("equivalencia"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v9",
@@ -7073,7 +7081,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v15",
                    "auditoria-circuitos-fp/recibo-v16",
                    "auditoria-circuitos-fp/recibo-v17",
-                   "auditoria-circuitos-fp/recibo-v18"):
+                   "auditoria-circuitos-fp/recibo-v18",
+                   "auditoria-circuitos-fp/recibo-v19"):
         verificar_saturacion(recibo.get("saturacion"), fallos)
         verificar_hilbert(recibo.get("hilbert"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v10",
@@ -7084,7 +7093,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v15",
                    "auditoria-circuitos-fp/recibo-v16",
                    "auditoria-circuitos-fp/recibo-v17",
-                   "auditoria-circuitos-fp/recibo-v18"):
+                   "auditoria-circuitos-fp/recibo-v18",
+                   "auditoria-circuitos-fp/recibo-v19"):
         verificar_radical(recibo.get("radical"), fallos)
         verificar_sizigias(recibo.get("sizigias"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v11",
@@ -7094,7 +7104,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v15",
                    "auditoria-circuitos-fp/recibo-v16",
                    "auditoria-circuitos-fp/recibo-v17",
-                   "auditoria-circuitos-fp/recibo-v18"):
+                   "auditoria-circuitos-fp/recibo-v18",
+                   "auditoria-circuitos-fp/recibo-v19"):
         v11_verificar_primaria(recibo.get("primaria"), fallos)
         v11_verificar_resolucion(recibo.get("resolucion"), fallos)
         v11_verificar_poda_binaria(recibo.get("poda_binaria"), fallos)
@@ -7104,7 +7115,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v15",
                    "auditoria-circuitos-fp/recibo-v16",
                    "auditoria-circuitos-fp/recibo-v17",
-                   "auditoria-circuitos-fp/recibo-v18"):
+                   "auditoria-circuitos-fp/recibo-v18",
+                   "auditoria-circuitos-fp/recibo-v19"):
         v12_verificar_koszul(recibo.get("koszul"), fallos)
         v12_verificar_fibra_noether(recibo.get("fibra_noether"), fallos)
         v12_verificar_auditoria_binaria(recibo.get("auditoria_binaria"), fallos)
@@ -7113,7 +7125,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v15",
                    "auditoria-circuitos-fp/recibo-v16",
                    "auditoria-circuitos-fp/recibo-v17",
-                   "auditoria-circuitos-fp/recibo-v18"):
+                   "auditoria-circuitos-fp/recibo-v18",
+                   "auditoria-circuitos-fp/recibo-v19"):
         v13_verificar_discriminante(recibo.get("discriminante"), fallos)
         v13_verificar_blindaje_r1cs(recibo.get("blindaje_r1cs"), fallos)
         v13_verificar_composicion_r1cs(recibo.get("composicion_r1cs"), fallos)
@@ -7121,28 +7134,36 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v15",
                    "auditoria-circuitos-fp/recibo-v16",
                    "auditoria-circuitos-fp/recibo-v17",
-                   "auditoria-circuitos-fp/recibo-v18"):
+                   "auditoria-circuitos-fp/recibo-v18",
+                   "auditoria-circuitos-fp/recibo-v19"):
         v14_verificar_jacobiana(recibo.get("jacobiana"), fallos)
         v14_verificar_cadena_r1cs(recibo.get("cadena_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v15",
                    "auditoria-circuitos-fp/recibo-v16",
                    "auditoria-circuitos-fp/recibo-v17",
-                   "auditoria-circuitos-fp/recibo-v18"):
+                   "auditoria-circuitos-fp/recibo-v18",
+                   "auditoria-circuitos-fp/recibo-v19"):
         v15_verificar_cono_tangente(recibo.get("cono_tangente"), fallos)
         v15_verificar_dag_r1cs(recibo.get("dag_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v16",
                    "auditoria-circuitos-fp/recibo-v17",
-                   "auditoria-circuitos-fp/recibo-v18"):
+                   "auditoria-circuitos-fp/recibo-v18",
+                   "auditoria-circuitos-fp/recibo-v19"):
         v16_verificar_energia_red(recibo.get("energia_red"), fallos)
         v16_verificar_energia_r1cs(recibo.get("energia_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v17",
-                   "auditoria-circuitos-fp/recibo-v18"):
+                   "auditoria-circuitos-fp/recibo-v18",
+                   "auditoria-circuitos-fp/recibo-v19"):
         v17_verificar_thomson_malla(recibo.get("thomson_malla"), fallos)
         v17_verificar_flujo_malla(recibo.get("flujo_malla"), fallos)
-    if esquema == "auditoria-circuitos-fp/recibo-v18":
+    if esquema in ("auditoria-circuitos-fp/recibo-v18",
+                   "auditoria-circuitos-fp/recibo-v19"):
         v18_verificar_kron_kennelly(recibo.get("kron_kennelly"), fallos)
         v18_verificar_estrella_triangulo(
             recibo.get("estrella_triangulo"), fallos)
+    if esquema == "auditoria-circuitos-fp/recibo-v19":
+        v19_verificar_simanzik_whitney(
+            recibo.get("simanzik_whitney"), fallos)
     return fallos
 
 
@@ -11919,6 +11940,1003 @@ def v18_verificar_estrella_triangulo(entradas, fallos):
             fallos.append("%s: falta la marca final" % sub)
     if nombres != set(V18_NOMBRES_ESTRELLA):
         fallos.append("%s: faltan o sobran casos" % etiqueta)
+
+
+# ---------------------------------------------------------------------------
+# v19: H_ZK_37 (Symanzik-Kirchhoff, Whitney y Schur) y H_ZK_38 (R1CS K4).
+# ---------------------------------------------------------------------------
+
+V19_ARISTAS_K4 = ((0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3))
+V19_ROTACION_K4 = ((1, 2, 3), (0, 3, 2), (0, 1, 3), (0, 2, 1))
+V19_ARISTAS_PRISMA = ((0, 1), (0, 2), (0, 3), (1, 2), (1, 4),
+                      (2, 5), (3, 4), (3, 5), (4, 5))
+V19_ROTACION_PRISMA = ((1, 3, 2), (2, 4, 0), (0, 5, 1),
+                       (0, 4, 5), (5, 3, 1), (3, 4, 2))
+V19_BORDE_K4 = (0, 1)
+V19_INTERIOR_K4 = (2, 3)
+V19_PESOS_K4 = (1, 1, 1, 1, 1, 1)
+V19_PESOS_K4_GENERALES = (1, 2, 3, 4, 5, 6)
+V19_PESOS_PRISMA = (1, 2, 3, 4, 5, 6, 7, 8, 9)
+V19_NOMBRES_SCHUR = (
+    "one", "det", "V0", "V1", "V2", "V3",
+    "g01", "g02", "g03", "g12", "g13", "g23",
+    "I01", "I02", "I03", "I12", "I13", "I23", "sq23", "invd",
+)
+V19_ARISTAS_SCHUR = (
+    ("g01", "I01", "V0", "V1"),
+    ("g02", "I02", "V0", "V2"),
+    ("g03", "I03", "V0", "V3"),
+    ("g12", "I12", "V1", "V2"),
+    ("g13", "I13", "V1", "V3"),
+    ("g23", "I23", "V2", "V3"),
+)
+
+
+def v19_fraccion_lista(valor):
+    valor = Fraction(valor)
+    return [valor.numerator, valor.denominator]
+
+
+def v19_matriz_fracciones(matriz):
+    return [[v19_fraccion_lista(x) for x in fila] for fila in matriz]
+
+
+def v19_arboles(nodos, aristas):
+    resultado = []
+    for subconjunto in itertools.combinations(range(len(aristas)),
+                                              nodos - 1):
+        padre = list(range(nodos))
+
+        def raiz(x):
+            while padre[x] != x:
+                padre[x] = padre[padre[x]]
+                x = padre[x]
+            return x
+
+        valido = True
+        for indice in subconjunto:
+            u, v = aristas[indice]
+            ru, rv = raiz(u), raiz(v)
+            if ru == rv:
+                valido = False
+                break
+            padre[ru] = rv
+        if valido and len({raiz(i) for i in range(nodos)}) == 1:
+            resultado.append(list(subconjunto))
+    return resultado
+
+
+def v19_evaluar_arboles(aristas, arboles, pesos, p=None):
+    total = Fraction(0) if p is None else 0
+    for subconjunto in arboles:
+        producto = Fraction(1) if p is None else 1
+        for indice in subconjunto:
+            if p is None:
+                producto *= Fraction(pesos[indice])
+            else:
+                producto = producto * (pesos[indice] % p) % p
+        if p is None:
+            total += producto
+        else:
+            total = (total + producto) % p
+    return total
+
+
+def v19_laplaciano(nodos, aristas, pesos, p=None):
+    L = ([[Fraction(0) for _ in range(nodos)] for _ in range(nodos)]
+         if p is None else
+         [[0 for _ in range(nodos)] for _ in range(nodos)])
+    for (u, v), peso in zip(aristas, pesos):
+        if p is None:
+            peso = Fraction(peso)
+            L[u][u] += peso
+            L[v][v] += peso
+            L[u][v] -= peso
+            L[v][u] -= peso
+        else:
+            peso = peso % p
+            L[u][u] = (L[u][u] + peso) % p
+            L[v][v] = (L[v][v] + peso) % p
+            L[u][v] = (L[u][v] - peso) % p
+            L[v][u] = (L[v][u] - peso) % p
+    return L
+
+
+def v19_determinante(matriz, p=None):
+    if p is None:
+        A = [[Fraction(x) for x in fila] for fila in matriz]
+        determinante = Fraction(1)
+    else:
+        A = [[x % p for x in fila] for fila in matriz]
+        determinante = 1
+    n = len(A)
+    for columna in range(n):
+        pivote = None
+        for fila in range(columna, n):
+            if A[fila][columna] != 0:
+                pivote = fila
+                break
+        if pivote is None:
+            return Fraction(0) if p is None else 0
+        if pivote != columna:
+            A[columna], A[pivote] = A[pivote], A[columna]
+            determinante = -determinante if p is None else (-determinante) % p
+        valor = A[columna][columna]
+        determinante = determinante * valor if p is None else determinante * valor % p
+        for fila in range(columna + 1, n):
+            if p is None:
+                factor = A[fila][columna] / valor
+                if factor:
+                    for k in range(columna, n):
+                        A[fila][k] -= factor * A[columna][k]
+            else:
+                factor = A[fila][columna] % p * pow(valor, p - 2, p) % p
+                if factor:
+                    for k in range(columna, n):
+                        A[fila][k] = (A[fila][k] - factor * A[columna][k]) % p
+    return determinante
+
+
+def v19_inversa_fracciones(matriz):
+    n = len(matriz)
+    A = [[Fraction(x) for x in fila]
+         + [Fraction(1 if i == j else 0) for j in range(n)]
+         for i, fila in enumerate(matriz)]
+    for columna in range(n):
+        pivote = None
+        for fila in range(columna, n):
+            if A[fila][columna] != 0:
+                pivote = fila
+                break
+        if pivote is None:
+            raise ZeroDivisionError("matriz singular en la teoria v19")
+        A[columna], A[pivote] = A[pivote], A[columna]
+        valor = A[columna][columna]
+        A[columna] = [x / valor for x in A[columna]]
+        for fila in range(n):
+            if fila == columna:
+                continue
+            factor = A[fila][columna]
+            if factor:
+                A[fila] = [a - factor * b
+                           for a, b in zip(A[fila], A[columna])]
+    return [fila[n:] for fila in A]
+
+
+def v19_producto(A, B):
+    filas = len(A)
+    columnas = len(B[0]) if B else 0
+    interno = len(B)
+    return [[sum(A[i][k] * B[k][j] for k in range(interno))
+             for j in range(columnas)] for i in range(filas)]
+
+
+def v19_restar_matrices(A, B):
+    return [[a - b for a, b in zip(fila_a, fila_b)]
+            for fila_a, fila_b in zip(A, B)]
+
+
+def v19_grados(nodos, aristas):
+    grados = [0] * nodos
+    for u, v in aristas:
+        grados[u] += 1
+        grados[v] += 1
+    return grados
+
+
+def v19_es_simple(nodos, aristas):
+    vistos = set()
+    for u, v in aristas:
+        if u == v:
+            return False
+        clave = (min(u, v), max(u, v))
+        if clave in vistos:
+            return False
+        vistos.add(clave)
+    return True
+
+
+def v19_tiene_triangulo(aristas):
+    adyacencia = {}
+    for u, v in aristas:
+        adyacencia.setdefault(u, set()).add(v)
+        adyacencia.setdefault(v, set()).add(u)
+    for u in adyacencia:
+        vecinos = sorted(adyacencia[u])
+        for i, a in enumerate(vecinos):
+            for b in vecinos[i + 1:]:
+                if b in adyacencia.get(a, set()):
+                    return True
+    return False
+
+
+def v19_sigma(nodos, aristas, rotacion):
+    dardo = {}
+    for indice, (u, v) in enumerate(aristas):
+        dardo[(u, v)] = 2 * indice
+        dardo[(v, u)] = 2 * indice + 1
+    sigma = [None] * (2 * len(aristas))
+    for vertice in range(nodos):
+        dardos = [dardo[(vertice, vecino)]
+                  for vecino in rotacion[vertice]]
+        for k, d in enumerate(dardos):
+            sigma[d] = dardos[(k + 1) % len(dardos)]
+    return sigma
+
+
+def v19_descriptor(nombre, nodos, aristas, rotacion):
+    return {
+        "nombre": nombre,
+        "nodos": nodos,
+        "aristas": [list(arista) for arista in aristas],
+        "rotacion": [list(fila) for fila in rotacion],
+        "sigma": v19_sigma(nodos, aristas, rotacion),
+    }
+
+
+def v19_dual(descriptor):
+    aristas = [tuple(a) for a in descriptor["aristas"]]
+    sigma = list(descriptor["sigma"])
+    alpha = [d ^ 1 for d in range(len(sigma))]
+    phi = [sigma[alpha[d]] for d in range(len(sigma))]
+    visitado = [False] * len(sigma)
+    ciclos = []
+    for d in range(len(sigma)):
+        if visitado[d]:
+            continue
+        ciclo = []
+        actual = d
+        while not visitado[actual]:
+            visitado[actual] = True
+            ciclo.append(actual)
+            actual = phi[actual]
+        ciclos.append(ciclo)
+    orden = sorted(range(len(ciclos)), key=lambda i: min(ciclos[i]))
+    caras = [ciclos[viejo] for viejo in orden]
+    cara_de = [0] * len(sigma)
+    for indice, ciclo in enumerate(caras):
+        for d in ciclo:
+            cara_de[d] = indice
+    dual_aristas = [[cara_de[2 * e], cara_de[2 * e + 1]]
+                    for e in range(len(aristas))]
+    dual_rotacion = [[cara_de[alpha[d]] for d in ciclo]
+                     for ciclo in caras]
+    return {
+        "nombre": descriptor["nombre"] + "*",
+        "nodos": len(caras),
+        "aristas": dual_aristas,
+        "rotacion": dual_rotacion,
+        "sigma": phi,
+    }
+
+
+def v19_factorizacion(pesos, p):
+    L = v19_laplaciano(4, V19_ARISTAS_K4, pesos)
+    B = list(V19_BORDE_K4)
+    I = list(V19_INTERIOR_K4)
+    L_BB = [[L[i][j] for j in B] for i in B]
+    L_BI = [[L[i][j] for j in I] for i in B]
+    L_II = [[L[i][j] for j in I] for i in I]
+    L_IB = [[L[i][j] for j in B] for i in I]
+    det_ll = v19_determinante(L_II)
+    S = v19_restar_matrices(
+        L_BB, v19_producto(v19_producto(
+            L_BI, v19_inversa_fracciones(L_II)), L_IB))
+    g_efectiva = S[0][0]
+    arboles = v19_arboles(4, V19_ARISTAS_K4)
+    T = v19_evaluar_arboles(V19_ARISTAS_K4, arboles, pesos)
+
+    L_mod = v19_laplaciano(4, V19_ARISTAS_K4, pesos, p)
+    L_II_mod = [[L_mod[i][j] for j in I] for i in I]
+    det_mod = v19_determinante(L_II_mod, p)
+    g_mod = (g_efectiva.numerator % p) * pow(
+        g_efectiva.denominator % p, p - 2, p) % p
+    T_mod = v19_evaluar_arboles(V19_ARISTAS_K4, arboles, pesos, p)
+    return {
+        "laplaciano": v19_matriz_fracciones(L),
+        "L_II": v19_matriz_fracciones(L_II),
+        "det_L_II": v19_fraccion_lista(det_ll),
+        "schur": v19_matriz_fracciones(S),
+        "g_efectiva": v19_fraccion_lista(g_efectiva),
+        "T_G": v19_fraccion_lista(T),
+        "T_G_reducido": v19_fraccion_lista(g_efectiva),
+        "identidad": det_ll * g_efectiva == T,
+        "numero_arboles": len(arboles),
+        "arboles": arboles,
+        "modulo_p": {
+            "p": p,
+            "det_L_II": det_mod,
+            "g_efectiva": g_mod,
+            "T_G": T_mod,
+            "producto": det_mod * g_mod % p,
+            "identidad": det_mod * g_mod % p == T_mod,
+        },
+    }
+
+
+def v19_dualidad(nombre, nodos, aristas, rotacion, pesos, p):
+    G = v19_descriptor(nombre, nodos, aristas, rotacion)
+    G_estrella = v19_dual(G)
+    aristas_dual = [tuple(a) for a in G_estrella["aristas"]]
+    pesos_inversos = [Fraction(1) / Fraction(w) for w in pesos]
+    T_G = v19_evaluar_arboles(aristas, v19_arboles(nodos, aristas), pesos)
+    T_dual = v19_evaluar_arboles(
+        aristas_dual, v19_arboles(G_estrella["nodos"], aristas_dual),
+        pesos_inversos)
+    producto = Fraction(1)
+    for w in pesos:
+        producto *= Fraction(1) / Fraction(w)
+    identidad = T_dual == producto * T_G
+
+    T_G_mod = v19_evaluar_arboles(
+        aristas, v19_arboles(nodos, aristas), pesos, p)
+    inversos_mod = [pow(Fraction(w).numerator % p, p - 2, p)
+                    if Fraction(w).denominator % p == 1
+                    else (Fraction(w).numerator % p)
+                    * pow(Fraction(w).denominator % p, p - 2, p) % p
+                    for w in pesos]
+    T_dual_mod = v19_evaluar_arboles(
+        aristas_dual, v19_arboles(G_estrella["nodos"], aristas_dual),
+        inversos_mod, p)
+    producto_mod = 1
+    for inverso in inversos_mod:
+        producto_mod = producto_mod * inverso % p
+    identidad_mod = T_dual_mod == producto_mod * T_G_mod % p
+
+    return {
+        "G": G,
+        "G_estrella": G_estrella,
+        "pesos": [v19_fraccion_lista(w) for w in pesos],
+        "inversos": [v19_fraccion_lista(Fraction(1) / Fraction(w))
+                     for w in pesos],
+        "T_G": v19_fraccion_lista(T_G),
+        "T_dual": v19_fraccion_lista(T_dual),
+        "producto_inversos": v19_fraccion_lista(producto),
+        "identidad": identidad,
+        "identidad_mod_p": identidad_mod,
+        "T_G_mod_p": T_G_mod,
+        "T_dual_mod_p": T_dual_mod,
+        "producto_inversos_mod_p": producto_mod,
+        "dual_simple": v19_es_simple(G_estrella["nodos"], aristas_dual),
+        "dual_nodos": G_estrella["nodos"],
+        "dual_aristas": len(aristas_dual),
+        "dual_grados": sorted(v19_grados(G_estrella["nodos"],
+                                         aristas_dual)),
+        "dual_tiene_triangulo": v19_tiene_triangulo(aristas_dual),
+    }
+
+
+def v19_criterio_regular(pesos, p):
+    L = v19_laplaciano(4, V19_ARISTAS_K4, pesos, p)
+    r = rango(L, p)
+    dimension = 4 - r - 1
+    tau = v19_evaluar_arboles(
+        V19_ARISTAS_K4, v19_arboles(4, V19_ARISTAS_K4), pesos, p)
+    return {
+        "p": p,
+        "rango_laplaciano": r,
+        "dimension_interseccion": dimension,
+        "tau_mod_p": tau,
+        "regular": tau % p != 0,
+        "criterio": (dimension == 0) == (tau % p != 0),
+    }
+
+
+def v19_nucleo_schur(matriz, p):
+    a, b = matriz[0][0] % p, matriz[0][1] % p
+    c, d = matriz[1][0] % p, matriz[1][1] % p
+    if a or b:
+        candidato = [b, (-a) % p]
+    elif c or d:
+        candidato = [d, (-c) % p]
+    else:
+        candidato = [1, 0]
+    if all(sum(matriz[i][j] * candidato[j] for j in range(2)) % p == 0
+           for i in range(2)):
+        if candidato[0] % p:
+            escala = pow(candidato[0] % p, p - 2, p)
+            return [candidato[0] * escala % p, candidato[1] * escala % p]
+        if candidato[1] % p:
+            escala = pow(candidato[1] % p, p - 2, p)
+            return [candidato[0] * escala % p, candidato[1] * escala % p]
+        return candidato
+    return None
+
+
+def v19_resonancia_schur(p, pesos):
+    L = v19_laplaciano(4, V19_ARISTAS_K4, pesos, p)
+    B = list(V19_BORDE_K4)
+    I = list(V19_INTERIOR_K4)
+    L_BI = [[L[i][j] for j in I] for i in B]
+    L_II = [[L[i][j] for j in I] for i in I]
+    determinante = v19_determinante(L_II, p)
+    r = rango(L_II, p)
+    nulidad = 2 - r
+    invertible = determinante % p != 0
+    lambda_inv = pow(determinante, p - 2, p) if invertible else None
+    certificado = bool(invertible
+                       and determinante * lambda_inv % p == 1)
+    fantasma = None
+    imagen = None
+    if not invertible:
+        for candidato in ([1, 0], [0, 1], [1, 1]):
+            if all(sum(L_II[i][j] * candidato[j] for j in range(2)) % p == 0
+                   for i in range(2)):
+                fantasma = list(candidato)
+                break
+        if fantasma is not None:
+            imagen = [sum(L_BI[i][j] * fantasma[j] for j in range(2)) % p
+                      for i in range(2)]
+    return {
+        "p": p,
+        "L_II_mod_p": L_II,
+        "det_mod_p": determinante,
+        "rango": r,
+        "nulidad": nulidad,
+        "invertible": invertible,
+        "lambda_inv": lambda_inv,
+        "certificado_bezout": certificado,
+        "dimension_fibra": 0 if invertible else nulidad,
+        "multiplicidad": 1 if invertible else None,
+        "etale": invertible,
+        "testigo_fantasma": fantasma,
+        "imagen_puertos": imagen,
+        "fantasma_invisible": (imagen is not None
+                               and all(x == 0 for x in imagen)),
+    }
+
+
+def v19_teoria_esperada(p):
+    factorizacion = v19_factorizacion(V19_PESOS_K4, p)
+    factorizacion_general = v19_factorizacion(V19_PESOS_K4_GENERALES, p)
+    K4 = v19_descriptor("K4", 4, V19_ARISTAS_K4, V19_ROTACION_K4)
+    dualidad_k4 = v19_dualidad(
+        "K4", 4, V19_ARISTAS_K4, V19_ROTACION_K4,
+        V19_PESOS_K4_GENERALES, p)
+    dualidad_prisma = v19_dualidad(
+        "Y3", 6, V19_ARISTAS_PRISMA, V19_ROTACION_PRISMA,
+        V19_PESOS_PRISMA, p)
+    doble_dual = v19_dual(v19_dual(v19_descriptor(
+        "Y3", 6, V19_ARISTAS_PRISMA, V19_ROTACION_PRISMA)))
+    doble_dual_info = {
+        "nodos": doble_dual["nodos"],
+        "aristas": len(doble_dual["aristas"]),
+        "grados": sorted(v19_grados(
+            doble_dual["nodos"],
+            [tuple(a) for a in doble_dual["aristas"]])),
+        "tiene_triangulo": v19_tiene_triangulo(
+            [tuple(a) for a in doble_dual["aristas"]]),
+        "simple": v19_es_simple(
+            doble_dual["nodos"],
+            [tuple(a) for a in doble_dual["aristas"]]),
+        "es_prisma": (doble_dual["nodos"] == 6
+                      and len(doble_dual["aristas"]) == 9
+                      and sorted(v19_grados(
+                          doble_dual["nodos"],
+                          [tuple(a) for a in doble_dual["aristas"]]))
+                      == [3, 3, 3, 3, 3, 3]
+                      and v19_tiene_triangulo(
+                          [tuple(a) for a in doble_dual["aristas"]])),
+    }
+    return {
+        "metodo": "simanzik_kirchhoff_whitney_schur",
+        "p": p,
+        "grafo_k4": K4,
+        "arboles_k4": {
+            "numero": factorizacion["numero_arboles"],
+            "lista": factorizacion["arboles"],
+            "tau": [16, 1],
+        },
+        "factorizacion": factorizacion,
+        "factorizacion_general": factorizacion_general,
+        "dualidad_k4": dualidad_k4,
+        "dualidad_prisma": dualidad_prisma,
+        "doble_dual_prisma": doble_dual_info,
+        "regularidad": {
+            "bn254": v19_criterio_regular(V19_PESOS_K4, p),
+            "p_dos": v19_criterio_regular(V19_PESOS_K4, 2),
+        },
+        "schur": {
+            "bn254": v19_resonancia_schur(p, V19_PESOS_K4),
+            "p_dos": v19_resonancia_schur(2, V19_PESOS_K4),
+        },
+        "verificado": True,
+    }
+
+
+def v19_verificar_teoria(teoria, fallos):
+    etiqueta = "simanzik_whitney/teoria"
+    if not isinstance(teoria, dict):
+        fallos.append("%s: bloque ausente" % etiqueta)
+        return
+    p = teoria.get("p")
+    if type(p) is not int or p != R1CS_PRIMO_BN254:
+        fallos.append("%s: el primo no es el de BN254" % etiqueta)
+        return
+    esperado = v19_teoria_esperada(p)
+    if set(teoria) != set(esperado):
+        fallos.append("%s: faltan o sobran claves" % etiqueta)
+    for clave in sorted(esperado):
+        if teoria.get(clave) != esperado[clave]:
+            fallos.append("%s: %s no recomputa" % (etiqueta, clave))
+    factorizacion = teoria.get("factorizacion")
+    if isinstance(factorizacion, dict):
+        if factorizacion.get("T_G") != [16, 1]:
+            fallos.append("%s: T(K4) distinto de 16" % etiqueta)
+        if factorizacion.get("det_L_II") != [8, 1]:
+            fallos.append("%s: det(L_II) distinto de 8" % etiqueta)
+        if factorizacion.get("g_efectiva") != [2, 1]:
+            fallos.append("%s: g_efectiva distinta de 2" % etiqueta)
+    schur = teoria.get("schur")
+    if isinstance(schur, dict):
+        bn254 = schur.get("bn254")
+        p_dos = schur.get("p_dos")
+        if not isinstance(bn254, dict) or not isinstance(p_dos, dict):
+            fallos.append("%s: falta la resonancia de Schur" % etiqueta)
+        else:
+            if bn254.get("det_mod_p") != 8:
+                fallos.append("%s: det de Schur en BN254 distinto de 8"
+                              % etiqueta)
+            if bn254.get("certificado_bezout") is not True:
+                fallos.append("%s: falta el certificado de Bezout"
+                              % etiqueta)
+            if p_dos.get("nulidad") != 1:
+                fallos.append("%s: p = 2 no tiene nulidad 1" % etiqueta)
+            if p_dos.get("testigo_fantasma") != [1, 1]:
+                fallos.append("%s: el fantasma de p = 2 no es (1, 1)"
+                              % etiqueta)
+            if p_dos.get("fantasma_invisible") is not True:
+                fallos.append("%s: el fantasma de p = 2 no es invisible"
+                              % etiqueta)
+
+
+def v19_testigo_fisico(p):
+    mitad = pow(2, p - 2, p)
+    return [1, 8, 0, 1, mitad, mitad,
+            1, 1, 1, 1, 1, 1,
+            p - 1, p - mitad, p - mitad, mitad, mitad, 0,
+            1, pow(8, p - 2, p)]
+
+
+def v19_testigo_resonante(p, t):
+    return [1, 0, 0, 1, (1 + t) % p, t % p,
+            1, p - 1, 1, 1, p - 1, 1,
+            p - 1, (1 + t) % p, (-t) % p, (-t) % p, (t - 1) % p, 1,
+            1, 1]
+
+
+def v19_residuos_schur(cables, testigo, p):
+    c = {nombre: testigo[cables[nombre]] % p
+         for nombre in V19_NOMBRES_SCHUR}
+    ohm = {}
+    for gn, inn, un, vn in V19_ARISTAS_SCHUR:
+        ohm["ohm_" + inn[1:]] = (c[inn] - c[gn] * (c[un] - c[vn])) % p
+    fila_2 = (c["g02"] + c["g12"] + c["g23"]) % p
+    fila_3 = (c["g03"] + c["g13"] + c["g23"]) % p
+    producto = fila_2 * fila_3 % p
+    det_wire = c["det"]
+    sq23_wire = c["sq23"]
+    kcl_2 = (c["I02"] + c["I12"] - c["I23"]) % p
+    kcl_3 = (c["I03"] + c["I13"] + c["I23"]) % p
+    residuo_det = (producto - det_wire - sq23_wire) % p
+    residuo_sq = (c["g23"] * c["g23"] - sq23_wire) % p
+    residuo_bezout = (det_wire * c["invd"] - c["one"]) % p
+    L_II = [[fila_2, (-c["g23"]) % p], [(-c["g23"]) % p, fila_3]]
+    r = rango(L_II, p)
+    nulidad = 2 - r
+    nucleo = v19_nucleo_schur(L_II, p) if nulidad else None
+    L_BI = [[(-c["g02"]) % p, (-c["g03"]) % p],
+            [(-c["g12"]) % p, (-c["g13"]) % p]]
+    imagen = None
+    if nucleo is not None:
+        imagen = [sum(L_BI[i][j] * nucleo[j] for j in range(2)) % p
+                  for i in range(2)]
+    potencia = 0
+    for gn, inn, un, vn in V19_ARISTAS_SCHUR:
+        delta = (c[un] - c[vn]) % p
+        potencia = (potencia + c[gn] * delta * delta) % p
+    det_inverso = pow(det_wire, p - 2, p) if det_wire % p else None
+    return {
+        "ohm": ohm,
+        "kcl_nodo_2": kcl_2,
+        "kcl_nodo_3": kcl_3,
+        "determinante": residuo_det,
+        "cuadrado": residuo_sq,
+        "bezout": residuo_bezout,
+        "det_testigo": det_wire,
+        "det_calculado": (producto - c["g23"] * c["g23"]) % p,
+        "sq23_testigo": sq23_wire,
+        "sq23_calculado": c["g23"] * c["g23"] % p,
+        "L_II": L_II,
+        "rango_L_II": r,
+        "nulidad_L_II": nulidad,
+        "nucleo_L_II": nucleo,
+        "imagen_puertos": imagen,
+        "fantasma_invisible": (imagen is not None
+                               and all(x == 0 for x in imagen)),
+        "det_inverso": det_inverso,
+        "potencia_disipada": potencia,
+        "conductancias": [c["g01"], c["g02"], c["g03"],
+                          c["g12"], c["g13"], c["g23"]],
+        "corrientes": [c["I01"], c["I02"], c["I03"],
+                       c["I12"], c["I13"], c["I23"]],
+        "tensiones": [c["V0"], c["V1"], c["V2"], c["V3"]],
+        "ohm_valido": all(v == 0 for v in ohm.values()),
+        "kcl_valida": kcl_2 == 0 and kcl_3 == 0,
+        "det_valido": residuo_det == 0,
+        "cuadrado_valido": residuo_sq == 0,
+        "bezout_valido": residuo_bezout == 0,
+    }
+
+
+def v19_normalizar_restriccion(restriccion, p):
+    return tuple(
+        tuple(sorted((wire, coef % p)
+                     for wire, coef in (restriccion.get(campo) or [])
+                     if coef % p))
+        for campo in ("A", "B", "C"))
+
+
+def v19_restricciones_esperadas(p, blindada):
+    G = {nombre: indice for indice, nombre in enumerate(V19_NOMBRES_SCHUR)}
+    restricciones = []
+    for gn, inn, un, vn in V19_ARISTAS_SCHUR:
+        restricciones.append({
+            "A": [[G[gn], 1]],
+            "B": [[G[un], 1], [G[vn], -1]],
+            "C": [[G[inn], 1]],
+        })
+    restricciones.append({
+        "A": [[G["I02"], 1], [G["I12"], 1], [G["I23"], -1]],
+        "B": [[0, 1]], "C": [],
+    })
+    restricciones.append({
+        "A": [[G["I03"], 1], [G["I13"], 1], [G["I23"], 1]],
+        "B": [[0, 1]], "C": [],
+    })
+    restricciones.append({
+        "A": [[G["g02"], 1], [G["g12"], 1], [G["g23"], 1]],
+        "B": [[G["g03"], 1], [G["g13"], 1], [G["g23"], 1]],
+        "C": [[G["det"], 1], [G["sq23"], 1]],
+    })
+    restricciones.append({
+        "A": [[G["g23"], 1]], "B": [[G["g23"], 1]],
+        "C": [[G["sq23"], 1]],
+    })
+    restricciones.append({
+        "A": [[G["V0"], 1]], "B": [[0, 1]], "C": [],
+    })
+    restricciones.append({
+        "A": [[G["one"], -1], [G["V1"], 1]], "B": [[0, 1]], "C": [],
+    })
+    if blindada:
+        restricciones.append({
+            "A": [[G["det"], 1]], "B": [[G["invd"], 1]],
+            "C": [[G["one"], 1]],
+        })
+    return [v19_normalizar_restriccion(r, p) for r in restricciones]
+
+
+def v19_monico(polinomio, p):
+    if not polinomio:
+        return ()
+    clave = max(polinomio)
+    escala = pow(polinomio[clave] % p, p - 2, p)
+    return tuple(sorted((monomio, coef % p * escala % p)
+                        for monomio, coef in polinomio.items()
+                        if coef % p))
+
+
+def v19_en_span(objetivo, generadores, p):
+    monomios = sorted({monomio for f in generadores + [objetivo]
+                       for monomio in f})
+    indice = {monomio: i for i, monomio in enumerate(monomios)}
+
+    def vector(f):
+        fila = [0] * len(monomios)
+        for monomio, coef in f.items():
+            fila[indice[monomio]] = coef % p
+        return fila
+
+    filas = [vector(f) for f in generadores if f]
+    objetivo_fila = vector(objetivo)
+    r = rango(filas, p) if filas else 0
+    aumentada = (rango(filas + [objetivo_fila], p) if filas
+                 else (0 if not any(objetivo_fila) else 1))
+    return r == aumentada
+
+
+def v19_wtns_bytes(field_size, p, testigo):
+    cabecera = (field_size.to_bytes(4, "little")
+                + p.to_bytes(field_size, "little")
+                + len(testigo).to_bytes(4, "little"))
+    cuerpo = b"".join(valor.to_bytes(field_size, "little")
+                      for valor in testigo)
+    partes = [b"wtns", (2).to_bytes(4, "little"),
+              (2).to_bytes(4, "little")]
+    for tipo, datos in ((1, cabecera), (2, cuerpo)):
+        partes.append(tipo.to_bytes(4, "little"))
+        partes.append(len(datos).to_bytes(8, "little"))
+        partes.append(datos)
+    return b"".join(partes)
+
+
+def v19_auditar_esperado(binario, simbolos, wtns, blindada):
+    p = binario["p"]
+    cables = {simbolo["nombre"]: simbolo["wire"] for simbolo in simbolos}
+    n_wires = binario["n_wires"]
+    testigo = list(wtns["witness"])
+    residuos = v19_residuos_schur(cables, testigo, p)
+    generadores = [v11_restriccion_r1cs(r, n_wires, p)
+                   for r in binario["restricciones"]]
+    bezout = v11_restriccion_r1cs(
+        {"A": [[cables["det"], 1]], "B": [[cables["invd"], 1]],
+         "C": [[cables["one"], 1]]}, n_wires, p)
+    monico = v19_monico(bezout, p)
+    en_generadores = monico in [v19_monico(g, p)
+                                for g in generadores if g]
+    en_span = v19_en_span(bezout, generadores, p)
+    sellado = bool(en_generadores or en_span)
+    det = residuos["det_testigo"]
+    certificado = bool(
+        sellado and det % p and det * residuos["det_inverso"] % p == 1
+        and residuos["bezout"] == 0)
+
+    fantasma = None
+    alterno = None
+    res_fantasma = None
+    res_alterno = None
+    wtns_hex = None
+    wtns_sha = None
+    reparsea = False
+    satisface = False
+    alterno_satisface = False
+    frontera = False
+    internos = False
+    if not sellado:
+        fantasma = v19_testigo_resonante(p, 1)
+        alterno = v19_testigo_resonante(p, 0)
+        sistema = generadores + [
+            p_restar(p_variable(0, n_wires),
+                     p_constante(1, n_wires, p), p)]
+        satisface = all(v11_evaluar(f, fantasma, p) == 0
+                        for f in sistema)
+        alterno_satisface = all(v11_evaluar(f, alterno, p) == 0
+                                for f in sistema)
+        bytes_wtns = v19_wtns_bytes(binario["field_size"], p, fantasma)
+        wtns_hex = bytes_wtns.hex()
+        wtns_sha = hashlib.sha256(bytes_wtns).hexdigest()
+        reparsea = (rb_parsear_wtns(bytes_wtns)["witness"] == fantasma)
+        res_fantasma = v19_residuos_schur(cables, fantasma, p)
+        res_alterno = v19_residuos_schur(cables, alterno, p)
+        frontera = all(fantasma[cables[nombre]] == alterno[cables[nombre]]
+                       for nombre in ("V0", "V1", "I01", "det"))
+        internos = any(fantasma[cables[nombre]]
+                       != alterno[cables[nombre]]
+                       for nombre in ("V2", "V3", "I02", "I03",
+                                      "I12", "I13"))
+
+    return {
+        "metodo": "auditoria_simanzik_whitney_r1cs",
+        "p": p,
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(V19_NOMBRES_SCHUR),
+        "cables": cables,
+        "witness_original": testigo,
+        "residuos": {
+            "ohm": residuos["ohm"],
+            "kcl_nodo_2": residuos["kcl_nodo_2"],
+            "kcl_nodo_3": residuos["kcl_nodo_3"],
+            "determinante": residuos["determinante"],
+            "cuadrado": residuos["cuadrado"],
+            "bezout": residuos["bezout"],
+            "ohm_valido": residuos["ohm_valido"],
+            "kcl_valida": residuos["kcl_valida"],
+            "det_valido": residuos["det_valido"],
+            "cuadrado_valido": residuos["cuadrado_valido"],
+        },
+        "conductancias_originales": residuos["conductancias"],
+        "corrientes_originales": residuos["corrientes"],
+        "tensiones_originales": residuos["tensiones"],
+        "det_original": det,
+        "det_calculado": residuos["det_calculado"],
+        "sq23_original": residuos["sq23_testigo"],
+        "L_II_original": residuos["L_II"],
+        "rango_L_II": residuos["rango_L_II"],
+        "nulidad_L_II": residuos["nulidad_L_II"],
+        "nucleo_L_II": residuos["nucleo_L_II"],
+        "imagen_puertos_kernel": residuos["imagen_puertos"],
+        "potencia_disipada": residuos["potencia_disipada"],
+        "bezout_en_generadores": en_generadores,
+        "bezout_en_span": en_span,
+        "bezout_sellado": sellado,
+        "certificado_bezout": certificado,
+        "det_inverso": residuos["det_inverso"],
+        "dimension_fibra_schur": 0 if sellado else 1,
+        "multiplicidad_schur": 1 if sellado else None,
+        "testigo_resonante": fantasma,
+        "testigo_resonante_alterno": alterno,
+        "residuos_resonante": (None if res_fantasma is None else {
+            "det_testigo": res_fantasma["det_testigo"],
+            "sq23_testigo": res_fantasma["sq23_testigo"],
+            "rango_L_II": res_fantasma["rango_L_II"],
+            "nulidad_L_II": res_fantasma["nulidad_L_II"],
+            "nucleo_L_II": res_fantasma["nucleo_L_II"],
+            "imagen_puertos": res_fantasma["imagen_puertos"],
+            "potencia_disipada": res_fantasma["potencia_disipada"],
+        }),
+        "wtns_resonante_hex": wtns_hex,
+        "wtns_resonante_sha256": wtns_sha,
+        "resonante_reparsea": reparsea,
+        "resonante_satisface_r1cs": satisface,
+        "alterno_satisface_r1cs": alterno_satisface,
+        "frontera_invariante": frontera,
+        "internos_distintos": internos,
+        "hay_resonancia": bool(not sellado and satisface),
+        "num_testigos_resonantes": 0 if fantasma is None else 2,
+        "clasificacion": ("schur_no_singular" if sellado
+                          else "vulnerable_resonancia_schur"),
+        "rc": 0 if sellado else 2,
+        "verificado": True,
+    }
+
+
+def v19_verificar_r1cs(entradas, fallos):
+    etiqueta = "simanzik_whitney/r1cs"
+    if not isinstance(entradas, list) or len(entradas) != 2:
+        fallos.append("%s: faltan casos" % etiqueta)
+        return
+    nombres = set()
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("%s: caso no es objeto" % etiqueta)
+            continue
+        nombre = entrada.get("nombre")
+        if not isinstance(nombre, str) or nombre in nombres:
+            fallos.append("%s: nombre invalido o repetido" % etiqueta)
+            continue
+        nombres.add(nombre)
+        sub = "%s/%s" % (etiqueta, nombre)
+        blindada = entrada.get("blindada")
+        if not isinstance(blindada, bool):
+            fallos.append("%s: blindada invalida" % sub)
+            continue
+        esperado_nombre = ("simanzik_whitney_sellada_bn254" if blindada
+                           else "simanzik_whitney_resonante_bn254")
+        if nombre != esperado_nombre:
+            fallos.append("%s: la etiqueta de blindaje no coincide" % sub)
+        modulo = entrada.get("modulo")
+        if not isinstance(modulo, dict):
+            fallos.append("%s: falta el modulo" % sub)
+            continue
+        resultado = entrada.get("resultado")
+        if not isinstance(resultado, dict):
+            fallos.append("%s: falta el resultado" % sub)
+            continue
+        try:
+            binario = rb_parsear(bytes.fromhex(modulo["r1cs_hex"]))
+            simbolos = rb_parsear_sym(modulo.get("sym"))
+            wtns = rb_parsear_wtns(bytes.fromhex(modulo["wtns_hex"]))
+        except (KeyError, TypeError, ValueError):
+            fallos.append("%s: el modulo no reparsea" % sub)
+            continue
+        p = binario["p"]
+        if p != R1CS_PRIMO_BN254:
+            fallos.append("%s: el primo no es el de BN254" % sub)
+            continue
+        if binario["n_wires"] != 20:
+            fallos.append("%s: el modulo no tiene 20 cables" % sub)
+            continue
+        if (binario["n_pub_out"], binario["n_pub_in"],
+                binario["n_prv_in"]) != (1, 0, 18):
+            fallos.append("%s: la descomposicion de cables no coincide"
+                          % sub)
+        esperados = [{"id": i, "wire": i, "componente": 0,
+                      "nombre": V19_NOMBRES_SCHUR[i]}
+                     for i in range(20)]
+        if simbolos != esperados:
+            fallos.append("%s: el .sym no sigue el orden canonico" % sub)
+            continue
+        if binario["n_constraints"] != (13 if blindada else 12):
+            fallos.append("%s: numero de restricciones invalido" % sub)
+        canalizadas = [v19_normalizar_restriccion(r, p)
+                       for r in binario["restricciones"]]
+        if canalizadas != v19_restricciones_esperadas(p, blindada):
+            fallos.append("%s: las restricciones no son canonicas" % sub)
+            continue
+        testigo = wtns["witness"]
+        if len(testigo) != 20 or testigo != v19_testigo_fisico(p):
+            fallos.append("%s: el testigo fisico no recomputa" % sub)
+            continue
+        sistema = [v11_restriccion_r1cs(r, 20, p)
+                   for r in binario["restricciones"]]
+        sistema.append(p_restar(p_variable(0, 20),
+                                p_constante(1, 20, p), p))
+        if any(v11_evaluar(f, testigo, p) != 0 for f in sistema):
+            fallos.append("%s: el testigo fisico no satisface el .r1cs"
+                          % sub)
+            continue
+        esperado = v19_auditar_esperado(binario, simbolos, wtns, blindada)
+        if resultado != esperado:
+            fallos.append("%s: el resultado no recomputa" % sub)
+            continue
+        if resultado.get("rc") != (0 if blindada else 2):
+            fallos.append("%s: el RC declarado no coincide" % sub)
+        if resultado.get("det_original") != 8:
+            fallos.append("%s: el determinante fisico no es 8" % sub)
+        if resultado.get("nulidad_L_II") != 0:
+            fallos.append("%s: el testigo fisico no es no singular" % sub)
+        if resultado.get("potencia_disipada") != 2:
+            fallos.append("%s: la potencia fisica no es 2" % sub)
+        if blindada:
+            if resultado.get("clasificacion") != "schur_no_singular":
+                fallos.append("%s: la clasificacion sellada no coincide"
+                              % sub)
+            if resultado.get("certificado_bezout") is not True:
+                fallos.append("%s: falta el certificado de Bezout" % sub)
+            if resultado.get("bezout_sellado") is not True:
+                fallos.append("%s: el modelo sellado no contiene Bezout"
+                              % sub)
+            if resultado.get("testigo_resonante") is not None:
+                fallos.append("%s: un modelo sellado declara resonancia"
+                              % sub)
+            if resultado.get("num_testigos_resonantes") != 0:
+                fallos.append("%s: el recuento resonante no es cero" % sub)
+        else:
+            if resultado.get("clasificacion") != (
+                    "vulnerable_resonancia_schur"):
+                fallos.append("%s: la clasificacion resonante no coincide"
+                              % sub)
+            if resultado.get("bezout_sellado") is not False:
+                fallos.append("%s: el modelo vulnerable contiene Bezout"
+                              % sub)
+            if resultado.get("hay_resonancia") is not True:
+                fallos.append("%s: no se declara resonancia" % sub)
+            if resultado.get("num_testigos_resonantes") != 2:
+                fallos.append("%s: el recuento resonante no es dos" % sub)
+            residuos = resultado.get("residuos_resonante")
+            if not isinstance(residuos, dict):
+                fallos.append("%s: falta el testigo resonante" % sub)
+            else:
+                if residuos.get("det_testigo") != 0:
+                    fallos.append("%s: el testigo resonante no tiene det 0"
+                                  % sub)
+                if residuos.get("nulidad_L_II") != 1:
+                    fallos.append("%s: la resonancia no tiene nulidad 1"
+                                  % sub)
+                if residuos.get("nucleo_L_II") != [1, 1]:
+                    fallos.append("%s: el nucleo de Schur no es (1, 1)"
+                                  % sub)
+                if residuos.get("imagen_puertos") != [0, 0]:
+                    fallos.append("%s: el fantasma no es invisible" % sub)
+                if residuos.get("potencia_disipada") != 0:
+                    fallos.append("%s: el fantasma disipa potencia" % sub)
+            if resultado.get("frontera_invariante") is not True:
+                fallos.append("%s: la frontera no es invariante" % sub)
+            if resultado.get("internos_distintos") is not True:
+                fallos.append("%s: el estado interno no es maleable" % sub)
+            if resultado.get("resonante_satisface_r1cs") is not True:
+                fallos.append("%s: el testigo resonante no satisface"
+                              % sub)
+            if resultado.get("alterno_satisface_r1cs") is not True:
+                fallos.append("%s: el testigo alterno no satisface" % sub)
+        if entrada.get("verificado") is not True:
+            fallos.append("%s: falta la marca final" % sub)
+    if nombres != {"simanzik_whitney_sellada_bn254",
+                   "simanzik_whitney_resonante_bn254"}:
+        fallos.append("%s: faltan o sobran casos" % etiqueta)
+
+
+def v19_verificar_simanzik_whitney(bloque, fallos):
+    etiqueta = "simanzik_whitney"
+    if not isinstance(bloque, dict):
+        fallos.append("%s: bloque ausente" % etiqueta)
+        return
+    if set(bloque) != {"teoria", "r1cs"}:
+        fallos.append("%s: faltan o sobran secciones" % etiqueta)
+    v19_verificar_teoria(bloque.get("teoria"), fallos)
+    v19_verificar_r1cs(bloque.get("r1cs"), fallos)
 
 
 def main(argv):
