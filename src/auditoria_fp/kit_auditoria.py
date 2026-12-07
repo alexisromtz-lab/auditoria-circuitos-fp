@@ -3,9 +3,9 @@
 El kit es un directorio autocontenido y determinista:
 
 * ``verificar_kit.py``: verificador autonomo sin dependencias del paquete;
-* ``fixtures/``: los veinticuatro ficheros ``.r1cs``/``.sym``/``.wtns`` de
-  los casos sellado (RC 0) y forjable (RC 2) de H_ZK_48, H_ZK_51, H_ZK_54
-  y H_ZK_57;
+* ``fixtures/``: los treinta ficheros ``.r1cs``/``.sym``/``.wtns`` de
+  los casos sellado (RC 0) y forjable (RC 2) de H_ZK_48, H_ZK_51, H_ZK_54,
+  H_ZK_57 y H_ZK_60;
 * ``reporte.json``: clasificacion y digests de cada fixture;
 * ``reporte.sarif``: SARIF v2.1.0 con un resultado por fixture;
 * ``lote.json`` y ``lote.sarif``: resumen consolidado del lote H_ZK_52;
@@ -26,18 +26,22 @@ from . import __version__
 from .r1cs_binario import (NOMBRES_TUTTE_BIPOLAR_R1CS,
                            NOMBRES_TUTTE_CALIBRE_R1CS,
                            NOMBRES_TUTTE_DAG_ACICLICO_R1CS,
+                           NOMBRES_TUTTE_FLUJO_V4_R1CS,
                            auditar_tutte_bipolar_r1cs,
                            auditar_tutte_calibre_r1cs,
                            auditar_tutte_dag_aciclico_r1cs,
                            auditar_tutte_flujo_sin_ceros_r1cs,
+                           auditar_tutte_flujo_v4_r1cs,
                            construir_tutte_bipolar_r1cs_bn254,
                            construir_tutte_calibre_maleabilidad_r1cs_bn254,
                            construir_tutte_dag_aciclico_r1cs_bn254,
                            construir_tutte_flujo_sin_ceros_r1cs_bn254,
-                           parsear_r1cs, parsear_sym)
+                           construir_tutte_flujo_v4_r1cs_bn254,
+                           parsear_r1cs, parsear_sym,
+                           perfil_jacobiano_fp)
 
-ESQUEMA_KIT = "auditoria-circuitos-fp/kit-v26"
-ESQUEMA_LOTE = "auditoria-circuitos-fp/lote-v26"
+ESQUEMA_KIT = "auditoria-circuitos-fp/kit-v27"
+ESQUEMA_LOTE = "auditoria-circuitos-fp/lote-v27"
 NOMBRE_VERIFICADOR_KIT = "verificar_kit.py"
 NOMBRE_REPORTE = "reporte.json"
 NOMBRE_SARIF = "reporte.sarif"
@@ -55,6 +59,8 @@ FIXTURES_KIT = (
     ("tutte_bipolar_forjable_bn254", "bipolar", False),
     ("tutte_calibre_sellada_bn254", "calibre", True),
     ("tutte_calibre_maleable_bn254", "calibre", False),
+    ("tutte_flujo_v4_blindado_bn254", "flujo_v4", True),
+    ("tutte_flujo_v4_cero_permitido_bn254", "flujo_v4", False),
 )
 
 FAMILIAS_KIT = tuple(familia for _, familia, _ in FIXTURES_KIT)
@@ -64,6 +70,7 @@ FAMILIAS_FALLA_KIT = tuple(
         "dag": "ciclo_dirigido",
         "bipolar": "sumidero_muerto",
         "calibre": "maleabilidad_calibre_z2",
+        "flujo_v4": "omision_nowhere_zero",
     }[familia]
     for _, familia, blindada in FIXTURES_KIT)
 
@@ -96,6 +103,7 @@ CODIGOS_ESPERADOS = @CODIGOS@
 FAMILIAS_ESPERADAS = @FAMILIAS@
 FAMILIAS_FALLA_ESPERADAS = @FAMILIAS_FALLA@
 PERFILES_ESPERADOS = @PERFILES@
+JACOBIANOS_ESPERADOS = @JACOBIANOS@
 
 
 def perfiles_de(fixtures):
@@ -113,6 +121,30 @@ def perfiles_de(fixtures):
                          perfil.get("restricciones"),
                          perfil.get("beta1")])
     return perfiles
+
+
+def jacobianos_de(fixtures):
+    """Extrae ``(rango_jacobiano_fp, grados_libertad_locales)``."""
+    jacobianos = []
+    for entrada in fixtures:
+        if not isinstance(entrada, dict):
+            jacobianos.append(None)
+            continue
+        jacobianos.append([entrada.get("rango_jacobiano_fp"),
+                           entrada.get("grados_libertad_locales")])
+    return jacobianos
+
+
+def jacobiano_coherente(entrada):
+    """``dof = (n_wires - 1) - rango`` y ambos enteros no negativos."""
+    if not isinstance(entrada, dict):
+        return False
+    rango = entrada.get("rango_jacobiano_fp")
+    dof = entrada.get("grados_libertad_locales")
+    cables = entrada.get("n_wires")
+    return (isinstance(rango, int) and isinstance(dof, int)
+            and isinstance(cables, int) and rango >= 0
+            and dof == cables - 1 - rango)
 
 
 def perfil_coherente(entrada):
@@ -202,6 +234,15 @@ def verificar(directorio):
                     != [list(perfil) for perfil in PERFILES_ESPERADOS]):
                 fallos.append(
                     "reporte.json: perfiles estructurales inesperados")
+            if (jacobianos_de(fixtures)
+                    != [list(jacobiano)
+                        for jacobiano in JACOBIANOS_ESPERADOS]):
+                fallos.append(
+                    "reporte.json: perfiles jacobianos inesperados")
+            if not all(jacobiano_coherente(entrada) for entrada in fixtures
+                       if isinstance(entrada, dict)):
+                fallos.append(
+                    "reporte.json: jacobiano incoherente con los contadores")
             if not all(perfil_coherente(entrada) for entrada in fixtures
                        if isinstance(entrada, dict)):
                 fallos.append(
@@ -230,6 +271,13 @@ def verificar(directorio):
                   != [list(perfil) for perfil in PERFILES_ESPERADOS]):
                 fallos.append(
                     "reporte.sarif: perfiles estructurales inesperados")
+            elif (jacobianos_de([resultado.get("properties")
+                                 for resultado in resultados
+                                 if isinstance(resultado, dict)])
+                  != [list(jacobiano)
+                      for jacobiano in JACOBIANOS_ESPERADOS]):
+                fallos.append(
+                    "reporte.sarif: perfiles jacobianos inesperados")
 
     try:
         lote = leer_json(os.path.join(directorio, NOMBRE_LOTE_JSON))
@@ -259,6 +307,17 @@ def verificar(directorio):
                     != [list(perfil) for perfil in PERFILES_ESPERADOS]):
                 fallos.append(
                     "%s: perfiles estructurales inesperados"
+                    % NOMBRE_LOTE_JSON)
+            if (jacobianos_de(fixtures)
+                    != [list(jacobiano)
+                        for jacobiano in JACOBIANOS_ESPERADOS]):
+                fallos.append(
+                    "%s: perfiles jacobianos inesperados"
+                    % NOMBRE_LOTE_JSON)
+            if not all(jacobiano_coherente(entrada) for entrada in fixtures
+                       if isinstance(entrada, dict)):
+                fallos.append(
+                    "%s: jacobiano incoherente con los contadores"
                     % NOMBRE_LOTE_JSON)
             if not all(perfil_coherente(entrada) for entrada in fixtures
                        if isinstance(entrada, dict)):
@@ -291,6 +350,14 @@ def verificar(directorio):
                   != [list(perfil) for perfil in PERFILES_ESPERADOS]):
                 fallos.append(
                     "%s: perfiles estructurales inesperados"
+                    % NOMBRE_LOTE_SARIF)
+            elif (jacobianos_de([resultado.get("properties")
+                                 for resultado in resultados
+                                 if isinstance(resultado, dict)])
+                  != [list(jacobiano)
+                      for jacobiano in JACOBIANOS_ESPERADOS]):
+                fallos.append(
+                    "%s: perfiles jacobianos inesperados"
                     % NOMBRE_LOTE_SARIF)
     return fallos
 
@@ -389,6 +456,8 @@ def _familia_falla_de(familia, resultado):
         return resultado.get("familia_falla") or "sumidero_muerto"
     if familia == "calibre":
         return "maleabilidad_calibre_z2"
+    if familia == "flujo_v4":
+        return "omision_nowhere_zero"
     return "desconocida"
 
 
@@ -399,6 +468,8 @@ def _construir_fixture(indice, nombre, familia, blindada):
         modulo = construir_tutte_bipolar_r1cs_bn254(blindada)
     elif familia == "calibre":
         modulo = construir_tutte_calibre_maleabilidad_r1cs_bn254(blindada)
+    elif familia == "flujo_v4":
+        modulo = construir_tutte_flujo_v4_r1cs_bn254(blindada)
     else:
         modulo = construir_tutte_flujo_sin_ceros_r1cs_bn254(blindada)
     r1cs = bytes.fromhex(modulo["r1cs_hex"])
@@ -410,6 +481,8 @@ def _construir_fixture(indice, nombre, familia, blindada):
         resultado = auditar_tutte_bipolar_r1cs(r1cs, sym, wtns)
     elif familia == "calibre":
         resultado = auditar_tutte_calibre_r1cs(r1cs, sym, wtns)
+    elif familia == "flujo_v4":
+        resultado = auditar_tutte_flujo_v4_r1cs(r1cs, sym, wtns)
     else:
         resultado = auditar_tutte_flujo_sin_ceros_r1cs(r1cs, sym, wtns)
     archivos = {
@@ -421,6 +494,7 @@ def _construir_fixture(indice, nombre, familia, blindada):
     if resultado["rc"] != esperado:
         raise AssertionError(
             "el fixture %s no da RC %d" % (nombre, esperado))
+    jacobiano = perfil_jacobiano_fp(r1cs, wtns)
     reporte = {
         "nombre": nombre,
         "familia": familia,
@@ -430,6 +504,8 @@ def _construir_fixture(indice, nombre, familia, blindada):
         "n_wires": resultado["n_wires"],
         "n_constraints": resultado["n_constraints"],
         "perfil_estructural": _perfil_estructural(r1cs),
+        "rango_jacobiano_fp": jacobiano["rango_jacobiano_fp"],
+        "grados_libertad_locales": jacobiano["grados_libertad_locales"],
         "clasificacion": resultado["clasificacion"],
         "familia_falla": _familia_falla_de(familia, resultado),
         "rc": resultado["rc"],
@@ -480,6 +556,15 @@ def _construir_fixture(indice, nombre, familia, blindada):
             "testigo_canonico": resultado["testigo_canonico"],
             "certificado_calibre": resultado["certificado_calibre"],
         })
+    elif familia == "flujo_v4":
+        reporte.update({
+            "flujos": resultado["flujos_originales"],
+            "compuertas_presentes": resultado["compuertas_presentes"],
+            "certificado_flujo_v4": resultado["certificado_flujo_v4"],
+            "n_modelos": resultado["n_modelos"],
+            "n_modelos_esperados": resultado["n_modelos_esperados"],
+            "num_flujos_cero": resultado["num_flujos_cero"],
+        })
     else:
         reporte.update({
             "flujos": resultado["flujos_originales"],
@@ -504,6 +589,8 @@ def _entrada_lote(reporte, ruta_r1cs):
         "n_wires": reporte["n_wires"],
         "n_constraints": reporte["n_constraints"],
         "perfil_estructural": reporte["perfil_estructural"],
+        "rango_jacobiano_fp": reporte["rango_jacobiano_fp"],
+        "grados_libertad_locales": reporte["grados_libertad_locales"],
         "clasificacion": reporte["clasificacion"],
         "familia_falla": reporte["familia_falla"],
         "rc": reporte["rc"],
@@ -568,6 +655,9 @@ def _texto_lote_sarif(entradas):
                 "n_wires": entrada["n_wires"],
                 "n_constraints": entrada["n_constraints"],
                 "perfil_estructural": entrada.get("perfil_estructural"),
+                "rango_jacobiano_fp": entrada.get("rango_jacobiano_fp"),
+                "grados_libertad_locales":
+                    entrada.get("grados_libertad_locales"),
             },
         })
     return _json_canonico({
@@ -599,6 +689,8 @@ def _familia_de(sym_datos):
         return "bipolar"
     if nombres == list(NOMBRES_TUTTE_CALIBRE_R1CS):
         return "calibre"
+    if nombres == list(NOMBRES_TUTTE_FLUJO_V4_R1CS):
+        return "flujo_v4"
     return "flujo"
 
 
@@ -635,6 +727,8 @@ def _auditar_fichero(directorio, tallo):
             resultado = auditar_tutte_bipolar_r1cs(r1cs, sym, wtns)
         elif familia == "calibre":
             resultado = auditar_tutte_calibre_r1cs(r1cs, sym, wtns)
+        elif familia == "flujo_v4":
+            resultado = auditar_tutte_flujo_v4_r1cs(r1cs, sym, wtns)
         else:
             resultado = auditar_tutte_flujo_sin_ceros_r1cs(r1cs, sym, wtns)
     except Exception:  # noqa: BLE001 - una entrada rota no detiene el lote
@@ -642,11 +736,14 @@ def _auditar_fichero(directorio, tallo):
         entrada["familia_falla"] = None
         entrada["rc"] = 1
         return entrada
+    jacobiano = perfil_jacobiano_fp(r1cs, wtns)
     entrada.update({
         "familia": familia,
         "n_wires": resultado["n_wires"],
         "n_constraints": resultado["n_constraints"],
         "perfil_estructural": _perfil_estructural(r1cs),
+        "rango_jacobiano_fp": jacobiano["rango_jacobiano_fp"],
+        "grados_libertad_locales": jacobiano["grados_libertad_locales"],
         "clasificacion": resultado["clasificacion"],
         "familia_falla": _familia_falla_de(familia, resultado),
         "rc": resultado["rc"],
@@ -716,6 +813,12 @@ def _sarif(fixtures):
                        % (entrada["n_modelos"],
                           entrada["calibre_presente"],
                           entrada["testigo_canonico"]))
+        elif entrada["familia"] == "flujo_v4":
+            detalle = ("%d modelo(s), compuertas presentes %s, %d flujo(s) "
+                       "cero"
+                       % (entrada["n_modelos"],
+                          entrada["compuertas_presentes"],
+                          entrada["num_flujos_cero"]))
         else:
             detalle = ("%d aristas con flujo cero"
                        % entrada["num_flujos_cero"])
@@ -741,6 +844,9 @@ def _sarif(fixtures):
                 "n_wires": entrada["n_wires"],
                 "n_constraints": entrada["n_constraints"],
                 "perfil_estructural": entrada["perfil_estructural"],
+                "rango_jacobiano_fp": entrada["rango_jacobiano_fp"],
+                "grados_libertad_locales":
+                    entrada["grados_libertad_locales"],
             },
         })
     return {
@@ -769,6 +875,9 @@ def _texto_verificador(ancla, fixtures):
                  fixture["reporte"]["perfil_estructural"]["restricciones"],
                  fixture["reporte"]["perfil_estructural"]["beta1"])
                 for fixture in fixtures]
+    jacobianos = [(fixture["reporte"]["rango_jacobiano_fp"],
+                   fixture["reporte"]["grados_libertad_locales"])
+                  for fixture in fixtures]
     texto = _PLANTILLA_VERIFICADOR
     texto = texto.replace("@ANCLA@", ancla)
     texto = texto.replace("@ESQUEMA_LOTE@", ESQUEMA_LOTE)
@@ -784,6 +893,7 @@ def _texto_verificador(ancla, fixtures):
     texto = texto.replace(
         "@FAMILIAS_FALLA@", repr(list(FAMILIAS_FALLA_KIT)))
     texto = texto.replace("@PERFILES@", repr(perfiles))
+    texto = texto.replace("@JACOBIANOS@", repr(jacobianos))
     return texto
 
 

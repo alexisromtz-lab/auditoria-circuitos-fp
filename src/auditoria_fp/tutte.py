@@ -1037,6 +1037,216 @@ def flujos_sin_ceros_polinomio(nombre):
 
 
 # ---------------------------------------------------------------------------
+# H_ZK_59: polinomio de flujos nulos en ningun lugar ``F_G(lambda)``.
+#
+# El polinomio de flujos es
+#
+#     F_G(lambda) = (-1)^{|E|-|V|+c} T_G(0, 1-lambda),
+#
+# de coeficientes enteros. ``F_G(k)`` cuenta los flujos sin ceros sobre
+# ``Z_k`` (``B f = 0`` con ``f_e != 0``). Se contrasta la evaluacion del
+# polinomio con la enumeracion bruta de ``(Z_k \ {0})^|E|`` para
+# ``k = 2, 3, 4, 5`` y se certifica la dualidad plana
+#
+#     F_G(lambda) = P_{G*}(lambda) / lambda
+#
+# coeficiente a coeficiente sobre los seis grafos (la pata usa el dual
+# explicito de H_ZK_56). Finalmente, para grafos conexos sin puentes con
+# ``|E| >= 2`` la derivada en ``lambda = 1`` recupera el invariante beta:
+#
+#     beta(G) = (-1)^{|E|-|V|} F'_G(1),
+#
+# con ``K4 -> 2``, ``C3 -> 1``, ``C4 -> 1`` y ``W -> 1``.
+# ---------------------------------------------------------------------------
+
+VALORES_FLUJO_NOWHERE_ZERO = (2, 3, 4, 5)
+
+GRAFOS_FLUJO_NOWHERE_ZERO = ("K4", "C3", "C4", "K13", "W", "Pata")
+
+FLUJO_NOWHERE_ZERO_CANONICOS = {
+    "K4": {0: -6, 1: 11, 2: -6, 3: 1},
+    "C3": {0: -1, 1: 1},
+    "C4": {0: -1, 1: 1},
+    "K13": {},
+    "W": {0: 2, 1: -3, 2: 1},
+    "Pata": {},
+}
+
+
+def _flujo_nowhere_zero_polinomio(nodos, aristas):
+    """``F_G(lambda) = (-1)^{|E|-|V|+c} T_G(0, 1-lambda)`` exacto."""
+    return _flujos_polinomio(nodos, aristas)
+
+
+def _flujos_kirchhoff_brutos(nodos, aristas, k):
+    """Enumera ``(Z_k \\ {0})^|E|`` y cuenta los flujos de Kirchhoff."""
+    return _contar_flujos(nodos, aristas, k)
+
+
+def _derivada_univariado_en_uno(polinomio):
+    """``F'(1) = sum_e e * [lambda^e] F`` exacto sobre ``int``."""
+    return sum(exponente * coeficiente
+               for exponente, coeficiente in polinomio.items())
+
+
+def _signo_aristas_vertices(nodos, aristas):
+    """``(-1)^{|E|-|V|}`` para la identidad de la derivada."""
+    return -1 if (len(aristas) - nodos) % 2 else 1
+
+
+def _dual_flujo(nombre):
+    """Dual plano: por rotacion o el dual explicito de la pata."""
+    grafo = GRAFOS[nombre]
+    if nombre in PARES_DUALES:
+        dual = _dual(grafo["nodos"], grafo["aristas"],
+                     grafo["rotacion"])
+        return dual["nodos"], list(dual["aristas"]), "rotacion"
+    return (DUAL_PATA["nodos"], list(DUAL_PATA["aristas"]), "explicito")
+
+
+def _cromatico_reducido_dual(nodos, aristas):
+    """``P_{G*}(lambda) / lambda`` como ``{exponente: coeficiente}``."""
+    return {exponente - 1: coeficiente
+            for exponente, coeficiente in _cromatico(nodos, aristas).items()
+            if exponente >= 1 and coeficiente}
+
+
+def _informe_flujo_nowhere_zero(nombre):
+    grafo = GRAFOS[nombre]
+    nodos = grafo["nodos"]
+    aristas = list(grafo["aristas"])
+    polinomio = _flujo_nowhere_zero_polinomio(nodos, aristas)
+    brutos = {}
+    polinomios_k = {}
+    for k in VALORES_FLUJO_NOWHERE_ZERO:
+        clave = str(k)
+        brutos[clave] = _flujos_kirchhoff_brutos(nodos, aristas, k)
+        polinomios_k[clave] = _evaluar_univariado(polinomio, k)
+    identidad_bruta = all(brutos[clave] == polinomios_k[clave]
+                          for clave in brutos)
+    dual_nodos, dual_aristas, dual_origen = _dual_flujo(nombre)
+    dual_cromatico = _cromatico(dual_nodos, dual_aristas)
+    dual_reducido = _cromatico_reducido_dual(dual_nodos, dual_aristas)
+    dualidad_valida = polinomio == dual_reducido
+    derivada = _derivada_univariado_en_uno(polinomio)
+    signo = _signo_aristas_vertices(nodos, aristas)
+    beta = signo * derivada
+    puentes = _puentes(nodos, aristas)
+    return {
+        "nodos": nodos,
+        "aristas": [list(arista) for arista in aristas],
+        "componentes": _componentes(nodos, aristas),
+        "puentes": [{"indice": indice, "arista": list(aristas[indice])}
+                    for indice in puentes],
+        "flujos": _serializar_univariado(polinomio),
+        "evaluaciones": brutos,
+        "evaluaciones_polinomio": polinomios_k,
+        "identidad_bruta": identidad_bruta,
+        "dual_origen": dual_origen,
+        "dual_nodos": dual_nodos,
+        "dual_aristas": [list(arista) for arista in dual_aristas],
+        "dual_cromatico": _serializar_univariado(dual_cromatico),
+        "dual_cromatico_reducido":
+            _serializar_univariado(dual_reducido),
+        "dualidad_valida": dualidad_valida,
+        "derivada_en_uno": derivada,
+        "signo_derivada": signo,
+        "beta_derivada": beta,
+        "beta_coincide": beta == BETA_CRAPO_CANONICOS[nombre],
+        "sin_puentes": not puentes,
+    }
+
+
+def auditar_tutte_flujo_nowhere_zero():
+    """Ejecuta H_ZK_59: ``F_G``, dualidad cromatica y derivada de beta."""
+    grafos = {nombre: _informe_flujo_nowhere_zero(nombre)
+              for nombre in GRAFOS_FLUJO_NOWHERE_ZERO}
+    resultado = {
+        "metodo": "tutte_flujo_nowhere_zero",
+        "variable": "lambda",
+        "valores": list(VALORES_FLUJO_NOWHERE_ZERO),
+        "grafos": grafos,
+        "verificado": True,
+    }
+    _comprobar_invariantes_flujo_nowhere_zero(resultado)
+    return resultado
+
+
+def _comprobar_invariantes_flujo_nowhere_zero(resultado):
+    grafos = resultado["grafos"]
+    if set(grafos) != set(GRAFOS_FLUJO_NOWHERE_ZERO):
+        raise AssertionError("faltan o sobran grafos de flujo sin ceros")
+    if list(resultado["valores"]) != list(VALORES_FLUJO_NOWHERE_ZERO):
+        raise AssertionError("los valores de lambda no son canonicos")
+    for nombre, esperado in FLUJO_NOWHERE_ZERO_CANONICOS.items():
+        if grafos[nombre]["flujos"] != _serializar_univariado(esperado):
+            raise AssertionError(
+                "el polinomio de flujos de %s no coincide con la forma "
+                "cerrada" % nombre)
+    for nombre, informe in grafos.items():
+        if not informe["identidad_bruta"]:
+            raise AssertionError(
+                "los flujos de %s no coinciden con el polinomio" % nombre)
+        if not informe["dualidad_valida"]:
+            raise AssertionError(
+                "F_%s no coincide con P_{G*}/lambda" % nombre)
+        if informe["beta_derivada"] != BETA_CRAPO_CANONICOS[nombre]:
+            raise AssertionError(
+                "la derivada de F_%s no recupera beta" % nombre)
+        if not informe["beta_coincide"]:
+            raise AssertionError(
+                "beta de %s no coincide con el canonico" % nombre)
+        if informe["dual_nodos"] != DUAL_NODOS_CANONICOS[nombre]:
+            raise AssertionError(
+                "el dual de %s no tiene el numero de caras canonico"
+                % nombre)
+        if len(informe["dual_aristas"]) != len(informe["aristas"]):
+            raise AssertionError(
+                "el dual de %s no conserva el numero de aristas" % nombre)
+        if (informe["beta_derivada"] == 0) != bool(informe["puentes"]):
+            raise AssertionError(
+                "beta de %s no se anula exactamente con sus puentes"
+                % nombre)
+    k4 = grafos["K4"]["evaluaciones"]
+    if [k4[str(k)] for k in VALORES_FLUJO_NOWHERE_ZERO] != [0, 0, 6, 24]:
+        raise AssertionError("F_K4 no vale (lambda-1)(lambda-2)(lambda-3)")
+    for nombre in ("C3", "C4"):
+        valores = grafos[nombre]["evaluaciones"]
+        if [valores[str(k)] for k in VALORES_FLUJO_NOWHERE_ZERO] != \
+                [1, 2, 3, 4]:
+            raise AssertionError("F_%s no vale lambda-1" % nombre)
+    valores_w = grafos["W"]["evaluaciones"]
+    if [valores_w[str(k)] for k in VALORES_FLUJO_NOWHERE_ZERO] != \
+            [0, 2, 6, 12]:
+        raise AssertionError("F_W no vale (lambda-1)(lambda-2)")
+    for nombre in ("K13", "Pata"):
+        valores = grafos[nombre]["evaluaciones"]
+        if any(valores[str(k)] for k in VALORES_FLUJO_NOWHERE_ZERO):
+            raise AssertionError("F_%s deberia anularse" % nombre)
+    if grafos["K4"]["beta_derivada"] != 2:
+        raise AssertionError("la derivada de F_K4 no vale 2")
+    for nombre in ("C3", "C4", "W"):
+        if grafos[nombre]["beta_derivada"] != 1:
+            raise AssertionError(
+                "la derivada de F_%s no vale 1" % nombre)
+    if grafos["K13"]["beta_derivada"] != 0:
+        raise AssertionError("la derivada de F_K13 no vale 0")
+    if grafos["Pata"]["beta_derivada"] != 0:
+        raise AssertionError("la derivada de F_Pata no vale 0")
+    if grafos["Pata"]["dual_origen"] != "explicito":
+        raise AssertionError("el dual de la pata debe ser explicito")
+    if grafos["K4"]["dual_origen"] != "rotacion":
+        raise AssertionError("el dual de K4 debe venir de la rotacion")
+
+
+def flujo_nowhere_zero_polinomio(nombre):
+    """Polinomio de flujos nulos en ningun lugar de un grafo canonico."""
+    grafo = GRAFOS[nombre]
+    return _serializar_univariado(
+        _flujo_nowhere_zero_polinomio(grafo["nodos"], grafo["aristas"]))
+
+
+# ---------------------------------------------------------------------------
 # H_ZK_50: particion de Potts / Fortuin-Kasteleyn sobre Z.
 #
 #     Z_G(q, v) = sum_{A subconjunto E} q^{c(A)} v^{|A|}
@@ -1865,3 +2075,6 @@ def beta_derivada(nombre):
     """``beta`` de un grafo canonico via la derivada cromatica."""
     grafo = GRAFOS[nombre]
     return _beta_derivada(grafo["nodos"], grafo["aristas"])
+
+
+# ---------------------------------------------------------------------------

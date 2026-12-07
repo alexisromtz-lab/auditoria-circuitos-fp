@@ -6807,3 +6807,494 @@ def auditar_tutte_calibre_r1cs(r1cs_bytes, sym_bytes, wtns_bytes):
         "rc": codigo,
         "verificado": True,
     }
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_60: flujo sin ceros sobre V4 = Z2 x Z2 en K4 (R1CS binario).
+#
+# Cada arista ``e`` transporta dos bits ``(x_e, y_e)``; el flujo vive en
+# ``V4`` y es nulo en ningun lugar cuando ``(x_e, y_e) != (0, 0)``. Como en
+# ``V4`` todo elemento es su propio inverso, la conservacion de Kirchhoff
+# por vertice y coordenada es la condicion de paridad
+#
+#     sum_{e incidente a v} b_{e,c} - 2 c_{v,c} = 0,
+#
+# con ``c_{v,c}`` un bit de acarreo (la suma de tres bits es par, luego
+# vale 0 o 2). El circuito usa ``1 + 12 + 8 = 21`` cables y, en la variante
+# blindada, ``12 + 8 + 8 + 6 = 34`` restricciones: veinte sellos booleanos,
+# ocho filas de paridad y seis compuertas
+#
+#     x_e y_e = x_e + y_e - 1,
+#
+# que prohiben exactamente ``(0, 0)``. El numero de modelos es
+# ``F_K4(4) = (4-1)(4-2)(4-3) = 6``. Si se omite la compuerta de
+# ``e5 = (2, 3)`` quedan 33 restricciones y el sistema admite 12 modelos:
+# los seis sin ceros mas seis con ``e5 = 0`` (la cuenta correcta por
+# enumeracion exhaustiva; la omision es la familia de falla
+# ``omision_nowhere_zero``).
+# ---------------------------------------------------------------------------
+
+NOMBRES_TUTTE_FLUJO_V4_R1CS = (
+    ["one"]
+    + ["x%d" % indice for indice in range(6)]
+    + ["y%d" % indice for indice in range(6)]
+    + ["cx%d" % vertice for vertice in range(4)]
+    + ["cy%d" % vertice for vertice in range(4)]
+)
+
+_CABLE_TUTTE_FLUJO_V4 = {
+    nombre: indice
+    for indice, nombre in enumerate(NOMBRES_TUTTE_FLUJO_V4_R1CS)
+}
+
+ARISTAS_TUTTE_FLUJO_V4_R1CS = [
+    (0, 1, 0),
+    (0, 2, 1),
+    (0, 3, 2),
+    (1, 2, 3),
+    (1, 3, 4),
+    (2, 3, 5),
+]
+
+NODOS_TUTTE_FLUJO_V4_R1CS = 4
+ELEMENTOS_V4 = ((0, 0), (1, 0), (0, 1), (1, 1))
+MODELOS_FLUJO_V4_BLINDADO = 6
+MODELOS_FLUJO_V4_CERO_PERMITIDO = 12
+
+
+def _cable_flujo_v4(nombre):
+    return _CABLE_TUTTE_FLUJO_V4[nombre]
+
+
+def _booleana_flujo_v4(cable):
+    return {
+        "A": [[cable, 1]],
+        "B": [[cable, 1], [_cable_flujo_v4("one"), -1]],
+        "C": [],
+    }
+
+
+def _terminos_paridad_flujo_v4():
+    """Filas ``sum_{e incidente} b_{e,c} - 2 c_{v,c} = 0`` (sin signos)."""
+    filas = []
+    for vertice in range(NODOS_TUTTE_FLUJO_V4_R1CS):
+        for coordenada in ("x", "y"):
+            fila = []
+            for origen, destino, indice in ARISTAS_TUTTE_FLUJO_V4_R1CS:
+                if vertice in (origen, destino):
+                    fila.append(
+                        (_cable_flujo_v4("%s%d" % (coordenada, indice)), 1))
+            fila.append(
+                (_cable_flujo_v4("c%s%d" % (coordenada, vertice)), -2))
+            filas.append(fila)
+    return filas
+
+
+def _compuerta_no_cero_flujo_v4(indice):
+    """``x_e y_e - x_e - y_e + 1 = 0``: prohibe ``(x_e, y_e) = (0, 0)``."""
+    cable_x = _cable_flujo_v4("x%d" % indice)
+    cable_y = _cable_flujo_v4("y%d" % indice)
+    return {
+        "A": [[cable_x, 1]],
+        "B": [[cable_y, 1]],
+        "C": [[cable_x, 1], [cable_y, 1], [_cable_flujo_v4("one"), -1]],
+    }
+
+
+def _flujo_v4_r1cs_binario(blindada):
+    p = PRIMO_MICRORED_BN254
+    n_wires = len(NOMBRES_TUTTE_FLUJO_V4_R1CS)
+    restricciones = [_booleana_flujo_v4(_cable_flujo_v4(nombre))
+                     for nombre in NOMBRES_TUTTE_FLUJO_V4_R1CS[1:]]
+    for fila in _terminos_paridad_flujo_v4():
+        restricciones.append(_restriccion_lineal(fila, n_wires, p))
+    for _, _, indice in ARISTAS_TUTTE_FLUJO_V4_R1CS:
+        if not blindada and indice == 5:
+            continue
+        restricciones.append(_compuerta_no_cero_flujo_v4(indice))
+    binario = {
+        "field_size": (p.bit_length() + 7) // 8,
+        "p": p,
+        "n_wires": n_wires,
+        "n_pub_out": 1,
+        "n_pub_in": 0,
+        "n_prv_in": n_wires - 2,
+        "n_labels": n_wires,
+        "n_constraints": len(restricciones),
+        "restricciones": restricciones,
+        "wire2label": list(range(n_wires)),
+    }
+    validar_binario(binario)
+    return binario
+
+
+def _acarreos_flujo_v4(flujos):
+    """Acarreos ``c_{v,c} = (suma de bits incidentes) / 2`` o ``None``."""
+    acarreos_x = []
+    acarreos_y = []
+    for vertice in range(NODOS_TUTTE_FLUJO_V4_R1CS):
+        for coordenada, destino in ((0, acarreos_x), (1, acarreos_y)):
+            total = sum(
+                flujos[indice][coordenada]
+                for origen, final, indice in ARISTAS_TUTTE_FLUJO_V4_R1CS
+                if vertice in (origen, final))
+            if total % 2:
+                return None
+            acarreo = total // 2
+            if acarreo not in (0, 1):
+                return None
+            destino.append(acarreo)
+    return acarreos_x + acarreos_y
+
+
+def _testigo_flujo_v4(flujos):
+    """Testigo canonico ``[one, x_e, y_e, cx_v, cy_v]`` o ``None``."""
+    acarreos = _acarreos_flujo_v4(flujos)
+    if acarreos is None:
+        return None
+    return ([1] + [flujo[0] for flujo in flujos]
+            + [flujo[1] for flujo in flujos] + list(acarreos))
+
+
+FLUJO_V4_CANONICO = (
+    (1, 0), (0, 1), (1, 1), (1, 1), (0, 1), (1, 0))
+FLUJO_V4_CERO_PERMITIDO = (
+    (1, 0), (0, 1), (1, 1), (0, 1), (1, 1), (0, 0))
+
+
+def _testigo_flujo_v4_valido():
+    return _testigo_flujo_v4(FLUJO_V4_CANONICO)
+
+
+def _testigo_flujo_v4_forjado():
+    return _testigo_flujo_v4(FLUJO_V4_CERO_PERMITIDO)
+
+
+def construir_tutte_flujo_v4_r1cs_bn254(blindada=True):
+    """H_ZK_60: serializa el flujo sobre ``V4`` de K4 como R1CS binario.
+
+    Cables: ``one``, doce bits ``x_e``/``y_e`` y ocho acarreos
+    ``cx_v``/``cy_v`` (21). La variante blindada anade seis compuertas
+    ``x_e y_e = x_e + y_e - 1``; sin la compuerta de ``e5`` el flujo con
+    ``e5 = 0`` satisface las 33 restricciones restantes.
+    """
+    binario = _flujo_v4_r1cs_binario(bool(blindada))
+    testigo = _testigo_flujo_v4_valido()
+    if not _verificar_satisfaccion(binario, testigo):
+        raise AssertionError("el flujo V4 valido no satisface H_ZK_60")
+    simbolos = [{"id": i, "wire": i, "componente": 0, "nombre": nombre}
+                for i, nombre in enumerate(NOMBRES_TUTTE_FLUJO_V4_R1CS)]
+    return {
+        "blindada": bool(blindada),
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_TUTTE_FLUJO_V4_R1CS),
+        "testigo": testigo,
+        "r1cs_hex": serializar_r1cs(binario).hex(),
+        "sym": serializar_sym(simbolos),
+        "wtns_hex": serializar_wtns(
+            binario["p"], binario["field_size"], testigo).hex(),
+    }
+
+
+def _flujos_desde_bits_flujo_v4(cables, testigo, p):
+    return [
+        (testigo[cables["x%d" % indice]] % p,
+         testigo[cables["y%d" % indice]] % p)
+        for indice in range(len(ARISTAS_TUTTE_FLUJO_V4_R1CS))
+    ]
+
+
+def _residuos_flujo_v4(cables, testigo, p):
+    bits = [testigo[cables[nombre]] % p
+            for nombre in NOMBRES_TUTTE_FLUJO_V4_R1CS
+            if nombre != "one"]
+    flujos = _flujos_desde_bits_flujo_v4(cables, testigo, p)
+    booleanos = all(valor in (0, 1) for valor in bits)
+    paridad = []
+    for vertice in range(NODOS_TUTTE_FLUJO_V4_R1CS):
+        for coordenada in (0, 1):
+            total = sum(flujos[indice][coordenada]
+                        for origen, final, indice
+                        in ARISTAS_TUTTE_FLUJO_V4_R1CS
+                        if vertice in (origen, final))
+            paridad.append({
+                "vertice": vertice,
+                "coordenada": "xy"[coordenada],
+                "total": total,
+                "par": total % 2,
+                "valido": total % 2 == 0 and total // 2 in (0, 1),
+            })
+    aristas_cero = ["e%d" % indice
+                    for indice, flujo in enumerate(flujos)
+                    if flujo == (0, 0)]
+    return {
+        "bits": bits,
+        "flujos": [[flujo[0], flujo[1]] for flujo in flujos],
+        "booleanos": booleanos,
+        "paridad": paridad,
+        "paridad_valida": all(entrada["valido"] for entrada in paridad),
+        "flujos_sin_ceros": not aristas_cero,
+        "aristas_cero": aristas_cero,
+    }
+
+
+def _polinomio_compuerta_flujo_v4(indice, n_wires, p):
+    return _restriccion_a_polinomio(
+        _compuerta_no_cero_flujo_v4(indice), n_wires, p)
+
+
+def _modelos_flujo_v4(binario):
+    """Enumera los flujos de ``V4`` que satisfacen el R1CS dado."""
+    from itertools import product
+
+    p = binario["p"]
+    n_wires = binario["n_wires"]
+    generadores = [_restriccion_a_polinomio(restriccion, n_wires, p)
+                   for restriccion in binario["restricciones"]]
+    modelos = []
+    for combinacion in product(ELEMENTOS_V4,
+                               repeat=len(ARISTAS_TUTTE_FLUJO_V4_R1CS)):
+        testigo = _testigo_flujo_v4(combinacion)
+        if testigo is None:
+            continue
+        if all(_evaluar_polinomio(generador, testigo, p) == 0
+               for generador in generadores):
+            modelos.append({"flujos": [[flujo[0], flujo[1]]
+                                       for flujo in combinacion],
+                            "testigo": testigo})
+    return modelos
+
+
+def auditar_tutte_flujo_v4_r1cs(r1cs_bytes, sym_bytes, wtns_bytes):
+    """H_ZK_60: audita el flujo sobre ``V4`` de K4 en un R1CS binario.
+
+    * Con las seis compuertas ``x_e y_e = x_e + y_e - 1`` el flujo
+      ``(1,0),(0,1),(1,1),(1,1),(0,1),(1,0)`` no tiene ceros y cierra las
+      ocho filas de paridad: ``RC 0`` y clasificacion
+      ``flujo_v4_sin_ceros_certificado``.
+    * Sin la compuerta de ``e5`` se sintetiza el modelo con ``e5 = (0,0)``
+      que satisface las 33 restricciones restantes: ``RC 2`` y
+      clasificacion ``vulnerable_flujo_v4_cero_permitido``.
+    """
+    binario = parsear_r1cs(r1cs_bytes)
+    p = binario["p"]
+    if p != PRIMO_MICRORED_BN254:
+        raise FormatoR1CSInvalido("el primo no es el de BN254")
+    wtns = parsear_wtns(wtns_bytes)
+    validar_wtns_para_circuito(wtns, binario)
+    testigo = list(wtns["witness"])
+
+    if sym_bytes is None:
+        raise FormatoR1CSInvalido(
+            "la auditoria de flujo V4 exige un .sym")
+    texto = sym_bytes
+    if isinstance(texto, (bytes, bytearray)):
+        texto = bytes(texto).decode("utf-8")
+    simbolos = parsear_sym(texto)
+    nombres = [simbolo["nombre"] for simbolo in simbolos]
+    if nombres != list(NOMBRES_TUTTE_FLUJO_V4_R1CS):
+        raise FormatoR1CSInvalido(
+            "los cables de flujo V4 no siguen el orden canonico")
+    cables = {nombre: _cable_por_nombre(simbolos, nombre)
+              for nombre in NOMBRES_TUTTE_FLUJO_V4_R1CS}
+    if any(cables[nombre] != indice
+           for indice, nombre in enumerate(NOMBRES_TUTTE_FLUJO_V4_R1CS)):
+        raise FormatoR1CSInvalido(
+            "los cables de flujo V4 no siguen el orden canonico")
+    if binario["n_wires"] != len(NOMBRES_TUTTE_FLUJO_V4_R1CS):
+        raise FormatoR1CSInvalido(
+            "el numero de cables no coincide con el mapa de senales")
+    if not _verificar_satisfaccion(binario, testigo):
+        raise FormatoWtnsInvalido(
+            "el testigo original no satisface la red de flujo V4")
+
+    residuos = _residuos_flujo_v4(cables, testigo, p)
+
+    n_wires = binario["n_wires"]
+    generadores = [_restriccion_a_polinomio(restriccion, n_wires, p)
+                   for restriccion in binario["restricciones"]]
+    monicos = [_monico_schur(g, p) for g in generadores if g]
+    compuertas = {}
+    for _, _, indice in ARISTAS_TUTTE_FLUJO_V4_R1CS:
+        objetivo = _polinomio_compuerta_flujo_v4(indice, n_wires, p)
+        en_generadores = _monico_schur(objetivo, p) in monicos
+        en_span = _en_span_schur(objetivo, generadores, p)
+        compuertas["e%d" % indice] = {
+            "en_generadores": en_generadores,
+            "en_span": en_span,
+            "sellada": bool(en_generadores or en_span),
+        }
+    compuertas_presentes = all(compuerta["sellada"]
+                               for compuerta in compuertas.values())
+
+    certificado = bool(
+        compuertas_presentes
+        and residuos["booleanos"]
+        and residuos["paridad_valida"]
+        and residuos["flujos_sin_ceros"])
+
+    modelos = _modelos_flujo_v4(binario)
+    esperados = (MODELOS_FLUJO_V4_BLINDADO if compuertas_presentes
+                 else MODELOS_FLUJO_V4_CERO_PERMITIDO)
+
+    testigo_forjado = None
+    residuos_forjado = None
+    wtns_forjado_hex = None
+    wtns_forjado_sha256 = None
+    forjado_reparsea = False
+    forjado_satisface = False
+
+    if not compuertas_presentes:
+        for modelo in modelos:
+            if any(flujo == [0, 0] for flujo in modelo["flujos"]):
+                testigo_forjado = modelo["testigo"]
+                break
+        if testigo_forjado is None:
+            raise AssertionError(
+                "la compuerta ausente no sintetiza un flujo con cero")
+        forjado_satisface = _verificar_satisfaccion(
+            binario, testigo_forjado)
+        if not forjado_satisface:
+            raise AssertionError(
+                "el modelo con cero no satisface el R1CS")
+        wtns_forjado = serializar_wtns(
+            p, binario["field_size"], testigo_forjado)
+        wtns_forjado_hex = wtns_forjado.hex()
+        wtns_forjado_sha256 = hashlib.sha256(wtns_forjado).hexdigest()
+        reparseado = parsear_wtns(wtns_forjado)
+        validar_wtns_para_circuito(reparseado, binario)
+        forjado_reparsea = reparseado["witness"] == testigo_forjado
+        residuos_forjado = _residuos_flujo_v4(
+            cables, testigo_forjado, p)
+        if residuos_forjado["flujos_sin_ceros"]:
+            raise AssertionError("la forja no anula ninguna arista")
+        if not residuos_forjado["paridad_valida"]:
+            raise AssertionError("la forja no cierra la paridad")
+
+    perfil = perfil_jacobiano_fp(r1cs_bytes, wtns_bytes)
+
+    clasificacion = ("flujo_v4_sin_ceros_certificado"
+                     if compuertas_presentes
+                     else "vulnerable_flujo_v4_cero_permitido")
+    codigo = 0 if compuertas_presentes else 2
+
+    return {
+        "metodo": "auditoria_tutte_flujo_v4_r1cs",
+        "p": p,
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_TUTTE_FLUJO_V4_R1CS),
+        "cables": cables,
+        "aristas": [[u, v, indice]
+                    for u, v, indice in ARISTAS_TUTTE_FLUJO_V4_R1CS],
+        "nodos": NODOS_TUTTE_FLUJO_V4_R1CS,
+        "witness_original": testigo,
+        "bits_originales": residuos["bits"],
+        "flujos_originales": residuos["flujos"],
+        "booleanos": residuos["booleanos"],
+        "paridad": residuos["paridad"],
+        "paridad_valida": residuos["paridad_valida"],
+        "flujos_sin_ceros": residuos["flujos_sin_ceros"],
+        "aristas_cero": residuos["aristas_cero"],
+        "compuertas_no_cero": compuertas,
+        "compuertas_presentes": compuertas_presentes,
+        "certificado_flujo_v4": certificado,
+        "modelos": modelos,
+        "n_modelos": len(modelos),
+        "n_modelos_esperados": esperados,
+        "testigo_forjado": testigo_forjado,
+        "residuos_forjado": (None if residuos_forjado is None else {
+            "flujos": residuos_forjado["flujos"],
+            "booleanos": residuos_forjado["booleanos"],
+            "paridad_valida": residuos_forjado["paridad_valida"],
+            "flujos_sin_ceros": residuos_forjado["flujos_sin_ceros"],
+            "aristas_cero": residuos_forjado["aristas_cero"],
+        }),
+        "wtns_forjado_hex": wtns_forjado_hex,
+        "wtns_forjado_sha256": wtns_forjado_sha256,
+        "forjado_reparsea": forjado_reparsea,
+        "forjado_satisface_r1cs": forjado_satisface,
+        "hay_forja": bool(not compuertas_presentes and forjado_satisface),
+        "num_flujos_cero": (0 if residuos_forjado is None
+                            else len(residuos_forjado["aristas_cero"])),
+        "rango_jacobiano_fp": perfil["rango_jacobiano_fp"],
+        "grados_libertad_locales": perfil["grados_libertad_locales"],
+        "clasificacion": clasificacion,
+        "rc": codigo,
+        "verificado": True,
+    }
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_61: rango jacobiano exacto y grados de libertad locales sobre F_p.
+#
+# En el testigo ``w`` la fila ``i`` de la jacobiana de la red
+#
+#     (A w)_i (B w)_i - (C w)_i = 0
+#
+# es ``d/dw_j = A_{i,j} (B w)_i + B_{i,j} (A w)_i - C_{i,j}`` en ``F_p``.
+# El rango se calcula por eliminacion gaussiana modular exacta y
+#
+#     dof(w) = (n_wires - 1) - rango_{F_p} J(w),
+#
+# descontando el cable constante ``one``. Un ``dof = 0`` con varias raices
+# aisladas indica multiplicidad discreta (calibre); ``dof >= 1`` indica una
+# restriccion continua abierta (sellos booleanos o compuertas ausentes).
+# ---------------------------------------------------------------------------
+
+
+def _fila_densa(combinacion, n_wires, p):
+    fila = [0] * n_wires
+    for cable, coeficiente in combinacion:
+        fila[cable] = (fila[cable] + coeficiente) % p
+    return fila
+
+
+def _jacobiana_en_testigo(binario, testigo, con_constante=True):
+    p = binario["p"]
+    n_wires = binario["n_wires"]
+    filas = []
+    for restriccion in binario["restricciones"]:
+        densa_a = _fila_densa(restriccion["A"], n_wires, p)
+        densa_b = _fila_densa(restriccion["B"], n_wires, p)
+        densa_c = _fila_densa(restriccion["C"], n_wires, p)
+        valor_a = sum(a * w for a, w in zip(densa_a, testigo)) % p
+        valor_b = sum(b * w for b, w in zip(densa_b, testigo)) % p
+        fila = [(densa_a[j] * valor_b + densa_b[j] * valor_a
+                 - densa_c[j]) % p for j in range(n_wires)]
+        if not con_constante:
+            fila = fila[1:]
+        filas.append(fila)
+    return filas
+
+
+def rango_jacobiano_fp(binario, testigo):
+    """Rango exacto de la jacobiana sobre los cables libres (sin ``one``)."""
+    return _rango_schur(
+        _jacobiana_en_testigo(binario, testigo, con_constante=False),
+        binario["p"])
+
+
+def grados_libertad_locales(binario, testigo):
+    """``dof(w) = (n_wires - 1) - rango J(w)`` exacto sobre ``F_p``."""
+    return ((binario["n_wires"] - 1)
+            - rango_jacobiano_fp(binario, testigo))
+
+
+def perfil_jacobiano_fp(r1cs_bytes, wtns_bytes):
+    """H_ZK_61: rango jacobiano y grados de libertad de un fixture."""
+    binario = parsear_r1cs(r1cs_bytes)
+    wtns = parsear_wtns(wtns_bytes)
+    validar_wtns_para_circuito(wtns, binario)
+    testigo = list(wtns["witness"])
+    rango = rango_jacobiano_fp(binario, testigo)
+    return {
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "rango_jacobiano_fp": rango,
+        "grados_libertad_locales": binario["n_wires"] - 1 - rango,
+    }
+
+
+# ---------------------------------------------------------------------------

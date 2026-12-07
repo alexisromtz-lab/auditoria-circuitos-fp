@@ -41,6 +41,7 @@ from .circuitos_binarios import (construir_auditoria_binaria,
                                  construir_tutte_bipolar,
                                  construir_tutte_calibre,
                                  construir_tutte_flujo_sin_ceros,
+                                 construir_tutte_flujo_v4,
                                  construir_tutte_flujos)
 from .colisiones import decidir
 from .hensel import certificado_unico, contar_raices
@@ -56,13 +57,14 @@ from .simanzik_whitney import auditar_simanzik_whitney
 from .tutte import (auditar_tutte_beta_bipolar,
                     auditar_tutte_coloracion,
                     auditar_tutte_fiabilidad,
+                    auditar_tutte_flujo_nowhere_zero,
                     auditar_tutte_flujos,
                     auditar_tutte_flujos_sin_ceros,
                     auditar_tutte_greene_zaslavsky,
                     auditar_tutte_potts_fk)
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v26"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v27"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -348,6 +350,16 @@ def construir_tutte_calibre_r1cs():
     return construir_tutte_calibre()
 
 
+def construir_tutte_flujo_nowhere_zero():
+    """H_ZK_59: polinomio de flujos nulos en ningun lugar ``F_G``."""
+    return auditar_tutte_flujo_nowhere_zero()
+
+
+def construir_tutte_flujo_v4_r1cs():
+    """H_ZK_60: flujo sin ceros sobre ``V4`` de K4 en R1CS binario."""
+    return construir_tutte_flujo_v4()
+
+
 def construir_recibo():
     entradas = []
     for caso in casos():
@@ -412,6 +424,8 @@ def construir_recibo():
         "tutte_beta_bipolar": construir_tutte_beta_bipolar(),
         "tutte_greene_zaslavsky": construir_tutte_greene_zaslavsky(),
         "tutte_calibre_maleabilidad_r1cs": construir_tutte_calibre_r1cs(),
+        "tutte_flujo_nowhere_zero": construir_tutte_flujo_nowhere_zero(),
+        "tutte_flujo_v4_r1cs": construir_tutte_flujo_v4_r1cs(),
     }
     return sellar(recibo)
 
@@ -560,6 +574,12 @@ def verificar_recibo(recibo):
     if (recibo.get("tutte_calibre_maleabilidad_r1cs")
             != construir_tutte_calibre_r1cs()):
         fallos.append("tutte_calibre_maleabilidad_r1cs no recomputa")
+    if (recibo.get("tutte_flujo_nowhere_zero")
+            != construir_tutte_flujo_nowhere_zero()):
+        fallos.append("tutte_flujo_nowhere_zero no recomputa")
+    if (recibo.get("tutte_flujo_v4_r1cs")
+            != construir_tutte_flujo_v4_r1cs()):
+        fallos.append("tutte_flujo_v4_r1cs no recomputa")
     return fallos
 
 

@@ -411,9 +411,9 @@ class TestKitV25(unittest.TestCase):
 
     def test_exportacion(self):
         self.assertEqual(self.exportacion["esquema"], ESQUEMA_KIT)
-        self.assertEqual(self.exportacion["version"], "2.6.0")
-        self.assertEqual(len(self.exportacion["fixtures"]), 8)
-        self.assertEqual(len(FIXTURES_KIT), 8)
+        self.assertEqual(self.exportacion["version"], "2.7.0")
+        self.assertEqual(len(self.exportacion["fixtures"]), 10)
+        self.assertEqual(len(FIXTURES_KIT), 10)
         self.assertEqual(
             [fixture["familia_falla"]
              for fixture in self.exportacion["fixtures"]],
@@ -446,15 +446,15 @@ class TestKitV25(unittest.TestCase):
         resumen = auditar_lote_r1cs(self.fixtures, salida)
         self.assertEqual(resumen["rc"], 2)
         self.assertEqual([entrada["rc"] for entrada in resumen["fixtures"]],
-                         [0, 2, 0, 2, 0, 2, 0, 2])
+                         [0, 2, 0, 2, 0, 2, 0, 2, 0, 2])
         self.assertEqual(resumen["totales"],
-                         {"total": 8, "certificados": 4,
-                          "vulnerables": 4, "invalidos": 0})
+                         {"total": 10, "certificados": 5,
+                          "vulnerables": 5, "invalidos": 0})
         self.assertEqual(
             [entrada["familia_falla"] for entrada in resumen["fixtures"]],
             list(FAMILIAS_FALLA_KIT))
         self.assertEqual({entrada["familia"] for entrada in resumen["fixtures"]},
-                         {"flujo", "dag", "bipolar", "calibre"})
+                         {"flujo", "dag", "bipolar", "calibre", "flujo_v4"})
         self.assertTrue(os.path.isfile(os.path.join(salida, "lote.json")))
         self.assertTrue(os.path.isfile(os.path.join(salida, "lote.sarif")))
 
@@ -475,7 +475,7 @@ class TestKitV25(unittest.TestCase):
                   encoding="utf-8") as f:
             lote = json.load(f)
         self.assertEqual(lote["esquema"], ESQUEMA_LOTE)
-        self.assertEqual(lote["version"], "2.6.0")
+        self.assertEqual(lote["version"], "2.7.0")
         self.assertEqual(
             [entrada["familia_falla"] for entrada in lote["fixtures"]],
             list(FAMILIAS_FALLA_KIT))
@@ -484,7 +484,7 @@ class TestKitV25(unittest.TestCase):
             sarif = json.load(f)
         self.assertEqual(sarif["version"], "2.1.0")
         resultados = sarif["runs"][0]["results"]
-        self.assertEqual(len(resultados), 8)
+        self.assertEqual(len(resultados), 10)
         self.assertEqual(
             [resultado["properties"]["familia_falla"]
              for resultado in resultados],
@@ -495,26 +495,26 @@ class TestKitV25(unittest.TestCase):
                   encoding="utf-8") as f:
             reporte = json.load(f)
         self.assertEqual(reporte["esquema"], ESQUEMA_KIT)
-        self.assertEqual(len(reporte["fixtures"]), 8)
+        self.assertEqual(len(reporte["fixtures"]), 10)
         self.assertEqual(
             [fixture["familia_falla"] for fixture in reporte["fixtures"]],
             list(FAMILIAS_FALLA_KIT))
 
 
 class TestReciboV25(unittest.TestCase):
-    """Recibo ``recibo-v26``, retrocompatibilidad y verificador autónomo."""
+    """Recibo ``recibo-v27``, retrocompatibilidad y verificador autónomo."""
 
     @classmethod
     def setUpClass(cls):
         cls.recibo = recibo_cacheado()
 
     def test_version_global(self):
-        self.assertEqual(__version__, "2.6.0")
+        self.assertEqual(__version__, "2.7.0")
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.6.0")
+        self.assertEqual(self.recibo["version"], "2.7.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v26")
+                         "auditoria-circuitos-fp/recibo-v27")
 
     def test_secciones_nuevas(self):
         self.assertEqual(set(self.recibo["tutte_beta_bipolar"]),

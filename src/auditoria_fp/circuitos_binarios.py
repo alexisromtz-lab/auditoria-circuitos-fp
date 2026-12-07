@@ -3272,3 +3272,90 @@ NOMBRES_TUTTE_CALIBRE = {
     "tutte_calibre_sellada_bn254",
     "tutte_calibre_maleable_bn254",
 }
+
+
+def construir_tutte_flujo_v4():
+    """Casos blindado y cero permitido de H_ZK_60 sobre BN254."""
+    from .r1cs_binario import (auditar_tutte_flujo_v4_r1cs,
+                               construir_tutte_flujo_v4_r1cs_bn254)
+
+    entradas = []
+    for blindada in (True, False):
+        modulo = construir_tutte_flujo_v4_r1cs_bn254(blindada)
+        resultado = auditar_tutte_flujo_v4_r1cs(
+            bytes.fromhex(modulo["r1cs_hex"]),
+            modulo["sym"].encode("utf-8"),
+            bytes.fromhex(modulo["wtns_hex"]))
+        if not resultado["booleanos"]:
+            raise AssertionError("los bits del flujo V4 no son booleanos")
+        if not resultado["paridad_valida"]:
+            raise AssertionError("el flujo V4 original no cierra la paridad")
+        if not resultado["flujos_sin_ceros"]:
+            raise AssertionError("el flujo V4 original tiene algun cero")
+        if resultado["n_wires"] != 21:
+            raise AssertionError("el flujo V4 no tiene 21 cables")
+        if blindada:
+            if resultado["clasificacion"] != (
+                    "flujo_v4_sin_ceros_certificado"):
+                raise AssertionError("el flujo V4 blindado no certifica")
+            if resultado["rc"] != 0:
+                raise AssertionError("el flujo V4 blindado no da RC 0")
+            if not resultado["compuertas_presentes"]:
+                raise AssertionError("faltan compuertas no cero")
+            if resultado["n_constraints"] != 34:
+                raise AssertionError(
+                    "el flujo V4 blindado no tiene 34 restricciones")
+            if resultado["n_modelos"] != 6:
+                raise AssertionError("el flujo V4 blindado no tiene 6 modelos")
+            if resultado["hay_forja"]:
+                raise AssertionError("el flujo V4 blindado admite forja")
+            if resultado["num_flujos_cero"] != 0:
+                raise AssertionError("la forja del flujo V4 tiene ceros")
+        else:
+            if resultado["clasificacion"] != (
+                    "vulnerable_flujo_v4_cero_permitido"):
+                raise AssertionError(
+                    "el flujo V4 cero permitido no se clasifica como tal")
+            if resultado["rc"] != 2:
+                raise AssertionError("el flujo V4 cero permitido no da RC 2")
+            if resultado["compuertas_presentes"]:
+                raise AssertionError(
+                    "el flujo V4 cero permitido contiene la compuerta de e5")
+            if resultado["n_constraints"] != 33:
+                raise AssertionError(
+                    "el flujo V4 cero permitido no tiene 33 restricciones")
+            if resultado["n_modelos"] != 12:
+                raise AssertionError(
+                    "el flujo V4 cero permitido no admite 12 modelos")
+            if not resultado["hay_forja"]:
+                raise AssertionError("falta la forja con e5 = 0")
+            if resultado["num_flujos_cero"] < 1:
+                raise AssertionError("la forja no anula ninguna arista")
+        entradas.append({
+            "nombre": ("tutte_flujo_v4_blindado_bn254" if blindada
+                       else "tutte_flujo_v4_cero_permitido_bn254"),
+            "descripcion": (
+                "flujo sin ceros sobre V4 = Z2 x Z2 en K4 con las seis "
+                "compuertas x_e y_e = x_e + y_e - 1"
+                if blindada
+                else "flujo sobre V4 de K4 sin la compuerta de e5 = (2,3): "
+                     "el flujo con e5 = (0,0) satisface las 33 restricciones "
+                     "restantes"),
+            "blindada": blindada,
+            "modulo": {
+                "r1cs_hex": modulo["r1cs_hex"],
+                "sym": modulo["sym"],
+                "wtns_hex": modulo["wtns_hex"],
+            },
+            "resultado": resultado,
+            "verificado": True,
+        })
+    return entradas
+
+
+NOMBRES_TUTTE_FLUJO_V4 = {
+    "tutte_flujo_v4_blindado_bn254",
+    "tutte_flujo_v4_cero_permitido_bn254",
+}
+
+

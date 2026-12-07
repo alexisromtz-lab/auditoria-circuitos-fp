@@ -3293,6 +3293,8 @@ de Betti \(\beta_1\) del grafo bipartito cable–restricción, calculado como
 | `tutte_bipolar_forjable_bn254` | bipolar | 31 | 34 | 44 | `sumidero_muerto` | 2 |
 | `tutte_calibre_sellada_bn254` | calibre | 33 | 45 | 63 | `ninguna` | 0 |
 | `tutte_calibre_maleable_bn254` | calibre | 33 | 42 | 57 | `maleabilidad_calibre_z2` | 2 |
+| `tutte_flujo_v4_blindado_bn254` | flujo_v4 | 21 | 34 | 44 | `ninguna` | 0 |
+| `tutte_flujo_v4_cero_permitido_bn254` | flujo_v4 | 21 | 33 | 42 | `omision_nowhere_zero` | 2 |
 
 La exportación es determinista: dos exportaciones consecutivas producen
 árboles idénticos. El verificador autónomo del kit comprueba
@@ -3302,7 +3304,116 @@ guardia documental de la suite contrasta estas tablas y las de las secciones
 58 y 59 con el recibo y con el kit recalculados, de modo que una celda
 desactualizada rompe las pruebas.
 
-## 61. Recibo y verificación
+## 61. Flujo nulo en ningún lugar y dualidad cromática (H_ZK_59)
+
+El polinomio de flujos sin ceros se define por
+
+\[
+F_G(\lambda)=(-1)^{|E|-|V|+c(G)}\,T_G(0,1-\lambda).
+\]
+
+Para \(k\) entero, \(F_G(k)\) cuenta los flujos de Kirchhoff
+\(Bf=0\) con \(f_e\in\mathbb Z_k\setminus\{0\}\). El auditor evalúa el
+polinomio y enumera \((\mathbb Z_k\setminus\{0\})^{|E|}\) para
+\(k=2,3,4,5\); además certifica \(F_G(\lambda)=P_{G^*}(\lambda)/\lambda\)
+coeficiente a coeficiente sobre los seis grafos, con el dual explícito de
+la pata.
+
+| Grafo | Coeficientes de \(F_G\) | \(F_G(2)\) | \(F_G(3)\) | \(F_G(4)\) | \(F_G(5)\) | \(\beta(G)\) | Puentes |
+|---|---|---|---|---|---|---|---|
+| \(K_4\) | -6, 11, -6, 1 | 0 | 0 | 6 | 24 | 2 | 0 |
+| \(C_3\) | -1, 1 | 1 | 2 | 3 | 4 | 1 | 0 |
+| \(C_4\) | -1, 1 | 1 | 2 | 3 | 4 | 1 | 0 |
+| \(K_{1,3}\) | 0 | 0 | 0 | 0 | 0 | 0 | 3 |
+| \(W\) | 2, -3, 1 | 0 | 2 | 6 | 12 | 1 | 0 |
+| \(P\) | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+
+Para grafos conexos sin puentes con \(|E|\ge2\), la derivada en
+\(\lambda=1\) recupera el invariante de Crapo:
+
+\[
+\beta(G)=(-1)^{|E|-|V|}\,F'_G(1).
+\]
+
+El exponente no incluye \(c(G)\); la identidad se aplica solo tras
+comprobar conexión y ausencia de puentes.
+
+| Grafo | Caras del dual | Coeficientes de \(P_{G*}/\lambda\) | Coeficientes de \(F_G\) | Dualidad |
+|---|---|---|---|---|
+| \(K_4\) | 4 | -6, 11, -6, 1 | -6, 11, -6, 1 | sí |
+| \(C_3\) | 2 | -1, 1 | -1, 1 | sí |
+| \(C_4\) | 2 | -1, 1 | -1, 1 | sí |
+| \(K_{1,3}\) | 1 | 0 | 0 | sí |
+| \(W\) | 3 | 2, -3, 1 | 2, -3, 1 | sí |
+| \(P\) | 3 | 0 | 0 | sí |
+
+## 62. Flujo sobre \(V_4\) en R1CS binario (H_ZK_60)
+
+El grupo de Klein \(V_4=\mathbb Z_2\times\mathbb Z_2\) se codifica con dos
+bits \((x_e,y_e)\) por arista de \(K_4\) y dos acarreos de paridad por
+vértice \((c_{v,x},c_{v,y})\). Las restricciones son doce booleanas de
+flujo, ocho booleanas de acarreo, ocho igualdades lineales
+
+\[
+\sum_{e\ni v}x_e-2c_{v,x}=0,\qquad
+\sum_{e\ni v}y_e-2c_{v,y}=0,
+\]
+
+y seis compuertas \(x_e y_e=x_e+y_e-1\) en la variante blindada. El modelo
+sellado tiene \(21\) cables, \(34\) restricciones y \(6=F_{K_4}(4)\)
+modelos. Sin la compuerta de \(e_5=(2,3)\) quedan \(33\) restricciones y
+\(12\) modelos: los seis sin ceros más seis con \(e_5=(0,0)\). El valor
+\(12\) se obtiene por enumeración exhaustiva de \(V_4^6\), no se impone el
+\(9\) de la especificación inicial.
+
+| Caso | Cables | Restricciones | Modelos | Compuertas no cero | Rango jacobiano | Grados de libertad | RC | Clasificación |
+|---|---|---|---|---|---|---|---|---|
+| `tutte_flujo_v4_blindado_bn254` | 21 | 34 | 6 | sí | 20 | 0 | 0 | `flujo_v4_sin_ceros_certificado` |
+| `tutte_flujo_v4_cero_permitido_bn254` | 21 | 33 | 12 | no | 20 | 0 | 2 | `vulnerable_flujo_v4_cero_permitido` |
+
+El `.wtns` forjado del caso vulnerable reparsea y satisface las \(33\)
+restricciones, de modo que la omisión de una sola compuerta basta para
+introducir una arista nula.
+
+## 63. Rango jacobiano exacto y grados de libertad locales (H_ZK_61)
+
+En el testigo \(w\), la fila \(i\) de la jacobiana sobre \(\mathbb F_p\) es
+
+\[
+J_i(w)=A_{i,\cdot}(Bw)_i+B_{i,\cdot}(Aw)_i-C_{i,\cdot}.
+\]
+
+El auditor forma la matriz densa, excluye el cable constante `one` y
+calcula el rango por eliminación modular exacta. Los grados de libertad
+locales son
+
+\[
+\mathrm{dof}(w)=(n_{\text{wires}}-1)-\operatorname{rank}_{\mathbb F_p}J(w).
+\]
+
+Un `dof` positivo indica una dirección tangente abierta; un `dof` nulo con
+varios modelos aislados, como el flujo \(V_4\) sin la compuerta, es
+multiplicidad discreta.
+
+| Fixture | Cables | Rango jacobiano F_p | Grados de libertad | Familia de falla |
+|---|---|---|---|---|
+| `tutte_flujo_sin_ceros_sellada_bn254` | 29 | 28 | 0 | `ninguna` |
+| `tutte_flujo_sin_ceros_forjable_bn254` | 29 | 28 | 0 | `flujo_cero` |
+| `tutte_dag_aciclico_sellada_bn254` | 27 | 26 | 0 | `ninguna` |
+| `tutte_dag_aciclico_forjable_bn254` | 27 | 20 | 6 | `ciclo_dirigido` |
+| `tutte_bipolar_sellada_bn254` | 31 | 30 | 0 | `ninguna` |
+| `tutte_bipolar_forjable_bn254` | 31 | 26 | 4 | `sumidero_muerto` |
+| `tutte_calibre_sellada_bn254` | 33 | 32 | 0 | `ninguna` |
+| `tutte_calibre_maleable_bn254` | 33 | 30 | 2 | `maleabilidad_calibre_z2` |
+| `tutte_flujo_v4_blindado_bn254` | 21 | 20 | 0 | `ninguna` |
+| `tutte_flujo_v4_cero_permitido_bn254` | 21 | 20 | 0 | `omision_nowhere_zero` |
+
+El kit B2B crece a diez fixtures, cinco certificados y cinco vulnerables,
+y publica `rango_jacobiano_fp` y `grados_libertad_locales` en
+`reporte.json`, `reporte.sarif`, `lote.json` y `lote.sarif`. El verificador
+del kit recalcula ambos campos desde el `.r1cs` y el `.wtns`.
+
+## 64. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -3616,7 +3727,7 @@ cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 62. Hipótesis revisadas
+## 65. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -3933,7 +4044,7 @@ las congruencias y la reparseación se comprueban directamente.
   de Gröbner de veinte variables, y no se prueba *soundness* del SNARK que
   envuelva el circuito.
 
-## 63. Fronteras
+## 66. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `2.5.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `2.7.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -1814,6 +1814,8 @@ cable–restricción, calculado como \(|E|-|V|+c\) sobre sus componentes.
 | `tutte_bipolar_forjable_bn254` | bipolar | 31 | 34 | 44 | `sumidero_muerto` | 2 |
 | `tutte_calibre_sellada_bn254` | calibre | 33 | 45 | 63 | `ninguna` | 0 |
 | `tutte_calibre_maleable_bn254` | calibre | 33 | 42 | 57 | `maleabilidad_calibre_z2` | 2 |
+| `tutte_flujo_v4_blindado_bn254` | flujo_v4 | 21 | 34 | 44 | `ninguna` | 0 |
+| `tutte_flujo_v4_cero_permitido_bn254` | flujo_v4 | 21 | 33 | 42 | `omision_nowhere_zero` | 2 |
 
 La exportación es doblemente determinista: dos exportaciones consecutivas
 producen árboles idénticos (`diff -r` sin salida). El verificador autónomo
@@ -1821,6 +1823,132 @@ del kit comprueba `SHA256SUMS`, el ancla embebida y, celda por celda, que
 cada `perfil_estructural` coincide con el que se recalcula desde el `.r1cs`.
 Un cambio de un solo byte en cualquier fixture o en el perfil devuelve
 `RC 1`.
+
+## Flujo nulo en ningún lugar y dualidad cromática `v2.7.0`: H_ZK_59
+
+El polinomio de flujos sin ceros de un grafo \(G\) es
+
+\[
+F_G(\lambda)=(-1)^{|E|-|V|+c(G)}\,T_G(0,1-\lambda),
+\]
+
+donde \(T_G\) es el polinomio de Tutte. Para \(k\) entero, \(F_G(k)\)
+cuenta los flujos de Kirchhoff \(Bf=0\) con \(f_e\in\mathbb Z_k\setminus\{0\}\).
+El auditor evalúa el polinomio y, por separado, enumera
+\((\mathbb Z_k\setminus\{0\})^{|E|}\) para \(k=2,3,4,5\); exige cero
+discrepancias y certifica la dualidad plana \(F_G(\lambda)=P_{G^*}(\lambda)/\lambda\)
+coeficiente a coeficiente, con el dual explícito de la pata.
+
+| Grafo | Coeficientes de \(F_G\) | \(F_G(2)\) | \(F_G(3)\) | \(F_G(4)\) | \(F_G(5)\) | \(\beta(G)\) | Puentes |
+|---|---|---|---|---|---|---|---|
+| \(K_4\) | -6, 11, -6, 1 | 0 | 0 | 6 | 24 | 2 | 0 |
+| \(C_3\) | -1, 1 | 1 | 2 | 3 | 4 | 1 | 0 |
+| \(C_4\) | -1, 1 | 1 | 2 | 3 | 4 | 1 | 0 |
+| \(K_{1,3}\) | 0 | 0 | 0 | 0 | 0 | 0 | 3 |
+| \(W\) | 2, -3, 1 | 0 | 2 | 6 | 12 | 1 | 0 |
+| \(P\) | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+
+La derivada en \(\lambda=1\) recupera el invariante de Crapo para grafos
+conexos sin puentes con \(|E|\ge2\):
+
+\[
+\beta(G)=(-1)^{|E|-|V|}\,F'_G(1).
+\]
+
+El exponente no incluye \(c(G)\), de modo que la identidad solo se aplica
+tras comprobar que el grafo es conexo y sin puentes. Los coeficientes cero
+de \(K_{1,3}\) y de la pata reflejan que todo flujo de un grafo con puentes
+anula alguna arista.
+
+| Grafo | Caras del dual | Coeficientes de \(P_{G*}/\lambda\) | Coeficientes de \(F_G\) | Dualidad |
+|---|---|---|---|---|
+| \(K_4\) | 4 | -6, 11, -6, 1 | -6, 11, -6, 1 | sí |
+| \(C_3\) | 2 | -1, 1 | -1, 1 | sí |
+| \(C_4\) | 2 | -1, 1 | -1, 1 | sí |
+| \(K_{1,3}\) | 1 | 0 | 0 | sí |
+| \(W\) | 3 | 2, -3, 1 | 2, -3, 1 | sí |
+| \(P\) | 3 | 0 | 0 | sí |
+
+## Flujo sobre \(V_4\) en R1CS binario `v2.7.0`: H_ZK_60
+
+El grupo de Klein \(V_4=\mathbb Z_2\times\mathbb Z_2\) se codifica con dos
+bits de flujo \((x_e,y_e)\) por arista de \(K_4\) y dos bits de acarreo de
+paridad \((c_{v,x},c_{v,y})\) por vértice. Sobre \(\mathbb F_p\) de BN254
+se imponen doce restricciones booleanas para los bits de flujo, ocho para
+los acarreos, ocho igualdades lineales de conservación
+
+\[
+\sum_{e\ni v}x_e-2c_{v,x}=0,\qquad
+\sum_{e\ni v}y_e-2c_{v,y}=0,
+\]
+
+y, en la variante blindada, seis compuertas de no cero
+
+\[
+x_e\,y_e=x_e+y_e-1
+\]
+
+que excluyen el par \((0,0)\). El modelo sellado tiene \(21\) cables,
+\(34\) restricciones y exactamente \(6=F_{K_4}(4)\) modelos. La variante
+sin la compuerta de \(e_5=(2,3)\) conserva \(33\) restricciones y admite
+\(12\) modelos: los seis anteriores más otros seis con \(e_5=(0,0)\). El
+conteo \(12\) se obtiene por enumeración exhaustiva de \(V_4^6\); no se
+fuerza el valor \(9\) de la especificación inicial.
+
+| Caso | Cables | Restricciones | Modelos | Compuertas no cero | Rango jacobiano | Grados de libertad | RC | Clasificación |
+|---|---|---|---|---|---|---|---|---|
+| `tutte_flujo_v4_blindado_bn254` | 21 | 34 | 6 | sí | 20 | 0 | 0 | `flujo_v4_sin_ceros_certificado` |
+| `tutte_flujo_v4_cero_permitido_bn254` | 21 | 33 | 12 | no | 20 | 0 | 2 | `vulnerable_flujo_v4_cero_permitido` |
+
+```sh
+python3 -B auditoria_fp.py --auditar-tutte-flujo-v4-r1cs flujo_v4.r1cs \
+    --sym flujo_v4.sym --wtns flujo_v4.wtns [--json]
+```
+
+Devuelve `RC 0` con las seis compuertas, `RC 2` cuando el flujo con
+\(e_5=(0,0)\) satisface las restricciones restantes y `RC 1` si un
+artefacto es inválido.
+
+## Rango jacobiano exacto y grados de libertad locales `v2.7.0`: H_ZK_61
+
+En el testigo \(w\) de un R1CS \((A,B,C)\), la fila \(i\) de la jacobiana
+sobre \(\mathbb F_p\) es
+
+\[
+J_i(w)=A_{i,\cdot}(Bw)_i+B_{i,\cdot}(Aw)_i-C_{i,\cdot}.
+\]
+
+El auditor forma la matriz densa, excluye el cable constante `one` y
+calcula su rango por eliminación modular exacta. Los grados de libertad
+locales se publican como
+
+\[
+\mathrm{dof}(w)=(n_{\text{wires}}-1)-\operatorname{rank}_{\mathbb F_p}J(w).
+\]
+
+Un `dof` positivo indica una dirección tangente abierta de testigos; un
+`dof` nulo con varios modelos aislados, como el flujo \(V_4\) con la
+compuerta omitida, es multiplicidad discreta y no una familia continua.
+
+| Fixture | Cables | Rango jacobiano F_p | Grados de libertad | Familia de falla |
+|---|---|---|---|---|
+| `tutte_flujo_sin_ceros_sellada_bn254` | 29 | 28 | 0 | `ninguna` |
+| `tutte_flujo_sin_ceros_forjable_bn254` | 29 | 28 | 0 | `flujo_cero` |
+| `tutte_dag_aciclico_sellada_bn254` | 27 | 26 | 0 | `ninguna` |
+| `tutte_dag_aciclico_forjable_bn254` | 27 | 20 | 6 | `ciclo_dirigido` |
+| `tutte_bipolar_sellada_bn254` | 31 | 30 | 0 | `ninguna` |
+| `tutte_bipolar_forjable_bn254` | 31 | 26 | 4 | `sumidero_muerto` |
+| `tutte_calibre_sellada_bn254` | 33 | 32 | 0 | `ninguna` |
+| `tutte_calibre_maleable_bn254` | 33 | 30 | 2 | `maleabilidad_calibre_z2` |
+| `tutte_flujo_v4_blindado_bn254` | 21 | 20 | 0 | `ninguna` |
+| `tutte_flujo_v4_cero_permitido_bn254` | 21 | 20 | 0 | `omision_nowhere_zero` |
+
+El kit B2B pasa a diez fixtures, cinco certificados y cinco vulnerables,
+con las mismas ocho familias anteriores más `flujo_v4` y
+`omision_nowhere_zero`. Los campos `rango_jacobiano_fp` y
+`grados_libertad_locales` aparecen en `reporte.json`, `reporte.sarif`,
+`lote.json` y `lote.sarif`, y el verificador del kit los contrasta con el
+`.r1cs` y el `.wtns` exportados.
 
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
@@ -1928,7 +2056,13 @@ en R1CS `H_ZK_48` y el kit portátil de auditoría `H_ZK_49`, y el esquema `v24`
 las orientaciones acíclicas de \(K_4\) en R1CS `H_ZK_51` y la auditoría por
 lotes `H_ZK_52`, y el esquema `v25` (`2.5.0`) con el invariante \(\beta\) de
 Crapo y las orientaciones bipolares `H_ZK_53`, el circuito bipolar de \(K_4\)
-en R1CS `H_ZK_54` y las familias de falla del kit y del lote `H_ZK_55`.
+en R1CS `H_ZK_54` y las familias de falla del kit y del lote `H_ZK_55`, y el
+esquema `v26` (`2.6.0`) con la derivada cromática del invariante \(\beta\)
+`H_ZK_56`, la fijación de calibre \(Z_2\) `H_ZK_57` y el perfil estructural
+del kit `H_ZK_58`, y el esquema `v27` (`2.7.0`) con el polinomio de flujos
+nulos en ningún lugar y su dualidad cromática `H_ZK_59`, el flujo sobre
+\(V_4\) en R1CS binario `H_ZK_60` y el rango jacobiano exacto con los grados
+de libertad locales `H_ZK_61`.
 
 ## Hensel univariado
 
