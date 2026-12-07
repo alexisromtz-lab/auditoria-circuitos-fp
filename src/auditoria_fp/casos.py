@@ -2500,3 +2500,61 @@ def tutte_bipolar_r1cs_bn254():
             "forjas_esperadas": 1,
         },
     ]
+
+
+def tutte_calibre_r1cs_bn254():
+    """Fixtures de H_ZK_57: fijacion de calibre de K4 (rigida y maleable).
+
+    Cables: los 31 del circuito bipolar de H_ZK_54 mas dos bits
+    ``delta0, delta1`` (33). La variante rigida anade las dos filas
+    booleanas de ``delta`` y la fila ``u_2 - u_1 = 1 + delta0 + 2 delta1``
+    (45 restricciones) y solo admite el modelo canonico. La variante
+    maleable las omite (42 restricciones) y admite tambien el modelo
+    permutado ``o = (1,1,1,0,1,1)`` con ``u = (0,2,1,3)``.
+    """
+    testigo = ([1] + [1] * 6 + [0, 0, 1, 0, 0, 1, 1, 1]
+               + [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0]
+               + [0, 0, 0, 1] + [0, 0])
+    testigo_permutado = ([1] + [1, 1, 1, 0, 1, 1]
+                         + [0, 0, 0, 1, 1, 0, 1, 1]
+                         + [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]
+                         + [0, 1, 0, 0] + [0, 0])
+    return [
+        {
+            "nombre": "tutte_calibre_sellada_bn254",
+            "descripcion": ("fijacion de calibre u_2 - u_1 = 1 + delta0 + "
+                            "2 delta1 sobre las orientaciones bipolares de "
+                            "K4: un unico modelo"),
+            "blindada": True,
+            "testigo": testigo,
+            "orientaciones_esperadas": [1, 1, 1, 1, 1, 1],
+            "potenciales_esperados": [0, 1, 2, 3],
+            "holguras_esperadas": [0, 1, 2, 0, 1, 0],
+            "deltas_esperados": [0, 0],
+            "clasificacion_esperada": "calibre_certificado",
+            "familia_falla_esperada": "ninguna",
+            "rc_esperado": 0,
+            "n_wires_esperado": 33,
+            "n_constraints_esperado": 45,
+            "n_modelos_esperados": 1,
+        },
+        {
+            "nombre": "tutte_calibre_maleable_bn254",
+            "descripcion": ("orientaciones bipolares de K4 sin la fila de "
+                            "calibre: el testigo permutado "
+                            "o = (1,1,1,0,1,1) con u = (0,2,1,3) "
+                            "satisface el .r1cs"),
+            "blindada": False,
+            "testigo": testigo_permutado,
+            "orientaciones_esperadas": [1, 1, 1, 0, 1, 1],
+            "potenciales_esperados": [0, 2, 1, 3],
+            "holguras_esperadas": [1, 0, 2, 0, 0, 1],
+            "deltas_esperados": [0, 0],
+            "clasificacion_esperada": "vulnerable_calibre_maleable",
+            "familia_falla_esperada": "calibre_maleable",
+            "rc_esperado": 2,
+            "n_wires_esperado": 33,
+            "n_constraints_esperado": 42,
+            "n_modelos_esperados": 2,
+        },
+    ]

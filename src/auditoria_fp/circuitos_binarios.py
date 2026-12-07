@@ -3167,3 +3167,108 @@ NOMBRES_TUTTE_BIPOLAR = {
     "tutte_bipolar_sellada_bn254",
     "tutte_bipolar_forjable_bn254",
 }
+
+
+def construir_tutte_calibre():
+    """Casos rigido y maleable de H_ZK_57 sobre BN254."""
+    from .r1cs_binario import (
+        auditar_tutte_calibre_r1cs,
+        construir_tutte_calibre_maleabilidad_r1cs_bn254)
+
+    entradas = []
+    for blindada in (True, False):
+        modulo = construir_tutte_calibre_maleabilidad_r1cs_bn254(blindada)
+        resultado = auditar_tutte_calibre_r1cs(
+            bytes.fromhex(modulo["r1cs_hex"]),
+            modulo["sym"].encode("utf-8"),
+            bytes.fromhex(modulo["wtns_hex"]))
+        if not resultado["booleanos_o_u"]:
+            raise AssertionError(
+                "los bits de orientacion y potencial no son booleanos")
+        if not resultado["booleanos_d"]:
+            raise AssertionError("los bits de holgura no son booleanos")
+        if not resultado["booleanos_delta"]:
+            raise AssertionError("los bits de calibre no son booleanos")
+        if not resultado["monotonia_valida"]:
+            raise AssertionError("el testigo original no respeta la monotonia")
+        if not resultado["orientacion_aciclica"]:
+            raise AssertionError("la orientacion original tiene un ciclo")
+        if not resultado["bipolar_0_3"]:
+            raise AssertionError("la orientacion no es bipolar (0, 3)")
+        if blindada:
+            if resultado["clasificacion"] != "calibre_certificado":
+                raise AssertionError("el modelo rigido no certifica el calibre")
+            if resultado["rc"] != 0:
+                raise AssertionError("el modelo rigido no da RC 0")
+            if not resultado["calibre_presente"]:
+                raise AssertionError("falta la compuerta de calibre")
+            if not resultado["calibre_valido"]:
+                raise AssertionError("el testigo canonico no fija el calibre")
+            if resultado["n_wires"] != 33:
+                raise AssertionError("el modelo rigido no tiene 33 cables")
+            if resultado["n_constraints"] != 45:
+                raise AssertionError(
+                    "el modelo rigido no tiene 45 restricciones")
+            if resultado["n_modelos"] != 1:
+                raise AssertionError("el modelo rigido no es unico")
+            if resultado["orientaciones_originales"] != [1] * 6:
+                raise AssertionError(
+                    "el modelo rigido no usa la orientacion canonica")
+            if resultado["potenciales_originales"] != [0, 1, 2, 3]:
+                raise AssertionError(
+                    "el modelo rigido no usa los potenciales canonicos")
+            if resultado["deltas_originales"] != [0, 0]:
+                raise AssertionError(
+                    "el modelo rigido no usa delta = (0, 0)")
+        else:
+            if resultado["clasificacion"] != (
+                    "vulnerable_calibre_maleable"):
+                raise AssertionError(
+                    "el modelo maleable no se clasifica como tal")
+            if resultado["familia_falla"] != "calibre_maleable":
+                raise AssertionError("la familia de falla no es maleable")
+            if resultado["rc"] != 2:
+                raise AssertionError("el modelo maleable no da RC 2")
+            if resultado["calibre_presente"]:
+                raise AssertionError(
+                    "el modelo maleable contiene la compuerta de calibre")
+            if resultado["n_wires"] != 33:
+                raise AssertionError("el modelo maleable no tiene 33 cables")
+            if resultado["n_constraints"] != 42:
+                raise AssertionError(
+                    "el modelo maleable no tiene 42 restricciones")
+            if resultado["n_modelos"] != 2:
+                raise AssertionError("el modelo maleable no admite dos modelos")
+            if resultado["orientaciones_originales"] != (
+                    [1, 1, 1, 0, 1, 1]):
+                raise AssertionError(
+                    "el modelo maleable no usa la orientacion permutada")
+            if resultado["potenciales_originales"] != [0, 2, 1, 3]:
+                raise AssertionError(
+                    "el modelo maleable no usa los potenciales permutados")
+        entradas.append({
+            "nombre": ("tutte_calibre_sellada_bn254" if blindada
+                       else "tutte_calibre_maleable_bn254"),
+            "descripcion": (
+                "fijacion de calibre u_2 - u_1 = 1 + delta0 + 2 delta1 "
+                "sobre las orientaciones bipolares de K4"
+                if blindada
+                else "orientaciones bipolares de K4 sin la fila de calibre: "
+                     "el testigo permutado o = (1,1,1,0,1,1) con "
+                     "u = (0,2,1,3) satisface el .r1cs"),
+            "blindada": blindada,
+            "modulo": {
+                "r1cs_hex": modulo["r1cs_hex"],
+                "sym": modulo["sym"],
+                "wtns_hex": modulo["wtns_hex"],
+            },
+            "resultado": resultado,
+            "verificado": True,
+        })
+    return entradas
+
+
+NOMBRES_TUTTE_CALIBRE = {
+    "tutte_calibre_sellada_bn254",
+    "tutte_calibre_maleable_bn254",
+}

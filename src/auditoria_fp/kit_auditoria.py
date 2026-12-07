@@ -3,9 +3,9 @@
 El kit es un directorio autocontenido y determinista:
 
 * ``verificar_kit.py``: verificador autonomo sin dependencias del paquete;
-* ``fixtures/``: los dieciocho ficheros ``.r1cs``/``.sym``/``.wtns`` de
-  los casos sellado (RC 0) y forjable (RC 2) de H_ZK_48, H_ZK_51 y
-  H_ZK_54;
+* ``fixtures/``: los veinticuatro ficheros ``.r1cs``/``.sym``/``.wtns`` de
+  los casos sellado (RC 0) y forjable (RC 2) de H_ZK_48, H_ZK_51, H_ZK_54
+  y H_ZK_57;
 * ``reporte.json``: clasificacion y digests de cada fixture;
 * ``reporte.sarif``: SARIF v2.1.0 con un resultado por fixture;
 * ``lote.json`` y ``lote.sarif``: resumen consolidado del lote H_ZK_52;
@@ -24,17 +24,20 @@ import sys
 
 from . import __version__
 from .r1cs_binario import (NOMBRES_TUTTE_BIPOLAR_R1CS,
+                           NOMBRES_TUTTE_CALIBRE_R1CS,
                            NOMBRES_TUTTE_DAG_ACICLICO_R1CS,
                            auditar_tutte_bipolar_r1cs,
+                           auditar_tutte_calibre_r1cs,
                            auditar_tutte_dag_aciclico_r1cs,
                            auditar_tutte_flujo_sin_ceros_r1cs,
                            construir_tutte_bipolar_r1cs_bn254,
+                           construir_tutte_calibre_maleabilidad_r1cs_bn254,
                            construir_tutte_dag_aciclico_r1cs_bn254,
                            construir_tutte_flujo_sin_ceros_r1cs_bn254,
-                           parsear_sym)
+                           parsear_r1cs, parsear_sym)
 
-ESQUEMA_KIT = "auditoria-circuitos-fp/kit-v25"
-ESQUEMA_LOTE = "auditoria-circuitos-fp/lote-v25"
+ESQUEMA_KIT = "auditoria-circuitos-fp/kit-v26"
+ESQUEMA_LOTE = "auditoria-circuitos-fp/lote-v26"
 NOMBRE_VERIFICADOR_KIT = "verificar_kit.py"
 NOMBRE_REPORTE = "reporte.json"
 NOMBRE_SARIF = "reporte.sarif"
@@ -50,6 +53,8 @@ FIXTURES_KIT = (
     ("tutte_dag_aciclico_forjable_bn254", "dag", False),
     ("tutte_bipolar_sellada_bn254", "bipolar", True),
     ("tutte_bipolar_forjable_bn254", "bipolar", False),
+    ("tutte_calibre_sellada_bn254", "calibre", True),
+    ("tutte_calibre_maleable_bn254", "calibre", False),
 )
 
 FAMILIAS_KIT = tuple(familia for _, familia, _ in FIXTURES_KIT)
@@ -58,6 +63,7 @@ FAMILIAS_FALLA_KIT = tuple(
         "flujo": "flujo_cero",
         "dag": "ciclo_dirigido",
         "bipolar": "sumidero_muerto",
+        "calibre": "maleabilidad_calibre_z2",
     }[familia]
     for _, familia, blindada in FIXTURES_KIT)
 
@@ -89,6 +95,35 @@ NUM_FIXTURES = @NUM_FIXTURES@
 CODIGOS_ESPERADOS = @CODIGOS@
 FAMILIAS_ESPERADAS = @FAMILIAS@
 FAMILIAS_FALLA_ESPERADAS = @FAMILIAS_FALLA@
+PERFILES_ESPERADOS = @PERFILES@
+
+
+def perfiles_de(fixtures):
+    """Extrae ``(cables, restricciones, beta1)`` de cada fixture."""
+    perfiles = []
+    for entrada in fixtures:
+        if not isinstance(entrada, dict):
+            perfiles.append(None)
+            continue
+        perfil = entrada.get("perfil_estructural")
+        if not isinstance(perfil, dict):
+            perfiles.append(None)
+            continue
+        perfiles.append([perfil.get("cables"),
+                         perfil.get("restricciones"),
+                         perfil.get("beta1")])
+    return perfiles
+
+
+def perfil_coherente(entrada):
+    """El perfil debe concordar con ``n_wires`` y ``n_constraints``."""
+    perfil = entrada.get("perfil_estructural")
+    if not isinstance(perfil, dict):
+        return False
+    return (perfil.get("cables") == entrada.get("n_wires")
+            and perfil.get("restricciones") == entrada.get("n_constraints")
+            and isinstance(perfil.get("beta1"), int)
+            and perfil.get("beta1") >= 0)
 
 
 def sha256_bytes(datos):
@@ -163,6 +198,14 @@ def verificar(directorio):
             if familias_falla != list(FAMILIAS_FALLA_ESPERADAS):
                 fallos.append(
                     "reporte.json: familias de falla inesperadas")
+            if (perfiles_de(fixtures)
+                    != [list(perfil) for perfil in PERFILES_ESPERADOS]):
+                fallos.append(
+                    "reporte.json: perfiles estructurales inesperados")
+            if not all(perfil_coherente(entrada) for entrada in fixtures
+                       if isinstance(entrada, dict)):
+                fallos.append(
+                    "reporte.json: perfil incoherente con los contadores")
 
     try:
         sarif = leer_json(os.path.join(directorio, "reporte.sarif"))
@@ -181,6 +224,12 @@ def verificar(directorio):
                     or len(resultados) != NUM_FIXTURES):
                 fallos.append("reporte.sarif: se esperaban %d resultados"
                               % NUM_FIXTURES)
+            elif (perfiles_de([resultado.get("properties")
+                               for resultado in resultados
+                               if isinstance(resultado, dict)])
+                  != [list(perfil) for perfil in PERFILES_ESPERADOS]):
+                fallos.append(
+                    "reporte.sarif: perfiles estructurales inesperados")
 
     try:
         lote = leer_json(os.path.join(directorio, NOMBRE_LOTE_JSON))
@@ -206,6 +255,16 @@ def verificar(directorio):
                 fallos.append(
                     "%s: familias de falla inesperadas"
                     % NOMBRE_LOTE_JSON)
+            if (perfiles_de(fixtures)
+                    != [list(perfil) for perfil in PERFILES_ESPERADOS]):
+                fallos.append(
+                    "%s: perfiles estructurales inesperados"
+                    % NOMBRE_LOTE_JSON)
+            if not all(perfil_coherente(entrada) for entrada in fixtures
+                       if isinstance(entrada, dict)):
+                fallos.append(
+                    "%s: perfil incoherente con los contadores"
+                    % NOMBRE_LOTE_JSON)
 
     try:
         lote_sarif = leer_json(os.path.join(directorio, NOMBRE_LOTE_SARIF))
@@ -226,6 +285,13 @@ def verificar(directorio):
                     or len(resultados) != NUM_FIXTURES):
                 fallos.append("%s: se esperaban %d resultados"
                               % (NOMBRE_LOTE_SARIF, NUM_FIXTURES))
+            elif (perfiles_de([resultado.get("properties")
+                               for resultado in resultados
+                               if isinstance(resultado, dict)])
+                  != [list(perfil) for perfil in PERFILES_ESPERADOS]):
+                fallos.append(
+                    "%s: perfiles estructurales inesperados"
+                    % NOMBRE_LOTE_SARIF)
     return fallos
 
 
@@ -265,6 +331,52 @@ def _nombre_fixture(indice, sufijo):
     return "%s/fixture_%d.%s" % (DIRECTORIO_FIXTURES, indice, sufijo)
 
 
+def _perfil_estructural(r1cs_bytes):
+    """H_ZK_58: perfil determinista ``(cables, restricciones, beta1)``.
+
+    ``beta1`` es el primer numero de Betti del grafo bipartito cable-
+    restriccion: un nodo por cable, un nodo por restriccion y una arista
+    por cada cable con coeficiente no nulo en ``A``, ``B`` o ``C``. Se
+    calcula con union-find y aritmetica entera exacta:
+    ``beta1 = aristas - nodos + componentes``.
+    """
+    binario = parsear_r1cs(r1cs_bytes)
+    n_wires = int(binario["n_wires"])
+    restricciones = binario["restricciones"]
+    padre = list(range(n_wires + len(restricciones)))
+
+    def encontrar(nodo):
+        while padre[nodo] != nodo:
+            padre[nodo] = padre[padre[nodo]]
+            nodo = padre[nodo]
+        return nodo
+
+    aristas = 0
+    activos = set()
+    for indice, restriccion in enumerate(restricciones):
+        nodo_r = n_wires + indice
+        cables = set()
+        for lado in ("A", "B", "C"):
+            for cable, _ in restriccion[lado]:
+                cables.add(int(cable))
+        if not cables:
+            continue
+        activos.add(nodo_r)
+        for cable in sorted(cables):
+            aristas += 1
+            activos.add(cable)
+            raiz_cable = encontrar(cable)
+            raiz_fila = encontrar(nodo_r)
+            if raiz_cable != raiz_fila:
+                padre[raiz_fila] = raiz_cable
+    componentes = len({encontrar(nodo) for nodo in activos})
+    return {
+        "cables": n_wires,
+        "restricciones": len(restricciones),
+        "beta1": aristas - len(activos) + componentes,
+    }
+
+
 def _familia_falla_de(familia, resultado):
     """Etiqueta determinista de la familia de falla de un fixture."""
     if resultado["rc"] == 0:
@@ -275,6 +387,8 @@ def _familia_falla_de(familia, resultado):
         return "ciclo_dirigido"
     if familia == "bipolar":
         return resultado.get("familia_falla") or "sumidero_muerto"
+    if familia == "calibre":
+        return "maleabilidad_calibre_z2"
     return "desconocida"
 
 
@@ -283,6 +397,8 @@ def _construir_fixture(indice, nombre, familia, blindada):
         modulo = construir_tutte_dag_aciclico_r1cs_bn254(blindada)
     elif familia == "bipolar":
         modulo = construir_tutte_bipolar_r1cs_bn254(blindada)
+    elif familia == "calibre":
+        modulo = construir_tutte_calibre_maleabilidad_r1cs_bn254(blindada)
     else:
         modulo = construir_tutte_flujo_sin_ceros_r1cs_bn254(blindada)
     r1cs = bytes.fromhex(modulo["r1cs_hex"])
@@ -292,6 +408,8 @@ def _construir_fixture(indice, nombre, familia, blindada):
         resultado = auditar_tutte_dag_aciclico_r1cs(r1cs, sym, wtns)
     elif familia == "bipolar":
         resultado = auditar_tutte_bipolar_r1cs(r1cs, sym, wtns)
+    elif familia == "calibre":
+        resultado = auditar_tutte_calibre_r1cs(r1cs, sym, wtns)
     else:
         resultado = auditar_tutte_flujo_sin_ceros_r1cs(r1cs, sym, wtns)
     archivos = {
@@ -311,12 +429,13 @@ def _construir_fixture(indice, nombre, familia, blindada):
                      for ruta, datos in sorted(archivos.items())},
         "n_wires": resultado["n_wires"],
         "n_constraints": resultado["n_constraints"],
+        "perfil_estructural": _perfil_estructural(r1cs),
         "clasificacion": resultado["clasificacion"],
         "familia_falla": _familia_falla_de(familia, resultado),
         "rc": resultado["rc"],
         "sellos_presentes": resultado.get(
             "sellos_presentes", resultado.get("sellos_d_presentes")),
-        "hay_forja": resultado["hay_forja"],
+        "hay_forja": resultado.get("hay_forja", False),
     }
     if familia == "dag":
         reporte.update({
@@ -347,6 +466,20 @@ def _construir_fixture(indice, nombre, familia, blindada):
             "anclas_presentes": resultado["anclas_presentes"],
             "compuertas_presentes": resultado["compuertas_presentes"],
         })
+    elif familia == "calibre":
+        reporte.update({
+            "orientaciones": resultado["orientaciones_originales"],
+            "potenciales": resultado["potenciales_originales"],
+            "holguras": resultado["holguras_originales"],
+            "deltas": resultado["deltas_originales"],
+            "calibre": resultado["calibre"],
+            "calibre_presente": resultado["calibre_presente"],
+            "calibre_valido": resultado["calibre_valido"],
+            "n_modelos": resultado["n_modelos"],
+            "n_modelos_esperados": resultado["n_modelos_esperados"],
+            "testigo_canonico": resultado["testigo_canonico"],
+            "certificado_calibre": resultado["certificado_calibre"],
+        })
     else:
         reporte.update({
             "flujos": resultado["flujos_originales"],
@@ -370,6 +503,7 @@ def _entrada_lote(reporte, ruta_r1cs):
         "familia": reporte["familia"],
         "n_wires": reporte["n_wires"],
         "n_constraints": reporte["n_constraints"],
+        "perfil_estructural": reporte["perfil_estructural"],
         "clasificacion": reporte["clasificacion"],
         "familia_falla": reporte["familia_falla"],
         "rc": reporte["rc"],
@@ -433,6 +567,7 @@ def _texto_lote_sarif(entradas):
                 "rc": entrada["rc"],
                 "n_wires": entrada["n_wires"],
                 "n_constraints": entrada["n_constraints"],
+                "perfil_estructural": entrada.get("perfil_estructural"),
             },
         })
     return _json_canonico({
@@ -462,6 +597,8 @@ def _familia_de(sym_datos):
         return "dag"
     if nombres == list(NOMBRES_TUTTE_BIPOLAR_R1CS):
         return "bipolar"
+    if nombres == list(NOMBRES_TUTTE_CALIBRE_R1CS):
+        return "calibre"
     return "flujo"
 
 
@@ -476,6 +613,7 @@ def _auditar_fichero(directorio, tallo):
         "familia": "desconocida",
         "n_wires": None,
         "n_constraints": None,
+        "perfil_estructural": None,
         "clasificacion": "entrada_incompleta",
         "familia_falla": None,
         "rc": 1,
@@ -495,6 +633,8 @@ def _auditar_fichero(directorio, tallo):
             resultado = auditar_tutte_dag_aciclico_r1cs(r1cs, sym, wtns)
         elif familia == "bipolar":
             resultado = auditar_tutte_bipolar_r1cs(r1cs, sym, wtns)
+        elif familia == "calibre":
+            resultado = auditar_tutte_calibre_r1cs(r1cs, sym, wtns)
         else:
             resultado = auditar_tutte_flujo_sin_ceros_r1cs(r1cs, sym, wtns)
     except Exception:  # noqa: BLE001 - una entrada rota no detiene el lote
@@ -506,6 +646,7 @@ def _auditar_fichero(directorio, tallo):
         "familia": familia,
         "n_wires": resultado["n_wires"],
         "n_constraints": resultado["n_constraints"],
+        "perfil_estructural": _perfil_estructural(r1cs),
         "clasificacion": resultado["clasificacion"],
         "familia_falla": _familia_falla_de(familia, resultado),
         "rc": resultado["rc"],
@@ -569,6 +710,12 @@ def _sarif(fixtures):
             detalle = ("%d bipolares (0,3), beta %d"
                        % (entrada["orientaciones_bipolares_0_3"],
                           entrada["beta_k4"]))
+        elif entrada["familia"] == "calibre":
+            detalle = ("%d modelo(s), calibre presente %s, testigo "
+                       "canonico %s"
+                       % (entrada["n_modelos"],
+                          entrada["calibre_presente"],
+                          entrada["testigo_canonico"]))
         else:
             detalle = ("%d aristas con flujo cero"
                        % entrada["num_flujos_cero"])
@@ -593,6 +740,7 @@ def _sarif(fixtures):
                 "rc": entrada["rc"],
                 "n_wires": entrada["n_wires"],
                 "n_constraints": entrada["n_constraints"],
+                "perfil_estructural": entrada["perfil_estructural"],
             },
         })
     return {
@@ -612,11 +760,15 @@ def _sarif(fixtures):
     }
 
 
-def _texto_verificador(ancla):
-    fixtures = "(%s)" % ", ".join(
+def _texto_verificador(ancla, fixtures):
+    nombres_fixtures = "(%s)" % ", ".join(
         '"%s"' % _nombre_fixture(indice, "r1cs")
         for indice in range(len(FIXTURES_KIT)))
     codigos = [0 if blindada else 2 for _, _, blindada in FIXTURES_KIT]
+    perfiles = [(fixture["reporte"]["perfil_estructural"]["cables"],
+                 fixture["reporte"]["perfil_estructural"]["restricciones"],
+                 fixture["reporte"]["perfil_estructural"]["beta1"])
+                for fixture in fixtures]
     texto = _PLANTILLA_VERIFICADOR
     texto = texto.replace("@ANCLA@", ancla)
     texto = texto.replace("@ESQUEMA_LOTE@", ESQUEMA_LOTE)
@@ -625,12 +777,13 @@ def _texto_verificador(ancla):
     texto = texto.replace("@SUMAS@", NOMBRE_SUMAS)
     texto = texto.replace("@LOTE_JSON@", NOMBRE_LOTE_JSON)
     texto = texto.replace("@LOTE_SARIF@", NOMBRE_LOTE_SARIF)
-    texto = texto.replace("@FIXTURES@", fixtures)
+    texto = texto.replace("@FIXTURES@", nombres_fixtures)
     texto = texto.replace("@NUM_FIXTURES@", str(len(FIXTURES_KIT)))
     texto = texto.replace("@CODIGOS@", repr(codigos))
     texto = texto.replace("@FAMILIAS@", repr(list(FAMILIAS_KIT)))
     texto = texto.replace(
         "@FAMILIAS_FALLA@", repr(list(FAMILIAS_FALLA_KIT)))
+    texto = texto.replace("@PERFILES@", repr(perfiles))
     return texto
 
 
@@ -679,7 +832,7 @@ def exportar_kit_auditoria(directorio):
         f.write(sumas)
     with open(os.path.join(directorio, NOMBRE_VERIFICADOR_KIT), "w",
               encoding="utf-8", newline="\n") as f:
-        f.write(_texto_verificador(ancla))
+        f.write(_texto_verificador(ancla, fixtures))
 
     return {
         "esquema": ESQUEMA_KIT,

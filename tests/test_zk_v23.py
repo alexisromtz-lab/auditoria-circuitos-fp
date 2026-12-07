@@ -29,9 +29,9 @@ from auditoria_fp import __version__  # noqa: E402
 from auditoria_fp.casos import (P_BN254,  # noqa: E402
                                 tutte_flujo_sin_ceros_r1cs_bn254)
 from auditoria_fp.circuitos_binarios import (  # noqa: E402
-    NOMBRES_TUTTE_BIPOLAR, NOMBRES_TUTTE_DAG_ACICLICO,
-    NOMBRES_TUTTE_FLUJO_SIN_CEROS, construir_tutte_dag_aciclico,
-    construir_tutte_flujo_sin_ceros)
+    NOMBRES_TUTTE_BIPOLAR, NOMBRES_TUTTE_CALIBRE,
+    NOMBRES_TUTTE_DAG_ACICLICO, NOMBRES_TUTTE_FLUJO_SIN_CEROS,
+    construir_tutte_dag_aciclico, construir_tutte_flujo_sin_ceros)
 from auditoria_fp.kit_auditoria import (  # noqa: E402
     ESQUEMA_KIT, exportar_kit_auditoria, verificar_kit_auditoria)
 from auditoria_fp.r1cs_binario import (  # noqa: E402
@@ -388,7 +388,7 @@ class TestKitAuditoria(unittest.TestCase):
         return exportar_kit_auditoria(destino)
 
     def test_esquema_kit(self):
-        self.assertEqual(ESQUEMA_KIT, "auditoria-circuitos-fp/kit-v25")
+        self.assertEqual(ESQUEMA_KIT, "auditoria-circuitos-fp/kit-v26")
 
     def test_exportacion_determinista(self):
         otro = os.path.join(self.base, "kit_bis")
@@ -408,7 +408,8 @@ class TestKitAuditoria(unittest.TestCase):
                      "lote.json", "lote.sarif", "SHA256SUMS",
                      "fixtures/fixture_0.r1cs", "fixtures/fixture_1.r1cs",
                      "fixtures/fixture_2.r1cs", "fixtures/fixture_3.r1cs",
-                     "fixtures/fixture_4.r1cs", "fixtures/fixture_5.r1cs"):
+                     "fixtures/fixture_4.r1cs", "fixtures/fixture_5.r1cs",
+                     "fixtures/fixture_6.r1cs", "fixtures/fixture_7.r1cs"):
             self.assertTrue(
                 os.path.isfile(os.path.join(self.kit, ruta)), ruta)
 
@@ -422,17 +423,18 @@ class TestKitAuditoria(unittest.TestCase):
                   encoding="utf-8") as f:
             reporte = json.load(f)
         self.assertEqual(reporte["esquema"], ESQUEMA_KIT)
-        self.assertEqual(reporte["version"], "2.5.0")
+        self.assertEqual(reporte["version"], "2.6.0")
         self.assertEqual([entrada["rc"] for entrada in reporte["fixtures"]],
-                         [0, 2, 0, 2, 0, 2])
+                         [0, 2, 0, 2, 0, 2, 0, 2])
         self.assertEqual({entrada["nombre"]
                           for entrada in reporte["fixtures"]},
                          set(NOMBRES) | set(NOMBRES_TUTTE_DAG_ACICLICO)
-                         | set(NOMBRES_TUTTE_BIPOLAR))
+                         | set(NOMBRES_TUTTE_BIPOLAR)
+                         | set(NOMBRES_TUTTE_CALIBRE))
         self.assertEqual([entrada["familia"]
                           for entrada in reporte["fixtures"]],
                          ["flujo", "flujo", "dag", "dag",
-                          "bipolar", "bipolar"])
+                          "bipolar", "bipolar", "calibre", "calibre"])
 
     def test_reporte_sarif(self):
         self._exportar(self.kit)
@@ -443,7 +445,8 @@ class TestKitAuditoria(unittest.TestCase):
         self.assertEqual(len(sarif["runs"]), 1)
         resultados = sarif["runs"][0]["results"]
         self.assertEqual([resultado["properties"]["rc"]
-                          for resultado in resultados], [0, 2, 0, 2, 0, 2])
+                          for resultado in resultados],
+                         [0, 2, 0, 2, 0, 2, 0, 2])
 
     def test_lote_json(self):
         self._exportar(self.kit)
@@ -452,12 +455,12 @@ class TestKitAuditoria(unittest.TestCase):
             lote = json.load(f)
         self.assertEqual(lote["rc"], 2)
         self.assertEqual([entrada["rc"] for entrada in lote["fixtures"]],
-                         [0, 2, 0, 2, 0, 2])
-        self.assertEqual(lote["totales"], {"total": 6, "certificados": 3,
-                                           "vulnerables": 3, "invalidos": 0})
+                         [0, 2, 0, 2, 0, 2, 0, 2])
+        self.assertEqual(lote["totales"], {"total": 8, "certificados": 4,
+                                           "vulnerables": 4, "invalidos": 0})
         self.assertEqual([entrada["ruta"] for entrada in lote["fixtures"]],
                          ["fixtures/fixture_%d.r1cs" % i
-                          for i in range(6)])
+                          for i in range(8)])
 
     def test_lote_sarif(self):
         self._exportar(self.kit)
@@ -467,7 +470,8 @@ class TestKitAuditoria(unittest.TestCase):
         self.assertEqual(sarif["version"], "2.1.0")
         resultados = sarif["runs"][0]["results"]
         self.assertEqual([resultado["properties"]["rc"]
-                          for resultado in resultados], [0, 2, 0, 2, 0, 2])
+                          for resultado in resultados],
+                         [0, 2, 0, 2, 0, 2, 0, 2])
 
     def test_mutacion_de_lote_rc1(self):
         mutado = os.path.join(self.base, "kit_lote")
@@ -563,19 +567,19 @@ class TestCliKit(unittest.TestCase):
 
 
 class TestReciboV23(unittest.TestCase):
-    """Recibo ``recibo-v25``, retrocompatibilidad y verificador autonomo."""
+    """Recibo ``recibo-v26``, retrocompatibilidad y verificador autonomo."""
 
     @classmethod
     def setUpClass(cls):
         cls.recibo = recibo_cacheado()
 
     def test_version_global(self):
-        self.assertEqual(__version__, "2.5.0")
+        self.assertEqual(__version__, "2.6.0")
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.5.0")
+        self.assertEqual(self.recibo["version"], "2.6.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v25")
+                         "auditoria-circuitos-fp/recibo-v26")
 
     def test_seccion_flujos_presente(self):
         bloque = self.recibo["tutte_flujos_sin_ceros"]

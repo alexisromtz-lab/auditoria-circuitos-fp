@@ -6948,7 +6948,8 @@ def verificar(recibo):
                  ("auditoria-circuitos-fp/recibo-v22", "2.2.0"),
                  ("auditoria-circuitos-fp/recibo-v23", "2.3.0"),
                  ("auditoria-circuitos-fp/recibo-v24", "2.4.0"),
-                  ("auditoria-circuitos-fp/recibo-v25", "2.5.0"))
+                  ("auditoria-circuitos-fp/recibo-v25", "2.5.0"),
+                  ("auditoria-circuitos-fp/recibo-v26", "2.6.0"))
     if (esquema, version) not in admitidos:
         fallos.append("esquema o version desconocidos")
     declarado = recibo.get("sha256")
@@ -6991,7 +6992,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v22",
                    "auditoria-circuitos-fp/recibo-v23",
                    "auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         verificar_algebra(recibo.get("algebra"), fallos)
         verificar_hensel_multivariado(recibo.get("hensel_multivariado"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v3",
@@ -7016,7 +7018,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v22",
                    "auditoria-circuitos-fp/recibo-v23",
                    "auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         verificar_nullstellensatz(recibo.get("nullstellensatz"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v4",
                    "auditoria-circuitos-fp/recibo-v5",
@@ -7039,7 +7042,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v22",
                    "auditoria-circuitos-fp/recibo-v23",
                    "auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         verificar_implicacion(recibo.get("implicacion"), fallos)
         verificar_obstruccion(recibo.get("obstruccion_p_adica"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v5",
@@ -7062,7 +7066,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v22",
                    "auditoria-circuitos-fp/recibo-v23",
                    "auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         verificar_circuitos_binarios(
             recibo.get("circuitos_binarios"), fallos,
             es_v6=(esquema in ("auditoria-circuitos-fp/recibo-v6",
@@ -7084,7 +7089,8 @@ def verificar(recibo):
                                "auditoria-circuitos-fp/recibo-v22",
                                "auditoria-circuitos-fp/recibo-v23",
                                "auditoria-circuitos-fp/recibo-v24",
-                               "auditoria-circuitos-fp/recibo-v25")))
+                               "auditoria-circuitos-fp/recibo-v25",
+                               "auditoria-circuitos-fp/recibo-v26")))
     if esquema in ("auditoria-circuitos-fp/recibo-v7",
                    "auditoria-circuitos-fp/recibo-v8",
                    "auditoria-circuitos-fp/recibo-v9",
@@ -7103,7 +7109,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v22",
                    "auditoria-circuitos-fp/recibo-v23",
                    "auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         verificar_stickelberger(recibo.get("stickelberger"), fallos)
         verificar_eliminacion(recibo.get("eliminacion"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v8",
@@ -7123,7 +7130,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v22",
                    "auditoria-circuitos-fp/recibo-v23",
                    "auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         verificar_jacobson(recibo.get("jacobson"), fallos)
         verificar_equivalencia(recibo.get("equivalencia"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v9",
@@ -7142,7 +7150,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v22",
                    "auditoria-circuitos-fp/recibo-v23",
                    "auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         verificar_saturacion(recibo.get("saturacion"), fallos)
         verificar_hilbert(recibo.get("hilbert"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v10",
@@ -7160,7 +7169,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v22",
                    "auditoria-circuitos-fp/recibo-v23",
                    "auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         verificar_radical(recibo.get("radical"), fallos)
         verificar_sizigias(recibo.get("sizigias"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v11",
@@ -7177,7 +7187,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v22",
                    "auditoria-circuitos-fp/recibo-v23",
                    "auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         v11_verificar_primaria(recibo.get("primaria"), fallos)
         v11_verificar_resolucion(recibo.get("resolucion"), fallos)
         v11_verificar_poda_binaria(recibo.get("poda_binaria"), fallos)
@@ -7194,7 +7205,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v22",
                    "auditoria-circuitos-fp/recibo-v23",
                    "auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         v12_verificar_koszul(recibo.get("koszul"), fallos)
         v12_verificar_fibra_noether(recibo.get("fibra_noether"), fallos)
         v12_verificar_auditoria_binaria(recibo.get("auditoria_binaria"), fallos)
@@ -7210,7 +7222,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v22",
                    "auditoria-circuitos-fp/recibo-v23",
                    "auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         v13_verificar_discriminante(recibo.get("discriminante"), fallos)
         v13_verificar_blindaje_r1cs(recibo.get("blindaje_r1cs"), fallos)
         v13_verificar_composicion_r1cs(recibo.get("composicion_r1cs"), fallos)
@@ -7225,7 +7238,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v22",
                    "auditoria-circuitos-fp/recibo-v23",
                    "auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         v14_verificar_jacobiana(recibo.get("jacobiana"), fallos)
         v14_verificar_cadena_r1cs(recibo.get("cadena_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v15",
@@ -7238,7 +7252,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v22",
                    "auditoria-circuitos-fp/recibo-v23",
                    "auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         v15_verificar_cono_tangente(recibo.get("cono_tangente"), fallos)
         v15_verificar_dag_r1cs(recibo.get("dag_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v16",
@@ -7250,7 +7265,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v22",
                    "auditoria-circuitos-fp/recibo-v23",
                    "auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         v16_verificar_energia_red(recibo.get("energia_red"), fallos)
         v16_verificar_energia_r1cs(recibo.get("energia_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v17",
@@ -7261,7 +7277,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v22",
                    "auditoria-circuitos-fp/recibo-v23",
                    "auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         v17_verificar_thomson_malla(recibo.get("thomson_malla"), fallos)
         v17_verificar_flujo_malla(recibo.get("flujo_malla"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v18",
@@ -7271,7 +7288,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v22",
                    "auditoria-circuitos-fp/recibo-v23",
                    "auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         v18_verificar_kron_kennelly(recibo.get("kron_kennelly"), fallos)
         v18_verificar_estrella_triangulo(
             recibo.get("estrella_triangulo"), fallos)
@@ -7281,7 +7299,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v22",
                    "auditoria-circuitos-fp/recibo-v23",
                    "auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         v19_verificar_simanzik_whitney(
             recibo.get("simanzik_whitney"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v20",
@@ -7289,33 +7308,38 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v22",
                    "auditoria-circuitos-fp/recibo-v23",
                    "auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         v20_verificar_tutte_y_flujos(
             recibo.get("tutte_y_flujos_fp"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v21",
                    "auditoria-circuitos-fp/recibo-v22",
                    "auditoria-circuitos-fp/recibo-v23",
                    "auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         v21_verificar_tutte_coloracion(
             recibo.get("tutte_coloracion"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v22",
                    "auditoria-circuitos-fp/recibo-v23",
                    "auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         v22_verificar_tutte_fiabilidad(
             recibo.get("tutte_fiabilidad"), fallos)
         v22_verificar_tutte_conectividad(
             recibo.get("tutte_conectividad"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v23",
                    "auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         v23_verificar_tutte_flujos_sin_ceros(
             recibo.get("tutte_flujos_sin_ceros"), fallos)
         v23_verificar_tutte_flujo_sin_ceros_r1cs(
             recibo.get("tutte_flujo_sin_ceros_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v24",
-                   "auditoria-circuitos-fp/recibo-v25"):
+                   "auditoria-circuitos-fp/recibo-v25",
+                   "auditoria-circuitos-fp/recibo-v26"):
         v24_verificar_tutte_potts_fk(
             recibo.get("tutte_potts_fk"), fallos)
         v24_verificar_tutte_dag_aciclico_r1cs(
@@ -7325,6 +7349,15 @@ def verificar(recibo):
             recibo.get("tutte_beta_bipolar"), fallos)
         v25_verificar_tutte_bipolar_r1cs(
             recibo.get("tutte_bipolar_r1cs"), fallos)
+    if esquema == "auditoria-circuitos-fp/recibo-v26":
+        v25_verificar_tutte_beta_bipolar(
+            recibo.get("tutte_beta_bipolar"), fallos)
+        v25_verificar_tutte_bipolar_r1cs(
+            recibo.get("tutte_bipolar_r1cs"), fallos)
+        v26_verificar_tutte_greene_zaslavsky(
+            recibo.get("tutte_greene_zaslavsky"), fallos)
+        v26_verificar_tutte_calibre_maleabilidad_r1cs(
+            recibo.get("tutte_calibre_maleabilidad_r1cs"), fallos)
     return fallos
 
 
@@ -16840,6 +16873,645 @@ def v25_verificar_tutte_bipolar_r1cs(entradas, fallos):
                           "tutte_bipolar_forjable_bn254"}:
         fallos.append("%s: faltan o sobran casos" % etiqueta)
 
+
+
+# ---------------------------------------------------------------------------
+# v26: H_ZK_56 (beta de Crapo como derivada del polinomio cromatico,
+# contraccion-delecion, dualidad plana, cota y 2-conexion) y H_ZK_57
+# (fijacion de calibre y maleabilidad de testigos Z2 sobre K4). Se recompone
+# todo desde el recibo con biblioteca estandar y aritmetica entera exacta.
+# ---------------------------------------------------------------------------
+
+V26_GRAFOS_GREENE = ("K4", "C3", "C4", "K13", "W", "Pata")
+V26_DUAL_PATA = {
+    "nodos": 3,
+    "aristas": [(1, 0), (1, 0), (1, 0),
+                (2, 0), (2, 0), (2, 0),
+                (0, 0)],
+}
+V26_DUAL_NODOS = {"K4": 4, "C3": 2, "C4": 2, "K13": 1, "W": 3,
+                  "Pata": 3}
+V26_BETA = {"K4": 2, "C3": 1, "C4": 1, "K13": 0, "W": 1, "Pata": 0}
+V26_T20 = {"K4": 24, "C3": 6, "C4": 14, "K13": 8, "W": 18, "Pata": 72}
+V26_ARISTAS_ORDINARIAS = {"K4": 6, "C3": 3, "C4": 4, "K13": 0, "W": 5,
+                          "Pata": 6}
+
+
+def v26_binomial(n, k):
+    if k < 0 or k > n:
+        return 0
+    resultado = 1
+    for j in range(k):
+        resultado = resultado * (n - j) // (j + 1)
+    return resultado
+
+
+def v26_vertices_activos(aristas):
+    return sorted({vertice for arista in aristas for vertice in arista})
+
+
+def v26_compactar(nodos, aristas):
+    activos = v26_vertices_activos(aristas)
+    mapa = {viejo: nuevo for nuevo, viejo in enumerate(activos)}
+    return len(activos), [(mapa[u], mapa[v]) for u, v in aristas]
+
+
+def v26_serializar_univariado(polinomio):
+    return [[exponente, coeficiente]
+            for exponente, coeficiente in sorted(polinomio.items())
+            if coeficiente]
+
+
+def v26_cromatico(nodos, aristas):
+    polinomio = v20_tutte(nodos, aristas)
+    componentes = v20_componentes(nodos, aristas)
+    signo = -1 if (nodos - componentes) % 2 else 1
+    resultado = {}
+    for (i, j), coeficiente in polinomio.items():
+        if j:
+            continue
+        for k in range(i + 1):
+            exponente = componentes + k
+            termino = (signo * coeficiente * v26_binomial(i, k)
+                       * (-1 if k % 2 else 1))
+            resultado[exponente] = resultado.get(exponente, 0) + termino
+    return {e: v for e, v in resultado.items() if v}
+
+
+def v26_cromatico_reducido(nodos, aristas):
+    return {exponente - 1: coeficiente
+            for exponente, coeficiente in v26_cromatico(nodos, aristas).items()
+            if exponente >= 1 and coeficiente}
+
+
+def v26_derivada_en_uno(nodos, aristas):
+    reducido = v26_cromatico_reducido(nodos, aristas)
+    return sum(exponente * coeficiente
+               for exponente, coeficiente in reducido.items())
+
+
+def v26_signo_vertices(efectivos):
+    return -1 if efectivos % 2 else 1
+
+
+def v26_beta_derivada(nodos, aristas):
+    aristas = list(aristas)
+    if not aristas:
+        return 0
+    efectivos, compactas = v26_compactar(nodos, aristas)
+    return (v26_signo_vertices(efectivos)
+            * v26_derivada_en_uno(efectivos, compactas))
+
+
+def v26_aristas_ordinarias(nodos, aristas):
+    return [indice for indice in range(len(aristas))
+            if aristas[indice][0] != aristas[indice][1]
+            and not v20_es_puente(nodos, aristas, indice)]
+
+
+def v26_es_dos_conexo(nodos, aristas):
+    efectivos, compactas = v26_compactar(nodos, aristas)
+    if efectivos < 3 or v20_componentes(efectivos, compactas) != 1:
+        return False
+    for vertice in range(efectivos):
+        restantes = [(u, v) for u, v in compactas
+                     if u != vertice and v != vertice]
+        raices = v20_raices(efectivos, restantes)
+        grupos = {raices[otro] for otro in range(efectivos)
+                  if otro != vertice}
+        if len(grupos) != 1:
+            return False
+    return True
+
+
+def v26_informe_greene(nombre):
+    nodos, aristas, rotacion = V20_GRAFOS[nombre]
+    aristas = [tuple(arista) for arista in aristas]
+    efectivos, _ = v26_compactar(nodos, aristas)
+    cromatico = v26_cromatico(nodos, aristas)
+    derivada = v26_derivada_en_uno(nodos, aristas)
+    signo = v26_signo_vertices(efectivos)
+    beta = signo * derivada
+    tutte = v20_tutte(nodos, aristas)
+    beta_tutte = tutte.get((1, 0), 0)
+    beta_tutte_dual = tutte.get((0, 1), 0)
+    ordinarias = v26_aristas_ordinarias(nodos, aristas)
+    contraccion_delecion = []
+    for indice in ordinarias:
+        borrada = [arista for k, arista in enumerate(aristas)
+                   if k != indice]
+        nodos_contraidos, aristas_contraidas = v20_contratar(
+            nodos, aristas, indice)
+        beta_delecion = v26_beta_derivada(nodos, borrada)
+        beta_contraccion = v26_beta_derivada(
+            nodos_contraidos, aristas_contraidas)
+        contraccion_delecion.append({
+            "indice": indice,
+            "arista": list(aristas[indice]),
+            "beta_delecion": beta_delecion,
+            "beta_contraccion": beta_contraccion,
+            "suma": beta_delecion + beta_contraccion,
+            "identidad": beta_delecion + beta_contraccion == beta,
+        })
+    if nombre in V20_PARES_DUALES:
+        dual = v20_dual(nodos, aristas, rotacion)
+        dual_nodos = dual["nodos"]
+        dual_aristas = list(dual["aristas"])
+        dual_origen = "rotacion"
+    else:
+        dual_nodos = V26_DUAL_PATA["nodos"]
+        dual_aristas = list(V26_DUAL_PATA["aristas"])
+        dual_origen = "explicito"
+    beta_dual = v26_beta_derivada(dual_nodos, dual_aristas)
+    tutte_2_0 = int(v20_evaluar(tutte, 2, 0))
+    biconectado = v26_es_dos_conexo(nodos, aristas)
+    return {
+        "nodos": nodos,
+        "aristas": [list(arista) for arista in aristas],
+        "componentes": v20_componentes(nodos, aristas),
+        "cromatico": v26_serializar_univariado(cromatico),
+        "derivada_reducida": derivada,
+        "signo": signo,
+        "beta_derivada": beta,
+        "beta_tutte": beta_tutte,
+        "beta_tutte_dual": beta_tutte_dual,
+        "beta_coincide": (beta == beta_tutte
+                          and beta_tutte == beta_tutte_dual),
+        "aristas_ordinarias": [list(aristas[indice])
+                               for indice in ordinarias],
+        "contraccion_delecion": contraccion_delecion,
+        "contraccion_delecion_valida": all(
+            entrada["identidad"] for entrada in contraccion_delecion),
+        "dual_origen": dual_origen,
+        "dual_nodos": dual_nodos,
+        "dual_aristas": [list(arista) for arista in dual_aristas],
+        "beta_dual": beta_dual,
+        "dualidad_valida": beta_dual == beta,
+        "tutte_2_0": tutte_2_0,
+        "cota": nodos * beta,
+        "cota_valida": tutte_2_0 >= nodos * beta,
+        "dos_conexo": biconectado,
+        "beta_positivo": beta > 0,
+        "equivalencia_dos_conexo": (beta > 0) == biconectado,
+    }
+
+
+def v26_teoria_greene_esperada():
+    return {
+        "metodo": "tutte_greene_zaslavsky",
+        "grafos": {nombre: v26_informe_greene(nombre)
+                   for nombre in V26_GRAFOS_GREENE},
+        "verificado": True,
+    }
+
+
+def v26_verificar_tutte_greene_zaslavsky(bloque, fallos):
+    etiqueta = "tutte_greene_zaslavsky"
+    if not isinstance(bloque, dict):
+        fallos.append("%s: bloque ausente" % etiqueta)
+        return
+    if set(bloque) != {"metodo", "grafos", "verificado"}:
+        fallos.append("%s: faltan o sobran campos" % etiqueta)
+    try:
+        esperado = v26_teoria_greene_esperada()
+    except Exception as error:  # noqa: BLE001
+        fallos.append("%s: no recomputa (%s)" % (etiqueta, error))
+        return
+    if bloque != esperado:
+        for clave in sorted(set(esperado) | set(bloque)):
+            if bloque.get(clave) != esperado.get(clave):
+                fallos.append("%s: %s no recomputa" % (etiqueta, clave))
+        return
+    grafos = bloque["grafos"]
+    for nombre in V26_GRAFOS_GREENE:
+        informe = grafos[nombre]
+        if informe.get("beta_derivada") != V26_BETA[nombre]:
+            fallos.append("%s/%s: beta derivada no vale %d"
+                          % (etiqueta, nombre, V26_BETA[nombre]))
+        if informe.get("beta_derivada") != (
+                informe.get("signo") * informe.get("derivada_reducida", 0)):
+            fallos.append("%s/%s: el signo no cuadra" % (etiqueta, nombre))
+        if informe.get("beta_coincide") is not True:
+            fallos.append("%s/%s: beta no coincide con el coeficiente"
+                          % (etiqueta, nombre))
+        if len(informe.get("aristas_ordinarias", [])) != \
+                V26_ARISTAS_ORDINARIAS[nombre]:
+            fallos.append("%s/%s: numero de aristas ordinarias invalido"
+                          % (etiqueta, nombre))
+        if informe.get("contraccion_delecion_valida") is not True:
+            fallos.append("%s/%s: la contraccion-delecion falla"
+                          % (etiqueta, nombre))
+        if informe.get("dual_nodos") != V26_DUAL_NODOS[nombre]:
+            fallos.append("%s/%s: numero de caras del dual invalido"
+                          % (etiqueta, nombre))
+        if len(informe.get("dual_aristas", [])) != len(
+                informe.get("aristas", [])):
+            fallos.append("%s/%s: el dual no conserva las aristas"
+                          % (etiqueta, nombre))
+        if informe.get("dualidad_valida") is not True:
+            fallos.append("%s/%s: la dualidad plana no conserva beta"
+                          % (etiqueta, nombre))
+        if informe.get("tutte_2_0") != V26_T20[nombre]:
+            fallos.append("%s/%s: T(2,0) no vale %d"
+                          % (etiqueta, nombre, V26_T20[nombre]))
+        if informe.get("cota_valida") is not True:
+            fallos.append("%s/%s: la cota no domina a |V| beta"
+                          % (etiqueta, nombre))
+        if informe.get("equivalencia_dos_conexo") is not True:
+            fallos.append("%s/%s: beta no equivale a la 2-conexion"
+                          % (etiqueta, nombre))
+    if grafos["K4"]["dos_conexo"] is not True:
+        fallos.append("%s: K4 deberia ser 2-conexo" % etiqueta)
+    if grafos["K13"]["dos_conexo"] is not False:
+        fallos.append("%s: K13 no deberia ser 2-conexo" % etiqueta)
+    if grafos["Pata"]["dos_conexo"] is not False:
+        fallos.append("%s: la pata no deberia ser 2-conexa" % etiqueta)
+    if grafos["Pata"]["dual_origen"] != "explicito":
+        fallos.append("%s: el dual de la pata debe ser explicito" % etiqueta)
+    if grafos["K4"]["dual_origen"] != "rotacion":
+        fallos.append("%s: el dual de K4 debe venir de la rotacion"
+                      % etiqueta)
+
+
+V26_NOMBRES_CALIBRE = tuple(V25_NOMBRES_BIPOLAR) + ("delta0", "delta1")
+
+
+def v26_cable_calibre(nombre):
+    return V26_NOMBRES_CALIBRE.index(nombre)
+
+
+def v26_booleana_calibre(nombre):
+    cable = v26_cable_calibre(nombre)
+    return {
+        "A": [[cable, 1]],
+        "B": [[cable, 1],
+              [v26_cable_calibre("one"), -1]],
+        "C": [],
+    }
+
+
+def v26_fila_calibre():
+    return {
+        "A": [[v26_cable_calibre("u20"), 1],
+              [v26_cable_calibre("u21"), 2],
+              [v26_cable_calibre("u10"), -1],
+              [v26_cable_calibre("u11"), -2]],
+        "B": [[v26_cable_calibre("one"), 1]],
+        "C": [[v26_cable_calibre("one"), 1],
+              [v26_cable_calibre("delta0"), 1],
+              [v26_cable_calibre("delta1"), 2]],
+    }
+
+
+def v26_restricciones_calibre_esperadas(p, blindada):
+    restricciones = v25_restricciones_bipolar_esperadas(p, True)
+    if blindada:
+        for fila in (v26_booleana_calibre("delta0"),
+                     v26_booleana_calibre("delta1"),
+                     v26_fila_calibre()):
+            restricciones.append(v19_normalizar_restriccion(fila, p))
+    return restricciones
+
+
+def v26_testigo_calibre(blindada):
+    orientaciones = ([1] * 6 if blindada else [1, 1, 1, 0, 1, 1])
+    valores = (0, 1, 2, 3) if blindada else (0, 2, 1, 3)
+    potenciales = []
+    for valor in valores:
+        potenciales.extend((valor % 2, valor // 2))
+    holguras = []
+    for valor in ((0, 1, 2, 0, 1, 0) if blindada
+                  else (1, 0, 2, 0, 0, 1)):
+        holguras.extend((valor % 2, valor // 2))
+    compuertas = [0, 0, 0, 1] if blindada else [0, 1, 0, 0]
+    return ([1] + orientaciones + potenciales + holguras
+            + compuertas + [0, 0])
+
+
+def v26_modelos_calibre(con_calibre):
+    modelos = []
+    for orientaciones in itertools.product((0, 1), repeat=6):
+        if not v25_compuertas_satisfechas(orientaciones):
+            continue
+        for potenciales in itertools.product(range(4), repeat=4):
+            if potenciales[0] != 0:
+                continue
+            residuos = []
+            valido = True
+            for (origen, destino, _), sentido in zip(
+                    V25_ARISTAS_BIPOLAR, orientaciones):
+                residuo = ((2 * sentido - 1)
+                           * (potenciales[destino] - potenciales[origen])
+                           - 1)
+                if residuo not in (0, 1, 2, 3):
+                    valido = False
+                    break
+                residuos.append(residuo)
+            if not valido:
+                continue
+            if con_calibre:
+                delta = potenciales[2] - potenciales[1] - 1
+                if delta not in (0, 1, 2, 3):
+                    continue
+            else:
+                delta = 0
+            modelos.append({
+                "orientaciones": list(orientaciones),
+                "potenciales": list(potenciales),
+                "holguras": residuos,
+                "delta": delta,
+            })
+    return modelos
+
+
+def v26_residuos_calibre(cables, testigo, p):
+    orientaciones = [testigo[cables["o%d" % indice]] % p
+                     for indice in range(6)]
+    potenciales = [(testigo[cables["u%d0" % vertice]]
+                    + 2 * testigo[cables["u%d1" % vertice]]) % p
+                   for vertice in range(4)]
+    holguras = [(testigo[cables["d%d0" % indice]]
+                 + 2 * testigo[cables["d%d1" % indice]]) % p
+                for indice in range(6)]
+    deltas = [testigo[cables["delta0"]] % p,
+              testigo[cables["delta1"]] % p]
+    residuos = []
+    for (origen, destino, indice), sentido in zip(
+            V25_ARISTAS_BIPOLAR, orientaciones):
+        residuos.append(((2 * sentido - 1)
+                         * (potenciales[destino] - potenciales[origen])
+                         - 1) % p)
+    bits = [testigo[cables["o%d" % indice]] % p for indice in range(6)]
+    bits += [testigo[cables["u%d%d" % (vertice, bit)]] % p
+             for vertice in range(4) for bit in (0, 1)]
+    bits_d = [testigo[cables["d%d%d" % (indice, bit)]] % p
+              for indice in range(6) for bit in (0, 1)]
+    fuentes, sumideros = v25_fuentes_sumideros(orientaciones)
+    calibre = (potenciales[2] - potenciales[1] - 1
+               - deltas[0] - 2 * deltas[1]) % p
+    return {
+        "orientaciones": orientaciones,
+        "potenciales": potenciales,
+        "holguras": holguras,
+        "deltas": deltas,
+        "booleanos_o_u": all(valor in (0, 1) for valor in bits),
+        "booleanos_d": all(valor in (0, 1) for valor in bits_d),
+        "booleanos_delta": all(valor in (0, 1) for valor in deltas),
+        "monotonia_valida": holguras == residuos,
+        "holguras_en_rango": all(valor < p // 2 for valor in holguras),
+        "orientacion_aciclica": v25_es_aciclica_bipolar(orientaciones),
+        "fuentes": fuentes,
+        "sumideros": sumideros,
+        "bipolar_0_3": fuentes == [0] and sumideros == [3],
+        "calibre_residuo": calibre,
+        "calibre_valido": calibre == 0,
+    }
+
+
+def v26_auditar_calibre_esperado(binario, simbolos, wtns, blindada):
+    p = binario["p"]
+    cables = {simbolo["nombre"]: simbolo["wire"] for simbolo in simbolos}
+    n_wires = binario["n_wires"]
+    testigo = list(wtns["witness"])
+    residuos = v26_residuos_calibre(cables, testigo, p)
+    generadores = [v11_restriccion_r1cs(r, n_wires, p)
+                   for r in binario["restricciones"]]
+    monicos = [v19_monico(g, p) for g in generadores if g]
+    filas_calibre = {
+        "booleana_delta0": v26_booleana_calibre("delta0"),
+        "booleana_delta1": v26_booleana_calibre("delta1"),
+        "lineal_u2_menos_u1": v26_fila_calibre(),
+    }
+    calibre = {}
+    for nombre, fila in filas_calibre.items():
+        objetivo = v11_restriccion_r1cs(fila, n_wires, p)
+        calibre[nombre] = bool(
+            v19_monico(objetivo, p) in monicos
+            or v19_en_span(objetivo, generadores, p))
+    calibre_presente = all(calibre.values())
+    modelos_rigidos = v26_modelos_calibre(True)
+    modelos_maleables = v26_modelos_calibre(False)
+    modelos = modelos_rigidos if calibre_presente else modelos_maleables
+    testigo_canonico = bool(
+        residuos["orientaciones"] == [1] * 6
+        and residuos["potenciales"] == [0, 1, 2, 3]
+        and residuos["deltas"] == [0, 0])
+    certificado = bool(
+        calibre_presente
+        and residuos["booleanos_o_u"] and residuos["booleanos_d"]
+        and residuos["booleanos_delta"]
+        and residuos["monotonia_valida"]
+        and residuos["holguras_en_rango"]
+        and residuos["orientacion_aciclica"] and residuos["bipolar_0_3"]
+        and residuos["calibre_valido"] and testigo_canonico
+        and len(modelos) == 1)
+    familia_falla = "ninguna"
+    if not certificado:
+        familia_falla = ("calibre_maleable" if not calibre_presente
+                         else "testigo_no_canonico")
+    if certificado:
+        clasificacion = "calibre_certificado"
+    elif familia_falla == "calibre_maleable":
+        clasificacion = "vulnerable_calibre_maleable"
+    else:
+        clasificacion = "vulnerable_calibre_testigo_no_canonico"
+    testigos_modelos = [
+        {
+            "orientaciones": modelo["orientaciones"],
+            "potenciales": modelo["potenciales"],
+            "holguras": modelo["holguras"],
+            "delta": modelo["delta"],
+        }
+        for modelo in modelos
+    ]
+    return {
+        "metodo": "auditoria_tutte_calibre_r1cs",
+        "p": p,
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(V26_NOMBRES_CALIBRE),
+        "cables": cables,
+        "aristas": [[u, v, indice]
+                    for u, v, indice in V25_ARISTAS_BIPOLAR],
+        "nodos": V25_NODOS_BIPOLAR,
+        "witness_original": testigo,
+        "orientaciones_originales": residuos["orientaciones"],
+        "potenciales_originales": residuos["potenciales"],
+        "holguras_originales": residuos["holguras"],
+        "deltas_originales": residuos["deltas"],
+        "booleanos_o_u": residuos["booleanos_o_u"],
+        "booleanos_d": residuos["booleanos_d"],
+        "booleanos_delta": residuos["booleanos_delta"],
+        "monotonia_valida": residuos["monotonia_valida"],
+        "holguras_en_rango": residuos["holguras_en_rango"],
+        "orientacion_aciclica": residuos["orientacion_aciclica"],
+        "fuentes": residuos["fuentes"],
+        "sumideros": residuos["sumideros"],
+        "bipolar_0_3": residuos["bipolar_0_3"],
+        "calibre": calibre,
+        "calibre_presente": calibre_presente,
+        "calibre_residuo": residuos["calibre_residuo"],
+        "calibre_valido": residuos["calibre_valido"],
+        "modelos_rigidos": [m["orientaciones"] for m in modelos_rigidos],
+        "modelos_maleables": [m["orientaciones"] for m in modelos_maleables],
+        "n_modelos": len(modelos),
+        "n_modelos_esperados": (1 if calibre_presente else 2),
+        "testigos_modelos": testigos_modelos,
+        "testigo_canonico": testigo_canonico,
+        "certificado_calibre": certificado,
+        "familia_falla": familia_falla,
+        "clasificacion": clasificacion,
+        "rc": 0 if certificado else 2,
+        "verificado": True,
+    }
+
+
+def v26_verificar_tutte_calibre_maleabilidad_r1cs(entradas, fallos):
+    etiqueta = "tutte_calibre_maleabilidad_r1cs"
+    if not isinstance(entradas, list) or len(entradas) != 2:
+        fallos.append("%s: faltan casos" % etiqueta)
+        return
+    nombres_vistos = set()
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("%s: caso no es objeto" % etiqueta)
+            continue
+        nombre = entrada.get("nombre")
+        if not isinstance(nombre, str) or nombre in nombres_vistos:
+            fallos.append("%s: nombre invalido o repetido" % etiqueta)
+            continue
+        nombres_vistos.add(nombre)
+        sub = "%s/%s" % (etiqueta, nombre)
+        blindada = entrada.get("blindada")
+        if not isinstance(blindada, bool):
+            fallos.append("%s: blindada invalida" % sub)
+            continue
+        esperado_nombre = ("tutte_calibre_sellada_bn254" if blindada
+                           else "tutte_calibre_maleable_bn254")
+        if nombre != esperado_nombre:
+            fallos.append("%s: la etiqueta de blindaje no coincide" % sub)
+        modulo = entrada.get("modulo")
+        if not isinstance(modulo, dict):
+            fallos.append("%s: falta el modulo" % sub)
+            continue
+        resultado = entrada.get("resultado")
+        if not isinstance(resultado, dict):
+            fallos.append("%s: falta el resultado" % sub)
+            continue
+        try:
+            binario = rb_parsear(bytes.fromhex(modulo["r1cs_hex"]))
+            simbolos = rb_parsear_sym(modulo.get("sym"))
+            wtns = rb_parsear_wtns(bytes.fromhex(modulo["wtns_hex"]))
+        except (KeyError, TypeError, ValueError):
+            fallos.append("%s: el modulo no reparsea" % sub)
+            continue
+        p = binario["p"]
+        if p != R1CS_PRIMO_BN254:
+            fallos.append("%s: el primo no es el de BN254" % sub)
+            continue
+        if binario["n_wires"] != len(V26_NOMBRES_CALIBRE):
+            fallos.append("%s: el modulo no tiene 33 cables" % sub)
+            continue
+        if binario["n_constraints"] != (45 if blindada else 42):
+            fallos.append("%s: numero de restricciones invalido" % sub)
+        esperados_cables = [{"id": i, "wire": i, "componente": 0,
+                             "nombre": nombre_cable}
+                            for i, nombre_cable in
+                            enumerate(V26_NOMBRES_CALIBRE)]
+        if simbolos != esperados_cables:
+            fallos.append("%s: el .sym no sigue el orden canonico" % sub)
+            continue
+        canalizadas = [v19_normalizar_restriccion(r, p)
+                       for r in binario["restricciones"]]
+        if canalizadas != v26_restricciones_calibre_esperadas(p, blindada):
+            fallos.append("%s: las restricciones no son canonicas" % sub)
+            continue
+        testigo = wtns["witness"]
+        if testigo != v26_testigo_calibre(blindada):
+            fallos.append("%s: el testigo canonico no recomputa" % sub)
+            continue
+        if not v20_satisfaccion(binario, testigo):
+            fallos.append("%s: el testigo no satisface el .r1cs" % sub)
+            continue
+        esperado = v26_auditar_calibre_esperado(
+            binario, simbolos, wtns, blindada)
+        if resultado != esperado:
+            for clave in sorted(set(esperado) | set(resultado)):
+                if resultado.get(clave) != esperado.get(clave):
+                    fallos.append("%s: %s no recomputa" % (sub, clave))
+            continue
+        if resultado.get("n_wires") != 33:
+            fallos.append("%s: el circuito no tiene 33 cables" % sub)
+        if resultado.get("n_modelos_esperados") != (1 if blindada else 2):
+            fallos.append("%s: el numero de modelos esperado no coincide"
+                          % sub)
+        if resultado.get("booleanos_delta") is not True:
+            fallos.append("%s: los bits de delta no son booleanos" % sub)
+        if resultado.get("bipolar_0_3") is not True:
+            fallos.append("%s: el testigo no es bipolar (0,3)" % sub)
+        if blindada:
+            if resultado.get("calibre") != {
+                    "booleana_delta0": True,
+                    "booleana_delta1": True,
+                    "lineal_u2_menos_u1": True}:
+                fallos.append("%s: la fijacion de calibre no esta en el "
+                              "ideal" % sub)
+            if resultado.get("calibre_presente") is not True:
+                fallos.append("%s: falta la fijacion de calibre" % sub)
+            if resultado.get("calibre_valido") is not True:
+                fallos.append("%s: el calibre no se anula" % sub)
+            if resultado.get("certificado_calibre") is not True:
+                fallos.append("%s: falta el certificado de calibre" % sub)
+            if resultado.get("n_modelos") != 1:
+                fallos.append("%s: el modelo rigido admite %r modelos"
+                              % (sub, resultado.get("n_modelos")))
+            if resultado.get("testigo_canonico") is not True:
+                fallos.append("%s: el testigo sellado no es canonico" % sub)
+            if resultado.get("clasificacion") != "calibre_certificado":
+                fallos.append("%s: la clasificacion sellada no coincide"
+                              % sub)
+            if resultado.get("rc") != 0:
+                fallos.append("%s: el RC sellado no es 0" % sub)
+            if resultado.get("familia_falla") != "ninguna":
+                fallos.append("%s: el modelo sellado declara una falla"
+                              % sub)
+        else:
+            if resultado.get("calibre_presente") is not False:
+                fallos.append("%s: el modelo maleable contiene calibre"
+                              % sub)
+            if resultado.get("calibre_valido") is not False:
+                fallos.append("%s: el calibre maleable se declara valido"
+                              % sub)
+            if resultado.get("certificado_calibre") is not False:
+                fallos.append("%s: el maleable se declara certificado"
+                              % sub)
+            if resultado.get("n_modelos") != 2:
+                fallos.append("%s: el modelo maleable no admite 2 modelos"
+                              % sub)
+            if resultado.get("testigo_canonico") is not False:
+                fallos.append("%s: el testigo maleable se declara canonico"
+                              % sub)
+            if resultado.get("orientaciones_originales") != [
+                    1, 1, 1, 0, 1, 1]:
+                fallos.append("%s: el testigo maleable no usa o'"
+                              % sub)
+            if resultado.get("potenciales_originales") != [0, 2, 1, 3]:
+                fallos.append("%s: el testigo maleable no usa u'" % sub)
+            if resultado.get("clasificacion") != (
+                    "vulnerable_calibre_maleable"):
+                fallos.append("%s: la clasificacion maleable no coincide"
+                              % sub)
+            if resultado.get("rc") != 2:
+                fallos.append("%s: el RC maleable no es 2" % sub)
+            if resultado.get("familia_falla") != "calibre_maleable":
+                fallos.append("%s: la familia de falla no coincide" % sub)
+            if sorted(resultado.get("modelos_maleables", [])) != [
+                    [1, 1, 1, 0, 1, 1], [1, 1, 1, 1, 1, 1]]:
+                fallos.append("%s: los modelos maleables no coinciden"
+                              % sub)
+    if nombres_vistos != {"tutte_calibre_sellada_bn254",
+                          "tutte_calibre_maleable_bn254"}:
+        fallos.append("%s: faltan o sobran casos" % etiqueta)
 
 
 if __name__ == "__main__":

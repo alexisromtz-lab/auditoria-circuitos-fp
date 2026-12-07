@@ -3192,7 +3192,117 @@ python3 -B auditoria_fp.py --auditar-tutte-bipolar-r1cs bipolar.r1cs \
 Devuelve `RC 0` para el modelo bipolar certificado, `RC 2` para el sumidero
 muerto y `RC 1` si un artefacto es inválido.
 
-## 58. Recibo y verificación
+## 58. Derivada cromática del invariante β (H_ZK_56)
+
+Sea \(P_G(\lambda)\) el polinomio cromático de \(G\). El teorema de
+Greene–Zaslavsky admite la forma diferencial
+
+\[
+\beta(G)=(-1)^{|V|-2}\,\frac{\mathrm d}{\mathrm d\lambda}
+\left(\frac{P_G(\lambda)}{\lambda}\right)_{\lambda=1},
+\]
+
+que separa el cálculo de \(\beta\) del coeficiente de Tutte. El auditor
+construye \(P_G\) por contracción–deleción exacta sobre \(\mathbb Z\),
+reduce el cociente \(P_G/\lambda\) (que es un polinomio porque \(\lambda\)
+divide a \(P_G\)), deriva término a término y aplica el signo
+\((-1)^{|V|-2}\). La independencia de la vía es la garantía: cualquier
+error en la tabla de Tutte o en la derivada rompe la coincidencia.
+
+| Grafo | \(\beta(G)\) | Derivada cromática \(P_G'/\lambda\) en 1 | Signo \((-1)^{|V|-2}\) | Aristas ordinarias | Caras del dual | \(\beta(G^*)\) | \(T_G(2,0)\) | Cota \(|V|\beta(G)\) | 2-conexo |
+|---|---|---|---|---|---|---|---|---|---|
+| \(K_4\) | 2 | 2 | 1 | 6 | 4 | 2 | 24 | 8 | sí |
+| \(C_3\) | 1 | -1 | -1 | 3 | 2 | 1 | 6 | 3 | sí |
+| \(C_4\) | 1 | 1 | 1 | 4 | 2 | 1 | 14 | 4 | sí |
+| \(K_{1,3}\) | 0 | 0 | 1 | 0 | 1 | 0 | 8 | 0 | no |
+| \(W\) | 1 | 1 | 1 | 5 | 3 | 1 | 18 | 4 | sí |
+| \(P\) | 0 | 0 | 1 | 6 | 3 | 0 | 72 | 0 | no |
+
+Los coeficientes que alimentan la derivada son:
+
+| Grafo | Coeficientes de \(P_G(\lambda)\) |
+|---|---|
+| \(K_4\) | \(-6, 11, -6, 1\) |
+| \(C_3\) | \(2, -3, 1\) |
+| \(C_4\) | \(-3, 6, -4, 1\) |
+| \(K_{1,3}\) | \(-1, 3, -3, 1\) |
+| \(W\) | \(-4, 8, -5, 1\) |
+| \(P\) | \(-4, 16, -25, 19, -7, 1\) |
+
+El polinomio es mónico y sus exponentes recorren \(1,\dots,|V|\). En \(C_3\)
+la derivada reducida es \(-1\) y el signo \((-1)^{1}\) la convierte en
+\(\beta=1\); en \(K_{1,3}\) y en \(P\) la derivada se anula, en coincidencia
+con sus puentes. Para cada arista ordinaria \(e\) se comprueba
+\(\beta(G)=\beta(G\setminus e)+\beta(G/e)\); \(K_{1,3}\) no tiene aristas
+ordinarias y contribuye con la lista vacía. La dualidad plana se certifica
+con las rotaciones declaradas de \(K_4\), \(C_3\), \(C_4\), \(K_{1,3}\) y
+\(W\) y con un dual explícito de \(P\), exigiendo \(\beta(G^*)=\beta(G)\).
+La cota \(T_G(2,0)\ge|V|\beta(G)\) es válida en los seis casos, y
+\(\beta(G)>0\) equivale a que \(G\) sea 2-conexo.
+
+## 59. Fijación de calibre y maleabilidad Z₂ (H_ZK_57)
+
+El circuito bipolar de \(K_4\) tiene treinta y un cables y cuarenta y dos
+restricciones, y admite las dos orientaciones \((0,3)\) que predice
+\(\beta(K_4)=2\). Para seleccionar una sola se añaden dos bits de calibre
+\(\delta_0,\delta_1\), sus dos filas booleanas y la fila lineal
+
+\[
+u_2-u_1=1+\delta_0+2\delta_1,
+\]
+
+de modo que el modelo rígido pasa a treinta y tres cables y cuarenta y cinco
+restricciones. El testigo canónico \(o=(1,1,1,1,1,1)\), \(u=(0,1,2,3)\),
+\(\delta=(0,0)\) con holguras \((0,1,2,0,1,0)\) satisface las cuarenta y
+cinco filas y agota los modelos: solo existe uno.
+
+La variante maleable omite las tres filas de calibre y conserva treinta y
+tres cables y cuarenta y dos restricciones. Entonces el testigo permutado
+\(o'=(1,1,1,0,1,1)\), \(u'=(0,2,1,3)\), \(\delta'=(0,0)\) con holguras
+\((1,0,2,0,0,1)\) también satisface el `.r1cs`; el auditor enumera ambos
+modelos bipolares y detecta la maleabilidad.
+
+| Caso | Cables | Restricciones | Modelos | Calibre R1CS presente | RC | Clasificación |
+|---|---|---|---|---|---|---|
+| `tutte_calibre_sellada_bn254` | 33 | 45 | 1 | sí | 0 | `calibre_certificado` |
+| `tutte_calibre_maleable_bn254` | 33 | 42 | 2 | no | 2 | `vulnerable_calibre_maleable` |
+
+La auditoría reparsea el `.r1cs`, lee los nombres del `.sym`, comprueba la
+aritmética módulo \(p\), verifica los bits booleanos de \(o\), \(u\),
+\(d\) y \(\delta\), la monotonía de los potenciales y las doce holguras, y
+enumera los modelos compatibles con la orientación bipolar. Un `.r1cs`,
+`.sym` o `.wtns` inválido devuelve `RC 1`; el modelo rígido, `RC 0`; el
+maleable, `RC 2`.
+
+## 60. Perfil estructural y guardia documental del kit (H_ZK_58)
+
+El kit portátil incorpora la familia `calibre` con sus dos fixtures y
+publica, para cada uno, un perfil estructural determinista en
+`reporte.json`, `reporte.sarif`, `lote.json` y `lote.sarif`. El perfil
+consta del número de cables, el número de restricciones y el primer número
+de Betti \(\beta_1\) del grafo bipartito cable–restricción, calculado como
+\(\beta_1=|E|-|V|+c\) sobre sus componentes conexas.
+
+| Fixture | Familia | Cables | Restricciones | Perfil estructural β₁ | Familia de falla | RC |
+|---|---|---|---|---|---|---|
+| `tutte_flujo_sin_ceros_sellada_bn254` | flujo | 29 | 38 | 52 | `ninguna` | 0 |
+| `tutte_flujo_sin_ceros_forjable_bn254` | flujo | 29 | 32 | 40 | `flujo_cero` | 2 |
+| `tutte_dag_aciclico_sellada_bn254` | dag | 27 | 32 | 42 | `ninguna` | 0 |
+| `tutte_dag_aciclico_forjable_bn254` | dag | 27 | 20 | 30 | `ciclo_dirigido` | 2 |
+| `tutte_bipolar_sellada_bn254` | bipolar | 31 | 42 | 57 | `ninguna` | 0 |
+| `tutte_bipolar_forjable_bn254` | bipolar | 31 | 34 | 44 | `sumidero_muerto` | 2 |
+| `tutte_calibre_sellada_bn254` | calibre | 33 | 45 | 63 | `ninguna` | 0 |
+| `tutte_calibre_maleable_bn254` | calibre | 33 | 42 | 57 | `maleabilidad_calibre_z2` | 2 |
+
+La exportación es determinista: dos exportaciones consecutivas producen
+árboles idénticos. El verificador autónomo del kit comprueba
+`SHA256SUMS`, el ancla embebida y, celda por celda, que cada
+`perfil_estructural` coincide con el recalculado desde el `.r1cs`. La
+guardia documental de la suite contrasta estas tablas y las de las secciones
+58 y 59 con el recibo y con el kit recalculados, de modo que una celda
+desactualizada rompe las pruebas.
+
+## 61. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -3506,7 +3616,7 @@ cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 59. Hipótesis revisadas
+## 62. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -3823,7 +3933,7 @@ las congruencias y la reparseación se comprueban directamente.
   de Gröbner de veinte variables, y no se prueba *soundness* del SNARK que
   envuelva el circuito.
 
-## 60. Fronteras
+## 63. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

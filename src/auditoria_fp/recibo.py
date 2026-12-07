@@ -39,6 +39,7 @@ from .circuitos_binarios import (construir_auditoria_binaria,
                                  construir_tutte_conectividad,
                                  construir_tutte_dag_aciclico,
                                  construir_tutte_bipolar,
+                                 construir_tutte_calibre,
                                  construir_tutte_flujo_sin_ceros,
                                  construir_tutte_flujos)
 from .colisiones import decidir
@@ -57,10 +58,11 @@ from .tutte import (auditar_tutte_beta_bipolar,
                     auditar_tutte_fiabilidad,
                     auditar_tutte_flujos,
                     auditar_tutte_flujos_sin_ceros,
+                    auditar_tutte_greene_zaslavsky,
                     auditar_tutte_potts_fk)
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v25"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v26"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -336,6 +338,16 @@ def construir_tutte_beta_bipolar():
     return auditar_tutte_beta_bipolar()
 
 
+def construir_tutte_greene_zaslavsky():
+    """H_ZK_56: beta de Crapo por la derivada del cromatico."""
+    return auditar_tutte_greene_zaslavsky()
+
+
+def construir_tutte_calibre_r1cs():
+    """H_ZK_57: fijacion de calibre y maleabilidad de K4 en R1CS."""
+    return construir_tutte_calibre()
+
+
 def construir_recibo():
     entradas = []
     for caso in casos():
@@ -398,6 +410,8 @@ def construir_recibo():
         "tutte_dag_aciclico_r1cs": construir_tutte_dag_aciclico_r1cs(),
         "tutte_bipolar_r1cs": construir_tutte_bipolar_r1cs(),
         "tutte_beta_bipolar": construir_tutte_beta_bipolar(),
+        "tutte_greene_zaslavsky": construir_tutte_greene_zaslavsky(),
+        "tutte_calibre_maleabilidad_r1cs": construir_tutte_calibre_r1cs(),
     }
     return sellar(recibo)
 
@@ -540,6 +554,12 @@ def verificar_recibo(recibo):
     if (recibo.get("tutte_beta_bipolar")
             != construir_tutte_beta_bipolar()):
         fallos.append("tutte_beta_bipolar no recomputa")
+    if (recibo.get("tutte_greene_zaslavsky")
+            != construir_tutte_greene_zaslavsky()):
+        fallos.append("tutte_greene_zaslavsky no recomputa")
+    if (recibo.get("tutte_calibre_maleabilidad_r1cs")
+            != construir_tutte_calibre_r1cs()):
+        fallos.append("tutte_calibre_maleabilidad_r1cs no recomputa")
     return fallos
 
 

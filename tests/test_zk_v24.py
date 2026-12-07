@@ -390,13 +390,13 @@ class TestLoteR1CS(unittest.TestCase):
         resumen = auditar_lote_r1cs(self.fixtures, salida)
         self.assertEqual(resumen["rc"], 2)
         self.assertEqual([entrada["rc"] for entrada in resumen["fixtures"]],
-                         [0, 2, 0, 2, 0, 2])
-        self.assertEqual(resumen["totales"], {"total": 6, "certificados": 3,
-                                              "vulnerables": 3, "invalidos": 0})
+                         [0, 2, 0, 2, 0, 2, 0, 2])
+        self.assertEqual(resumen["totales"], {"total": 8, "certificados": 4,
+                                              "vulnerables": 4, "invalidos": 0})
         self.assertEqual({entrada["familia"] for entrada in resumen["fixtures"]},
-                         {"flujo", "dag", "bipolar"})
+                         {"flujo", "dag", "bipolar", "calibre"})
         self.assertEqual([entrada["ruta"] for entrada in resumen["fixtures"]],
-                         ["fixture_%d.r1cs" % i for i in range(6)])
+                         ["fixture_%d.r1cs" % i for i in range(8)])
         self.assertTrue(os.path.isfile(os.path.join(salida, "lote.json")))
         self.assertTrue(os.path.isfile(os.path.join(salida, "lote.sarif")))
 
@@ -419,13 +419,14 @@ class TestLoteR1CS(unittest.TestCase):
             sarif = json.load(f)
         self.assertEqual(sarif["version"], "2.1.0")
         resultados = sarif["runs"][0]["results"]
-        self.assertEqual(len(resultados), 6)
+        self.assertEqual(len(resultados), 8)
         self.assertEqual([resultado["properties"]["rc"]
-                          for resultado in resultados], [0, 2, 0, 2, 0, 2])
+                          for resultado in resultados],
+                         [0, 2, 0, 2, 0, 2, 0, 2])
         self.assertEqual([resultado["locations"][0]["physicalLocation"]
                           ["artifactLocation"]["uri"]
                           for resultado in resultados],
-                         ["fixture_%d.r1cs" % i for i in range(6)])
+                         ["fixture_%d.r1cs" % i for i in range(8)])
 
     def test_lote_json(self):
         salida = os.path.join(self.base, "json")
@@ -434,8 +435,8 @@ class TestLoteR1CS(unittest.TestCase):
                   encoding="utf-8") as f:
             lote = json.load(f)
         self.assertEqual(lote["esquema"],
-                         "auditoria-circuitos-fp/lote-v25")
-        self.assertEqual(lote["version"], "2.5.0")
+                         "auditoria-circuitos-fp/lote-v26")
+        self.assertEqual(lote["version"], "2.6.0")
         self.assertEqual(lote["metodo"], "auditoria_lote_r1cs")
         self.assertIs(lote["verificado"], True)
         for entrada in lote["fixtures"]:
@@ -506,7 +507,7 @@ class TestCliLote(unittest.TestCase):
             ["--auditar-lote-r1cs", self.fixtures, "--salida-dir", salida],
             self.temporal)
         self.assertEqual(rc, 2, texto)
-        self.assertIn("codigos [0, 2, 0, 2, 0, 2]", texto)
+        self.assertIn("codigos [0, 2, 0, 2, 0, 2, 0, 2]", texto)
         self.assertTrue(os.path.isfile(os.path.join(salida, "lote.json")))
 
     def test_lote_json(self):
@@ -517,23 +518,23 @@ class TestCliLote(unittest.TestCase):
         self.assertEqual(rc, 2, texto)
         datos = json.loads(texto)
         self.assertEqual(datos["rc"], 2)
-        self.assertEqual(len(datos["fixtures"]), 6)
+        self.assertEqual(len(datos["fixtures"]), 8)
 
 
 class TestReciboV24(unittest.TestCase):
-    """Recibo ``recibo-v25``, retrocompatibilidad y verificador autónomo."""
+    """Recibo ``recibo-v26``, retrocompatibilidad y verificador autónomo."""
 
     @classmethod
     def setUpClass(cls):
         cls.recibo = recibo_cacheado()
 
     def test_version_global(self):
-        self.assertEqual(__version__, "2.5.0")
+        self.assertEqual(__version__, "2.6.0")
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.5.0")
+        self.assertEqual(self.recibo["version"], "2.6.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v25")
+                         "auditoria-circuitos-fp/recibo-v26")
 
     def test_seccion_potts_presente(self):
         bloque = self.recibo["tutte_potts_fk"]

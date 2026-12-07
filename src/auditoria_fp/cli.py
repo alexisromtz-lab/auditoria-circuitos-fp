@@ -1086,6 +1086,79 @@ def auditar_tutte_bipolar_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
     return resultado["rc"]
 
 
+def auditar_tutte_calibre_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
+                               como_json=False):
+    """H_ZK_57: audita la fijacion de calibre de un R1CS binario."""
+    from .r1cs_binario import (
+        auditar_tutte_calibre_r1cs as _auditar)
+
+    try:
+        with open(ruta_r1cs, "rb") as f:
+            datos = f.read()
+        if ruta_sym is None:
+            raise ValueError("la auditoria de calibre exige --sym")
+        with open(ruta_sym, "rb") as f:
+            sym_datos = f.read()
+        with open(ruta_wtns, "rb") as f:
+            wtns_datos = f.read()
+        resultado = _auditar(datos, sym_datos, wtns_datos)
+    except (OSError, ValueError, FormatoR1CSInvalido,
+            FormatoWtnsInvalido) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    resumen = {
+        "metodo": resultado["metodo"],
+        "p": resultado["p"],
+        "n_wires": resultado["n_wires"],
+        "n_constraints": resultado["n_constraints"],
+        "cables": resultado["cables"],
+        "aristas": resultado["aristas"],
+        "nodos": resultado["nodos"],
+        "orientaciones_originales": resultado["orientaciones_originales"],
+        "potenciales_originales": resultado["potenciales_originales"],
+        "holguras_originales": resultado["holguras_originales"],
+        "deltas_originales": resultado["deltas_originales"],
+        "booleanos_o_u": resultado["booleanos_o_u"],
+        "booleanos_d": resultado["booleanos_d"],
+        "booleanos_delta": resultado["booleanos_delta"],
+        "monotonia_valida": resultado["monotonia_valida"],
+        "holguras_en_rango": resultado["holguras_en_rango"],
+        "orientacion_aciclica": resultado["orientacion_aciclica"],
+        "fuentes": resultado["fuentes"],
+        "sumideros": resultado["sumideros"],
+        "bipolar_0_3": resultado["bipolar_0_3"],
+        "calibre": resultado["calibre"],
+        "calibre_presente": resultado["calibre_presente"],
+        "calibre_residuo": resultado["calibre_residuo"],
+        "calibre_valido": resultado["calibre_valido"],
+        "n_modelos": resultado["n_modelos"],
+        "n_modelos_esperados": resultado["n_modelos_esperados"],
+        "testigos_modelos": resultado["testigos_modelos"],
+        "testigo_canonico": resultado["testigo_canonico"],
+        "certificado_calibre": resultado["certificado_calibre"],
+        "familia_falla": resultado["familia_falla"],
+        "clasificacion": resultado["clasificacion"],
+        "rc": resultado["rc"],
+    }
+    if como_json:
+        sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
+                                    ensure_ascii=False) + "\n")
+        return resultado["rc"]
+    _salida("auditoria Tutte/calibre: %s (RC %d)"
+            % (resultado["clasificacion"], resultado["rc"]))
+    _salida("  orientacion: %s; potenciales: %s; delta: %s"
+            % (resultado["orientaciones_originales"],
+               resultado["potenciales_originales"],
+               resultado["deltas_originales"]))
+    _salida("  calibre presente: %s; residuo: %d; valido: %s"
+            % (resultado["calibre_presente"], resultado["calibre_residuo"],
+               resultado["calibre_valido"]))
+    _salida("  modelos: %d (esperados %d); testigo canonico: %s"
+            % (resultado["n_modelos"], resultado["n_modelos_esperados"],
+               resultado["testigo_canonico"]))
+    return resultado["rc"]
+
+
 def auditar_lote_r1cs(directorio, salida_dir=None, como_json=False):
     """H_ZK_52: audita un lote de tripletas .r1cs/.sym/.wtns."""
     from .kit_auditoria import auditar_lote_r1cs as _auditar_lote
@@ -2258,6 +2331,9 @@ def main(argv):
                        help="audita las orientaciones bipolares de un .r1cs "
                             "sobre K4 y detecta el sumidero muerto "
                             "(H_ZK_54)")
+    grupo.add_argument("--auditar-tutte-calibre-r1cs", metavar="R1CS",
+                       help="audita la fijacion de calibre de un .r1cs sobre "
+                            "K4 y detecta el testigo maleable (H_ZK_57)")
     grupo.add_argument("--auditar-lote-r1cs", metavar="CARPETA",
                        help="audita un lote de tripletas .r1cs/.sym/.wtns y "
                             "emite JSON y SARIF (H_ZK_52)")
@@ -2340,6 +2416,7 @@ def main(argv):
                 or args.auditar_tutte_flujo_sin_ceros_r1cs is not None
                 or args.auditar_tutte_dag_aciclico_r1cs is not None
                 or args.auditar_tutte_bipolar_r1cs is not None
+                or args.auditar_tutte_calibre_r1cs is not None
                 or args.auditar_lote_r1cs is not None
                 or args.exportar_kit_auditoria
                 or args.verificar_kit_auditoria
@@ -2467,6 +2544,13 @@ def main(argv):
                 "--auditar-tutte-bipolar-r1cs requiere --sym y --wtns")
         return auditar_tutte_bipolar_r1cs(
             args.auditar_tutte_bipolar_r1cs, args.sym, args.wtns,
+            args.json)
+    if args.auditar_tutte_calibre_r1cs is not None:
+        if args.sym is None or args.wtns is None:
+            parser.error(
+                "--auditar-tutte-calibre-r1cs requiere --sym y --wtns")
+        return auditar_tutte_calibre_r1cs(
+            args.auditar_tutte_calibre_r1cs, args.sym, args.wtns,
             args.json)
     if args.auditar_lote_r1cs is not None:
         return auditar_lote_r1cs(

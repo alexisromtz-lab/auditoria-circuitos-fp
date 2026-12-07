@@ -1715,6 +1715,113 @@ python3 -B auditoria_fp.py --auditar-tutte-bipolar-r1cs bipolar.r1cs \
 Devuelve `RC 0` para el modelo bipolar certificado, `RC 2` para el sumidero
 muerto y `RC 1` si un artefacto es inválido.
 
+## Derivada cromática del invariante β `v2.6.0`: H_ZK_56
+
+El recibo anterior certifica \(\beta(G)\) como coeficiente de Tutte; aquí se
+recomputa por una vía independiente. Si \(P_G(\lambda)\) es el polinomio
+cromático, la identidad de Greene–Zaslavsky puede escribirse como
+
+\[
+\beta(G)=(-1)^{|V|-2}\,\frac{\mathrm d}{\mathrm d\lambda}
+\left(\frac{P_G(\lambda)}{\lambda}\right)_{\lambda=1}.
+\]
+
+El auditor calcula \(P_G\) por contracción–deleción exacta sobre
+\(\mathbb Z\), reduce \(P_G/\lambda\), deriva término a término y multiplica
+por el signo \((-1)^{|V|-2}\). Después contrasta el resultado con el
+coeficiente de Tutte, enumera las aristas ordinarias para certificar
+\(\beta(G)=\beta(G\setminus e)+\beta(G/e)\), construye el dual plano y exige
+\(\beta(G)=\beta(G^*)\), comprueba la cota \(T_G(2,0)\ge|V|\beta(G)\) y
+decide la 2-conexión por puentes.
+
+| Grafo | \(\beta(G)\) | Derivada cromática \(P_G'/\lambda\) en 1 | Signo \((-1)^{|V|-2}\) | Aristas ordinarias | Caras del dual | \(\beta(G^*)\) | \(T_G(2,0)\) | Cota \(|V|\beta(G)\) | 2-conexo |
+|---|---|---|---|---|---|---|---|---|---|
+| \(K_4\) | 2 | 2 | 1 | 6 | 4 | 2 | 24 | 8 | sí |
+| \(C_3\) | 1 | -1 | -1 | 3 | 2 | 1 | 6 | 3 | sí |
+| \(C_4\) | 1 | 1 | 1 | 4 | 2 | 1 | 14 | 4 | sí |
+| \(K_{1,3}\) | 0 | 0 | 1 | 0 | 1 | 0 | 8 | 0 | no |
+| \(W\) | 1 | 1 | 1 | 5 | 3 | 1 | 18 | 4 | sí |
+| \(P\) | 0 | 0 | 1 | 6 | 3 | 0 | 72 | 0 | no |
+
+Los polinomios cromáticos que alimentan la derivada son:
+
+| Grafo | Coeficientes de \(P_G(\lambda)\) |
+|---|---|
+| \(K_4\) | \(-6, 11, -6, 1\) |
+| \(C_3\) | \(2, -3, 1\) |
+| \(C_4\) | \(-3, 6, -4, 1\) |
+| \(K_{1,3}\) | \(-1, 3, -3, 1\) |
+| \(W\) | \(-4, 8, -5, 1\) |
+| \(P\) | \(-4, 16, -25, 19, -7, 1\) |
+
+El coeficiente principal es siempre \(1\) y los exponentes recorren
+\(1,\dots,|V|\). En \(C_3\) la derivada reducida vale \(-1\) y el signo
+\((-1)^{1}\) la convierte en \(\beta=1\); en \(K_{1,3}\) la derivada se anula,
+de modo que \(\beta=0\) coincide con la presencia de puentes. La dualidad
+plana usa las rotaciones de \(K_4\), \(C_3\), \(C_4\), \(K_{1,3}\) y \(W\), y
+un dual explícito para \(P\); en los seis casos \(\beta(G^*)=\beta(G)\).
+
+## Fijación de calibre y maleabilidad Z₂ `v2.6.0`: H_ZK_57
+
+El circuito bipolar de \(K_4\) admite dos orientaciones \((0,3)\), que es
+exactamente \(\beta(K_4)=2\). Para fijar una sola se añaden dos bits de
+calibre \(\delta_0,\delta_1\) y la fila lineal
+
+\[
+u_2-u_1=1+\delta_0+2\delta_1
+\]
+
+junto con las dos filas booleanas de \(\delta\). El modelo sellado conserva
+los treinta y un cables del circuito bipolar, añade \(\delta_0,\delta_1\)
+hasta treinta y tres y pasa de cuarenta y dos a cuarenta y cinco
+restricciones. Solo sobrevive la orientación canónica
+\(o=(1,1,1,1,1,1)\), \(u=(0,1,2,3)\).
+
+La variante maleable omite las tres filas de calibre y conserva treinta y
+tres cables y cuarenta y dos restricciones: el testigo permutado
+\(o'=(1,1,1,0,1,1)\), \(u'=(0,2,1,3)\) con holguras \((1,0,2,0,0,1)\)
+también satisface el `.r1cs`. El auditor enumera los modelos bipolares
+compatibles y compara su número con el esperado.
+
+| Caso | Cables | Restricciones | Modelos | Calibre R1CS presente | RC | Clasificación |
+|---|---|---|---|---|---|---|
+| `tutte_calibre_sellada_bn254` | 33 | 45 | 1 | sí | 0 | `calibre_certificado` |
+| `tutte_calibre_maleable_bn254` | 33 | 42 | 2 | no | 2 | `vulnerable_calibre_maleable` |
+
+```sh
+python3 -B auditoria_fp.py --auditar-tutte-calibre-r1cs calibre.r1cs \
+    --sym calibre.sym --wtns calibre.wtns [--json]
+```
+
+Devuelve `RC 0` con un único modelo, `RC 2` cuando el testigo permutado
+sobrevive y `RC 1` si el `.r1cs`, el `.sym` o el `.wtns` son inválidos.
+
+## Perfil estructural del kit B2B `v2.6.0`: H_ZK_58
+
+El kit portátil incorpora ahora una familia `calibre` con sus dos fixtures y
+publica en `reporte.json`, `reporte.sarif`, `lote.json` y `lote.sarif` un
+perfil estructural determinista por fixture: número de cables, número de
+restricciones y el primer número de Betti \(\beta_1\) del grafo bipartito
+cable–restricción, calculado como \(|E|-|V|+c\) sobre sus componentes.
+
+| Fixture | Familia | Cables | Restricciones | Perfil estructural β₁ | Familia de falla | RC |
+|---|---|---|---|---|---|---|
+| `tutte_flujo_sin_ceros_sellada_bn254` | flujo | 29 | 38 | 52 | `ninguna` | 0 |
+| `tutte_flujo_sin_ceros_forjable_bn254` | flujo | 29 | 32 | 40 | `flujo_cero` | 2 |
+| `tutte_dag_aciclico_sellada_bn254` | dag | 27 | 32 | 42 | `ninguna` | 0 |
+| `tutte_dag_aciclico_forjable_bn254` | dag | 27 | 20 | 30 | `ciclo_dirigido` | 2 |
+| `tutte_bipolar_sellada_bn254` | bipolar | 31 | 42 | 57 | `ninguna` | 0 |
+| `tutte_bipolar_forjable_bn254` | bipolar | 31 | 34 | 44 | `sumidero_muerto` | 2 |
+| `tutte_calibre_sellada_bn254` | calibre | 33 | 45 | 63 | `ninguna` | 0 |
+| `tutte_calibre_maleable_bn254` | calibre | 33 | 42 | 57 | `maleabilidad_calibre_z2` | 2 |
+
+La exportación es doblemente determinista: dos exportaciones consecutivas
+producen árboles idénticos (`diff -r` sin salida). El verificador autónomo
+del kit comprueba `SHA256SUMS`, el ancla embebida y, celda por celda, que
+cada `perfil_estructural` coincide con el que se recalcula desde el `.r1cs`.
+Un cambio de un solo byte en cualquier fixture o en el perfil devuelve
+`RC 1`.
+
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
 Sea \(w^*\) una solución de \(F\equiv0\pmod p\) con jacobiano \(J=\mathrm dF(w^*)\)

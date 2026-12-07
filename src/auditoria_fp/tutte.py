@@ -1600,3 +1600,268 @@ def beta_crapo(nombre):
     """Invariante beta de Crapo de un grafo canonico."""
     grafo = GRAFOS[nombre]
     return _beta_crapo(_tutte(grafo["nodos"], grafo["aristas"]))
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_56: beta de Crapo como derivada del polinomio cromatico.
+#
+# El invariante beta de Crapo es el coeficiente comun
+#
+#     beta(G) = [x^1 y^0] T_G(x, y) = [x^0 y^1] T_G(x, y).
+#
+# Para un grafo conexo el polinomio cromatico factoriza ``P_G(q) = q Q(q)``
+# con ``Q(0) != 0``, y la identidad de Greene-Zaslavsky se escribe como
+#
+#     beta(G) = (-1)^{|V|-2} (d/dq)(P_G(q)/q) |_{q=1}.
+#
+# La auditoria certifica, sobre las seis graficas canonicas:
+#
+# * la identidad anterior frente al coeficiente de Tutte;
+# * la recurrencia de contraccion-delecion ``beta(G) = beta(G \\ e) +
+#   beta(G / e)`` en cada arista ordinaria (no lazo y no puente);
+# * la dualidad plana ``beta(G) = beta(G*)``;
+# * la cota ``T_G(2, 0) >= |V| beta(G)``;
+# * la equivalencia ``beta(G) > 0`` si y solo si ``G`` es 2-conexo.
+#
+# La pata no admite sistema de rotacion en ``GRAFOS``; su dual se declara de
+# forma explicita (tres caras y siete aristas, con el lazo de la cara
+# exterior) sin tocar el diccionario canonico, que debe permanecer byte a
+# byte identico a versiones anteriores.
+# ---------------------------------------------------------------------------
+
+GRAFOS_GREENE_ZASLAVSKY = ("K4", "C3", "C4", "K13", "W", "Pata")
+
+DUAL_PATA = {
+    "nodos": 3,
+    "aristas": [(1, 0), (1, 0), (1, 0),
+                (2, 0), (2, 0), (2, 0),
+                (0, 0)],
+}
+
+DUAL_NODOS_CANONICOS = {
+    "K4": 4, "C3": 2, "C4": 2, "K13": 1, "W": 3, "Pata": 3,
+}
+
+ARISTAS_ORDINARIAS_CANONICAS = {
+    "K4": 6, "C3": 3, "C4": 4, "K13": 0, "W": 5, "Pata": 6,
+}
+
+
+def _vertices_activos(aristas):
+    return sorted({vertice for arista in aristas for vertice in arista})
+
+
+def _compactar(nodos, aristas):
+    """Reetiqueta ``0..n-1`` los vertices que tocan alguna arista."""
+    activos = _vertices_activos(aristas)
+    mapa = {viejo: nuevo for nuevo, viejo in enumerate(activos)}
+    return len(activos), [(mapa[u], mapa[v]) for u, v in aristas]
+
+
+def _cromatico_reducido(nodos, aristas):
+    """``P_G(q)/q`` como ``{exponente: coeficiente}`` entero."""
+    return {exponente - 1: coeficiente
+            for exponente, coeficiente in _cromatico(nodos, aristas).items()
+            if exponente >= 1 and coeficiente}
+
+
+def _derivada_cromatico_en_uno(nodos, aristas):
+    """``(d/dq)(P_G(q)/q)`` evaluada en ``q = 1`` (entero)."""
+    reducido = _cromatico_reducido(nodos, aristas)
+    return sum(exponente * coeficiente
+               for exponente, coeficiente in reducido.items())
+
+
+def _signo_vertices(efectivos):
+    """``(-1)^{|V|-2}`` sin exponentes negativos."""
+    return -1 if efectivos % 2 else 1
+
+
+def _beta_derivada(nodos, aristas):
+    """``beta(G) = (-1)^{|V|-2} (P_G/q)'(1)`` para ``G`` conexo."""
+    aristas = list(aristas)
+    if not aristas:
+        return 0
+    efectivos, compactas = _compactar(nodos, aristas)
+    return (_signo_vertices(efectivos)
+            * _derivada_cromatico_en_uno(efectivos, compactas))
+
+
+def _aristas_ordinarias(nodos, aristas):
+    """Indices de aristas que no son lazos ni puentes."""
+    return [indice for indice in range(len(aristas))
+            if aristas[indice][0] != aristas[indice][1]
+            and not _es_puente(nodos, aristas, indice)]
+
+
+def _es_dos_conexo(nodos, aristas):
+    """``G`` conexo y sin vertice de corte (con al menos tres vertices)."""
+    efectivos, compactas = _compactar(nodos, aristas)
+    if efectivos < 3 or _componentes(efectivos, compactas) != 1:
+        return False
+    for vertice in range(efectivos):
+        restantes = [(u, v) for u, v in compactas
+                     if u != vertice and v != vertice]
+        raices = _raices(efectivos, restantes)
+        grupos = {raices[otro] for otro in range(efectivos)
+                  if otro != vertice}
+        if len(grupos) != 1:
+            return False
+    return True
+
+
+def _informe_greene_zaslavsky(nombre):
+    grafo = GRAFOS[nombre]
+    nodos = grafo["nodos"]
+    aristas = list(grafo["aristas"])
+    efectivos, _ = _compactar(nodos, aristas)
+    cromatico = _cromatico(nodos, aristas)
+    derivada = _derivada_cromatico_en_uno(nodos, aristas)
+    signo = _signo_vertices(efectivos)
+    beta = signo * derivada
+    tutte = _tutte(nodos, aristas)
+    beta_tutte = _beta_crapo(tutte)
+    beta_tutte_dual = tutte.get((0, 1), 0)
+    ordinarias = _aristas_ordinarias(nodos, aristas)
+    contraccion_delecion = []
+    for indice in ordinarias:
+        borrada = [arista for k, arista in enumerate(aristas)
+                   if k != indice]
+        nodos_contraidos, aristas_contraidas = _contratar(
+            nodos, aristas, indice)
+        beta_delecion = _beta_derivada(nodos, borrada)
+        beta_contraccion = _beta_derivada(
+            nodos_contraidos, aristas_contraidas)
+        contraccion_delecion.append({
+            "indice": indice,
+            "arista": list(aristas[indice]),
+            "beta_delecion": beta_delecion,
+            "beta_contraccion": beta_contraccion,
+            "suma": beta_delecion + beta_contraccion,
+            "identidad": (beta_delecion + beta_contraccion == beta),
+        })
+    if nombre in PARES_DUALES:
+        dual = _dual(nodos, aristas, grafo["rotacion"])
+        dual_nodos = dual["nodos"]
+        dual_aristas = list(dual["aristas"])
+        dual_origen = "rotacion"
+    else:
+        dual_nodos = DUAL_PATA["nodos"]
+        dual_aristas = list(DUAL_PATA["aristas"])
+        dual_origen = "explicito"
+    beta_dual = _beta_derivada(dual_nodos, dual_aristas)
+    tutte_2_0 = int(_evaluar(tutte, 2, 0))
+    biconectado = _es_dos_conexo(nodos, aristas)
+    return {
+        "nodos": nodos,
+        "aristas": [list(arista) for arista in aristas],
+        "componentes": _componentes(nodos, aristas),
+        "cromatico": _serializar_univariado(cromatico),
+        "derivada_reducida": derivada,
+        "signo": signo,
+        "beta_derivada": beta,
+        "beta_tutte": beta_tutte,
+        "beta_tutte_dual": beta_tutte_dual,
+        "beta_coincide": (beta == beta_tutte
+                          and beta_tutte == beta_tutte_dual),
+        "aristas_ordinarias": [list(aristas[indice])
+                               for indice in ordinarias],
+        "contraccion_delecion": contraccion_delecion,
+        "contraccion_delecion_valida": all(
+            entrada["identidad"] for entrada in contraccion_delecion),
+        "dual_origen": dual_origen,
+        "dual_nodos": dual_nodos,
+        "dual_aristas": [list(arista) for arista in dual_aristas],
+        "beta_dual": beta_dual,
+        "dualidad_valida": beta_dual == beta,
+        "tutte_2_0": tutte_2_0,
+        "cota": nodos * beta,
+        "cota_valida": tutte_2_0 >= nodos * beta,
+        "dos_conexo": biconectado,
+        "beta_positivo": beta > 0,
+        "equivalencia_dos_conexo": (beta > 0) == biconectado,
+    }
+
+
+def auditar_tutte_greene_zaslavsky():
+    """Ejecuta H_ZK_56: beta por la derivada del polinomio cromatico."""
+    grafos = {nombre: _informe_greene_zaslavsky(nombre)
+              for nombre in GRAFOS_GREENE_ZASLAVSKY}
+    resultado = {
+        "metodo": "tutte_greene_zaslavsky",
+        "grafos": grafos,
+        "verificado": True,
+    }
+    _comprobar_invariantes_greene_zaslavsky(resultado)
+    return resultado
+
+
+def _comprobar_invariantes_greene_zaslavsky(resultado):
+    grafos = resultado["grafos"]
+    if set(grafos) != set(GRAFOS_GREENE_ZASLAVSKY):
+        raise AssertionError("faltan o sobran grafos Greene-Zaslavsky")
+    for nombre, informe in grafos.items():
+        if informe["beta_derivada"] != BETA_CRAPO_CANONICOS[nombre]:
+            raise AssertionError(
+                "la derivada cromatica de %s no da beta" % nombre)
+        if informe["beta_derivada"] != informe["signo"] * informe["derivada_reducida"]:
+            raise AssertionError(
+                "el signo de la derivada de %s no coincide" % nombre)
+        if not informe["beta_coincide"]:
+            raise AssertionError(
+                "beta de %s no coincide con el coeficiente de Tutte"
+                % nombre)
+        if len(informe["aristas_ordinarias"]) != \
+                ARISTAS_ORDINARIAS_CANONICAS[nombre]:
+            raise AssertionError(
+                "el numero de aristas ordinarias de %s no coincide"
+                % nombre)
+        if not informe["contraccion_delecion_valida"]:
+            raise AssertionError(
+                "la contraccion-delecion falla en %s" % nombre)
+        if informe["dual_nodos"] != DUAL_NODOS_CANONICOS[nombre]:
+            raise AssertionError(
+                "el dual de %s no tiene el numero de caras canonico"
+                % nombre)
+        if len(informe["dual_aristas"]) != len(informe["aristas"]):
+            raise AssertionError(
+                "el dual de %s no conserva el numero de aristas" % nombre)
+        if not informe["dualidad_valida"]:
+            raise AssertionError(
+                "la dualidad plana de %s no conserva beta" % nombre)
+        if not informe["cota_valida"]:
+            raise AssertionError(
+                "la cota T(2,0) de %s no domina a |V| beta" % nombre)
+        if not informe["equivalencia_dos_conexo"]:
+            raise AssertionError(
+                "beta de %s no equivale a la 2-conexion" % nombre)
+    if grafos["K4"]["beta_derivada"] != 2:
+        raise AssertionError("la derivada cromatica de K4 no vale 2")
+    if grafos["C3"]["beta_derivada"] != 1:
+        raise AssertionError("la derivada cromatica de C3 no vale 1")
+    if grafos["C4"]["beta_derivada"] != 1:
+        raise AssertionError("la derivada cromatica de C4 no vale 1")
+    if grafos["K13"]["beta_derivada"] != 0:
+        raise AssertionError("la derivada cromatica de K13 no vale 0")
+    if grafos["W"]["beta_derivada"] != 1:
+        raise AssertionError("la derivada cromatica de W no vale 1")
+    if grafos["Pata"]["beta_derivada"] != 0:
+        raise AssertionError("la derivada cromatica de Pata no vale 0")
+    if grafos["K13"]["contraccion_delecion"]:
+        raise AssertionError("K13 no tiene aristas ordinarias que expandir")
+    if not grafos["K4"]["dos_conexo"]:
+        raise AssertionError("K4 deberia ser 2-conexo")
+    if grafos["K13"]["dos_conexo"]:
+        raise AssertionError("K13 no deberia ser 2-conexo")
+    if grafos["Pata"]["dos_conexo"]:
+        raise AssertionError("la pata no deberia ser 2-conexa")
+    if grafos["Pata"]["dual_origen"] != "explicito":
+        raise AssertionError("el dual de la pata debe ser explicito")
+    if grafos["K4"]["dual_origen"] != "rotacion":
+        raise AssertionError("el dual de K4 debe venir de la rotacion")
+
+
+def beta_derivada(nombre):
+    """``beta`` de un grafo canonico via la derivada cromatica."""
+    grafo = GRAFOS[nombre]
+    return _beta_derivada(grafo["nodos"], grafo["aristas"])

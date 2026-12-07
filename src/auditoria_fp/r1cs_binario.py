@@ -6428,3 +6428,382 @@ def _compuertas_satisfechas(orientaciones):
         + (1 - o[1]) * (1 - o[3]) * o[5]
         + o[1] * o[3] * (1 - o[5])
     ) == 0
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_57: fijacion de calibre y maleabilidad del testigo sobre K4 (v2.6.0).
+#
+# El circuito bipolar de H_ZK_54 admite dos modelos para la misma entrada
+# publica: las orientaciones bipolares ``(0, 3)`` de K4. Sus potenciales son
+# ``u = (0, 1, 2, 3)`` y ``u' = (0, 2, 1, 3)``; la diferencia ``u_2 - u_1``
+# vale ``1`` en el primero y ``-1`` en el segundo. Como el testigo no queda
+# fijado, la prueba es maleable: dos aperturas distintas certifican la misma
+# sentencia.
+#
+# La fijacion de calibre anade dos bits ``delta0, delta1`` y tres filas:
+#
+#     delta0 (delta0 - 1) = 0,  delta1 (delta1 - 1) = 0,
+#     (u_2 - u_1) * 1 = 1 + delta0 + 2 delta1.
+#
+# La ultima fila obliga a ``u_2 - u_1`` en ``{1, 2, 3}``, de modo que solo
+# sobrevive el modelo canonico. Sin esas tres filas el circuito vuelve a
+# admitir los dos modelos y el testigo permutado ``o' = (1,1,1,0,1,1)`` con
+# ``u' = (0,2,1,3)`` lo demuestra.
+# ---------------------------------------------------------------------------
+
+NOMBRES_TUTTE_CALIBRE_R1CS = (
+    tuple(NOMBRES_TUTTE_BIPOLAR_R1CS) + ("delta0", "delta1"))
+
+_CABLE_TUTTE_CALIBRE = {
+    nombre: indice
+    for indice, nombre in enumerate(NOMBRES_TUTTE_CALIBRE_R1CS)
+}
+
+MODELOS_CALIBRE_RIGIDA = 1
+MODELOS_CALIBRE_MALEABLE = 2
+
+
+def _cable_tutte_calibre(nombre):
+    return _CABLE_TUTTE_CALIBRE[nombre]
+
+
+def _booleana_tutte_calibre(nombre):
+    cable = _cable_tutte_calibre(nombre)
+    return {
+        "A": [[cable, 1]],
+        "B": [[cable, 1],
+              [_cable_tutte_calibre("one"), -1]],
+        "C": [],
+    }
+
+
+def _fila_calibre():
+    """``(u_2 - u_1) * 1 = 1 + delta0 + 2 delta1``."""
+    return {
+        "A": [[_cable_tutte_calibre("u20"), 1],
+              [_cable_tutte_calibre("u21"), 2],
+              [_cable_tutte_calibre("u10"), -1],
+              [_cable_tutte_calibre("u11"), -2]],
+        "B": [[_cable_tutte_calibre("one"), 1]],
+        "C": [[_cable_tutte_calibre("one"), 1],
+              [_cable_tutte_calibre("delta0"), 1],
+              [_cable_tutte_calibre("delta1"), 2]],
+    }
+
+
+def _tutte_calibre_r1cs_binario(blindada):
+    """Circuito bipolar de K4 mas (o sin) la fijacion de calibre."""
+    p = PRIMO_MICRORED_BN254
+    n_wires = len(NOMBRES_TUTTE_CALIBRE_R1CS)
+    base = _tutte_bipolar_r1cs_binario(True)
+    restricciones = [dict(restriccion)
+                     for restriccion in base["restricciones"]]
+    if blindada:
+        restricciones.append(_booleana_tutte_calibre("delta0"))
+        restricciones.append(_booleana_tutte_calibre("delta1"))
+        restricciones.append(_fila_calibre())
+    binario = {
+        "field_size": (p.bit_length() + 7) // 8,
+        "p": p,
+        "n_wires": n_wires,
+        "n_pub_out": 1,
+        "n_pub_in": 0,
+        "n_prv_in": n_wires - 2,
+        "n_labels": n_wires,
+        "n_constraints": len(restricciones),
+        "restricciones": restricciones,
+        "wire2label": list(range(n_wires)),
+    }
+    validar_binario(binario)
+    return binario
+
+
+def _testigo_tutte_calibre_canonico():
+    """Modelo canonico: ``o = 1``, ``u = (0,1,2,3)``, ``delta = 0``."""
+    orientaciones = [1] * 6
+    potenciales = []
+    for valor in (0, 1, 2, 3):
+        potenciales.extend(_bits_de_potencial(valor))
+    holguras = []
+    for valor in (0, 1, 2, 0, 1, 0):
+        holguras.extend(_bits_de_potencial(valor))
+    return ([1] + orientaciones + potenciales + holguras
+            + [0, 0, 0, 1] + [0, 0])
+
+
+def _testigo_tutte_calibre_permutado():
+    """Modelo permutado: ``o' = (1,1,1,0,1,1)``, ``u' = (0,2,1,3)``."""
+    orientaciones = [1, 1, 1, 0, 1, 1]
+    potenciales = []
+    for valor in (0, 2, 1, 3):
+        potenciales.extend(_bits_de_potencial(valor))
+    holguras = []
+    for valor in (1, 0, 2, 0, 0, 1):
+        holguras.extend(_bits_de_potencial(valor))
+    return ([1] + orientaciones + potenciales + holguras
+            + [0, 1, 0, 0] + [0, 0])
+
+
+def construir_tutte_calibre_maleabilidad_r1cs_bn254(blindada=True):
+    """H_ZK_57: serializa el circuito de calibre y maleabilidad sobre BN254.
+
+    Cables: los 31 del circuito bipolar de H_ZK_54 mas ``delta0`` y
+    ``delta1`` (33). La variante blindada anade las dos filas booleanas de
+    ``delta`` y la fila lineal de calibre (45 restricciones); la variante
+    sub-restringida las omite (42 restricciones) y usa el testigo permutado.
+    """
+    binario = _tutte_calibre_r1cs_binario(bool(blindada))
+    testigo = (_testigo_tutte_calibre_canonico() if blindada
+               else _testigo_tutte_calibre_permutado())
+    if not _verificar_satisfaccion(binario, testigo):
+        raise AssertionError(
+            "el testigo de calibre no satisface H_ZK_57")
+    simbolos = [{"id": i, "wire": i, "componente": 0, "nombre": nombre}
+                for i, nombre in enumerate(NOMBRES_TUTTE_CALIBRE_R1CS)]
+    return {
+        "blindada": bool(blindada),
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_TUTTE_CALIBRE_R1CS),
+        "testigo": testigo,
+        "r1cs_hex": serializar_r1cs(binario).hex(),
+        "sym": serializar_sym(simbolos),
+        "wtns_hex": serializar_wtns(
+            binario["p"], binario["field_size"], testigo).hex(),
+    }
+
+
+def _modelos_calibre(con_calibre):
+    """Enumera los pares ``(o, u)`` que satisfacen el circuito."""
+    from itertools import product
+
+    modelos = []
+    for orientaciones in product((0, 1), repeat=6):
+        if not _compuertas_satisfechas(orientaciones):
+            continue
+        for potenciales in product(range(4), repeat=4):
+            if potenciales[0] != 0:
+                continue
+            residuos = []
+            valido = True
+            for (origen, destino, _), sentido in zip(
+                    ARISTAS_TUTTE_BIPOLAR_R1CS, orientaciones):
+                residuo = ((2 * sentido - 1)
+                           * (potenciales[destino] - potenciales[origen])
+                           - 1)
+                if residuo not in (0, 1, 2, 3):
+                    valido = False
+                    break
+                residuos.append(residuo)
+            if not valido:
+                continue
+            if con_calibre:
+                delta = potenciales[2] - potenciales[1] - 1
+                if delta not in (0, 1, 2, 3):
+                    continue
+            else:
+                delta = 0
+            modelos.append({
+                "orientaciones": list(orientaciones),
+                "potenciales": list(potenciales),
+                "holguras": residuos,
+                "delta": delta,
+            })
+    return modelos
+
+
+def _residuos_tutte_calibre(cables, testigo, p):
+    orientaciones = [testigo[cables["o%d" % indice]] % p
+                     for indice in range(6)]
+    potenciales = [(testigo[cables["u%d0" % vertice]]
+                    + 2 * testigo[cables["u%d1" % vertice]]) % p
+                   for vertice in range(4)]
+    holguras = [(testigo[cables["d%d0" % indice]]
+                 + 2 * testigo[cables["d%d1" % indice]]) % p
+                for indice in range(6)]
+    deltas = [testigo[cables["delta0"]] % p,
+              testigo[cables["delta1"]] % p]
+    residuos = []
+    for (origen, destino, indice), sentido in zip(
+            ARISTAS_TUTTE_BIPOLAR_R1CS, orientaciones):
+        residuos.append(((2 * sentido - 1)
+                         * (potenciales[destino] - potenciales[origen])
+                         - 1) % p)
+    bits = [testigo[cables["o%d" % indice]] % p for indice in range(6)]
+    bits += [testigo[cables["u%d%d" % (vertice, bit)]] % p
+             for vertice in range(4) for bit in (0, 1)]
+    bits_d = [testigo[cables["d%d%d" % (indice, bit)]] % p
+              for indice in range(6) for bit in (0, 1)]
+    fuentes, sumideros = _fuentes_y_sumideros(
+        NODOS_TUTTE_BIPOLAR_R1CS, ARISTAS_TUTTE_BIPOLAR_R1CS,
+        orientaciones)
+    calibre = (potenciales[2] - potenciales[1] - 1
+               - deltas[0] - 2 * deltas[1]) % p
+    return {
+        "orientaciones": orientaciones,
+        "potenciales": potenciales,
+        "holguras": holguras,
+        "deltas": deltas,
+        "residuos": residuos,
+        "booleanos_o_u": all(valor in (0, 1) for valor in bits),
+        "booleanos_d": all(valor in (0, 1) for valor in bits_d),
+        "booleanos_delta": all(valor in (0, 1) for valor in deltas),
+        "monotonia_valida": holguras == residuos,
+        "holguras_en_rango": all(valor < p // 2 for valor in holguras),
+        "orientacion_aciclica": _es_aciclica_tutte_dag(
+            NODOS_TUTTE_BIPOLAR_R1CS, ARISTAS_TUTTE_BIPOLAR_R1CS,
+            orientaciones),
+        "fuentes": fuentes,
+        "sumideros": sumideros,
+        "bipolar_0_3": fuentes == [0] and sumideros == [3],
+        "calibre_residuo": calibre,
+        "calibre_valido": calibre == 0,
+        "holguras_negativas": sum(1 for valor in holguras
+                                  if valor > p // 2),
+    }
+
+
+def auditar_tutte_calibre_r1cs(r1cs_bytes, sym_bytes, wtns_bytes):
+    """H_ZK_57: audita la fijacion de calibre y detecta el testigo maleable.
+
+    * Variante blindada: las dos filas booleanas de ``delta`` y la fila de
+      calibre pertenecen al ideal, el testigo canonico satisface la fila y
+      el circuito admite un unico modelo. ``RC 0`` y clasificacion
+      ``calibre_certificado``.
+    * Sin esas tres filas el circuito admite los dos modelos bipolares;
+      el testigo permutado lo demuestra y devuelve ``RC 2`` con familia
+      ``calibre_maleable``.
+    """
+    binario = parsear_r1cs(r1cs_bytes)
+    p = binario["p"]
+    if p != PRIMO_MICRORED_BN254:
+        raise FormatoR1CSInvalido("el primo no es el de BN254")
+    wtns = parsear_wtns(wtns_bytes)
+    validar_wtns_para_circuito(wtns, binario)
+    testigo = list(wtns["witness"])
+
+    if sym_bytes is None:
+        raise FormatoR1CSInvalido("la auditoria de calibre exige un .sym")
+    texto = sym_bytes
+    if isinstance(texto, (bytes, bytearray)):
+        texto = bytes(texto).decode("utf-8")
+    simbolos = parsear_sym(texto)
+    nombres = [simbolo["nombre"] for simbolo in simbolos]
+    if nombres != list(NOMBRES_TUTTE_CALIBRE_R1CS):
+        raise FormatoR1CSInvalido(
+            "los cables de calibre no siguen el orden canonico")
+    cables = {nombre: _cable_por_nombre(simbolos, nombre)
+              for nombre in NOMBRES_TUTTE_CALIBRE_R1CS}
+    if any(cables[nombre] != indice
+           for indice, nombre in enumerate(NOMBRES_TUTTE_CALIBRE_R1CS)):
+        raise FormatoR1CSInvalido(
+            "los cables de calibre no siguen el orden canonico")
+    if binario["n_wires"] != len(NOMBRES_TUTTE_CALIBRE_R1CS):
+        raise FormatoR1CSInvalido(
+            "el numero de cables no coincide con el mapa de senales")
+    if not _verificar_satisfaccion(binario, testigo):
+        raise FormatoWtnsInvalido(
+            "el testigo original no satisface el circuito de calibre")
+
+    residuos = _residuos_tutte_calibre(cables, testigo, p)
+    n_wires = binario["n_wires"]
+    generadores = [_restriccion_a_polinomio(restriccion, n_wires, p)
+                   for restriccion in binario["restricciones"]]
+    monicos = [_monico_schur(g, p) for g in generadores if g]
+
+    filas_calibre = {
+        "booleana_delta0": _booleana_tutte_calibre("delta0"),
+        "booleana_delta1": _booleana_tutte_calibre("delta1"),
+        "lineal_u2_menos_u1": _fila_calibre(),
+    }
+    calibre = {}
+    for nombre, fila in filas_calibre.items():
+        objetivo = _restriccion_a_polinomio(fila, n_wires, p)
+        calibre[nombre] = _pertenece_al_ideal(
+            objetivo, generadores, monicos, p)
+    calibre_presente = all(calibre.values())
+
+    modelos_rigidos = _modelos_calibre(True)
+    modelos_maleables = _modelos_calibre(False)
+    modelos = (modelos_rigidos if calibre_presente
+               else modelos_maleables)
+    testigo_canonico = bool(
+        residuos["orientaciones"] == [1] * 6
+        and residuos["potenciales"] == [0, 1, 2, 3]
+        and residuos["deltas"] == [0, 0])
+
+    certificado = bool(
+        calibre_presente
+        and residuos["booleanos_o_u"] and residuos["booleanos_d"]
+        and residuos["booleanos_delta"]
+        and residuos["monotonia_valida"] and residuos["holguras_en_rango"]
+        and residuos["orientacion_aciclica"] and residuos["bipolar_0_3"]
+        and residuos["calibre_valido"] and testigo_canonico
+        and len(modelos) == MODELOS_CALIBRE_RIGIDA)
+
+    familia_falla = "ninguna"
+    if not certificado:
+        if not calibre_presente:
+            familia_falla = "calibre_maleable"
+        else:
+            familia_falla = "testigo_no_canonico"
+
+    if certificado:
+        clasificacion = "calibre_certificado"
+    elif familia_falla == "calibre_maleable":
+        clasificacion = "vulnerable_calibre_maleable"
+    else:
+        clasificacion = "vulnerable_calibre_testigo_no_canonico"
+    codigo = 0 if certificado else 2
+
+    testigos_modelos = [
+        {
+            "orientaciones": modelo["orientaciones"],
+            "potenciales": modelo["potenciales"],
+            "holguras": modelo["holguras"],
+            "delta": modelo["delta"],
+        }
+        for modelo in modelos
+    ]
+    return {
+        "metodo": "auditoria_tutte_calibre_r1cs",
+        "p": p,
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_TUTTE_CALIBRE_R1CS),
+        "cables": cables,
+        "aristas": [[u, v, indice]
+                    for u, v, indice in ARISTAS_TUTTE_BIPOLAR_R1CS],
+        "nodos": NODOS_TUTTE_BIPOLAR_R1CS,
+        "witness_original": testigo,
+        "orientaciones_originales": residuos["orientaciones"],
+        "potenciales_originales": residuos["potenciales"],
+        "holguras_originales": residuos["holguras"],
+        "deltas_originales": residuos["deltas"],
+        "booleanos_o_u": residuos["booleanos_o_u"],
+        "booleanos_d": residuos["booleanos_d"],
+        "booleanos_delta": residuos["booleanos_delta"],
+        "monotonia_valida": residuos["monotonia_valida"],
+        "holguras_en_rango": residuos["holguras_en_rango"],
+        "orientacion_aciclica": residuos["orientacion_aciclica"],
+        "fuentes": residuos["fuentes"],
+        "sumideros": residuos["sumideros"],
+        "bipolar_0_3": residuos["bipolar_0_3"],
+        "calibre": calibre,
+        "calibre_presente": calibre_presente,
+        "calibre_residuo": residuos["calibre_residuo"],
+        "calibre_valido": residuos["calibre_valido"],
+        "modelos_rigidos": [m["orientaciones"] for m in modelos_rigidos],
+        "modelos_maleables": [m["orientaciones"] for m in modelos_maleables],
+        "n_modelos": len(modelos),
+        "n_modelos_esperados": (MODELOS_CALIBRE_RIGIDA
+                                if calibre_presente
+                                else MODELOS_CALIBRE_MALEABLE),
+        "testigos_modelos": testigos_modelos,
+        "testigo_canonico": testigo_canonico,
+        "certificado_calibre": certificado,
+        "familia_falla": familia_falla,
+        "clasificacion": clasificacion,
+        "rc": codigo,
+        "verificado": True,
+    }
