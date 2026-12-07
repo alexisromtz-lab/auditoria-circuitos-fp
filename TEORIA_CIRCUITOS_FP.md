@@ -3413,7 +3413,85 @@ y publica `rango_jacobiano_fp` y `grados_libertad_locales` en
 `reporte.json`, `reporte.sarif`, `lote.json` y `lote.sarif`. El verificador
 del kit recalcula ambos campos desde el `.r1cs` y el `.wtns`.
 
-## 64. Recibo y verificación
+## 64. Ciclos y cortes sobre \(\mathbb F_2\) (H_ZK_62)
+
+Sobre \(\mathbb F_2\), la incidencia \(B\) define el espacio de cortes como
+su fila y el espacio de ciclos como su núcleo. Sus dimensiones son
+
+\[
+\dim C=|V|-c(G),\qquad \dim Z=|E|-\operatorname{rank}_{\mathbb F_2}B,
+\]
+
+y la ortogonalidad \(C\subseteq Z^\perp\) es exacta. La intersección
+\(C\cap Z\) es el radical de \(B\) y puede contener vectores no nulos, de
+modo que la suma no es directa. La identidad global es
+\(|C|\cdot|Z|=2^{|E|}\). La evaluación \(T_G(2,2)=2^{|E|}\) cuenta todos
+los subconjuntos de aristas; \(T_G(2,1)\) cuenta bosques abarcadores y no
+cortes, por lo que la factorización \(T_G(2,1)T_G(1,2)=2^{|E|}\) solo
+vale para árboles. El criterio euleriano se certifica con \(F_G(2)\), que
+cuenta los subgrafos eulerianos y vale \(1\) exactamente en \(C_3\) y
+\(C_4\).
+
+| Grafo | \(\dim C\) | \(\dim Z\) | Cortes | Ciclos | Intersección | Suma | \(T_G(2,2)\) | \(T_G(2,1)\) | \(T_G(1,2)\) | \(F_G(2)\) | Euleriano |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| \(K_4\) | 3 | 3 | 8 | 8 | 4 | 16 | 64 | 38 | 38 | 0 | no |
+| \(C_3\) | 2 | 1 | 4 | 2 | 1 | 8 | 8 | 7 | 4 | 1 | sí |
+| \(C_4\) | 3 | 1 | 8 | 2 | 2 | 8 | 16 | 15 | 5 | 1 | sí |
+| \(K_{1,3}\) | 3 | 0 | 8 | 1 | 1 | 8 | 8 | 8 | 1 | 0 | no |
+| \(W\) | 3 | 2 | 8 | 4 | 2 | 16 | 32 | 24 | 14 | 0 | no |
+| \(P\) | 5 | 2 | 32 | 4 | 1 | 128 | 128 | 98 | 16 | 0 | no |
+
+## 65. Espacio de ciclos \(\mathbb F_2\) de \(K_4\) en R1CS (H_ZK_63)
+
+El circuito tiene \(11\) cables (`one`, seis \(z_e\), cuatro \(c_v\)) y
+cuatro igualdades de paridad
+
+\[
+\sum_{e\ni v}z_e-2c_v=0.
+\]
+
+La variante blindada impone la booleanidad de los diez cables restantes:
+\(4+10=14\) restricciones y \(8=2^{\beta_1(K_4)}\) modelos, que son los
+subgrafos eulerianos. El rango jacobiano es \(10\) y el régimen es
+`rigido_unico`. La variante sub-restringida omite las booleanas de `z5`,
+`c2` y `c3`: quedan \(11\) restricciones, \(8\) modelos binarios y la
+familia continua \(z=(0,0,0,0,0,2t)\), \(c=(0,0,t,t)\). El rango cae a
+\(9\), el grado de libertad es \(1\) y el `.wtns` forjado reparsea y
+satisface el R1CS.
+
+| Caso | Cables | Restricciones | Modelos | Booleanas completas | Rango jacobiano | Grados de libertad | Forja | RC | Clasificación |
+|---|---|---|---|---|---|---|---|---|---|
+| `tutte_ciclos_f2_blindado_bn254` | 11 | 14 | 8 | sí | 10 | 0 | no | 0 | `ciclos_f2_certificado` |
+| `tutte_ciclos_f2_subrestringido_bn254` | 11 | 11 | 8 | no | 9 | 1 | sí | 2 | `vulnerable_ciclos_f2_continuo` |
+
+## 66. Tricotomía del régimen de grados de libertad (H_ZK_64)
+
+La guardia del kit distingue tres regímenes locales. Si
+`grados_libertad_locales >= 1` el fixture es `subrestringido_continuo`;
+si `dof == 0` y `n_modelos == 1` es `rigido_unico`; en el resto es
+`maleable_discreto`. Solo el calibre sellado es rígido. El flujo \(V_4\)
+y los ciclos \(\mathbb F_2\) blindados tienen `dof 0` con varios modelos y
+por tanto son `maleable_discreto`; los casos forjables con dirección
+tangente son `subrestringido_continuo`. El kit crece a doce fixtures, seis
+certificados y seis vulnerables, con la familia `ciclos_f2` y la falla
+`grado_libertad_continuo_fp`.
+
+| Fixture | Familia | Familia de falla | Régimen | Rango | Grados de libertad | RC |
+|---|---|---|---|---|---|---|
+| `tutte_flujo_sin_ceros_sellada_bn254` | `flujo` | `ninguna` | `maleable_discreto` | 28 | 0 | 0 |
+| `tutte_flujo_sin_ceros_forjable_bn254` | `flujo` | `flujo_cero` | `maleable_discreto` | 28 | 0 | 2 |
+| `tutte_dag_aciclico_sellada_bn254` | `dag` | `ninguna` | `maleable_discreto` | 26 | 0 | 0 |
+| `tutte_dag_aciclico_forjable_bn254` | `dag` | `ciclo_dirigido` | `subrestringido_continuo` | 20 | 6 | 2 |
+| `tutte_bipolar_sellada_bn254` | `bipolar` | `ninguna` | `maleable_discreto` | 30 | 0 | 0 |
+| `tutte_bipolar_forjable_bn254` | `bipolar` | `sumidero_muerto` | `subrestringido_continuo` | 26 | 4 | 2 |
+| `tutte_calibre_sellada_bn254` | `calibre` | `ninguna` | `rigido_unico` | 32 | 0 | 0 |
+| `tutte_calibre_maleable_bn254` | `calibre` | `maleabilidad_calibre_z2` | `subrestringido_continuo` | 30 | 2 | 2 |
+| `tutte_flujo_v4_blindado_bn254` | `flujo_v4` | `ninguna` | `maleable_discreto` | 20 | 0 | 0 |
+| `tutte_flujo_v4_cero_permitido_bn254` | `flujo_v4` | `omision_nowhere_zero` | `maleable_discreto` | 20 | 0 | 2 |
+| `tutte_ciclos_f2_blindado_bn254` | `ciclos_f2` | `ninguna` | `maleable_discreto` | 10 | 0 | 0 |
+| `tutte_ciclos_f2_subrestringido_bn254` | `ciclos_f2` | `grado_libertad_continuo_fp` | `subrestringido_continuo` | 9 | 1 | 2 |
+
+## 67. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -3727,7 +3805,7 @@ cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 65. Hipótesis revisadas
+## 68. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -4044,7 +4122,7 @@ las congruencias y la reparseación se comprueban directamente.
   de Gröbner de veinte variables, y no se prueba *soundness* del SNARK que
   envuelva el circuito.
 
-## 66. Fronteras
+## 69. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

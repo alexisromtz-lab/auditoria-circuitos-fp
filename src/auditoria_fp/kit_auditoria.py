@@ -25,23 +25,26 @@ import sys
 from . import __version__
 from .r1cs_binario import (NOMBRES_TUTTE_BIPOLAR_R1CS,
                            NOMBRES_TUTTE_CALIBRE_R1CS,
+                           NOMBRES_TUTTE_CICLOS_F2_R1CS,
                            NOMBRES_TUTTE_DAG_ACICLICO_R1CS,
                            NOMBRES_TUTTE_FLUJO_V4_R1CS,
                            auditar_tutte_bipolar_r1cs,
                            auditar_tutte_calibre_r1cs,
+                           auditar_tutte_ciclos_f2_r1cs,
                            auditar_tutte_dag_aciclico_r1cs,
                            auditar_tutte_flujo_sin_ceros_r1cs,
                            auditar_tutte_flujo_v4_r1cs,
                            construir_tutte_bipolar_r1cs_bn254,
                            construir_tutte_calibre_maleabilidad_r1cs_bn254,
+                           construir_tutte_ciclos_f2_r1cs_bn254,
                            construir_tutte_dag_aciclico_r1cs_bn254,
                            construir_tutte_flujo_sin_ceros_r1cs_bn254,
                            construir_tutte_flujo_v4_r1cs_bn254,
                            parsear_r1cs, parsear_sym,
                            perfil_jacobiano_fp)
 
-ESQUEMA_KIT = "auditoria-circuitos-fp/kit-v27"
-ESQUEMA_LOTE = "auditoria-circuitos-fp/lote-v27"
+ESQUEMA_KIT = "auditoria-circuitos-fp/kit-v28"
+ESQUEMA_LOTE = "auditoria-circuitos-fp/lote-v28"
 NOMBRE_VERIFICADOR_KIT = "verificar_kit.py"
 NOMBRE_REPORTE = "reporte.json"
 NOMBRE_SARIF = "reporte.sarif"
@@ -61,7 +64,12 @@ FIXTURES_KIT = (
     ("tutte_calibre_maleable_bn254", "calibre", False),
     ("tutte_flujo_v4_blindado_bn254", "flujo_v4", True),
     ("tutte_flujo_v4_cero_permitido_bn254", "flujo_v4", False),
+    ("tutte_ciclos_f2_blindado_bn254", "ciclos_f2", True),
+    ("tutte_ciclos_f2_subrestringido_bn254", "ciclos_f2", False),
 )
+
+REGIMENES_GRADOS_LIBERTAD = ("rigido_unico", "maleable_discreto",
+                             "subrestringido_continuo")
 
 FAMILIAS_KIT = tuple(familia for _, familia, _ in FIXTURES_KIT)
 FAMILIAS_FALLA_KIT = tuple(
@@ -71,6 +79,7 @@ FAMILIAS_FALLA_KIT = tuple(
         "bipolar": "sumidero_muerto",
         "calibre": "maleabilidad_calibre_z2",
         "flujo_v4": "omision_nowhere_zero",
+        "ciclos_f2": "grado_libertad_continuo_fp",
     }[familia]
     for _, familia, blindada in FIXTURES_KIT)
 
@@ -104,6 +113,7 @@ FAMILIAS_ESPERADAS = @FAMILIAS@
 FAMILIAS_FALLA_ESPERADAS = @FAMILIAS_FALLA@
 PERFILES_ESPERADOS = @PERFILES@
 JACOBIANOS_ESPERADOS = @JACOBIANOS@
+REGIMENES_ESPERADOS = @REGIMENES@
 
 
 def perfiles_de(fixtures):
@@ -133,6 +143,42 @@ def jacobianos_de(fixtures):
         jacobianos.append([entrada.get("rango_jacobiano_fp"),
                            entrada.get("grados_libertad_locales")])
     return jacobianos
+
+
+def regimenes_de(entradas):
+    """Extrae el regimen de grados de libertad de cada fixture."""
+    regimenes = []
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            regimenes.append(None)
+            continue
+        regimenes.append(entrada.get("regimen_grados_libertad"))
+    return regimenes
+
+
+def regimen_coherente(entrada):
+    """Tricotomia exacta: rigido unico, discreto multiple o continuo.
+
+    ``dof >= 1`` implica una familia afin positiva de soluciones
+    (continuo). Con ``dof == 0`` la fibra es localmente finita: es
+    ``rigido_unico`` solo si hay exactamente un modelo y
+    ``maleable_discreto`` si hay varios (o su multiplicidad no consta).
+    """
+    if not isinstance(entrada, dict):
+        return False
+    dof = entrada.get("grados_libertad_locales")
+    regimen = entrada.get("regimen_grados_libertad")
+    if not isinstance(dof, int) or dof < 0:
+        return False
+    if regimen not in REGIMENES_ESPERADOS:
+        return False
+    if dof >= 1:
+        return regimen == "subrestringido_continuo"
+    if regimen == "rigido_unico":
+        return entrada.get("n_modelos") == 1
+    if regimen == "maleable_discreto":
+        return entrada.get("n_modelos") != 1
+    return False
 
 
 def jacobiano_coherente(entrada):
@@ -239,6 +285,8 @@ def verificar(directorio):
                         for jacobiano in JACOBIANOS_ESPERADOS]):
                 fallos.append(
                     "reporte.json: perfiles jacobianos inesperados")
+            if (regimenes_de(fixtures) != list(REGIMENES_ESPERADOS)):
+                fallos.append("reporte.json: regimenes inesperados")
             if not all(jacobiano_coherente(entrada) for entrada in fixtures
                        if isinstance(entrada, dict)):
                 fallos.append(
@@ -247,6 +295,10 @@ def verificar(directorio):
                        if isinstance(entrada, dict)):
                 fallos.append(
                     "reporte.json: perfil incoherente con los contadores")
+            if not all(regimen_coherente(entrada) for entrada in fixtures
+                       if isinstance(entrada, dict)):
+                fallos.append(
+                    "reporte.json: regimen incoherente con el jacobiano")
 
     try:
         sarif = leer_json(os.path.join(directorio, "reporte.sarif"))
@@ -278,6 +330,11 @@ def verificar(directorio):
                       for jacobiano in JACOBIANOS_ESPERADOS]):
                 fallos.append(
                     "reporte.sarif: perfiles jacobianos inesperados")
+            elif (regimenes_de([resultado.get("properties")
+                                for resultado in resultados
+                                if isinstance(resultado, dict)])
+                  != list(REGIMENES_ESPERADOS)):
+                fallos.append("reporte.sarif: regimenes inesperados")
 
     try:
         lote = leer_json(os.path.join(directorio, NOMBRE_LOTE_JSON))
@@ -314,6 +371,9 @@ def verificar(directorio):
                 fallos.append(
                     "%s: perfiles jacobianos inesperados"
                     % NOMBRE_LOTE_JSON)
+            if (regimenes_de(fixtures) != list(REGIMENES_ESPERADOS)):
+                fallos.append(
+                    "%s: regimenes inesperados" % NOMBRE_LOTE_JSON)
             if not all(jacobiano_coherente(entrada) for entrada in fixtures
                        if isinstance(entrada, dict)):
                 fallos.append(
@@ -323,6 +383,11 @@ def verificar(directorio):
                        if isinstance(entrada, dict)):
                 fallos.append(
                     "%s: perfil incoherente con los contadores"
+                    % NOMBRE_LOTE_JSON)
+            if not all(regimen_coherente(entrada) for entrada in fixtures
+                       if isinstance(entrada, dict)):
+                fallos.append(
+                    "%s: regimen incoherente con el jacobiano"
                     % NOMBRE_LOTE_JSON)
 
     try:
@@ -359,6 +424,12 @@ def verificar(directorio):
                 fallos.append(
                     "%s: perfiles jacobianos inesperados"
                     % NOMBRE_LOTE_SARIF)
+            elif (regimenes_de([resultado.get("properties")
+                                for resultado in resultados
+                                if isinstance(resultado, dict)])
+                  != list(REGIMENES_ESPERADOS)):
+                fallos.append("%s: regimenes inesperados"
+                              % NOMBRE_LOTE_SARIF)
     return fallos
 
 
@@ -458,7 +529,25 @@ def _familia_falla_de(familia, resultado):
         return "maleabilidad_calibre_z2"
     if familia == "flujo_v4":
         return "omision_nowhere_zero"
+    if familia == "ciclos_f2":
+        return "grado_libertad_continuo_fp"
     return "desconocida"
+
+
+def regimen_grados_libertad(dof, n_modelos):
+    """Tricotomia exacta del regimen de la fibra sobre ``F_p``.
+
+    ``dof >= 1`` abre una familia afin positiva (continuo). Con ``dof == 0``
+    la fibra es localmente finita y solo es ``rigido_unico`` cuando consta
+    exactamente un modelo; en otro caso es ``maleable_discreto``.
+    """
+    if not isinstance(dof, int) or dof < 0:
+        return None
+    if dof >= 1:
+        return "subrestringido_continuo"
+    if n_modelos == 1:
+        return "rigido_unico"
+    return "maleable_discreto"
 
 
 def _construir_fixture(indice, nombre, familia, blindada):
@@ -470,6 +559,8 @@ def _construir_fixture(indice, nombre, familia, blindada):
         modulo = construir_tutte_calibre_maleabilidad_r1cs_bn254(blindada)
     elif familia == "flujo_v4":
         modulo = construir_tutte_flujo_v4_r1cs_bn254(blindada)
+    elif familia == "ciclos_f2":
+        modulo = construir_tutte_ciclos_f2_r1cs_bn254(blindada)
     else:
         modulo = construir_tutte_flujo_sin_ceros_r1cs_bn254(blindada)
     r1cs = bytes.fromhex(modulo["r1cs_hex"])
@@ -483,6 +574,8 @@ def _construir_fixture(indice, nombre, familia, blindada):
         resultado = auditar_tutte_calibre_r1cs(r1cs, sym, wtns)
     elif familia == "flujo_v4":
         resultado = auditar_tutte_flujo_v4_r1cs(r1cs, sym, wtns)
+    elif familia == "ciclos_f2":
+        resultado = auditar_tutte_ciclos_f2_r1cs(r1cs, sym, wtns)
     else:
         resultado = auditar_tutte_flujo_sin_ceros_r1cs(r1cs, sym, wtns)
     archivos = {
@@ -506,6 +599,8 @@ def _construir_fixture(indice, nombre, familia, blindada):
         "perfil_estructural": _perfil_estructural(r1cs),
         "rango_jacobiano_fp": jacobiano["rango_jacobiano_fp"],
         "grados_libertad_locales": jacobiano["grados_libertad_locales"],
+        "regimen_grados_libertad": regimen_grados_libertad(
+            jacobiano["grados_libertad_locales"], resultado.get("n_modelos")),
         "clasificacion": resultado["clasificacion"],
         "familia_falla": _familia_falla_de(familia, resultado),
         "rc": resultado["rc"],
@@ -565,6 +660,18 @@ def _construir_fixture(indice, nombre, familia, blindada):
             "n_modelos_esperados": resultado["n_modelos_esperados"],
             "num_flujos_cero": resultado["num_flujos_cero"],
         })
+    elif familia == "ciclos_f2":
+        reporte.update({
+            "z": resultado["z_originales"],
+            "c": resultado["c_originales"],
+            "booleanas_completas": resultado["booleanas_completas"],
+            "en_kernel_f2": resultado["en_kernel_f2"],
+            "certificado_ciclos_f2": resultado["certificado_ciclos_f2"],
+            "n_modelos": resultado["n_modelos"],
+            "n_modelos_binarios": resultado["n_modelos_binarios"],
+            "n_modelos_esperados": resultado["n_modelos_esperados"],
+            "continuo": resultado["continuo"],
+        })
     else:
         reporte.update({
             "flujos": resultado["flujos_originales"],
@@ -591,6 +698,8 @@ def _entrada_lote(reporte, ruta_r1cs):
         "perfil_estructural": reporte["perfil_estructural"],
         "rango_jacobiano_fp": reporte["rango_jacobiano_fp"],
         "grados_libertad_locales": reporte["grados_libertad_locales"],
+        "regimen_grados_libertad": reporte["regimen_grados_libertad"],
+        "n_modelos": reporte.get("n_modelos"),
         "clasificacion": reporte["clasificacion"],
         "familia_falla": reporte["familia_falla"],
         "rc": reporte["rc"],
@@ -658,6 +767,9 @@ def _texto_lote_sarif(entradas):
                 "rango_jacobiano_fp": entrada.get("rango_jacobiano_fp"),
                 "grados_libertad_locales":
                     entrada.get("grados_libertad_locales"),
+                "regimen_grados_libertad":
+                    entrada.get("regimen_grados_libertad"),
+                "n_modelos": entrada.get("n_modelos"),
             },
         })
     return _json_canonico({
@@ -691,6 +803,8 @@ def _familia_de(sym_datos):
         return "calibre"
     if nombres == list(NOMBRES_TUTTE_FLUJO_V4_R1CS):
         return "flujo_v4"
+    if nombres == list(NOMBRES_TUTTE_CICLOS_F2_R1CS):
+        return "ciclos_f2"
     return "flujo"
 
 
@@ -729,6 +843,8 @@ def _auditar_fichero(directorio, tallo):
             resultado = auditar_tutte_calibre_r1cs(r1cs, sym, wtns)
         elif familia == "flujo_v4":
             resultado = auditar_tutte_flujo_v4_r1cs(r1cs, sym, wtns)
+        elif familia == "ciclos_f2":
+            resultado = auditar_tutte_ciclos_f2_r1cs(r1cs, sym, wtns)
         else:
             resultado = auditar_tutte_flujo_sin_ceros_r1cs(r1cs, sym, wtns)
     except Exception:  # noqa: BLE001 - una entrada rota no detiene el lote
@@ -744,6 +860,8 @@ def _auditar_fichero(directorio, tallo):
         "perfil_estructural": _perfil_estructural(r1cs),
         "rango_jacobiano_fp": jacobiano["rango_jacobiano_fp"],
         "grados_libertad_locales": jacobiano["grados_libertad_locales"],
+        "regimen_grados_libertad": regimen_grados_libertad(
+            jacobiano["grados_libertad_locales"], resultado.get("n_modelos")),
         "clasificacion": resultado["clasificacion"],
         "familia_falla": _familia_falla_de(familia, resultado),
         "rc": resultado["rc"],
@@ -752,12 +870,33 @@ def _auditar_fichero(directorio, tallo):
     return entrada
 
 
+def _clave_natural(tallo):
+    """Orden numerico para ``fixture_0``..``fixture_11``.
+
+    Los lotes del kit exportan doce fixtures; el orden lexicografico
+    colocaria ``fixture_10`` entre ``fixture_1`` y ``fixture_2``. La
+    clave separa los tramos de digitos para conservar el orden del
+    indice, que es el que publican ``reporte.json`` y ``SHA256SUMS``.
+    """
+    clave = []
+    tramo = ""
+    for caracter in tallo:
+        if tramo and caracter.isdigit() != tramo[-1].isdigit():
+            clave.append((0, int(tramo)) if tramo.isdigit()
+                         else (1, tramo))
+            tramo = ""
+        tramo += caracter
+    if tramo:
+        clave.append((0, int(tramo)) if tramo.isdigit() else (1, tramo))
+    return tuple(clave)
+
+
 def _auditar_directorio(directorio):
     if not os.path.isdir(directorio):
         raise ValueError("el lote no es un directorio: %s"
                          % os.path.basename(directorio))
     tallos = set()
-    for archivo in sorted(os.listdir(directorio)):
+    for archivo in os.listdir(directorio):
         ruta = os.path.join(directorio, archivo)
         if not os.path.isfile(ruta):
             continue
@@ -766,7 +905,7 @@ def _auditar_directorio(directorio):
                 tallos.add(archivo[:-len(extension)])
                 break
     return [_auditar_fichero(directorio, tallo)
-            for tallo in sorted(tallos)]
+            for tallo in sorted(tallos, key=_clave_natural)]
 
 
 def auditar_lote_r1cs(directorio, salida_dir=None):
@@ -819,6 +958,11 @@ def _sarif(fixtures):
                        % (entrada["n_modelos"],
                           entrada["compuertas_presentes"],
                           entrada["num_flujos_cero"]))
+        elif entrada["familia"] == "ciclos_f2":
+            detalle = ("%d modelo(s) binarios, continuo %s, en kernel %s"
+                       % (entrada["n_modelos_binarios"],
+                          entrada["continuo"],
+                          entrada["en_kernel_f2"]))
         else:
             detalle = ("%d aristas con flujo cero"
                        % entrada["num_flujos_cero"])
@@ -847,6 +991,8 @@ def _sarif(fixtures):
                 "rango_jacobiano_fp": entrada["rango_jacobiano_fp"],
                 "grados_libertad_locales":
                     entrada["grados_libertad_locales"],
+                "regimen_grados_libertad":
+                    entrada["regimen_grados_libertad"],
             },
         })
     return {
@@ -878,6 +1024,8 @@ def _texto_verificador(ancla, fixtures):
     jacobianos = [(fixture["reporte"]["rango_jacobiano_fp"],
                    fixture["reporte"]["grados_libertad_locales"])
                   for fixture in fixtures]
+    regimenes = [fixture["reporte"]["regimen_grados_libertad"]
+                 for fixture in fixtures]
     texto = _PLANTILLA_VERIFICADOR
     texto = texto.replace("@ANCLA@", ancla)
     texto = texto.replace("@ESQUEMA_LOTE@", ESQUEMA_LOTE)
@@ -894,6 +1042,7 @@ def _texto_verificador(ancla, fixtures):
         "@FAMILIAS_FALLA@", repr(list(FAMILIAS_FALLA_KIT)))
     texto = texto.replace("@PERFILES@", repr(perfiles))
     texto = texto.replace("@JACOBIANOS@", repr(jacobianos))
+    texto = texto.replace("@REGIMENES@", repr(regimenes))
     return texto
 
 

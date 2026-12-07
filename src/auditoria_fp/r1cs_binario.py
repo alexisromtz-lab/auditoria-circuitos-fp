@@ -7298,3 +7298,363 @@ def perfil_jacobiano_fp(r1cs_bytes, wtns_bytes):
 
 
 # ---------------------------------------------------------------------------
+# H_ZK_63: pertenencia al espacio de ciclos F2 de K4 en R1CS binario.
+#
+# Cables: ``one``, seis indicadores ``z_e`` y cuatro acarreos ``c_v`` (11).
+# Cada vertice impone la conservacion de paridad
+#
+#     sum_{e incidente a v} z_e - 2 c_v = 0,
+#
+# con ``z_e`` y ``c_v`` booleanos en la variante blindada: 4 lineales +
+# 10 cuadraticas = 14 restricciones y exactamente 8 modelos, que son los
+# 2^{beta1(K4)} subgrafos eulerianos (el espacio de ciclos sobre F2). El
+# testigo del triangulo 0-1-2, ``z = (1,1,0,1,0,0)`` y
+# ``c = (1,1,1,0)``, tiene jacobiana de rango 10 sobre F_p y ``dof = 0``.
+#
+# Si se omiten las booleanas de ``z5``, ``c2`` y ``c3`` (la arista
+# ``e5 = (2,3)`` y sus dos vertices) quedan 11 restricciones que admiten
+# la familia afin ``z = (0,0,0,0,0,2t)``, ``c = (0,0,t,t)`` para todo
+# ``t`` en F_p. El testigo forjado ``t = 1`` satisface 11/11 restricciones,
+# es no binario en F_p y colapsa el rango jacobiano a 9: ``dof = 1``, el
+# primer grado de libertad continuo del kit.
+# ---------------------------------------------------------------------------
+
+NOMBRES_TUTTE_CICLOS_F2_R1CS = (
+    ["one"]
+    + ["z%d" % indice for indice in range(6)]
+    + ["c%d" % vertice for vertice in range(4)]
+)
+
+_CABLE_TUTTE_CICLOS_F2 = {
+    nombre: indice
+    for indice, nombre in enumerate(NOMBRES_TUTTE_CICLOS_F2_R1CS)
+}
+
+ARISTAS_TUTTE_CICLOS_F2_R1CS = [
+    (0, 1, 0),
+    (0, 2, 1),
+    (0, 3, 2),
+    (1, 2, 3),
+    (1, 3, 4),
+    (2, 3, 5),
+]
+
+NODOS_TUTTE_CICLOS_F2_R1CS = 4
+MODELOS_CICLOS_F2_BLINDADO = 8
+BOOLEANAS_OMITIDAS_CICLOS_F2 = ("z5", "c2", "c3")
+
+
+def _cable_ciclos_f2(nombre):
+    return _CABLE_TUTTE_CICLOS_F2[nombre]
+
+
+def _booleana_ciclos_f2(cable):
+    return {
+        "A": [[cable, 1]],
+        "B": [[cable, 1], [_cable_ciclos_f2("one"), -1]],
+        "C": [],
+    }
+
+
+def _terminos_paridad_ciclos_f2():
+    """Filas ``sum_{e incidente a v} z_e - 2 c_v = 0``."""
+    filas = []
+    for vertice in range(NODOS_TUTTE_CICLOS_F2_R1CS):
+        fila = []
+        for origen, destino, indice in ARISTAS_TUTTE_CICLOS_F2_R1CS:
+            if vertice in (origen, destino):
+                fila.append((_cable_ciclos_f2("z%d" % indice), 1))
+        fila.append((_cable_ciclos_f2("c%d" % vertice), -2))
+        filas.append(fila)
+    return filas
+
+
+def _ciclos_f2_r1cs_binario(blindada):
+    p = PRIMO_MICRORED_BN254
+    n_wires = len(NOMBRES_TUTTE_CICLOS_F2_R1CS)
+    restricciones = []
+    for nombre in NOMBRES_TUTTE_CICLOS_F2_R1CS[1:]:
+        if not blindada and nombre in BOOLEANAS_OMITIDAS_CICLOS_F2:
+            continue
+        restricciones.append(
+            _booleana_ciclos_f2(_cable_ciclos_f2(nombre)))
+    for fila in _terminos_paridad_ciclos_f2():
+        restricciones.append(_restriccion_lineal(fila, n_wires, p))
+    binario = {
+        "field_size": (p.bit_length() + 7) // 8,
+        "p": p,
+        "n_wires": n_wires,
+        "n_pub_out": 1,
+        "n_pub_in": 0,
+        "n_prv_in": n_wires - 2,
+        "n_labels": n_wires,
+        "n_constraints": len(restricciones),
+        "restricciones": restricciones,
+        "wire2label": list(range(n_wires)),
+    }
+    validar_binario(binario)
+    return binario
+
+
+def _acarreos_ciclos_f2(indicadores):
+    """``c_v = (suma de z_e incidentes) / 2`` o ``None`` si no es entero."""
+    acarreos = []
+    for vertice in range(NODOS_TUTTE_CICLOS_F2_R1CS):
+        total = sum(
+            indicadores[indice]
+            for origen, destino, indice in ARISTAS_TUTTE_CICLOS_F2_R1CS
+            if vertice in (origen, destino))
+        if total % 2:
+            return None
+        acarreo = total // 2
+        if acarreo not in (0, 1):
+            return None
+        acarreos.append(acarreo)
+    return acarreos
+
+
+def _testigo_ciclos_f2(indicadores):
+    acarreos = _acarreos_ciclos_f2(indicadores)
+    if acarreos is None:
+        return None
+    return [1] + list(indicadores) + list(acarreos)
+
+
+CICLOS_F2_CANONICO = (1, 1, 0, 1, 0, 0)
+CICLOS_F2_FORJADO = (0, 0, 0, 0, 0, 2)
+
+
+def _testigo_ciclos_f2_valido():
+    return _testigo_ciclos_f2(CICLOS_F2_CANONICO)
+
+
+def _testigo_ciclos_f2_forjado():
+    return _testigo_ciclos_f2(CICLOS_F2_FORJADO)
+
+
+def construir_tutte_ciclos_f2_r1cs_bn254(blindada=True):
+    """H_ZK_63: serializa el espacio de ciclos F2 de K4 como R1CS binario."""
+    binario = _ciclos_f2_r1cs_binario(bool(blindada))
+    testigo = (_testigo_ciclos_f2_valido() if blindada
+               else _testigo_ciclos_f2_forjado())
+    if not _verificar_satisfaccion(binario, testigo):
+        raise AssertionError("el testigo de ciclos F2 no satisface H_ZK_63")
+    simbolos = [{"id": i, "wire": i, "componente": 0, "nombre": nombre}
+                for i, nombre in enumerate(NOMBRES_TUTTE_CICLOS_F2_R1CS)]
+    return {
+        "blindada": bool(blindada),
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_TUTTE_CICLOS_F2_R1CS),
+        "testigo": testigo,
+        "r1cs_hex": serializar_r1cs(binario).hex(),
+        "sym": serializar_sym(simbolos),
+        "wtns_hex": serializar_wtns(
+            binario["p"], binario["field_size"], testigo).hex(),
+    }
+
+
+def _residuos_ciclos_f2(cables, testigo, p):
+    indicadores = [testigo[cables["z%d" % indice]] % p
+                   for indice in range(len(ARISTAS_TUTTE_CICLOS_F2_R1CS))]
+    acarreos = [testigo[cables["c%d" % vertice]] % p
+                for vertice in range(NODOS_TUTTE_CICLOS_F2_R1CS)]
+    booleanos = all(valor in (0, 1)
+                    for valor in indicadores + acarreos)
+    paridad = []
+    for vertice in range(NODOS_TUTTE_CICLOS_F2_R1CS):
+        total = sum(
+            indicadores[indice]
+            for origen, destino, indice in ARISTAS_TUTTE_CICLOS_F2_R1CS
+            if vertice in (origen, destino))
+        paridad.append({
+            "vertice": vertice,
+            "total": total,
+            "par": total % 2,
+            "acarreo": acarreos[vertice],
+            "valido": (total - 2 * acarreos[vertice]) % p == 0,
+            "par_entera": total % 2 == 0,
+        })
+    return {
+        "z": indicadores,
+        "c": acarreos,
+        "booleanos": booleanos,
+        "paridad": paridad,
+        "paridad_valida": all(entrada["valido"]
+                              for entrada in paridad),
+        "en_kernel_f2": all(entrada["par_entera"]
+                            for entrada in paridad),
+        "z_no_binarios": ["z%d" % indice
+                          for indice, valor in enumerate(indicadores)
+                          if valor not in (0, 1)],
+    }
+
+
+def _modelos_ciclos_f2(binario):
+    """Enumera los indicadores binarios ``z`` que satisfacen el R1CS."""
+    from itertools import product
+
+    p = binario["p"]
+    n_wires = binario["n_wires"]
+    generadores = [_restriccion_a_polinomio(restriccion, n_wires, p)
+                   for restriccion in binario["restricciones"]]
+    modelos = []
+    for indicadores in product((0, 1),
+                               repeat=len(ARISTAS_TUTTE_CICLOS_F2_R1CS)):
+        testigo = _testigo_ciclos_f2(indicadores)
+        if testigo is None:
+            continue
+        if all(_evaluar_polinomio(generador, testigo, p) == 0
+               for generador in generadores):
+            modelos.append({
+                "z": list(indicadores),
+                "c": testigo[7:],
+                "testigo": testigo,
+            })
+    return modelos
+
+
+def auditar_tutte_ciclos_f2_r1cs(r1cs_bytes, sym_bytes, wtns_bytes):
+    """H_ZK_63: audita el espacio de ciclos F2 de K4 en un R1CS binario."""
+    binario = parsear_r1cs(r1cs_bytes)
+    p = binario["p"]
+    if p != PRIMO_MICRORED_BN254:
+        raise FormatoR1CSInvalido("el primo no es el de BN254")
+    wtns = parsear_wtns(wtns_bytes)
+    validar_wtns_para_circuito(wtns, binario)
+    testigo = list(wtns["witness"])
+
+    if sym_bytes is None:
+        raise FormatoR1CSInvalido("la auditoria de ciclos F2 exige un .sym")
+    texto = sym_bytes
+    if isinstance(texto, (bytes, bytearray)):
+        texto = bytes(texto).decode("utf-8")
+    simbolos = parsear_sym(texto)
+    nombres = [simbolo["nombre"] for simbolo in simbolos]
+    if nombres != list(NOMBRES_TUTTE_CICLOS_F2_R1CS):
+        raise FormatoR1CSInvalido(
+            "los cables de ciclos F2 no siguen el orden canonico")
+    cables = {nombre: _cable_por_nombre(simbolos, nombre)
+              for nombre in NOMBRES_TUTTE_CICLOS_F2_R1CS}
+    if any(cables[nombre] != indice
+           for indice, nombre in enumerate(NOMBRES_TUTTE_CICLOS_F2_R1CS)):
+        raise FormatoR1CSInvalido(
+            "los cables de ciclos F2 no siguen el orden canonico")
+    if binario["n_wires"] != len(NOMBRES_TUTTE_CICLOS_F2_R1CS):
+        raise FormatoR1CSInvalido(
+            "el numero de cables no coincide con el mapa de senales")
+    if not _verificar_satisfaccion(binario, testigo):
+        raise FormatoWtnsInvalido(
+            "el testigo original no satisface la red de ciclos F2")
+
+    residuos = _residuos_ciclos_f2(cables, testigo, p)
+
+    n_wires = binario["n_wires"]
+    generadores = [_restriccion_a_polinomio(restriccion, n_wires, p)
+                   for restriccion in binario["restricciones"]]
+    monicos = [_monico_schur(g, p) for g in generadores if g]
+    booleanas = {}
+    for nombre in NOMBRES_TUTTE_CICLOS_F2_R1CS[1:]:
+        objetivo = _restriccion_a_polinomio(
+            _booleana_ciclos_f2(cables[nombre]), n_wires, p)
+        en_generadores = _monico_schur(objetivo, p) in monicos
+        en_span = _en_span_schur(objetivo, generadores, p)
+        booleanas[nombre] = {
+            "en_generadores": en_generadores,
+            "en_span": en_span,
+            "sellada": bool(en_generadores or en_span),
+        }
+    completas = all(entrada["sellada"] for entrada in booleanas.values())
+
+    certificado = bool(
+        completas
+        and residuos["booleanos"]
+        and residuos["paridad_valida"]
+        and residuos["en_kernel_f2"])
+
+    modelos = _modelos_ciclos_f2(binario)
+    esperados = MODELOS_CICLOS_F2_BLINDADO if completas else None
+
+    testigo_forjado = None
+    residuos_forjado = None
+    wtns_forjado_hex = None
+    wtns_forjado_sha256 = None
+    forjado_reparsea = False
+    forjado_satisface = False
+
+    if not completas:
+        testigo_forjado = _testigo_ciclos_f2_forjado()
+        forjado_satisface = _verificar_satisfaccion(
+            binario, testigo_forjado)
+        if not forjado_satisface:
+            raise AssertionError(
+                "el testigo forjado de ciclos F2 no satisface el R1CS")
+        wtns_forjado = serializar_wtns(
+            p, binario["field_size"], testigo_forjado)
+        wtns_forjado_hex = wtns_forjado.hex()
+        wtns_forjado_sha256 = hashlib.sha256(wtns_forjado).hexdigest()
+        reparseado = parsear_wtns(wtns_forjado)
+        validar_wtns_para_circuito(reparseado, binario)
+        forjado_reparsea = reparseado["witness"] == testigo_forjado
+        residuos_forjado = _residuos_ciclos_f2(
+            cables, testigo_forjado, p)
+        if residuos_forjado["booleanos"]:
+            raise AssertionError("la forja de ciclos F2 sigue siendo binaria")
+        if not residuos_forjado["paridad_valida"]:
+            raise AssertionError("la forja no cierra la paridad")
+        if not residuos_forjado["en_kernel_f2"]:
+            raise AssertionError(
+                "la forja no pertenece al kernel F2 de K4")
+
+    perfil = perfil_jacobiano_fp(r1cs_bytes, wtns_bytes)
+
+    clasificacion = ("ciclos_f2_certificado" if completas
+                     else "vulnerable_ciclos_f2_continuo")
+    codigo = 0 if completas else 2
+
+    return {
+        "metodo": "auditoria_tutte_ciclos_f2_r1cs",
+        "p": p,
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_TUTTE_CICLOS_F2_R1CS),
+        "cables": cables,
+        "aristas": [[u, v, indice]
+                    for u, v, indice in ARISTAS_TUTTE_CICLOS_F2_R1CS],
+        "nodos": NODOS_TUTTE_CICLOS_F2_R1CS,
+        "witness_original": testigo,
+        "z_originales": residuos["z"],
+        "c_originales": residuos["c"],
+        "booleanos": residuos["booleanos"],
+        "paridad": residuos["paridad"],
+        "paridad_valida": residuos["paridad_valida"],
+        "en_kernel_f2": residuos["en_kernel_f2"],
+        "z_no_binarios": residuos["z_no_binarios"],
+        "booleanas": booleanas,
+        "booleanas_completas": completas,
+        "certificado_ciclos_f2": certificado,
+        "modelos": modelos,
+        "n_modelos": len(modelos) if completas else None,
+        "n_modelos_binarios": len(modelos),
+        "n_modelos_esperados": esperados,
+        "continuo": not completas,
+        "testigo_forjado": testigo_forjado,
+        "residuos_forjado": (None if residuos_forjado is None else {
+            "z": residuos_forjado["z"],
+            "c": residuos_forjado["c"],
+            "booleanos": residuos_forjado["booleanos"],
+            "paridad_valida": residuos_forjado["paridad_valida"],
+            "en_kernel_f2": residuos_forjado["en_kernel_f2"],
+            "z_no_binarios": residuos_forjado["z_no_binarios"],
+        }),
+        "wtns_forjado_hex": wtns_forjado_hex,
+        "wtns_forjado_sha256": wtns_forjado_sha256,
+        "forjado_reparsea": forjado_reparsea,
+        "forjado_satisface_r1cs": forjado_satisface,
+        "hay_forja": bool(not completas and forjado_satisface),
+        "rango_jacobiano_fp": perfil["rango_jacobiano_fp"],
+        "grados_libertad_locales": perfil["grados_libertad_locales"],
+        "clasificacion": clasificacion,
+        "rc": codigo,
+        "verificado": True,
+    }

@@ -2078,3 +2078,343 @@ def beta_derivada(nombre):
 
 
 # ---------------------------------------------------------------------------
+# H_ZK_62: espacios de ciclos y cortes sobre F2 y evaluacion euleriana.
+#
+# La matriz de incidencia sin signos ``B`` de un grafo define, sobre F2,
+# el espacio de cortes ``im_{F2}(B^T)`` y el espacio de ciclos
+# ``ker_{F2}(B)``. Sus dimensiones son
+#
+#     dim cortes = |V| - c(G),   dim ciclos = |E| - |V| + c(G),
+#
+# de modo que las cardinalidades se multiplican exactamente:
+#
+#     2^{|V|-c} * 2^{|E|-|V|+c} = 2^{|E|}.
+#
+# Dos precisiones que el informe certifica sin adornos:
+#
+# 1. Es falso identificar esas cardinalidades con ``T_G(2,1)`` (bosques
+#    abarcadores) y ``T_G(1,2)`` (subgrafos conexos abarcadores). En ``K4``
+#    se cumple ``T(2,1) = T(1,2) = 38``, cuyo producto ``1444`` dista de
+#    ``2^6 = 64``. La identidad correcta es ``T_G(2,2) = 2^{|E|}``.
+# 2. En caracteristica 2 los espacios de cortes y ciclos son ortogonales,
+#    pero no necesariamente complementarios: un ciclo puede ser a la vez
+#    un corte (en ``K4`` el 4-ciclo 0-2-1-3-0 es el corte {0,1}|{2,3}; en
+#    ``C4`` el ciclo total es el corte bipartito). El radical de la forma
+#    es exactamente ``cortes interseccion ciclos`` y se mide aqui.
+#
+# El criterio euleriano de 2-flujo queda
+#
+#     F_G(2) = 1  <=>  el vector todo-unos esta en ker_{F2}(B)
+#                    <=>  todos los grados son pares.
+#
+# En los seis grafos canonicos: ``C3`` y ``C4`` dan ``F_G(2) = 1``;
+# ``K4``, ``K13``, ``W`` y ``Pata`` dan ``F_G(2) = 0``.
+# ---------------------------------------------------------------------------
+
+GRAFOS_CICLOS_CORTES_F2 = ("K4", "C3", "C4", "K13", "W", "Pata")
+
+CICLOS_CORTES_F2_CANONICOS = {
+    "K4": {"dim_cortes": 3, "dim_ciclos": 3, "euleriano": False},
+    "C3": {"dim_cortes": 2, "dim_ciclos": 1, "euleriano": True},
+    "C4": {"dim_cortes": 3, "dim_ciclos": 1, "euleriano": True},
+    "K13": {"dim_cortes": 3, "dim_ciclos": 0, "euleriano": False},
+    "W": {"dim_cortes": 3, "dim_ciclos": 2, "euleriano": False},
+    "Pata": {"dim_cortes": 5, "dim_ciclos": 2, "euleriano": False},
+}
+
+
+def _matriz_incidencia_f2(nodos, aristas):
+    """``B[v][e] = 1`` si ``v`` incide en ``e``; los lazos cuentan ``0``."""
+    filas = []
+    for vertice in range(nodos):
+        fila = []
+        for u, v in aristas:
+            incidencias = (1 if u == vertice else 0) \
+                + (1 if v == vertice else 0)
+            fila.append(incidencias % 2)
+        filas.append(fila)
+    return filas
+
+
+def _rango_f2(filas, columnas):
+    """Rango exacto sobre F2 por eliminacion gaussiana booleana."""
+    matriz = [list(fila) for fila in filas]
+    rango = 0
+    for columna in range(columnas):
+        pivote = None
+        for fila in range(rango, len(matriz)):
+            if matriz[fila][columna]:
+                pivote = fila
+                break
+        if pivote is None:
+            continue
+        matriz[rango], matriz[pivote] = matriz[pivote], matriz[rango]
+        for fila in range(len(matriz)):
+            if fila != rango and matriz[fila][columna]:
+                matriz[fila] = [a ^ b for a, b
+                                in zip(matriz[fila], matriz[rango])]
+        rango += 1
+    return rango
+
+
+def _vector_f2(mascara, ancho):
+    return [(mascara >> posicion) & 1 for posicion in range(ancho)]
+
+
+def _en_kernel_f2(matriz, vector):
+    for fila in matriz:
+        if sum(a * b for a, b in zip(fila, vector)) % 2:
+            return False
+    return True
+
+
+def _en_fila_f2(matriz, vector):
+    """Membresia en el espacio de filas: el rango no crece al anadir."""
+    columnas = len(vector)
+    return _rango_f2(matriz, columnas) == _rango_f2(
+        [list(fila) for fila in matriz] + [list(vector)], columnas)
+
+
+def _base_f2(vectores, columnas):
+    """Base determinista de un subespacio, recorriendo en orden."""
+    base = []
+    rango = 0
+    for vector in vectores:
+        candidato = base + [list(vector)]
+        nuevo = _rango_f2(candidato, columnas)
+        if nuevo > rango:
+            base.append(list(vector))
+            rango = nuevo
+    return base
+
+
+def _grados_f2(nodos, aristas):
+    grados = [0] * nodos
+    for u, v in aristas:
+        if u == v:
+            grados[u] += 2
+        else:
+            grados[u] += 1
+            grados[v] += 1
+    return grados
+
+
+def _informe_ciclos_cortes_f2(nombre):
+    grafo = GRAFOS[nombre]
+    nodos = grafo["nodos"]
+    aristas = list(grafo["aristas"])
+    componentes = _componentes(nodos, aristas)
+    incidencia = _matriz_incidencia_f2(nodos, aristas)
+    columnas = len(aristas)
+    rango = _rango_f2(incidencia, columnas)
+    dim_cortes = rango
+    dim_ciclos = columnas - rango
+    if dim_cortes != nodos - componentes:
+        raise AssertionError("el rango de B no vale |V| - c(G)")
+    cortes = []
+    ciclos = []
+    interseccion = []
+    for mascara in range(1 << columnas):
+        vector = _vector_f2(mascara, columnas)
+        es_ciclo = _en_kernel_f2(incidencia, vector)
+        es_corte = _en_fila_f2(incidencia, vector)
+        if es_ciclo:
+            ciclos.append(vector)
+        if es_corte:
+            cortes.append(vector)
+        if es_ciclo and es_corte:
+            interseccion.append(vector)
+    ortogonal = True
+    for corte in cortes:
+        for ciclo in ciclos:
+            if sum(a * b for a, b in zip(corte, ciclo)) % 2:
+                ortogonal = False
+                break
+        if not ortogonal:
+            break
+    suma = set()
+    for corte in cortes:
+        for ciclo in ciclos:
+            suma.add(tuple(a ^ b for a, b in zip(corte, ciclo)))
+    dim_interseccion = (dim_cortes + dim_ciclos
+                        - (len(suma).bit_length() - 1))
+    if len(suma) != (1 << (dim_cortes + dim_ciclos
+                           - dim_interseccion)):
+        raise AssertionError("la dimension de la suma no es exacta")
+    polinomio = _flujo_nowhere_zero_polinomio(nodos, aristas)
+    todas_tutte_22 = _evaluar_polinomio(nodos, aristas, 2, 2)
+    tutte_21 = _evaluar_polinomio(nodos, aristas, 2, 1)
+    tutte_12 = _evaluar_polinomio(nodos, aristas, 1, 2)
+    grados = _grados_f2(nodos, aristas)
+    todos_pares = all(grado % 2 == 0 for grado in grados)
+    unos = [1] * columnas
+    unos_en_ciclos = _en_kernel_f2(incidencia, unos)
+    flujo_2 = _evaluar_univariado(polinomio, 2)
+    return {
+        "nodos": nodos,
+        "aristas": [list(arista) for arista in aristas],
+        "componentes": componentes,
+        "grados": grados,
+        "rango_incidencia_f2": rango,
+        "dim_cortes": dim_cortes,
+        "dim_ciclos": dim_ciclos,
+        "cardinalidad_cortes": len(cortes),
+        "cardinalidad_ciclos": len(ciclos),
+        "producto_cortes_ciclos": len(cortes) * len(ciclos),
+        "aristas_potencia_dos": 1 << columnas,
+        "base_cortes": _base_f2(cortes, columnas),
+        "base_ciclos": _base_f2(ciclos, columnas),
+        "ortogonal": ortogonal,
+        "cardinalidad_interseccion": len(interseccion),
+        "dim_interseccion": dim_interseccion,
+        "cardinalidad_suma": len(suma),
+        "descomposicion_directa": len(interseccion) == 1,
+        "tutte_2_2": int(todas_tutte_22),
+        "tutte_2_1": int(tutte_21),
+        "tutte_1_2": int(tutte_12),
+        "producto_bosques_conexos": int(tutte_21 * tutte_12),
+        "identidad_tutte_2_2": todas_tutte_22 == (1 << columnas),
+        "factorizacion_tutte_valida":
+            tutte_21 * tutte_12 == (1 << columnas),
+        "todos_grados_pares": todos_pares,
+        "unos_en_ciclos": unos_en_ciclos,
+        "flujo_2": flujo_2,
+        "euleriano": flujo_2 == 1,
+    }
+
+
+def auditar_tutte_ciclos_cortes_f2():
+    """H_ZK_62: cortes/ciclos sobre F2, ``T_G(2,2)`` y criterio euleriano."""
+    grafos = {nombre: _informe_ciclos_cortes_f2(nombre)
+              for nombre in GRAFOS_CICLOS_CORTES_F2}
+    resultado = {
+        "metodo": "tutte_ciclos_cortes_f2",
+        "campo": "F2",
+        "grafos": grafos,
+        "verificado": True,
+    }
+    _comprobar_invariantes_ciclos_cortes_f2(resultado)
+    return resultado
+
+
+def _comprobar_invariantes_ciclos_cortes_f2(resultado):
+    grafos = resultado["grafos"]
+    if set(grafos) != set(GRAFOS_CICLOS_CORTES_F2):
+        raise AssertionError("faltan o sobran grafos de ciclos/cortes F2")
+    for nombre, canonico in CICLOS_CORTES_F2_CANONICOS.items():
+        informe = grafos[nombre]
+        if informe["dim_cortes"] != canonico["dim_cortes"]:
+            raise AssertionError(
+                "la dimension de cortes de %s no es canonica" % nombre)
+        if informe["dim_ciclos"] != canonico["dim_ciclos"]:
+            raise AssertionError(
+                "la dimension de ciclos de %s no es canonica" % nombre)
+        if informe["euleriano"] != canonico["euleriano"]:
+            raise AssertionError(
+                "el criterio euleriano de %s no es canonico" % nombre)
+    for nombre, informe in grafos.items():
+        if (informe["dim_cortes"] + informe["dim_ciclos"]
+                != len(informe["aristas"])):
+            raise AssertionError(
+                "las dimensiones de %s no suman |E|" % nombre)
+        if informe["dim_cortes"] != (informe["nodos"]
+                                     - informe["componentes"]):
+            raise AssertionError(
+                "dim cortes de %s no vale |V| - c(G)" % nombre)
+        if informe["cardinalidad_cortes"] != 1 << informe["dim_cortes"]:
+            raise AssertionError(
+                "la cardinalidad de cortes de %s no es 2^r" % nombre)
+        if informe["cardinalidad_ciclos"] != 1 << informe["dim_ciclos"]:
+            raise AssertionError(
+                "la cardinalidad de ciclos de %s no es 2^beta1" % nombre)
+        if not informe["ortogonal"]:
+            raise AssertionError(
+                "cortes y ciclos de %s no son ortogonales" % nombre)
+        if (informe["cardinalidad_interseccion"]
+                != 1 << informe["dim_interseccion"]):
+            raise AssertionError(
+                "la interseccion de %s no es un subespacio" % nombre)
+        if (informe["cardinalidad_cortes"]
+                * informe["cardinalidad_ciclos"]
+                != (1 << len(informe["aristas"]))):
+            raise AssertionError(
+                "el producto cortes*ciclos de %s no vale 2^|E|" % nombre)
+        if informe["cardinalidad_suma"] != (
+                1 << (informe["dim_cortes"] + informe["dim_ciclos"]
+                      - informe["dim_interseccion"])):
+            raise AssertionError(
+                "la cardinalidad de la suma de %s no es exacta" % nombre)
+        if informe["tutte_2_2"] != (1 << len(informe["aristas"])):
+            raise AssertionError(
+                "T_%s(2,2) no vale 2^|E|" % nombre)
+        if informe["todos_grados_pares"] != informe["unos_en_ciclos"]:
+            raise AssertionError(
+                "el vector unos de %s no coincide con grados pares" % nombre)
+        if informe["unos_en_ciclos"] != informe["euleriano"]:
+            raise AssertionError(
+                "F_%s(2) no coincide con el criterio euleriano" % nombre)
+        if len(informe["base_cortes"]) != informe["dim_cortes"]:
+            raise AssertionError("la base de cortes de %s es incorrecta"
+                                 % nombre)
+        if len(informe["base_ciclos"]) != informe["dim_ciclos"]:
+            raise AssertionError("la base de ciclos de %s es incorrecta"
+                                 % nombre)
+    if grafos["K4"]["cardinalidad_cortes"] != 8:
+        raise AssertionError("K4 no tiene 8 cortes")
+    if grafos["K4"]["cardinalidad_ciclos"] != 8:
+        raise AssertionError("K4 no tiene 8 ciclos")
+    if grafos["C3"]["cardinalidad_cortes"] != 4:
+        raise AssertionError("C3 no tiene 4 cortes")
+    if grafos["C3"]["cardinalidad_ciclos"] != 2:
+        raise AssertionError("C3 no tiene 2 ciclos")
+    if grafos["C4"]["cardinalidad_cortes"] != 8:
+        raise AssertionError("C4 no tiene 8 cortes")
+    if grafos["C4"]["cardinalidad_ciclos"] != 2:
+        raise AssertionError("C4 no tiene 2 ciclos")
+    if grafos["K13"]["cardinalidad_cortes"] != 8:
+        raise AssertionError("K13 no tiene 8 cortes")
+    if grafos["K13"]["cardinalidad_ciclos"] != 1:
+        raise AssertionError("K13 no tiene un unico ciclo nulo")
+    if grafos["W"]["cardinalidad_cortes"] != 8:
+        raise AssertionError("W no tiene 8 cortes")
+    if grafos["W"]["cardinalidad_ciclos"] != 4:
+        raise AssertionError("W no tiene 4 ciclos")
+    if grafos["Pata"]["cardinalidad_cortes"] != 32:
+        raise AssertionError("Pata no tiene 32 cortes")
+    if grafos["Pata"]["cardinalidad_ciclos"] != 4:
+        raise AssertionError("Pata no tiene 4 ciclos")
+    for nombre in ("C3", "C4"):
+        if grafos[nombre]["flujo_2"] != 1:
+            raise AssertionError("F_%s(2) deberia valer 1" % nombre)
+    for nombre in ("K4", "K13", "W", "Pata"):
+        if grafos[nombre]["flujo_2"] != 0:
+            raise AssertionError("F_%s(2) deberia valer 0" % nombre)
+    k4 = grafos["K4"]
+    if k4["tutte_2_1"] != 38 or k4["tutte_1_2"] != 38:
+        raise AssertionError(
+            "los conteos de bosques/conexos de K4 no son 38 y 38")
+    if k4["factorizacion_tutte_valida"]:
+        raise AssertionError(
+            "T_K4(2,1) T_K4(1,2) no puede factorizar 2^6")
+    if k4["producto_bosques_conexos"] != 1444:
+        raise AssertionError("el producto 38*38 de K4 no vale 1444")
+    if not grafos["K13"]["factorizacion_tutte_valida"]:
+        raise AssertionError(
+            "en un arbol T(2,1) T(1,2) si factoriza 2^|E|")
+    for nombre, esperada in (("K4", 2), ("C3", 0), ("C4", 1),
+                             ("K13", 0), ("W", 1), ("Pata", 0)):
+        if grafos[nombre]["dim_interseccion"] != esperada:
+            raise AssertionError(
+                "la dimension del radical de %s no es %d"
+                % (nombre, esperada))
+    for nombre in ("K4", "C4", "W"):
+        if grafos[nombre]["descomposicion_directa"]:
+            raise AssertionError(
+                "%s tiene un ciclo que tambien es corte" % nombre)
+
+
+def ciclos_cortes_f2(nombre):
+    """Informe de ciclos/cortes F2 de un grafo canonico."""
+    if nombre not in GRAFOS_CICLOS_CORTES_F2:
+        raise KeyError(nombre)
+    return _informe_ciclos_cortes_f2(nombre)

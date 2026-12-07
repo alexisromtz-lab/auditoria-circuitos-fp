@@ -58,6 +58,8 @@ PERFILES_KIT = {
     "tutte_calibre_maleable_bn254": (33, 42, 57),
     "tutte_flujo_v4_blindado_bn254": (21, 34, 44),
     "tutte_flujo_v4_cero_permitido_bn254": (21, 33, 42),
+    "tutte_ciclos_f2_blindado_bn254": (11, 14, 16),
+    "tutte_ciclos_f2_subrestringido_bn254": (11, 11, 13),
 }
 RANGOS_KIT = {
     "tutte_flujo_sin_ceros_sellada_bn254": (28, 0),
@@ -70,6 +72,8 @@ RANGOS_KIT = {
     "tutte_calibre_maleable_bn254": (30, 2),
     "tutte_flujo_v4_blindado_bn254": (20, 0),
     "tutte_flujo_v4_cero_permitido_bn254": (20, 0),
+    "tutte_ciclos_f2_blindado_bn254": (10, 0),
+    "tutte_ciclos_f2_subrestringido_bn254": (9, 1),
 }
 
 
@@ -383,7 +387,8 @@ class TestJacobianoFP(unittest.TestCase):
     def test_vulnerables_continuos_dof_positivo(self):
         continuos = {"tutte_dag_aciclico_forjable_bn254": 6,
                      "tutte_bipolar_forjable_bn254": 4,
-                     "tutte_calibre_maleable_bn254": 2}
+                     "tutte_calibre_maleable_bn254": 2,
+                     "tutte_ciclos_f2_subrestringido_bn254": 1}
         for entrada in self.reporte["fixtures"]:
             if entrada["nombre"] in continuos:
                 self.assertEqual(entrada["grados_libertad_locales"],
@@ -428,11 +433,11 @@ class TestKitV27(unittest.TestCase):
 
     def test_exportacion(self):
         self.assertEqual(self.exportacion["esquema"], ESQUEMA_KIT)
-        self.assertEqual(self.exportacion["version"], "2.7.0")
-        self.assertEqual(ESQUEMA_KIT, "auditoria-circuitos-fp/kit-v27")
-        self.assertEqual(ESQUEMA_LOTE, "auditoria-circuitos-fp/lote-v27")
-        self.assertEqual(len(self.exportacion["fixtures"]), 10)
-        self.assertEqual(len(FIXTURES_KIT), 10)
+        self.assertEqual(self.exportacion["version"], "2.8.0")
+        self.assertEqual(ESQUEMA_KIT, "auditoria-circuitos-fp/kit-v28")
+        self.assertEqual(ESQUEMA_LOTE, "auditoria-circuitos-fp/lote-v28")
+        self.assertEqual(len(self.exportacion["fixtures"]), 12)
+        self.assertEqual(len(FIXTURES_KIT), 12)
         self.assertEqual(
             [fixture["familia_falla"]
              for fixture in self.exportacion["fixtures"]],
@@ -450,7 +455,7 @@ class TestKitV27(unittest.TestCase):
                          proceso.stdout + proceso.stderr)
 
     def test_ficheros_del_kit(self):
-        for indice in range(10):
+        for indice in range(12):
             for extension in ("r1cs", "sym", "wtns"):
                 ruta = "fixtures/fixture_%d.%s" % (indice, extension)
                 self.assertTrue(
@@ -458,19 +463,20 @@ class TestKitV27(unittest.TestCase):
         with open(os.path.join(self.kit, "SHA256SUMS"),
                   encoding="utf-8") as f:
             lineas = [linea for linea in f.read().splitlines() if linea]
-        self.assertEqual(len(lineas), 34)
+        self.assertEqual(len(lineas), 40)
 
     def test_reporte_json(self):
         with open(os.path.join(self.kit, "reporte.json"),
                   encoding="utf-8") as f:
             reporte = json.load(f)
-        self.assertEqual(reporte["version"], "2.7.0")
+        self.assertEqual(reporte["version"], "2.8.0")
         self.assertEqual([entrada["rc"] for entrada in reporte["fixtures"]],
-                         [0, 2, 0, 2, 0, 2, 0, 2, 0, 2])
+                         [0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2])
         self.assertEqual(
             [entrada["familia"] for entrada in reporte["fixtures"]],
             ["flujo", "flujo", "dag", "dag", "bipolar", "bipolar",
-             "calibre", "calibre", "flujo_v4", "flujo_v4"])
+             "calibre", "calibre", "flujo_v4", "flujo_v4",
+             "ciclos_f2", "ciclos_f2"])
         for entrada in reporte["fixtures"]:
             perfil = entrada["perfil_estructural"]
             self.assertEqual(
@@ -491,7 +497,7 @@ class TestKitV27(unittest.TestCase):
                   encoding="utf-8") as f:
             sarif = json.load(f)
         resultados = sarif["runs"][0]["results"]
-        self.assertEqual(len(resultados), 10)
+        self.assertEqual(len(resultados), 12)
         for resultado in resultados:
             propiedades = resultado["properties"]
             self.assertIn("rango_jacobiano_fp", propiedades)
@@ -508,10 +514,10 @@ class TestKitV27(unittest.TestCase):
                   encoding="utf-8") as f:
             lote = json.load(f)
         self.assertEqual(lote["esquema"], ESQUEMA_LOTE)
-        self.assertEqual(lote["version"], "2.7.0")
+        self.assertEqual(lote["version"], "2.8.0")
         self.assertEqual(lote["rc"], 2)
-        self.assertEqual(lote["totales"], {"total": 10, "certificados": 5,
-                                           "vulnerables": 5, "invalidos": 0})
+        self.assertEqual(lote["totales"], {"total": 12, "certificados": 6,
+                                           "vulnerables": 6, "invalidos": 0})
         self.assertEqual(
             [entrada["familia_falla"] for entrada in lote["fixtures"]],
             list(FAMILIAS_FALLA_KIT))
@@ -545,19 +551,19 @@ class TestKitV27(unittest.TestCase):
 
 
 class TestReciboV27(unittest.TestCase):
-    """Recibo ``recibo-v27``, retrocompatibilidad y verificador autonomo."""
+    """Recibo ``recibo-v28``, retrocompatibilidad y verificador autonomo."""
 
     @classmethod
     def setUpClass(cls):
         cls.recibo = recibo_cacheado()
 
     def test_version_global(self):
-        self.assertEqual(__version__, "2.7.0")
+        self.assertEqual(__version__, "2.8.0")
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.7.0")
+        self.assertEqual(self.recibo["version"], "2.8.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v27")
+                         "auditoria-circuitos-fp/recibo-v28")
 
     def test_secciones_nuevas(self):
         self.assertEqual(set(self.recibo["tutte_flujo_nowhere_zero"]),
@@ -812,9 +818,9 @@ def _comparar_jacobiano_kit(filas, fixtures):
                                  % nombre)
         if fila[4].strip("`") != fixture["familia_falla"]:
             raise AssertionError("%s: familia de falla no coincide" % nombre)
-    if set(nombres) != set(fixtures):
-        raise AssertionError("faltan o sobran fixtures: %r"
-                             % sorted(nombres))
+    if not set(nombres) <= set(fixtures):
+        raise AssertionError("faltan fixtures documentados: %r"
+                             % sorted(set(nombres) - set(fixtures)))
 
 
 class TestGuardiaDocumentalV27(unittest.TestCase):

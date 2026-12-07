@@ -3359,3 +3359,94 @@ NOMBRES_TUTTE_FLUJO_V4 = {
 }
 
 
+def construir_tutte_ciclos_f2():
+    """Casos blindado y sub-restringido de H_ZK_63 sobre BN254."""
+    from .r1cs_binario import (auditar_tutte_ciclos_f2_r1cs,
+                               construir_tutte_ciclos_f2_r1cs_bn254)
+
+    entradas = []
+    for blindada in (True, False):
+        modulo = construir_tutte_ciclos_f2_r1cs_bn254(blindada)
+        resultado = auditar_tutte_ciclos_f2_r1cs(
+            bytes.fromhex(modulo["r1cs_hex"]),
+            modulo["sym"].encode("utf-8"),
+            bytes.fromhex(modulo["wtns_hex"]))
+        if resultado["n_wires"] != 11:
+            raise AssertionError("los ciclos F2 no tienen 11 cables")
+        if not resultado["paridad_valida"]:
+            raise AssertionError("el testigo de ciclos F2 no cierra paridad")
+        if not resultado["en_kernel_f2"]:
+            raise AssertionError("el testigo de ciclos F2 no es euleriano")
+        if blindada:
+            if resultado["clasificacion"] != "ciclos_f2_certificado":
+                raise AssertionError("los ciclos F2 blindados no certifican")
+            if resultado["rc"] != 0:
+                raise AssertionError("los ciclos F2 blindados no dan RC 0")
+            if not resultado["booleanas_completas"]:
+                raise AssertionError("faltan booleanas en ciclos F2")
+            if resultado["n_constraints"] != 14:
+                raise AssertionError(
+                    "los ciclos F2 blindados no tienen 14 restricciones")
+            if resultado["n_modelos"] != 8:
+                raise AssertionError(
+                    "los ciclos F2 blindados no admiten 8 modelos")
+            if resultado["rango_jacobiano_fp"] != 10:
+                raise AssertionError(
+                    "el rango jacobiano de ciclos F2 no es 10")
+            if resultado["grados_libertad_locales"] != 0:
+                raise AssertionError("los ciclos F2 blindados no son rigidos")
+            if resultado["hay_forja"]:
+                raise AssertionError("los ciclos F2 blindados admiten forja")
+        else:
+            if resultado["clasificacion"] != (
+                    "vulnerable_ciclos_f2_continuo"):
+                raise AssertionError(
+                    "los ciclos F2 sub-restringidos no se clasifican")
+            if resultado["rc"] != 2:
+                raise AssertionError(
+                    "los ciclos F2 sub-restringidos no dan RC 2")
+            if resultado["booleanas_completas"]:
+                raise AssertionError(
+                    "los ciclos F2 sub-restringidos tienen todas las booleanas")
+            if resultado["n_constraints"] != 11:
+                raise AssertionError(
+                    "los ciclos F2 sub-restringidos no tienen 11 restricciones")
+            if resultado["rango_jacobiano_fp"] != 9:
+                raise AssertionError(
+                    "el rango jacobiano sub-restringido no es 9")
+            if resultado["grados_libertad_locales"] != 1:
+                raise AssertionError(
+                    "el grado de libertad continuo no es 1")
+            if not resultado["hay_forja"]:
+                raise AssertionError("falta el testigo continuo forjado")
+            if resultado["booleanos"]:
+                raise AssertionError(
+                    "el testigo sub-restringido deberia ser no binario")
+        entradas.append({
+            "nombre": ("tutte_ciclos_f2_blindado_bn254" if blindada
+                       else "tutte_ciclos_f2_subrestringido_bn254"),
+            "descripcion": (
+                "pertenencia al espacio de ciclos F2 de K4: 4 filas de "
+                "conservacion de paridad, z_e y c_v booleanos, 8 modelos y "
+                "jacobiana de rango 10"
+                if blindada
+                else "espacio de ciclos F2 de K4 sin las booleanas de z5, "
+                     "c2 y c3: la familia z = (0,0,0,0,0,2t), "
+                     "c = (0,0,t,t) satisface 11 restricciones y colapsa "
+                     "el rango jacobiano a 9"),
+            "blindada": blindada,
+            "modulo": {
+                "r1cs_hex": modulo["r1cs_hex"],
+                "sym": modulo["sym"],
+                "wtns_hex": modulo["wtns_hex"],
+            },
+            "resultado": resultado,
+            "verificado": True,
+        })
+    return entradas
+
+
+NOMBRES_TUTTE_CICLOS_F2 = {
+    "tutte_ciclos_f2_blindado_bn254",
+    "tutte_ciclos_f2_subrestringido_bn254",
+}

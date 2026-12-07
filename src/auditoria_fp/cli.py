@@ -1225,6 +1225,75 @@ def auditar_tutte_flujo_v4_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
     return resultado["rc"]
 
 
+def auditar_tutte_ciclos_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
+                              como_json=False):
+    """H_ZK_63: audita el espacio de ciclos F2 de K4 en un R1CS binario."""
+    from .r1cs_binario import (
+        auditar_tutte_ciclos_f2_r1cs as _auditar)
+
+    try:
+        with open(ruta_r1cs, "rb") as f:
+            datos = f.read()
+        if ruta_sym is None:
+            raise ValueError("la auditoria de ciclos F2 exige --sym")
+        with open(ruta_sym, "rb") as f:
+            sym_datos = f.read()
+        with open(ruta_wtns, "rb") as f:
+            wtns_datos = f.read()
+        resultado = _auditar(datos, sym_datos, wtns_datos)
+    except (OSError, ValueError, FormatoR1CSInvalido,
+            FormatoWtnsInvalido) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    resumen = {
+        "metodo": resultado["metodo"],
+        "p": resultado["p"],
+        "n_wires": resultado["n_wires"],
+        "n_constraints": resultado["n_constraints"],
+        "aristas": resultado["aristas"],
+        "nodos": resultado["nodos"],
+        "z_originales": resultado["z_originales"],
+        "c_originales": resultado["c_originales"],
+        "booleanas": resultado["booleanas"],
+        "booleanas_completas": resultado["booleanas_completas"],
+        "paridad_valida": resultado["paridad_valida"],
+        "en_kernel_f2": resultado["en_kernel_f2"],
+        "z_no_binarios": resultado["z_no_binarios"],
+        "certificado_ciclos_f2": resultado["certificado_ciclos_f2"],
+        "n_modelos": resultado["n_modelos"],
+        "n_modelos_binarios": resultado["n_modelos_binarios"],
+        "n_modelos_esperados": resultado["n_modelos_esperados"],
+        "continuo": resultado["continuo"],
+        "hay_forja": resultado["hay_forja"],
+        "wtns_forjado_hex": resultado["wtns_forjado_hex"],
+        "rango_jacobiano_fp": resultado["rango_jacobiano_fp"],
+        "grados_libertad_locales": resultado["grados_libertad_locales"],
+        "clasificacion": resultado["clasificacion"],
+        "rc": resultado["rc"],
+    }
+    if como_json:
+        sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
+                                    ensure_ascii=False) + "\n")
+        return resultado["rc"]
+    _salida("auditoria Tutte/ciclos F2: %s (RC %d)"
+            % (resultado["clasificacion"], resultado["rc"]))
+    _salida("  z: %s; c: %s; booleanas completas: %s"
+            % (resultado["z_originales"], resultado["c_originales"],
+               resultado["booleanas_completas"]))
+    _salida("  paridad: %s; en kernel F2: %s; z no binarios: %s"
+            % (resultado["paridad_valida"], resultado["en_kernel_f2"],
+               resultado["z_no_binarios"]))
+    _salida("  modelos binarios: %d; continuo: %s"
+            % (resultado["n_modelos_binarios"], resultado["continuo"]))
+    _salida("  jacobiano F_p: rango %d; grados de libertad %d"
+            % (resultado["rango_jacobiano_fp"],
+               resultado["grados_libertad_locales"]))
+    if resultado["hay_forja"]:
+        _salida("  forja continua admitida; z no binario: %s"
+                % (resultado["z_no_binarios"],))
+    return resultado["rc"]
+
+
 def auditar_lote_r1cs(directorio, salida_dir=None, como_json=False):
     """H_ZK_52: audita un lote de tripletas .r1cs/.sym/.wtns."""
     from .kit_auditoria import auditar_lote_r1cs as _auditar_lote
@@ -2403,6 +2472,10 @@ def main(argv):
     grupo.add_argument("--auditar-tutte-flujo-v4-r1cs", metavar="R1CS",
                        help="audita el flujo sobre V4 de un .r1cs de K4 y "
                             "detecta la arista nula (H_ZK_60)")
+    grupo.add_argument("--auditar-tutte-ciclos-r1cs", metavar="R1CS",
+                       help="audita el espacio de ciclos F2 de un .r1cs de "
+                            "K4 y detecta el grado de libertad continuo "
+                            "(H_ZK_63)")
     grupo.add_argument("--auditar-lote-r1cs", metavar="CARPETA",
                        help="audita un lote de tripletas .r1cs/.sym/.wtns y "
                             "emite JSON y SARIF (H_ZK_52)")
@@ -2487,6 +2560,7 @@ def main(argv):
                 or args.auditar_tutte_bipolar_r1cs is not None
                 or args.auditar_tutte_calibre_r1cs is not None
                 or args.auditar_tutte_flujo_v4_r1cs is not None
+                or args.auditar_tutte_ciclos_r1cs is not None
                 or args.auditar_lote_r1cs is not None
                 or args.exportar_kit_auditoria
                 or args.verificar_kit_auditoria
@@ -2628,6 +2702,13 @@ def main(argv):
                 "--auditar-tutte-flujo-v4-r1cs requiere --sym y --wtns")
         return auditar_tutte_flujo_v4_r1cs(
             args.auditar_tutte_flujo_v4_r1cs, args.sym, args.wtns,
+            args.json)
+    if args.auditar_tutte_ciclos_r1cs is not None:
+        if args.sym is None or args.wtns is None:
+            parser.error(
+                "--auditar-tutte-ciclos-r1cs requiere --sym y --wtns")
+        return auditar_tutte_ciclos_r1cs(
+            args.auditar_tutte_ciclos_r1cs, args.sym, args.wtns,
             args.json)
     if args.auditar_lote_r1cs is not None:
         return auditar_lote_r1cs(

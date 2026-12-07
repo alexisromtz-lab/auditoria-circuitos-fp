@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `2.7.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `2.8.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -1949,6 +1949,109 @@ con las mismas ocho familias anteriores más `flujo_v4` y
 `grados_libertad_locales` aparecen en `reporte.json`, `reporte.sarif`,
 `lote.json` y `lote.sarif`, y el verificador del kit los contrasta con el
 `.r1cs` y el `.wtns` exportados.
+
+## Ciclos y cortes sobre \(\mathbb F_2\) `v2.8.0`: H_ZK_62
+
+La matriz de incidencia \(B\) de un grafo se lee sobre \(\mathbb F_2\). El
+espacio de cortes es la fila de \(B\) y el espacio de ciclos es su núcleo:
+
+\[
+\dim C=\operatorname{rank}_{\mathbb F_2}B=|V|-c(G),\qquad
+\dim Z=|E|-\operatorname{rank}_{\mathbb F_2}B.
+\]
+
+Cortes y ciclos son ortogonales, pero no complementarios: su intersección
+es el radical de \(B\) y puede ser no trivial. La identidad que sí se
+sostiene en todos los grafos es
+
+\[
+|C|\cdot|Z|=2^{|E|},
+\]
+
+porque las dos cardinalidades son \(2^{\dim C}\) y \(2^{\dim Z}\). Además
+\(T_G(2,2)=2^{|E|}\): la evaluación de Tutte en \((2,2)\) cuenta todos los
+subconjuntos de aristas. En cambio \(T_G(2,1)\) cuenta bosques abarcadores
+y no cortes; la factorización \(T_G(2,1)\,T_G(1,2)=2^{|E|}\) solo es
+válida para árboles. La evaluación \(F_G(2)=T_G(0,1-2)\) cuenta los
+subgrafos eulerianos y coincide con el criterio de que todos los grados
+sean pares: vale \(1\) en \(C_3\) y \(C_4\), y \(0\) en el resto.
+
+| Grafo | \(\dim C\) | \(\dim Z\) | Cortes | Ciclos | Intersección | Suma | \(T_G(2,2)\) | \(T_G(2,1)\) | \(T_G(1,2)\) | \(F_G(2)\) | Euleriano |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| \(K_4\) | 3 | 3 | 8 | 8 | 4 | 16 | 64 | 38 | 38 | 0 | no |
+| \(C_3\) | 2 | 1 | 4 | 2 | 1 | 8 | 8 | 7 | 4 | 1 | sí |
+| \(C_4\) | 3 | 1 | 8 | 2 | 2 | 8 | 16 | 15 | 5 | 1 | sí |
+| \(K_{1,3}\) | 3 | 0 | 8 | 1 | 1 | 8 | 8 | 8 | 1 | 0 | no |
+| \(W\) | 3 | 2 | 8 | 4 | 2 | 16 | 32 | 24 | 14 | 0 | no |
+| \(P\) | 5 | 2 | 32 | 4 | 1 | 128 | 128 | 98 | 16 | 0 | no |
+
+En \(K_4\), \(C_4\) y \(W\) hay vectores no nulos que son a la vez corte y
+ciclo; por eso la suma no es directa y \(|C\cup Z|<|C|\cdot|Z|\). El
+auditor recalcula la incidencia, el rango, bases explícitas, la
+ortogonalidad, la intersección, la suma y las tres evaluaciones de Tutte
+para los seis grafos.
+
+## Espacio de ciclos \(\mathbb F_2\) de \(K_4\) en R1CS `v2.8.0`: H_ZK_63
+
+El circuito usa \(11\) cables: `one`, seis indicadores \(z_e\) de arista y
+cuatro acarreos \(c_v\). Cada vértice impone la conservación de paridad
+
+\[
+\sum_{e\ni v}z_e-2c_v=0.
+\]
+
+La variante blindada añade la booleanidad de los diez cables \(z_e,c_v\):
+\(4\) restricciones lineales y \(10\) cuadráticas, \(14\) en total, con
+exactamente \(8=2^{\beta_1(K_4)}\) modelos, que son los subgrafos
+eulerianos. La jacobiana tiene rango \(10\) y el régimen es rígido
+(`dof 0`).
+
+La variante sub-restringida omite las booleanas de `z5`, `c2` y `c3` y
+queda con \(11\) restricciones. Además de los \(8\) modelos binarios
+admiten la familia continua \(z=(0,0,0,0,0,2t)\), \(c=(0,0,t,t)\): el
+rango cae a \(9\), hay un grado de libertad y el `.wtns` forjado reparsea
+y satisface el R1CS, de modo que el auditor devuelve `RC 2`.
+
+| Caso | Cables | Restricciones | Modelos | Booleanas completas | Rango jacobiano | Grados de libertad | Forja | RC | Clasificación |
+|---|---|---|---|---|---|---|---|---|---|
+| `tutte_ciclos_f2_blindado_bn254` | 11 | 14 | 8 | sí | 10 | 0 | no | 0 | `ciclos_f2_certificado` |
+| `tutte_ciclos_f2_subrestringido_bn254` | 11 | 11 | 8 | no | 9 | 1 | sí | 2 | `vulnerable_ciclos_f2_continuo` |
+
+```sh
+python3 -B auditoria_fp.py --auditar-tutte-ciclos-r1cs ciclos.r1cs \
+    --sym ciclos.sym --wtns ciclos.wtns [--json]
+```
+
+## Tricotomía del régimen de grados de libertad `v2.8.0`: H_ZK_64
+
+El kit clasifica cada fixture por su régimen local:
+
+* `subrestringido_continuo` si `grados_libertad_locales >= 1`;
+* `rigido_unico` si `dof == 0` y `n_modelos == 1`;
+* `maleable_discreto` en el resto, es decir, `dof == 0` con varios
+  modelos aislados.
+
+Solo el calibre sellado es `rigido_unico`. El flujo \(V_4\) y los ciclos
+\(\mathbb F_2\) blindados son `maleable_discreto`: tienen `dof 0` pero
+varios modelos. Los casos forjables con dirección tangente son
+`subrestringido_continuo`. El kit pasa a doce fixtures, seis certificados
+y seis vulnerables, con la familia nueva `ciclos_f2` y la falla
+`grado_libertad_continuo_fp`.
+
+| Fixture | Familia | Familia de falla | Régimen | Rango | Grados de libertad | RC |
+|---|---|---|---|---|---|---|
+| `tutte_flujo_sin_ceros_sellada_bn254` | `flujo` | `ninguna` | `maleable_discreto` | 28 | 0 | 0 |
+| `tutte_flujo_sin_ceros_forjable_bn254` | `flujo` | `flujo_cero` | `maleable_discreto` | 28 | 0 | 2 |
+| `tutte_dag_aciclico_sellada_bn254` | `dag` | `ninguna` | `maleable_discreto` | 26 | 0 | 0 |
+| `tutte_dag_aciclico_forjable_bn254` | `dag` | `ciclo_dirigido` | `subrestringido_continuo` | 20 | 6 | 2 |
+| `tutte_bipolar_sellada_bn254` | `bipolar` | `ninguna` | `maleable_discreto` | 30 | 0 | 0 |
+| `tutte_bipolar_forjable_bn254` | `bipolar` | `sumidero_muerto` | `subrestringido_continuo` | 26 | 4 | 2 |
+| `tutte_calibre_sellada_bn254` | `calibre` | `ninguna` | `rigido_unico` | 32 | 0 | 0 |
+| `tutte_calibre_maleable_bn254` | `calibre` | `maleabilidad_calibre_z2` | `subrestringido_continuo` | 30 | 2 | 2 |
+| `tutte_flujo_v4_blindado_bn254` | `flujo_v4` | `ninguna` | `maleable_discreto` | 20 | 0 | 0 |
+| `tutte_flujo_v4_cero_permitido_bn254` | `flujo_v4` | `omision_nowhere_zero` | `maleable_discreto` | 20 | 0 | 2 |
+| `tutte_ciclos_f2_blindado_bn254` | `ciclos_f2` | `ninguna` | `maleable_discreto` | 10 | 0 | 0 |
+| `tutte_ciclos_f2_subrestringido_bn254` | `ciclos_f2` | `grado_libertad_continuo_fp` | `subrestringido_continuo` | 9 | 1 | 2 |
 
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
