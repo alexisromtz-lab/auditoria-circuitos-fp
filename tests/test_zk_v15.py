@@ -5,7 +5,7 @@ las ramas del cono, la proyeccion diferencial (etale o verticalmente
 ramificada), la composicion de un DAG de modulos ``.r1cs`` con abanico, el
 diagnostico de culpables locales y el corte minimo de blindaje. Incluyen
 las rutas de linea de comandos, los rechazos de frontera invalida y la
-verificacion independiente del recibo ``recibo-v24``.
+verificacion independiente del recibo ``recibo-v25``.
 """
 
 import copy
@@ -581,19 +581,19 @@ class TestCLIDAG(unittest.TestCase):
 
 
 class TestReciboV15(unittest.TestCase):
-    """Recibo ``recibo-v24``, compatibilidad y verificador autonomo."""
+    """Recibo ``recibo-v25``, compatibilidad y verificador autonomo."""
 
     @classmethod
     def setUpClass(cls):
         cls.recibo = recibo_cacheado()
 
     def test_version_global(self):
-        self.assertEqual(__version__, "2.4.0")
+        self.assertEqual(__version__, "2.5.0")
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.4.0")
+        self.assertEqual(self.recibo["version"], "2.5.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v24")
+                         "auditoria-circuitos-fp/recibo-v25")
 
     def test_recibo_verifica(self):
         self.assertEqual(verificar_recibo(self.recibo), [])

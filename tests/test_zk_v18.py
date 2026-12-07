@@ -5,7 +5,7 @@ coprimos, la reduccion exacta de Kron, la invariancia de disipacion, la
 condensacion sellada frente a la vulnerable, la regularidad ``S_Delta`` y la
 auditoria de la condensacion delta-estrella sobre ``.r1cs``/``.sym``/``.wtns``
 binarios, incluidas las rutas de linea de comandos y la verificacion
-independiente del recibo ``recibo-v24``.
+independiente del recibo ``recibo-v25``.
 """
 
 import copy
@@ -514,19 +514,19 @@ class TestCliEstrellaTriangulo(unittest.TestCase):
 
 
 class TestReciboV18(unittest.TestCase):
-    """Recibo ``recibo-v24``, compatibilidad y verificador autonomo."""
+    """Recibo ``recibo-v25``, compatibilidad y verificador autonomo."""
 
     @classmethod
     def setUpClass(cls):
         cls.recibo = recibo_cacheado()
 
     def test_version_global(self):
-        self.assertEqual(__version__, "2.4.0")
+        self.assertEqual(__version__, "2.5.0")
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.4.0")
+        self.assertEqual(self.recibo["version"], "2.5.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v24")
+                         "auditoria-circuitos-fp/recibo-v25")
 
     def test_secciones_nuevas_presentes(self):
         self.assertIn("kron_kennelly", self.recibo)

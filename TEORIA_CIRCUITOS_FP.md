@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `2.4.0`.
+certifica y las fronteras que el código no cruza. La versión es `2.5.0`.
 
 ## 1. Circuito y testigo
 
@@ -3006,13 +3006,15 @@ python3 -B auditoria_fp.py --auditar-tutte-flujo-sin-ceros-r1cs flujo.r1cs \
 ## 52. Kit portátil de auditoría B2B (H_ZK_49)
 
 El emisor `--exportar-kit-auditoria --salida-dir DIR` produce un directorio
-autocontenido y determinista: `verificar_kit.py`, los doce ficheros
-`.r1cs`/`.sym`/`.wtns` de las cuatro fixtures de H_ZK_48 y H_ZK_51, `reporte.json`,
-`reporte.sarif` v2.1.0, `lote.json`, `lote.sarif` y `SHA256SUMS`. El
+autocontenido y determinista: `verificar_kit.py`, los dieciocho ficheros
+`.r1cs`/`.sym`/`.wtns` de las seis fixtures de H_ZK_48, H_ZK_51 y H_ZK_54,
+`reporte.json`, `reporte.sarif` v2.1.0, `lote.json`, `lote.sarif` y
+`SHA256SUMS`. El
 verificador autónomo embebe el SHA-256 del fichero de sumas como ancla y no
-importa el paquete `auditoria_fp`: recalcula cada digest, valida las cuatro
-fixtures (dos con `RC 0` y dos con `RC 2`), el esquema y la versión del
-reporte, la forma del SARIF y el resumen consolidado del lote.
+importa el paquete `auditoria_fp`: recalcula cada digest, valida las seis
+fixtures (tres con `RC 0` y tres con `RC 2`), el esquema y la versión del
+reporte, la forma del SARIF, la familia de falla de cada fixture y el resumen
+consolidado del lote.
 
 Dos exportaciones seguidas coinciden byte a byte (`diff -r` vacío). Cualquier
 mutación de un byte en una fixture, el reporte, el SARIF, el lote o
@@ -3103,10 +3105,94 @@ python3 -B auditoria_fp.py --auditar-tutte-dag-aciclico-r1cs dag.r1cs \
 clasifica cada caso con `RC 0`/`RC 1`/`RC 2` y emite `lote.json` y
 `lote.sarif` v2.1.0 con rutas relativas y digests de cada `.r1cs`. El código
 global es \(0\) si todos certifican, \(2\) si hay algún vulnerable y ningún
-inválido, y \(1\) en caso contrario. El kit de H_ZK_49 incluye el lote de sus
-cuatro fixtures para que el verificador autónomo lo valide.
+inválido, y \(1\) en caso contrario. Cada entrada etiqueta además su
+`familia_falla`: `ninguna` para un certificado, `flujo_cero`,
+`ciclo_dirigido`, `sumidero_muerto`, `holgura_negativa`, `ancla_ausente` o
+`testigo_no_bipolar` para un vulnerable. El kit de H_ZK_49 incluye el lote de
+sus seis fixtures (flujo, DAG y bipolar, sellada y forjable de cada familia)
+para que el verificador autónomo lo valide.
 
-## 56. Recibo y verificación
+## 56. Invariante β de Crapo y orientaciones bipolares (H_ZK_53)
+
+Una orientación de \(G\) es bipolar con fuente \(s\) y sumidero \(t\) si es
+acíclica y tiene una única fuente \(s\) y un único sumidero \(t\). El teorema
+de Greene–Zaslavsky prueba que el número de orientaciones bipolares con esos
+extremos fijos es el coeficiente de Crapo
+
+\[
+\beta(G)=[x^1y^0]\,T_G(x,y)=[x^0y^1]\,T_G(x,y),
+\]
+
+simétrico porque \(T_G\) lo es en sus dos variables. El auditor no confía en
+la identidad: enumera las \(2^{|E|}\) orientaciones de cada grafo canónico,
+filtra las acíclicas mediante un recorrido en profundidad con colores, cuenta
+las fuentes y sumideros por grados de entrada y salida, y agrega las
+orientaciones bipolares por pareja ordenada. Exige cero discrepancias entre
+las orientaciones con fuente única por vértice y \(T(1,0)\), entre
+\([x^0y^1]T\) y \(\beta(G)\), y comprueba que
+\(\beta(G)=0\) si y solo si \(G\) tiene un puente.
+
+| Grafo | \(\beta(G)\) | \(T(1,0)\) | \(T(2,0)\) | Bipolares | Puentes |
+|---|---|---|---|---|---|
+| \(K_4\) | 2 | 6 | 24 | 24 | 0 |
+| \(C_3\) | 1 | 2 | 6 | 6 | 0 |
+| \(C_4\) | 1 | 3 | 14 | 12 | 0 |
+| \(K_{1,3}\) | 0 | 1 | 8 | 0 | 3 |
+| \(W\) | 1 | 4 | 18 | 14 | 0 |
+| \(P\) | 0 | 4 | 72 | 8 | 1 |
+
+En \(K_4\) las 24 orientaciones acíclicas son bipolares y cada una de las
+doce parejas ordenadas admite \(\beta(K_4)=2\). En \(C_3\) y \(C_4\) toda
+pareja admite una; en \(W\), las adyacentes admiten una y la pareja no
+adyacente \((0,3)\) admite dos; en la pata solo las parejas que cruzan el
+puente, \((0,4),(0,5),(1,4),(1,5)\) y sus reversos, admiten una. La estrella
+\(K_{1,3}\) no admite ninguna porque sus tres aristas son puentes. Cada uno
+de los cuatro vértices de \(K_4\) es fuente única de seis orientaciones,
+igual que \(T_{K_4}(1,0)\).
+
+## 57. Circuito bipolar de \(K_4\) en R1CS binario (H_ZK_54)
+
+El circuito comparte con H_ZK_51 las catorce booleanas sobre \(o_e\) y
+\(u_{v,b}\), las seis monotonías
+\((2o_e-1)(u_w-u_v)-1=d_{e,0}+2d_{e,1}\) y los doce sellos booleanos sobre
+\(d_{e,b}\). Añade el ancla \(u_0=0\) y cuatro compuertas de no-bloqueo sobre
+\(v_1\) y \(v_2\):
+
+\[
+(1-o_0)o_3o_4=0,\quad o_0(1-o_3)(1-o_4)=0,\qquad
+(1-o_1)(1-o_3)o_5=0,\quad o_1o_3(1-o_5)=0.
+\]
+
+Cada producto de tres literales se codifica con un auxiliar \(t=ab\) y una
+fila \(tc=0\), dos restricciones por compuerta. El modelo sellado tiene 31
+cables y 42 restricciones; las compuertas no excluyen ninguna de las dos
+orientaciones bipolares \((0,3)\) que predice \(\beta(K_4)=2\), de modo que el
+testigo \(o=1\), \(u=(0,1,2,3)\), holguras \((0,1,2,0,1,0)\) certifica
+`bipolar_certificado` con `RC 0`.
+
+La variante sub-restringida omite las ocho filas de las compuertas y conserva
+34 restricciones. El sumidero muerto \(o=(1,1,1,1,1,0)\),
+\(u=(0,1,3,2)\), holguras \((0,2,1,1,0,0)\) satisface el `.r1cs`, se
+serializa y se reparsea, deja la fuente \(0\) y el sumidero \(2\), y clasifica
+`vulnerable_bipolar_sin_bloqueo` con `RC 2`. La familia de falla es
+`sumidero_muerto`; si faltan los sellos la familia es `holgura_negativa`, si
+falta el ancla es `ancla_ausente` y si el testigo no resulta bipolar es
+`testigo_no_bipolar`.
+
+| Variante | Cables | Restricciones | Sellos \(d\) | Ancla \(u_0=0\) | Compuertas | Orientación | Potenciales | Fuente→Sumidero | Clasificación | RC |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `tutte_bipolar_sellada_bn254` | 31 | 42 | sí | sí | sí | (1, 1, 1, 1, 1, 1) | (0, 1, 2, 3) | 0→3 | `bipolar_certificado` | 0 |
+| `tutte_bipolar_forjable_bn254` | 31 | 34 | sí | sí | no | (1, 1, 1, 1, 1, 0) | (0, 1, 3, 2) | 0→2 | `vulnerable_bipolar_sin_bloqueo` | 2 |
+
+```sh
+python3 -B auditoria_fp.py --auditar-tutte-bipolar-r1cs bipolar.r1cs \
+    --sym bipolar.sym --wtns bipolar.wtns [--json]
+```
+
+Devuelve `RC 0` para el modelo bipolar certificado, `RC 2` para el sumidero
+muerto y `RC 1` si un artefacto es inválido.
+
+## 58. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -3371,6 +3457,20 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
   `.r1cs`/`.sym`/`.wtns`, detecta la familia por el `.sym`, clasifica cada
   caso con `RC 0`/`RC 1`/`RC 2` y valida el resumen consolidado y el SARIF
   v2.1.0 que emite el kit.
+* el invariante de Crapo `H_ZK_53`: recomputa \(T_G\) para los seis grafos
+  canónicos, contrasta \([x^1y^0]T=[x^0y^1]T=\beta(G)\) con las tablas,
+  enumera las \(2^{|E|}\) orientaciones acíclicas con fuente y sumidero
+  únicos, agrega el conteo por pareja ordenada, comprueba
+  \(T(1,0)=\sum_v\text{fuentes}(v)=\sum_v\text{sumideros}(v)\) y
+  \(T(2,0)=\) total de bipolares, y certifica \(\beta=0\) si y solo si hay
+  puente.
+* el circuito bipolar `H_ZK_54`: reparsea `.r1cs`, `.sym` y `.wtns`, rehace
+  las catorce booleanas, las seis monotonías, los doce sellos y el ancla
+  \(u_0=0\), decide la pertenencia de las cuatro compuertas al ideal,
+  contrasta el número de orientaciones bipolares \((0,3)\) con
+  \(\beta(K_4)=2\), y si faltan las compuertas sintetiza el sumidero muerto
+  \(o=(1,1,1,1,1,0)\), \(u=(0,1,3,2)\), comprueba que satisface el `.r1cs`,
+  serializa su `.wtns`, lo reparsea y etiqueta `sumidero_muerto`.
 
 El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
 el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
@@ -3381,7 +3481,7 @@ esquema `v11` (`1.1.0`), el esquema `v12` (`1.2.0`), el esquema `v13`
 esquema `v16` (`1.6.0`), el esquema `v17` (`1.7.0`), el esquema `v18`
 (`1.8.0`), el esquema `v19` (`1.9.0`), el esquema `v20` (`2.0.0`), el
 esquema `v21` (`2.1.0`), el esquema `v22` (`2.2.0`), el esquema `v23`
-(`2.3.0`) y el esquema `v24` (`2.4.0`). En
+(`2.3.0`), el esquema `v24` (`2.4.0`) y el esquema `v25` (`2.5.0`). En
 `v2` exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
 `nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`; en
 `v5`, además, `circuitos_binarios`; en `v6`, además, el certificado `cociente`
@@ -3399,13 +3499,14 @@ además, `cono_tangente` y `dag_r1cs`; en `v16`, además, `energia_red` y
 además, `tutte_coloracion`; en `v22`, además, `tutte_fiabilidad` y
 `tutte_conectividad`; en `v23`, además, `tutte_flujos_sin_ceros` y
 `tutte_flujo_sin_ceros_r1cs`; en `v24`, además, `tutte_potts_fk` y
-`tutte_dag_aciclico_r1cs`.
+`tutte_dag_aciclico_r1cs`; en `v25`, además, `tutte_beta_bipolar` y
+`tutte_bipolar_r1cs`.
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 57. Hipótesis revisadas
+## 59. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -3722,7 +3823,7 @@ las congruencias y la reparseación se comprueban directamente.
   de Gröbner de veinte variables, y no se prueba *soundness* del SNARK que
   envuelva el circuito.
 
-## 58. Fronteras
+## 60. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

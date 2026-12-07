@@ -995,6 +995,97 @@ def auditar_tutte_dag_aciclico_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
     return resultado["rc"]
 
 
+def auditar_tutte_bipolar_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
+                               como_json=False):
+    """H_ZK_54: audita las orientaciones bipolares de un R1CS binario."""
+    from .r1cs_binario import (
+        auditar_tutte_bipolar_r1cs as _auditar)
+
+    try:
+        with open(ruta_r1cs, "rb") as f:
+            datos = f.read()
+        if ruta_sym is None:
+            raise ValueError("la auditoria bipolar exige --sym")
+        with open(ruta_sym, "rb") as f:
+            sym_datos = f.read()
+        with open(ruta_wtns, "rb") as f:
+            wtns_datos = f.read()
+        resultado = _auditar(datos, sym_datos, wtns_datos)
+    except (OSError, ValueError, FormatoR1CSInvalido,
+            FormatoWtnsInvalido) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    resumen = {
+        "metodo": resultado["metodo"],
+        "p": resultado["p"],
+        "n_wires": resultado["n_wires"],
+        "n_constraints": resultado["n_constraints"],
+        "cables": resultado["cables"],
+        "aristas": resultado["aristas"],
+        "nodos": resultado["nodos"],
+        "orientaciones_originales": resultado["orientaciones_originales"],
+        "potenciales_originales": resultado["potenciales_originales"],
+        "holguras_originales": resultado["holguras_originales"],
+        "booleanos_o_u": resultado["booleanos_o_u"],
+        "booleanos_d": resultado["booleanos_d"],
+        "monotonia_valida": resultado["monotonia_valida"],
+        "holguras_en_rango": resultado["holguras_en_rango"],
+        "orientacion_aciclica": resultado["orientacion_aciclica"],
+        "fuentes": resultado["fuentes"],
+        "sumideros": resultado["sumideros"],
+        "bipolar_0_3": resultado["bipolar_0_3"],
+        "orientaciones_bipolares_0_3":
+            resultado["orientaciones_bipolares_0_3"],
+        "beta_k4": resultado["beta_k4"],
+        "bipolares_iguales_beta": resultado["bipolares_iguales_beta"],
+        "compuertas_no_excluyen_bipolares":
+            resultado["compuertas_no_excluyen_bipolares"],
+        "sellos_holgura": resultado["sellos_holgura"],
+        "sellos_d_presentes": resultado["sellos_d_presentes"],
+        "anclas_u0": resultado["anclas_u0"],
+        "anclas_presentes": resultado["anclas_presentes"],
+        "compuertas": resultado["compuertas"],
+        "compuertas_presentes": resultado["compuertas_presentes"],
+        "certificado_bipolar": resultado["certificado_bipolar"],
+        "familia_falla": resultado["familia_falla"],
+        "testigo_forjado": resultado["testigo_forjado"],
+        "residuos_forjado": resultado["residuos_forjado"],
+        "wtns_forjado_hex": resultado["wtns_forjado_hex"],
+        "wtns_forjado_sha256": resultado["wtns_forjado_sha256"],
+        "hay_forja": resultado["hay_forja"],
+        "num_holguras_negativas": resultado["num_holguras_negativas"],
+        "clasificacion": resultado["clasificacion"],
+        "rc": resultado["rc"],
+    }
+    if como_json:
+        sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
+                                    ensure_ascii=False) + "\n")
+        return resultado["rc"]
+    _salida("auditoria Tutte/bipolar: %s (RC %d)"
+            % (resultado["clasificacion"], resultado["rc"]))
+    _salida("  orientacion: %s; potenciales: %s; holguras: %s"
+            % (resultado["orientaciones_originales"],
+               resultado["potenciales_originales"],
+               resultado["holguras_originales"]))
+    _salida("  fuentes: %s; sumideros: %s; bipolar (0,3): %s"
+            % (resultado["fuentes"], resultado["sumideros"],
+               resultado["bipolar_0_3"]))
+    _salida("  bipolares (0,3): %d = beta(K4): %d"
+            % (resultado["orientaciones_bipolares_0_3"],
+               resultado["beta_k4"]))
+    _salida("  sellos d: %s; anclas: %s; compuertas: %s"
+            % (resultado["sellos_d_presentes"],
+               resultado["anclas_presentes"],
+               resultado["compuertas_presentes"]))
+    if resultado["hay_forja"]:
+        residuos = resultado["residuos_forjado"]
+        _salida("  forja: %s con u = %s; fuente %s, sumidero %s"
+                % (residuos["orientaciones"], residuos["potenciales"],
+                   residuos["fuentes"], residuos["sumideros"]))
+        _salida("  .wtns forjado: %s" % resultado["wtns_forjado_hex"])
+    return resultado["rc"]
+
+
 def auditar_lote_r1cs(directorio, salida_dir=None, como_json=False):
     """H_ZK_52: audita un lote de tripletas .r1cs/.sym/.wtns."""
     from .kit_auditoria import auditar_lote_r1cs as _auditar_lote
@@ -2163,6 +2254,10 @@ def main(argv):
                        metavar="R1CS",
                        help="audita las orientaciones aciclicas de un .r1cs "
                             "sobre K4 y detecta un ciclo forjado (H_ZK_51)")
+    grupo.add_argument("--auditar-tutte-bipolar-r1cs", metavar="R1CS",
+                       help="audita las orientaciones bipolares de un .r1cs "
+                            "sobre K4 y detecta el sumidero muerto "
+                            "(H_ZK_54)")
     grupo.add_argument("--auditar-lote-r1cs", metavar="CARPETA",
                        help="audita un lote de tripletas .r1cs/.sym/.wtns y "
                             "emite JSON y SARIF (H_ZK_52)")
@@ -2244,6 +2339,7 @@ def main(argv):
                 or args.auditar_tutte_conectividad_r1cs is not None
                 or args.auditar_tutte_flujo_sin_ceros_r1cs is not None
                 or args.auditar_tutte_dag_aciclico_r1cs is not None
+                or args.auditar_tutte_bipolar_r1cs is not None
                 or args.auditar_lote_r1cs is not None
                 or args.exportar_kit_auditoria
                 or args.verificar_kit_auditoria
@@ -2364,6 +2460,13 @@ def main(argv):
                 "--wtns")
         return auditar_tutte_dag_aciclico_r1cs(
             args.auditar_tutte_dag_aciclico_r1cs, args.sym, args.wtns,
+            args.json)
+    if args.auditar_tutte_bipolar_r1cs is not None:
+        if args.sym is None or args.wtns is None:
+            parser.error(
+                "--auditar-tutte-bipolar-r1cs requiere --sym y --wtns")
+        return auditar_tutte_bipolar_r1cs(
+            args.auditar_tutte_bipolar_r1cs, args.sym, args.wtns,
             args.json)
     if args.auditar_lote_r1cs is not None:
         return auditar_lote_r1cs(

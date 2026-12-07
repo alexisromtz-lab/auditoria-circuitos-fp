@@ -2439,3 +2439,64 @@ def tutte_dag_aciclico_r1cs_bn254():
             "forjas_esperadas": 1,
         },
     ]
+
+
+def tutte_bipolar_r1cs_bn254():
+    """Fixtures de H_ZK_54: orientaciones bipolares de K4 (sellada y muerta).
+
+    Cables: ``one``, seis bits ``o0..o5``, ocho bits ``u00..u31``, doce
+    bits ``d00..d51`` y cuatro auxiliares de producto ``c1s, c1t, c2s,
+    c2t`` (31). El testigo blindado es ``o = 1`` con ``u = (0, 1, 2, 3)``;
+    la variante sub-restringida omite las compuertas de no-bloqueo y
+    admite el sumidero muerto ``o = (1,1,1,1,1,0)`` con
+    ``u = (0, 1, 3, 2)``.
+    """
+    testigo = ([1] + [1] * 6 + [0, 0, 1, 0, 0, 1, 1, 1]
+               + [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0]
+               + [0, 0, 0, 1])
+    testigo_muerto = ([1] + [1, 1, 1, 1, 1, 0]
+                      + [0, 0, 1, 0, 1, 1, 0, 1]
+                      + [0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0]
+                      + [0, 0, 0, 0])
+    return [
+        {
+            "nombre": "tutte_bipolar_sellada_bn254",
+            "descripcion": ("orientaciones bipolares (0, 3) de K4 con "
+                            "sellos de holgura, ancla u_0 = 0 y compuertas "
+                            "de no-bloqueo"),
+            "blindada": True,
+            "testigo": testigo,
+            "orientaciones_esperadas": [1, 1, 1, 1, 1, 1],
+            "potenciales_esperados": [0, 1, 2, 3],
+            "holguras_esperadas": [0, 1, 2, 0, 1, 0],
+            "clasificacion_esperada": "bipolar_certificado",
+            "rc_esperado": 0,
+            "n_wires_esperado": 31,
+            "n_constraints_esperado": 42,
+            "orientaciones_bipolares_esperadas": 2,
+            "beta_k4_esperado": 2,
+            "forjas_esperadas": 0,
+        },
+        {
+            "nombre": "tutte_bipolar_forjable_bn254",
+            "descripcion": ("orientaciones bipolares de K4 sin compuertas: "
+                            "el sumidero muerto o = (1,1,1,1,1,0) con "
+                            "u = (0,1,3,2) satisface el .r1cs"),
+            "blindada": False,
+            "testigo": testigo_muerto,
+            "testigo_forjado": testigo_muerto,
+            "orientaciones_esperadas": [1, 1, 1, 1, 1, 0],
+            "potenciales_esperados": [0, 1, 3, 2],
+            "holguras_esperadas": [0, 2, 1, 1, 0, 0],
+            "fuentes_esperadas": [0],
+            "sumideros_esperados": [2],
+            "clasificacion_esperada": "vulnerable_bipolar_sin_bloqueo",
+            "familia_falla_esperada": "sumidero_muerto",
+            "rc_esperado": 2,
+            "n_wires_esperado": 31,
+            "n_constraints_esperado": 34,
+            "orientaciones_bipolares_esperadas": 2,
+            "beta_k4_esperado": 2,
+            "forjas_esperadas": 1,
+        },
+    ]

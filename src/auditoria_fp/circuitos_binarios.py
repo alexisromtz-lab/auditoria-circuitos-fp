@@ -3037,3 +3037,133 @@ NOMBRES_TUTTE_DAG_ACICLICO = {
     "tutte_dag_aciclico_sellada_bn254",
     "tutte_dag_aciclico_forjable_bn254",
 }
+
+
+def construir_tutte_bipolar():
+    """Casos certificado y sub-restringido de H_ZK_54 sobre BN254."""
+    from .r1cs_binario import (
+        auditar_tutte_bipolar_r1cs,
+        construir_tutte_bipolar_r1cs_bn254)
+
+    entradas = []
+    for blindada in (True, False):
+        modulo = construir_tutte_bipolar_r1cs_bn254(blindada)
+        resultado = auditar_tutte_bipolar_r1cs(
+            bytes.fromhex(modulo["r1cs_hex"]),
+            modulo["sym"].encode("utf-8"),
+            bytes.fromhex(modulo["wtns_hex"]))
+        if not resultado["booleanos_o_u"]:
+            raise AssertionError(
+                "los bits de orientacion y potencial no son booleanos")
+        if not resultado["booleanos_d"]:
+            raise AssertionError("los bits de holgura no son booleanos")
+        if not resultado["monotonia_valida"]:
+            raise AssertionError("el testigo original no respeta la monotonia")
+        if not resultado["orientacion_aciclica"]:
+            raise AssertionError("la orientacion original tiene un ciclo")
+        if resultado["orientaciones_originales"] != (
+                [1, 1, 1, 1, 1, 1] if blindada
+                else [1, 1, 1, 1, 1, 0]):
+            raise AssertionError("la orientacion original no es la canonica")
+        if resultado["potenciales_originales"] != (
+                [0, 1, 2, 3] if blindada else [0, 1, 3, 2]):
+            raise AssertionError("los potenciales no son los canonicos")
+        if resultado["holguras_originales"] != (
+                [0, 1, 2, 0, 1, 0] if blindada
+                else [0, 2, 1, 1, 0, 0]):
+            raise AssertionError("las holguras no son las canonicas")
+        if resultado["orientaciones_bipolares_0_3"] != 2:
+            raise AssertionError("K4 no tiene 2 bipolares (0, 3)")
+        if resultado["beta_k4"] != 2:
+            raise AssertionError("beta(K4) no vale 2")
+        if not resultado["bipolares_iguales_beta"]:
+            raise AssertionError("el conteo no coincide con beta(K4)")
+        if not resultado["compuertas_no_excluyen_bipolares"]:
+            raise AssertionError("las compuertas excluyen una bipolar")
+        if blindada:
+            if resultado["clasificacion"] != "bipolar_certificado":
+                raise AssertionError(
+                    "el modelo blindado no certifica la bipolaridad")
+            if resultado["rc"] != 0 or resultado["hay_forja"]:
+                raise AssertionError("el modelo blindado admite una forja")
+            if not resultado["sellos_d_presentes"]:
+                raise AssertionError("faltan los doce sellos de holgura")
+            if not resultado["anclas_presentes"]:
+                raise AssertionError("falta el ancla u_0 = 0")
+            if not resultado["compuertas_presentes"]:
+                raise AssertionError("faltan las compuertas de no-bloqueo")
+            if not resultado["certificado_bipolar"]:
+                raise AssertionError("falta el certificado bipolar")
+            if resultado["n_constraints"] != 42:
+                raise AssertionError(
+                    "el modelo blindado no tiene 42 restricciones")
+            if resultado["n_wires"] != 31:
+                raise AssertionError(
+                    "el modelo blindado no tiene 31 cables")
+            if resultado["testigo_forjado"] is not None:
+                raise AssertionError(
+                    "el modelo blindado sintetizo un testigo forjado")
+        else:
+            if resultado["clasificacion"] != (
+                    "vulnerable_bipolar_sin_bloqueo"):
+                raise AssertionError(
+                    "el modelo sub-restringido no es sumidero-muerto")
+            if resultado["rc"] != 2:
+                raise AssertionError("el modelo forjable no da RC 2")
+            if resultado["compuertas_presentes"]:
+                raise AssertionError(
+                    "el modelo sub-restringido contiene las compuertas")
+            if resultado["n_constraints"] != 34:
+                raise AssertionError(
+                    "el modelo forjable no tiene 34 restricciones")
+            if resultado["n_wires"] != 31:
+                raise AssertionError(
+                    "el modelo forjable no tiene 31 cables")
+            if resultado["bipolar_0_3"]:
+                raise AssertionError(
+                    "el sumidero muerto se declara bipolar (0, 3)")
+            if resultado["fuentes"] != [0] or resultado["sumideros"] != [2]:
+                raise AssertionError(
+                    "el sumidero muerto no deja la fuente 0 y el sumidero 2")
+            if not resultado["hay_forja"]:
+                raise AssertionError("falta la forja del sumidero muerto")
+            if not resultado["forjado_satisface_r1cs"]:
+                raise AssertionError(
+                    "el sumidero muerto no satisface el .r1cs")
+            if not resultado["forjado_reparsea"]:
+                raise AssertionError("el .wtns forjado no reparsea")
+            residuos = resultado["residuos_forjado"]
+            if not isinstance(residuos, dict):
+                raise AssertionError("falta el testigo forjado")
+            if residuos["orientaciones"] != [1, 1, 1, 1, 1, 0]:
+                raise AssertionError(
+                    "la forja no usa la orientacion del sumidero muerto")
+            if residuos["potenciales"] != [0, 1, 3, 2]:
+                raise AssertionError(
+                    "la forja no usa los potenciales (0, 1, 3, 2)")
+        entradas.append({
+            "nombre": ("tutte_bipolar_sellada_bn254" if blindada
+                       else "tutte_bipolar_forjable_bn254"),
+            "descripcion": (
+                "orientaciones bipolares (0, 3) de K4 con sellos de "
+                "holgura, ancla u_0 = 0 y compuertas de no-bloqueo"
+                if blindada
+                else "orientaciones bipolares de K4 sin compuertas: el "
+                     "sumidero muerto o = (1,1,1,1,1,0) con "
+                     "u = (0,1,3,2) satisface el .r1cs"),
+            "blindada": blindada,
+            "modulo": {
+                "r1cs_hex": modulo["r1cs_hex"],
+                "sym": modulo["sym"],
+                "wtns_hex": modulo["wtns_hex"],
+            },
+            "resultado": resultado,
+            "verificado": True,
+        })
+    return entradas
+
+
+NOMBRES_TUTTE_BIPOLAR = {
+    "tutte_bipolar_sellada_bn254",
+    "tutte_bipolar_forjable_bn254",
+}

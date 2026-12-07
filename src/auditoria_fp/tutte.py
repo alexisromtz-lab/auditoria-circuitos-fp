@@ -1399,3 +1399,204 @@ def _comprobar_invariantes(resultado):
         raise AssertionError("C4* no tiene 2 caras")
     if dualidad["W"]["dual_nodos"] != 3:
         raise AssertionError("W* no tiene 3 caras")
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_53: invariante beta de Crapo y orientaciones bipolares.
+#
+# El invariante beta de Crapo es el coeficiente comun
+#
+#     beta(G) = [x^1 y^0] T_G(x, y) = [x^0 y^1] T_G(x, y),
+#
+# y se anula exactamente cuando ``G`` tiene un puente (o es disconexo). El
+# teorema de Greene-Zaslavsky identifica ``T_G(1, 0)`` con el numero de
+# orientaciones aciclicas con fuente unica: para cada vertice fijo el conteo
+# es el mismo ``T_G(1, 0)``. La auditoria enumera las ``2^{|E|}``
+# orientaciones y contrasta:
+#
+# * ``beta(G) = T_G(1, 0)`` por vertice fuente y por vertice sumidero;
+# * el numero de orientaciones bipolares (fuente unica ``s`` y sumidero
+#   unico ``t``) para cada par ordenado ``(s, t)``;
+# * ``beta(G) = 0`` si y solo si el grafo tiene un puente.
+#
+# En ``K4``, ``C3`` y ``C4`` toda pareja ordenada admite ``beta``
+# orientaciones bipolares; en el puente de Wheatstone la pareja no adyacente
+# ``(0, 3)`` admite 2, y en la pata solo las parejas que cruzan el puente
+# admiten una. En la estrella ``K_{1,3}`` no hay ninguna.
+# ---------------------------------------------------------------------------
+
+GRAFOS_BETA_BIPOLAR = ("K4", "C3", "C4", "K13", "W", "Pata")
+
+BETA_CRAPO_CANONICOS = {
+    "K4": 2, "C3": 1, "C4": 1, "K13": 0, "W": 1, "Pata": 0,
+}
+
+TUTTE_UNO_CERO_CANONICOS = {
+    "K4": 6, "C3": 2, "C4": 3, "K13": 1, "W": 4, "Pata": 4,
+}
+
+TUTTE_DOS_CERO_CANONICOS = {
+    "K4": 24, "C3": 6, "C4": 14, "K13": 8, "W": 18, "Pata": 72,
+}
+
+
+def _pares_ordenados(nodos):
+    return [(s, t) for s in range(nodos) for t in range(nodos) if s != t]
+
+
+BIPOLARES_CANONICOS = {
+    "K4": {par: 2 for par in _pares_ordenados(4)},
+    "C3": {par: 1 for par in _pares_ordenados(3)},
+    "C4": {par: 1 for par in _pares_ordenados(4)},
+    "K13": {},
+    "W": {par: (2 if set(par) == {0, 3} else 1)
+          for par in _pares_ordenados(4)},
+    "Pata": {(s, t): 1 for s, t in ((0, 4), (0, 5), (1, 4), (1, 5),
+                                    (4, 0), (5, 0), (4, 1), (5, 1))},
+}
+
+
+def _orientaciones_unicas(nodos, aristas):
+    """Enumera las orientaciones aciclicas con fuente o sumidero unico."""
+    fuentes = {vertice: 0 for vertice in range(nodos)}
+    sumideros = {vertice: 0 for vertice in range(nodos)}
+    bipolares = {}
+    for dirigidas in _orientaciones(nodos, aristas):
+        if not _dir_aciclico(nodos, dirigidas):
+            continue
+        entrada = [0] * nodos
+        salida = [0] * nodos
+        for u, v in dirigidas:
+            salida[u] += 1
+            entrada[v] += 1
+        fuentes_v = [v for v in range(nodos) if entrada[v] == 0]
+        sumideros_v = [v for v in range(nodos) if salida[v] == 0]
+        if len(fuentes_v) == 1:
+            fuentes[fuentes_v[0]] += 1
+        if len(sumideros_v) == 1:
+            sumideros[sumideros_v[0]] += 1
+        if len(fuentes_v) == 1 and len(sumideros_v) == 1:
+            clave = (fuentes_v[0], sumideros_v[0])
+            bipolares[clave] = bipolares.get(clave, 0) + 1
+    return fuentes, sumideros, bipolares
+
+
+def _beta_crapo(polinomio):
+    """Coeficiente ``[x^1 y^0] T`` (igual a ``[x^0 y^1] T``)."""
+    return polinomio.get((1, 0), 0)
+
+
+def _informe_beta_bipolar(nombre):
+    grafo = GRAFOS[nombre]
+    nodos = grafo["nodos"]
+    aristas = grafo["aristas"]
+    tuttes = _tutte(nodos, aristas)
+    beta = _beta_crapo(tuttes)
+    beta_dual = tuttes.get((0, 1), 0)
+    tutte_uno_cero = int(_evaluar(tuttes, 1, 0))
+    tutte_dos_cero = int(_evaluar(tuttes, 2, 0))
+    fuentes, sumideros, bipolares = _orientaciones_unicas(nodos, aristas)
+    puentes = _puentes(nodos, aristas)
+    por_fuente = {vertice: 0 for vertice in range(nodos)}
+    for (fuente, _), cantidad in bipolares.items():
+        por_fuente[fuente] += cantidad
+    return {
+        "nodos": nodos,
+        "aristas": [list(arista) for arista in aristas],
+        "componentes": _componentes(nodos, aristas),
+        "puentes": [{"indice": indice, "arista": list(aristas[indice])}
+                    for indice in puentes],
+        "tutte": _serializar(tuttes),
+        "beta": beta,
+        "beta_dual": beta_dual,
+        "beta_iguales": beta == beta_dual,
+        "tutte_1_0": tutte_uno_cero,
+        "fuentes_unicas": {str(v): fuentes[v] for v in range(nodos)},
+        "sumideros_unicos": {str(v): sumideros[v] for v in range(nodos)},
+        "fuentes_iguales_tutte": all(
+            fuentes[v] == tutte_uno_cero for v in range(nodos)),
+        "sumideros_iguales_tutte": all(
+            sumideros[v] == tutte_uno_cero for v in range(nodos)),
+        "bipolares": [[s, t, bipolares[(s, t)]]
+                     for s, t in sorted(bipolares)],
+        "bipolares_por_fuente": {str(v): por_fuente[v]
+                                 for v in range(nodos)},
+        "total_bipolares": sum(bipolares.values()),
+        "tutte_2_0": tutte_dos_cero,
+        "bipolares_iguales_tutte_2_0":
+            sum(bipolares.values()) == tutte_dos_cero,
+        "beta_nulo_con_puente": (beta == 0) == bool(puentes),
+    }
+
+
+def auditar_tutte_beta_bipolar():
+    """Ejecuta H_ZK_53: beta de Crapo y orientaciones bipolares."""
+    grafos = {nombre: _informe_beta_bipolar(nombre)
+              for nombre in GRAFOS_BETA_BIPOLAR}
+    resultado = {
+        "metodo": "tutte_beta_bipolar",
+        "grafos": grafos,
+        "verificado": True,
+    }
+    _comprobar_invariantes_beta_bipolar(resultado)
+    return resultado
+
+
+def _comprobar_invariantes_beta_bipolar(resultado):
+    grafos = resultado["grafos"]
+    if set(grafos) != set(GRAFOS_BETA_BIPOLAR):
+        raise AssertionError("faltan o sobran grafos bipolares")
+    for nombre, informe in grafos.items():
+        if informe["beta"] != BETA_CRAPO_CANONICOS[nombre]:
+            raise AssertionError(
+                "beta de %s no coincide con el canonico" % nombre)
+        if not informe["beta_iguales"]:
+            raise AssertionError(
+                "beta de %s no coincide en x e y" % nombre)
+        if informe["tutte_1_0"] != TUTTE_UNO_CERO_CANONICOS[nombre]:
+            raise AssertionError(
+                "T_%s(1,0) no coincide con el canonico" % nombre)
+        if informe["tutte_2_0"] != TUTTE_DOS_CERO_CANONICOS[nombre]:
+            raise AssertionError(
+                "T_%s(2,0) no coincide con el canonico" % nombre)
+        if not informe["fuentes_iguales_tutte"]:
+            raise AssertionError(
+                "las fuentes unicas de %s no valen T(1,0)" % nombre)
+        if not informe["sumideros_iguales_tutte"]:
+            raise AssertionError(
+                "los sumideros unicos de %s no valen T(1,0)" % nombre)
+        esperados = BIPOLARES_CANONICOS[nombre]
+        obtenidos = {(s, t): c for s, t, c in informe["bipolares"]}
+        if obtenidos != esperados:
+            raise AssertionError(
+                "las orientaciones bipolares de %s no coinciden" % nombre)
+        if informe["total_bipolares"] != sum(esperados.values()):
+            raise AssertionError(
+                "el total bipolar de %s no coincide" % nombre)
+        if not informe["beta_nulo_con_puente"]:
+            raise AssertionError(
+                "beta de %s no se anula exactamente con sus puentes"
+                % nombre)
+    k4 = grafos["K4"]
+    if k4["total_bipolares"] != k4["beta"] * 12:
+        raise AssertionError("K4 no tiene beta bipolares por pareja")
+    if k4["beta"] != 2:
+        raise AssertionError("beta de K4 no vale 2")
+    if k4["fuentes_unicas"] != {"0": 6, "1": 6, "2": 6, "3": 6}:
+        raise AssertionError("K4 no tiene seis fuentes unicas por vertice")
+    if grafos["C4"]["total_bipolares"] != 12:
+        raise AssertionError("C4 no tiene 12 orientaciones bipolares")
+    if grafos["K13"]["bipolares"]:
+        raise AssertionError("K13 no deberia admitir orientaciones bipolares")
+    if grafos["Pata"]["total_bipolares"] != 8:
+        raise AssertionError("la pata no tiene 8 orientaciones bipolares")
+    if not grafos["Pata"]["puentes"]:
+        raise AssertionError("la pata deberia tener un puente")
+    if grafos["W"]["puentes"]:
+        raise AssertionError("el puente de Wheatstone no tiene puentes")
+
+
+def beta_crapo(nombre):
+    """Invariante beta de Crapo de un grafo canonico."""
+    grafo = GRAFOS[nombre]
+    return _beta_crapo(_tutte(grafo["nodos"], grafo["aristas"]))

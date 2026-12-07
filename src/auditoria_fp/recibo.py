@@ -38,6 +38,7 @@ from .circuitos_binarios import (construir_auditoria_binaria,
                                  construir_tutte_coloracion,
                                  construir_tutte_conectividad,
                                  construir_tutte_dag_aciclico,
+                                 construir_tutte_bipolar,
                                  construir_tutte_flujo_sin_ceros,
                                  construir_tutte_flujos)
 from .colisiones import decidir
@@ -51,14 +52,15 @@ from .obstruccion_p_adica import certificado_obstruccion
 from .polinomios import normalizar as normalizar_polinomio
 from .kron_kennelly import auditar_kennelly_kron
 from .simanzik_whitney import auditar_simanzik_whitney
-from .tutte import (auditar_tutte_coloracion,
+from .tutte import (auditar_tutte_beta_bipolar,
+                    auditar_tutte_coloracion,
                     auditar_tutte_fiabilidad,
                     auditar_tutte_flujos,
                     auditar_tutte_flujos_sin_ceros,
                     auditar_tutte_potts_fk)
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v24"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v25"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -324,6 +326,16 @@ def construir_tutte_dag_aciclico_r1cs():
     return construir_tutte_dag_aciclico()
 
 
+def construir_tutte_bipolar_r1cs():
+    """H_ZK_54: orientaciones bipolares de K4 en R1CS binario."""
+    return construir_tutte_bipolar()
+
+
+def construir_tutte_beta_bipolar():
+    """H_ZK_53: invariante beta de Crapo y orientaciones bipolares."""
+    return auditar_tutte_beta_bipolar()
+
+
 def construir_recibo():
     entradas = []
     for caso in casos():
@@ -384,6 +396,8 @@ def construir_recibo():
             construir_tutte_flujo_sin_ceros_r1cs(),
         "tutte_potts_fk": construir_tutte_potts_fk(),
         "tutte_dag_aciclico_r1cs": construir_tutte_dag_aciclico_r1cs(),
+        "tutte_bipolar_r1cs": construir_tutte_bipolar_r1cs(),
+        "tutte_beta_bipolar": construir_tutte_beta_bipolar(),
     }
     return sellar(recibo)
 
@@ -520,6 +534,12 @@ def verificar_recibo(recibo):
     if (recibo.get("tutte_dag_aciclico_r1cs")
             != construir_tutte_dag_aciclico_r1cs()):
         fallos.append("tutte_dag_aciclico_r1cs no recomputa")
+    if (recibo.get("tutte_bipolar_r1cs")
+            != construir_tutte_bipolar_r1cs()):
+        fallos.append("tutte_bipolar_r1cs no recomputa")
+    if (recibo.get("tutte_beta_bipolar")
+            != construir_tutte_beta_bipolar()):
+        fallos.append("tutte_beta_bipolar no recomputa")
     return fallos
 
 

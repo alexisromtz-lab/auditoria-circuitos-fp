@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `2.4.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `2.5.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -1532,10 +1532,10 @@ forjado y `RC 1` si un artefacto es inválido.
 ## Kit portátil de auditoría `v2.3.0`: H_ZK_49
 
 `--exportar-kit-auditoria --salida-dir DIR` escribe un directorio
-autocontenido y determinista con `verificar_kit.py`, los doce ficheros
-`.r1cs`/`.sym`/`.wtns` de las cuatro fixtures de H_ZK_48 y H_ZK_51 (sellada y
-forjable de cada familia), `reporte.json`, `reporte.sarif` v2.1.0, `lote.json`,
-`lote.sarif` y `SHA256SUMS`. El verificador autónomo no importa
+autocontenido y determinista con `verificar_kit.py`, los dieciocho ficheros
+`.r1cs`/`.sym`/`.wtns` de las seis fixtures de H_ZK_48, H_ZK_51 y H_ZK_54
+(sellada y forjable de cada familia), `reporte.json`, `reporte.sarif` v2.1.0,
+`lote.json`, `lote.sarif` y `SHA256SUMS`. El verificador autónomo no importa
 `auditoria_fp`: ancla `SHA256SUMS` contra el hash embebido, comprueba cada
 fichero y valida la estructura del reporte, del SARIF y del lote.
 
@@ -1633,8 +1633,87 @@ python3 -B auditoria_fp.py --auditar-lote-r1cs fixtures --salida-dir informe
 ```
 
 El kit de H_ZK_49 incluye ya `lote.json` y `lote.sarif` generados sobre sus
-cuatro fixtures, de modo que el verificador autónomo comprueba también el
-resumen consolidado.
+seis fixtures (flujo, DAG y bipolar, sellada y forjable de cada familia), de
+modo que el verificador autónomo comprueba también el resumen consolidado.
+Cada entrada etiqueta además su `familia_falla`: `ninguna` para un
+certificado, `flujo_cero`, `ciclo_dirigido`, `sumidero_muerto`,
+`holgura_negativa`, `ancla_ausente` o `testigo_no_bipolar` para un
+vulnerable.
+
+## Invariante β de Crapo y orientaciones bipolares `v2.5.0`: H_ZK_53
+
+Una orientación de \(G\) es bipolar con fuente \(s\) y sumidero \(t\) si es
+acíclica, tiene una única fuente \(s\) y un único sumidero \(t\). El teorema
+de Greene–Zaslavsky identifica su número, con los extremos fijos, con el
+coeficiente de Crapo
+
+\[
+\beta(G)=[x^1y^0]\,T_G(x,y)=[x^0y^1]\,T_G(x,y).
+\]
+
+El auditor enumera las \(2^{|E|}\) orientaciones de cada grafo canónico,
+filtra las acíclicas con fuente y sumidero únicos y agrega el conteo por
+pareja ordenada. Contrasta las orientaciones con fuente única por vértice con
+\(T(1,0)\), el coeficiente \([x^0y^1]T\) con \(\beta(G)\) y comprueba que
+\(\beta(G)=0\) si y solo si \(G\) tiene un puente.
+
+| Grafo | \(\beta(G)\) | \(T(1,0)\) | \(T(2,0)\) | Bipolares | Puentes |
+|---|---|---|---|---|---|
+| \(K_4\) | 2 | 6 | 24 | 24 | 0 |
+| \(C_3\) | 1 | 2 | 6 | 6 | 0 |
+| \(C_4\) | 1 | 3 | 14 | 12 | 0 |
+| \(K_{1,3}\) | 0 | 1 | 8 | 0 | 3 |
+| \(W\) | 1 | 4 | 18 | 14 | 0 |
+| \(P\) | 0 | 4 | 72 | 8 | 1 |
+
+En \(K_4\), \(C_3\) y \(C_4\) toda pareja ordenada admite exactamente
+\(\beta(G)\) orientaciones bipolares: 2, 1 y 1 respectivamente. En el puente
+de Wheatstone las parejas
+adyacentes admiten una y la pareja no adyacente \((0,3)\) admite dos; en la
+pata solo las parejas que cruzan el puente,
+\((0,4),(0,5),(1,4),(1,5)\) y sus reversos, admiten una. En la estrella
+\(K_{1,3}\) no hay ninguna: sus tres aristas son puentes. Cada uno de los
+cuatro vértices de \(K_4\) es fuente única de seis orientaciones, igual que
+\(T(1,0)\).
+
+## Circuito bipolar de \(K_4\) en R1CS `v2.5.0`: H_ZK_54
+
+El módulo usa treinta y un cables `one, o0..o5, u00..u31, d00..d51,
+c1s, c1t, c2s, c2t`. Las catorce booleanas sobre \(o_e\) y \(u_{v,b}\), las
+seis monotonías y los doce sellos sobre \(d_{e,b}\) son los mismos que en
+H_ZK_51; la diferencia es el ancla \(u_0=0\) y cuatro compuertas de
+no-bloqueo que impiden que \(v_1\) y \(v_2\) sean fuente o sumidero:
+
+\[
+(1-o_0)o_3o_4=0,\quad o_0(1-o_3)(1-o_4)=0,\quad
+(1-o_1)(1-o_3)o_5=0,\quad o_1o_3(1-o_5)=0.
+\]
+
+Cada compuerta se codifica con un auxiliar de producto \(t=ab\) y una fila
+\(tc=0\), de modo que el modelo sellado suma ocho restricciones y pasa de 34
+a 42. El testigo \(o=(1,1,1,1,1,1)\), \(u=(0,1,2,3)\) con holguras
+\((0,1,2,0,1,0)\) certifica `bipolar_certificado` con `RC 0`; las compuertas
+no excluyen ninguna de las dos orientaciones bipolares \((0,3)\) que predice
+\(\beta(K_4)=2\).
+
+La variante sub-restringida omite las compuertas y conserva los treinta y
+cuatro cables y restricciones restantes. El sumidero muerto
+\(o=(1,1,1,1,1,0)\), \(u=(0,1,3,2)\) con holguras \((0,2,1,1,0,0)\) satisface
+el `.r1cs`, deja la fuente \(0\) y el sumidero \(2\), se serializa y se
+reparsea, y clasifica `vulnerable_bipolar_sin_bloqueo` con `RC 2`.
+
+| Variante | Cables | Restricciones | Sellos \(d\) | Ancla \(u_0=0\) | Compuertas | Orientación | Potenciales | Fuente→Sumidero | Clasificación | RC |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `tutte_bipolar_sellada_bn254` | 31 | 42 | sí | sí | sí | (1, 1, 1, 1, 1, 1) | (0, 1, 2, 3) | 0→3 | `bipolar_certificado` | 0 |
+| `tutte_bipolar_forjable_bn254` | 31 | 34 | sí | sí | no | (1, 1, 1, 1, 1, 0) | (0, 1, 3, 2) | 0→2 | `vulnerable_bipolar_sin_bloqueo` | 2 |
+
+```sh
+python3 -B auditoria_fp.py --auditar-tutte-bipolar-r1cs bipolar.r1cs \
+    --sym bipolar.sym --wtns bipolar.wtns [--json]
+```
+
+Devuelve `RC 0` para el modelo bipolar certificado, `RC 2` para el sumidero
+muerto y `RC 1` si un artefacto es inválido.
 
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
@@ -1740,7 +1819,9 @@ la conectividad de todas las terminales en R1CS `H_ZK_45`, y el esquema
 en R1CS `H_ZK_48` y el kit portátil de auditoría `H_ZK_49`, y el esquema `v24`
 (`2.4.0`) con la partición de Potts/Fortuin–Kasteleyn \(Z_G(q,v)\) `H_ZK_50`,
 las orientaciones acíclicas de \(K_4\) en R1CS `H_ZK_51` y la auditoría por
-lotes `H_ZK_52`.
+lotes `H_ZK_52`, y el esquema `v25` (`2.5.0`) con el invariante \(\beta\) de
+Crapo y las orientaciones bipolares `H_ZK_53`, el circuito bipolar de \(K_4\)
+en R1CS `H_ZK_54` y las familias de falla del kit y del lote `H_ZK_55`.
 
 ## Hensel univariado
 

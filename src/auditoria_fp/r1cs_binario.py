@@ -5858,3 +5858,573 @@ def auditar_tutte_dag_aciclico_r1cs(r1cs_bytes, sym_bytes, wtns_bytes):
         "rc": codigo,
         "verificado": True,
     }
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_54: orientaciones bipolares de K4 sobre R1CS binario (v2.5.0).
+#
+# Una orientacion es bipolar con fuente ``s`` y sumidero ``t`` si es
+# aciclica, tiene una unica fuente ``s`` y un unico sumidero ``t``. El
+# teorema de Greene-Zaslavsky afirma que el numero de orientaciones
+# bipolares con esos extremos fijos es el invariante beta de Crapo,
+# ``beta(K4) = [x y^0] T = 2``. El circuito codifica la orientacion
+# ``o_e`` y un potencial ``u_v`` en ``{0, 1, 2, 3}``; la fila de monotonia
+#
+#     (2 o_e - 1) (u_{w_e} - u_{v_e}) - 1 = d_{e,0} + 2 d_{e,1}
+#
+# fuerza que ``u`` crezca en el sentido elegido y los doce sellos
+# booleanos sobre ``d`` impiden que una holgura negativa cierre un ciclo.
+# El ancla ``u_0 = 0`` fija la fuente 0; las cuatro compuertas de
+# no-bloqueo sobre ``v1`` y ``v2`` (productos de tres literales) impiden
+# que esos vertices sean fuente o sumidero, de modo que el unico sumidero
+# es necesariamente el 3 y ``u_3 = 3``. La variante sub-restringida omite
+# las cuatro compuertas: el sumidero muerto ``o = (1,1,1,1,1,0)`` con
+# ``u = (0,1,3,2)`` satisface el resto y deja el sumidero en 2.
+# ---------------------------------------------------------------------------
+
+NOMBRES_TUTTE_BIPOLAR_R1CS = (
+    ["one"]
+    + ["o%d" % indice for indice in range(6)]
+    + ["u%d%d" % (vertice, bit)
+       for vertice in range(4) for bit in (0, 1)]
+    + ["d%d%d" % (indice, bit)
+       for indice in range(6) for bit in (0, 1)]
+    + ["c1s", "c1t", "c2s", "c2t"]
+)
+
+_CABLE_TUTTE_BIPOLAR = {
+    nombre: indice
+    for indice, nombre in enumerate(NOMBRES_TUTTE_BIPOLAR_R1CS)
+}
+
+ARISTAS_TUTTE_BIPOLAR_R1CS = [
+    (0, 1, 0),
+    (0, 2, 1),
+    (0, 3, 2),
+    (1, 2, 3),
+    (1, 3, 4),
+    (2, 3, 5),
+]
+
+NODOS_TUTTE_BIPOLAR_R1CS = 4
+BETA_CRAPO_K4 = 2
+BIPOLARES_K4_FUENTE_0_SUMIDERO_3 = 2
+
+# Compuertas de no-bloqueo: (auxiliar, literal1, literal2, literal3).
+# Cada literal es ``(cable, signo)`` con ``signo = 1`` para ``o`` y
+# ``signo = -1`` para ``1 - o``.
+COMPUERTAS_TUTTE_BIPOLAR_R1CS = (
+    ("c1s", ("o0", -1), ("o3", 1), ("o4", 1)),
+    ("c1t", ("o0", 1), ("o3", -1), ("o4", -1)),
+    ("c2s", ("o1", -1), ("o3", -1), ("o5", 1)),
+    ("c2t", ("o1", 1), ("o3", 1), ("o5", -1)),
+)
+
+
+def _cable_tutte_bipolar(nombre):
+    return _CABLE_TUTTE_BIPOLAR[nombre]
+
+
+def _literal_tutte_bipolar(nombre, signo):
+    combinacion = [[_cable_tutte_bipolar(nombre), signo]]
+    if signo < 0:
+        combinacion.append([_cable_tutte_bipolar("one"), 1])
+    return combinacion
+
+
+def _booleana_tutte_bipolar(nombre):
+    cable = _cable_tutte_bipolar(nombre)
+    return {
+        "A": [[cable, 1]],
+        "B": [[cable, 1],
+              [_cable_tutte_bipolar("one"), -1]],
+        "C": [],
+    }
+
+
+def _monotonia_tutte_bipolar(origen, destino, indice):
+    """Fila ``(2 o_e - 1)(u_w - u_v) - 1 = d_{e,0} + 2 d_{e,1}``."""
+    return {
+        "A": [[_cable_tutte_bipolar("o%d" % indice), 2],
+              [_cable_tutte_bipolar("one"), -1]],
+        "B": [[_cable_tutte_bipolar("u%d0" % destino), 1],
+              [_cable_tutte_bipolar("u%d1" % destino), 2],
+              [_cable_tutte_bipolar("u%d0" % origen), -1],
+              [_cable_tutte_bipolar("u%d1" % origen), -2]],
+        "C": [[_cable_tutte_bipolar("one"), 1],
+              [_cable_tutte_bipolar("d%d0" % indice), 1],
+              [_cable_tutte_bipolar("d%d1" % indice), 2]],
+    }
+
+
+def _ancla_tutte_bipolar(vertice, bit, valor):
+    """Fila lineal ``u_{v,b} = valor`` con ``valor`` en ``{0, 1}``."""
+    cable = _cable_tutte_bipolar("u%d%d" % (vertice, bit))
+    return {
+        "A": [[cable, 1]],
+        "B": [[_cable_tutte_bipolar("one"), 1]],
+        "C": ([[_cable_tutte_bipolar("one"), 1]] if valor else []),
+    }
+
+
+def _compuerta_tutte_bipolar(auxiliar, literal1, literal2, literal3):
+    """Dos filas que imponen ``literal1 * literal2 * literal3 = 0``."""
+    return [
+        {"A": _literal_tutte_bipolar(*literal1),
+         "B": _literal_tutte_bipolar(*literal2),
+         "C": [[_cable_tutte_bipolar(auxiliar), 1]]},
+        {"A": [[_cable_tutte_bipolar(auxiliar), 1]],
+         "B": _literal_tutte_bipolar(*literal3),
+         "C": []},
+    ]
+
+
+def _tutte_bipolar_r1cs_binario(blindada):
+    """R1CS bipolar: bits, potenciales, holguras, ancla y compuertas."""
+    p = PRIMO_MICRORED_BN254
+    n_wires = len(NOMBRES_TUTTE_BIPOLAR_R1CS)
+    restricciones = []
+    for nombre in NOMBRES_TUTTE_BIPOLAR_R1CS[1:]:
+        if nombre.startswith("c"):
+            continue
+        restricciones.append(_booleana_tutte_bipolar(nombre))
+    for origen, destino, indice in ARISTAS_TUTTE_BIPOLAR_R1CS:
+        restricciones.append(
+            _monotonia_tutte_bipolar(origen, destino, indice))
+    restricciones.append(_ancla_tutte_bipolar(0, 0, 0))
+    restricciones.append(_ancla_tutte_bipolar(0, 1, 0))
+    if blindada:
+        for compuerta in COMPUERTAS_TUTTE_BIPOLAR_R1CS:
+            restricciones.extend(_compuerta_tutte_bipolar(*compuerta))
+    binario = {
+        "field_size": (p.bit_length() + 7) // 8,
+        "p": p,
+        "n_wires": n_wires,
+        "n_pub_out": 1,
+        "n_pub_in": 0,
+        "n_prv_in": n_wires - 2,
+        "n_labels": n_wires,
+        "n_constraints": len(restricciones),
+        "restricciones": restricciones,
+        "wire2label": list(range(n_wires)),
+    }
+    validar_binario(binario)
+    return binario
+
+
+def _bits_de_potencial(valor):
+    return [valor % 2, valor // 2]
+
+
+def _testigo_tutte_bipolar_valido():
+    """Orientacion total ``o = 1`` con ``u = (0, 1, 2, 3)``."""
+    orientaciones = [1] * 6
+    potenciales = []
+    for valor in (0, 1, 2, 3):
+        potenciales.extend(_bits_de_potencial(valor))
+    holguras = []
+    for valor in (0, 1, 2, 0, 1, 0):
+        holguras.extend(_bits_de_potencial(valor))
+    # Auxiliares de las cuatro compuertas con ``o = 1``.
+    auxiliares = [0, 0, 0, 1]
+    return [1] + orientaciones + potenciales + holguras + auxiliares
+
+
+def _testigo_tutte_bipolar_sumidero_muerto():
+    """Sumidero muerto: ``o = (1,1,1,1,1,0)`` con ``u = (0,1,3,2)``."""
+    orientaciones = [1, 1, 1, 1, 1, 0]
+    potenciales = []
+    for valor in (0, 1, 3, 2):
+        potenciales.extend(_bits_de_potencial(valor))
+    holguras = []
+    for valor in (0, 2, 1, 1, 0, 0):
+        holguras.extend(_bits_de_potencial(valor))
+    return [1] + orientaciones + potenciales + holguras + [0, 0, 0, 0]
+
+
+def _testigo_tutte_bipolar_holgura_forjada(p=PRIMO_MICRORED_BN254):
+    """Ciclo con ``u = 0`` y holguras ``d = -1`` (sin sellos booleanos)."""
+    orientaciones = [0, 0, 0, 0, 1, 0]
+    potenciales = [0] * 8
+    holguras = []
+    for _ in range(6):
+        holguras.extend((p - 1, 0))
+    return [1] + orientaciones + potenciales + holguras + [0, 0, 0, 0]
+
+
+def construir_tutte_bipolar_r1cs_bn254(blindada=True):
+    """H_ZK_54: serializa las orientaciones bipolares de K4 como R1CS.
+
+    Cables: ``one``, seis bits ``o0..o5``, ocho bits ``u00..u31``, doce
+    bits ``d00..d51`` y cuatro auxiliares de producto ``c1s, c1t, c2s,
+    c2t`` (31). La variante blindada anade las cuatro compuertas de
+    no-bloqueo (ocho filas) que impiden que ``v1`` o ``v2`` sean fuente o
+    sumidero; la sub-restringida las omite y admite el sumidero muerto.
+    """
+    binario = _tutte_bipolar_r1cs_binario(bool(blindada))
+    testigo = (_testigo_tutte_bipolar_valido() if blindada
+               else _testigo_tutte_bipolar_sumidero_muerto())
+    if not _verificar_satisfaccion(binario, testigo):
+        raise AssertionError(
+            "el testigo bipolar no satisface H_ZK_54")
+    simbolos = [{"id": i, "wire": i, "componente": 0, "nombre": nombre}
+                for i, nombre in enumerate(NOMBRES_TUTTE_BIPOLAR_R1CS)]
+    return {
+        "blindada": bool(blindada),
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_TUTTE_BIPOLAR_R1CS),
+        "testigo": testigo,
+        "r1cs_hex": serializar_r1cs(binario).hex(),
+        "sym": serializar_sym(simbolos),
+        "wtns_hex": serializar_wtns(
+            binario["p"], binario["field_size"], testigo).hex(),
+    }
+
+
+def _fuentes_y_sumideros(nodos, aristas, orientaciones):
+    entrada = [0] * nodos
+    salida = [0] * nodos
+    for (origen, destino, _), sentido in zip(aristas, orientaciones):
+        if sentido:
+            salida[origen] += 1
+            entrada[destino] += 1
+        else:
+            salida[destino] += 1
+            entrada[origen] += 1
+    fuentes = [vertice for vertice in range(nodos) if entrada[vertice] == 0]
+    sumideros = [vertice for vertice in range(nodos)
+                 if salida[vertice] == 0]
+    return fuentes, sumideros
+
+
+def _contar_bipolares_k4(fuente=0, sumidero=3):
+    """Enumera las ``2^6`` orientaciones y cuenta las bipolares pedidas."""
+    total = 0
+    for mascara in range(1 << len(ARISTAS_TUTTE_BIPOLAR_R1CS)):
+        orientaciones = [bool((mascara >> indice) & 1)
+                         for indice in range(
+                             len(ARISTAS_TUTTE_BIPOLAR_R1CS))]
+        if not _es_aciclica_tutte_dag(
+                NODOS_TUTTE_BIPOLAR_R1CS,
+                ARISTAS_TUTTE_BIPOLAR_R1CS, orientaciones):
+            continue
+        fuentes, sumideros = _fuentes_y_sumideros(
+            NODOS_TUTTE_BIPOLAR_R1CS, ARISTAS_TUTTE_BIPOLAR_R1CS,
+            orientaciones)
+        if fuentes == [fuente] and sumideros == [sumidero]:
+            total += 1
+    return total
+
+
+def _beta_k4():
+    """``beta(K4) = [x y^0] T_{K4}``."""
+    from .tutte import _tutte
+
+    polinomio = _tutte(NODOS_TUTTE_BIPOLAR_R1CS,
+                       [(u, v) for u, v, _ in ARISTAS_TUTTE_BIPOLAR_R1CS])
+    return polinomio.get((1, 0), 0)
+
+
+def _residuos_tutte_bipolar(cables, testigo, p):
+    orientaciones = [testigo[cables["o%d" % indice]] % p
+                     for indice in range(6)]
+    potenciales = [(testigo[cables["u%d0" % vertice]]
+                    + 2 * testigo[cables["u%d1" % vertice]]) % p
+                   for vertice in range(4)]
+    holguras = [(testigo[cables["d%d0" % indice]]
+                 + 2 * testigo[cables["d%d1" % indice]]) % p
+                for indice in range(6)]
+    residuos = []
+    for (origen, destino, indice), sentido in zip(
+            ARISTAS_TUTTE_BIPOLAR_R1CS, orientaciones):
+        residuos.append(((2 * sentido - 1)
+                         * (potenciales[destino] - potenciales[origen])
+                         - 1) % p)
+    bits_o_u = [testigo[cables["o%d" % indice]] % p for indice in range(6)]
+    bits_o_u += [testigo[cables["u%d%d" % (vertice, bit)]] % p
+                 for vertice in range(4) for bit in (0, 1)]
+    bits_d = [testigo[cables["d%d%d" % (indice, bit)]] % p
+              for indice in range(6) for bit in (0, 1)]
+    fuentes, sumideros = _fuentes_y_sumideros(
+        NODOS_TUTTE_BIPOLAR_R1CS, ARISTAS_TUTTE_BIPOLAR_R1CS,
+        orientaciones)
+    return {
+        "orientaciones": orientaciones,
+        "potenciales": potenciales,
+        "holguras": holguras,
+        "residuos": residuos,
+        "booleanos_o_u": all(valor in (0, 1) for valor in bits_o_u),
+        "booleanos_d": all(valor in (0, 1) for valor in bits_d),
+        "monotonia_valida": holguras == residuos,
+        "holguras_en_rango": all(
+            valor < p // 2 for valor in holguras),
+        "orientacion_aciclica": _es_aciclica_tutte_dag(
+            NODOS_TUTTE_BIPOLAR_R1CS, ARISTAS_TUTTE_BIPOLAR_R1CS,
+            orientaciones),
+        "fuentes": fuentes,
+        "sumideros": sumideros,
+        "fuente_unica": len(fuentes) == 1,
+        "sumidero_unico": len(sumideros) == 1,
+        "bipolar_0_3": fuentes == [0] and sumideros == [3],
+        "holguras_negativas": sum(1 for valor in holguras
+                                  if valor > p // 2),
+    }
+
+
+def _pertenece_al_ideal(objetivo, generadores, monicos, p):
+    return bool(_monico_schur(objetivo, p) in monicos
+                or _en_span_schur(objetivo, generadores, p))
+
+
+def auditar_tutte_bipolar_r1cs(r1cs_bytes, sym_bytes, wtns_bytes):
+    """H_ZK_54: audita el circuito de orientaciones bipolares de K4.
+
+    Certifica ``RC 0`` solo si el ideal contiene los doce sellos de
+    holgura, las dos anclas ``u_0 = 0`` y las cuatro compuertas de
+    no-bloqueo, y el testigo es una orientacion aciclica con fuente unica
+    0 y sumidero unico 3. El numero de orientaciones bipolares
+    ``(0, 3)`` debe valer ``beta(K4) = 2``.
+
+    * Variante blindada: ``RC 0`` y clasificacion
+      ``bipolar_certificado``.
+    * Sin compuertas: el sumidero muerto ``o = (1,1,1,1,1,0)`` con
+      ``u = (0,1,3,2)`` satisface el .r1cs pero deja el sumidero en 2;
+      ``RC 2`` y familia de falla ``sumidero_muerto``.
+    * Sin sellos de holgura: el ciclo ``o = (0,0,0,0,1,0)`` con
+      ``u = 0`` y ``d = -1`` satisface el .r1cs; ``RC 2`` y familia
+      ``holgura_negativa``.
+    * Sin anclas ``u_0 = 0``: ``RC 2`` y familia ``ancla_ausente``.
+    """
+    binario = parsear_r1cs(r1cs_bytes)
+    p = binario["p"]
+    if p != PRIMO_MICRORED_BN254:
+        raise FormatoR1CSInvalido("el primo no es el de BN254")
+    wtns = parsear_wtns(wtns_bytes)
+    validar_wtns_para_circuito(wtns, binario)
+    testigo = list(wtns["witness"])
+
+    if sym_bytes is None:
+        raise FormatoR1CSInvalido(
+            "la auditoria bipolar exige un .sym")
+    texto = sym_bytes
+    if isinstance(texto, (bytes, bytearray)):
+        texto = bytes(texto).decode("utf-8")
+    simbolos = parsear_sym(texto)
+    nombres = [simbolo["nombre"] for simbolo in simbolos]
+    if nombres != list(NOMBRES_TUTTE_BIPOLAR_R1CS):
+        raise FormatoR1CSInvalido(
+            "los cables bipolares no siguen el orden canonico")
+    cables = {nombre: _cable_por_nombre(simbolos, nombre)
+              for nombre in NOMBRES_TUTTE_BIPOLAR_R1CS}
+    if any(cables[nombre] != indice
+           for indice, nombre in enumerate(NOMBRES_TUTTE_BIPOLAR_R1CS)):
+        raise FormatoR1CSInvalido(
+            "los cables bipolares no siguen el orden canonico")
+    if binario["n_wires"] != len(NOMBRES_TUTTE_BIPOLAR_R1CS):
+        raise FormatoR1CSInvalido(
+            "el numero de cables no coincide con el mapa de senales")
+    if not _verificar_satisfaccion(binario, testigo):
+        raise FormatoWtnsInvalido(
+            "el testigo original no satisface el circuito bipolar")
+
+    residuos = _residuos_tutte_bipolar(cables, testigo, p)
+    n_wires = binario["n_wires"]
+    generadores = [_restriccion_a_polinomio(restriccion, n_wires, p)
+                   for restriccion in binario["restricciones"]]
+    monicos = [_monico_schur(g, p) for g in generadores if g]
+
+    sellos = {}
+    for indice in range(6):
+        bits = {}
+        for bit in (0, 1):
+            objetivo = _restriccion_a_polinomio(
+                _booleana_tutte_bipolar("d%d%d" % (indice, bit)),
+                n_wires, p)
+            bits["d%d%d" % (indice, bit)] = {
+                "sellado": _pertenece_al_ideal(
+                    objetivo, generadores, monicos, p),
+            }
+        sellos["e%d" % indice] = {
+            "sellado": all(sello["sellado"] for sello in bits.values()),
+            "bits": bits,
+        }
+    sellos_presentes = all(sello["sellado"] for sello in sellos.values())
+
+    anclas = {}
+    for bit in (0, 1):
+        objetivo = _restriccion_a_polinomio(
+            _ancla_tutte_bipolar(0, bit, 0), n_wires, p)
+        anclas["u0%d" % bit] = _pertenece_al_ideal(
+            objetivo, generadores, monicos, p)
+    anclas_presentes = all(anclas.values())
+
+    compuertas = {}
+    for auxiliar, literal1, literal2, literal3 in (
+            COMPUERTAS_TUTTE_BIPOLAR_R1CS):
+        filas = _compuerta_tutte_bipolar(
+            auxiliar, literal1, literal2, literal3)
+        detectadas = []
+        for fila in filas:
+            objetivo = _restriccion_a_polinomio(fila, n_wires, p)
+            detectadas.append(_pertenece_al_ideal(
+                objetivo, generadores, monicos, p))
+        compuertas[auxiliar] = {
+            "producto": detectadas[0],
+            "anulacion": detectadas[1],
+            "presente": all(detectadas),
+        }
+    compuertas_presentes = all(
+        compuerta["presente"] for compuerta in compuertas.values())
+
+    bipolares = _contar_bipolares_k4()
+    beta = _beta_k4()
+    bipolares_gate = 0
+    for mascara in range(1 << len(ARISTAS_TUTTE_BIPOLAR_R1CS)):
+        orientaciones = [bool((mascara >> indice) & 1)
+                         for indice in range(
+                             len(ARISTAS_TUTTE_BIPOLAR_R1CS))]
+        if not _es_aciclica_tutte_dag(
+                NODOS_TUTTE_BIPOLAR_R1CS,
+                ARISTAS_TUTTE_BIPOLAR_R1CS, orientaciones):
+            continue
+        fuentes, sumideros = _fuentes_y_sumideros(
+            NODOS_TUTTE_BIPOLAR_R1CS, ARISTAS_TUTTE_BIPOLAR_R1CS,
+            orientaciones)
+        if fuentes != [0] or sumideros != [3]:
+            continue
+        if _compuertas_satisfechas(orientaciones):
+            bipolares_gate += 1
+
+    certificado = bool(
+        sellos_presentes and anclas_presentes and compuertas_presentes
+        and residuos["booleanos_o_u"] and residuos["booleanos_d"]
+        and residuos["monotonia_valida"] and residuos["holguras_en_rango"]
+        and residuos["orientacion_aciclica"] and residuos["bipolar_0_3"]
+        and bipolares == beta == BIPOLARES_K4_FUENTE_0_SUMIDERO_3
+        and bipolares_gate == bipolares)
+
+    familia_falla = "ninguna"
+    if not certificado:
+        if not sellos_presentes:
+            familia_falla = "holgura_negativa"
+        elif not anclas_presentes:
+            familia_falla = "ancla_ausente"
+        elif not compuertas_presentes:
+            familia_falla = "sumidero_muerto"
+        else:
+            familia_falla = "testigo_no_bipolar"
+
+    testigo_forjado = None
+    residuos_forjado = None
+    wtns_forjado_hex = None
+    wtns_forjado_sha256 = None
+    forjado_reparsea = False
+    forjado_satisface = False
+
+    if not certificado:
+        if familia_falla == "holgura_negativa":
+            testigo_forjado = _testigo_tutte_bipolar_holgura_forjada(p)
+        else:
+            testigo_forjado = _testigo_tutte_bipolar_sumidero_muerto()
+        forjado_satisface = _verificar_satisfaccion(
+            binario, testigo_forjado)
+        if not forjado_satisface:
+            raise AssertionError(
+                "la variante sub-restringida debe admitir el testigo "
+                "forjado")
+        wtns_forjado = serializar_wtns(
+            p, binario["field_size"], testigo_forjado)
+        wtns_forjado_hex = wtns_forjado.hex()
+        wtns_forjado_sha256 = hashlib.sha256(wtns_forjado).hexdigest()
+        reparseado = parsear_wtns(wtns_forjado)
+        validar_wtns_para_circuito(reparseado, binario)
+        forjado_reparsea = reparseado["witness"] == testigo_forjado
+        residuos_forjado = _residuos_tutte_bipolar(
+            cables, testigo_forjado, p)
+        if residuos_forjado["bipolar_0_3"]:
+            raise AssertionError("la forja no rompe la bipolaridad (0, 3)")
+
+    if certificado:
+        clasificacion = "bipolar_certificado"
+    elif familia_falla == "holgura_negativa":
+        clasificacion = "vulnerable_bipolar_holgura_sin_sellar"
+    elif familia_falla == "ancla_ausente":
+        clasificacion = "vulnerable_bipolar_sin_ancla"
+    elif familia_falla == "sumidero_muerto":
+        clasificacion = "vulnerable_bipolar_sin_bloqueo"
+    else:
+        clasificacion = "vulnerable_bipolar_testigo_invalido"
+    codigo = 0 if certificado else 2
+
+    return {
+        "metodo": "auditoria_tutte_bipolar_r1cs",
+        "p": p,
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_TUTTE_BIPOLAR_R1CS),
+        "cables": cables,
+        "aristas": [[u, v, indice]
+                    for u, v, indice in ARISTAS_TUTTE_BIPOLAR_R1CS],
+        "nodos": NODOS_TUTTE_BIPOLAR_R1CS,
+        "witness_original": testigo,
+        "orientaciones_originales": residuos["orientaciones"],
+        "potenciales_originales": residuos["potenciales"],
+        "holguras_originales": residuos["holguras"],
+        "booleanos_o_u": residuos["booleanos_o_u"],
+        "booleanos_d": residuos["booleanos_d"],
+        "monotonia_valida": residuos["monotonia_valida"],
+        "holguras_en_rango": residuos["holguras_en_rango"],
+        "orientacion_aciclica": residuos["orientacion_aciclica"],
+        "fuentes": residuos["fuentes"],
+        "sumideros": residuos["sumideros"],
+        "bipolar_0_3": residuos["bipolar_0_3"],
+        "orientaciones_bipolares_0_3": bipolares,
+        "beta_k4": beta,
+        "bipolares_iguales_beta": bipolares == beta,
+        "bipolares_con_compuertas": bipolares_gate,
+        "compuertas_no_excluyen_bipolares": bipolares_gate == bipolares,
+        "sellos_holgura": sellos,
+        "sellos_d_presentes": sellos_presentes,
+        "anclas_u0": anclas,
+        "anclas_presentes": anclas_presentes,
+        "compuertas": compuertas,
+        "compuertas_presentes": compuertas_presentes,
+        "certificado_bipolar": certificado,
+        "familia_falla": familia_falla,
+        "testigo_forjado": testigo_forjado,
+        "residuos_forjado": (None if residuos_forjado is None else {
+            "orientaciones": residuos_forjado["orientaciones"],
+            "potenciales": residuos_forjado["potenciales"],
+            "holguras": residuos_forjado["holguras"],
+            "monotonia_valida": residuos_forjado["monotonia_valida"],
+            "orientacion_aciclica":
+                residuos_forjado["orientacion_aciclica"],
+            "fuentes": residuos_forjado["fuentes"],
+            "sumideros": residuos_forjado["sumideros"],
+            "bipolar_0_3": residuos_forjado["bipolar_0_3"],
+            "holguras_negativas": residuos_forjado["holguras_negativas"],
+        }),
+        "wtns_forjado_hex": wtns_forjado_hex,
+        "wtns_forjado_sha256": wtns_forjado_sha256,
+        "forjado_reparsea": forjado_reparsea,
+        "forjado_satisface_r1cs": forjado_satisface,
+        "hay_forja": bool(not certificado and forjado_satisface),
+        "num_holguras_negativas": (
+            0 if residuos_forjado is None
+            else residuos_forjado["holguras_negativas"]),
+        "clasificacion": clasificacion,
+        "rc": codigo,
+        "verificado": True,
+    }
+
+
+def _compuertas_satisfechas(orientaciones):
+    """Evalua las cuatro compuertas sobre una orientacion booleana."""
+    o = [1 if sentido else 0 for sentido in orientaciones]
+    return (
+        (1 - o[0]) * o[3] * o[4]
+        + o[0] * (1 - o[3]) * (1 - o[4])
+        + (1 - o[1]) * (1 - o[3]) * o[5]
+        + o[1] * o[3] * (1 - o[5])
+    ) == 0
