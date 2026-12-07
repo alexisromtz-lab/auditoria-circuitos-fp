@@ -2334,3 +2334,52 @@ def tutte_conectividad_r1cs_bn254():
             "forjas_esperadas": 1,
         },
     ]
+
+
+def tutte_flujo_sin_ceros_r1cs_bn254():
+    """Fixtures de H_ZK_48: flujo mod 4 sellado y flujo nulo forjable.
+
+    Cables: ``one``, doce bits ``f00..f51``, ocho bits ``qp00..qp31`` y
+    ocho bits ``qm00..qm31`` (29). El flujo ``f = (1, 2, 1, 3, 2, 1)`` no
+    tiene ceros y cierra las cuatro KCL modulo 4 con ``q = (1, 1, -1, -1)``.
+    Sin los seis sellos ``(1 - f_{e,0})(1 - f_{e,1}) = 0`` el flujo nulo
+    ``f = 0`` satisface el ``.r1cs`` con seis ceros.
+    """
+    bits = [1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0]
+    positivos = [1, 0, 1, 0, 0, 0, 0, 0]
+    negativos = [0, 0, 0, 0, 1, 0, 1, 0]
+    testigo = [1] + bits + positivos + negativos
+    testigo_forjado = [1] + [0] * 28
+    return [
+        {
+            "nombre": "tutte_flujo_sin_ceros_sellada_bn254",
+            "descripcion": ("flujo mod 4 de K4 sin ceros con sellos "
+                            "(1 - f_e0)(1 - f_e1) = 0"),
+            "blindada": True,
+            "testigo": testigo,
+            "flujos_esperados": [1, 2, 1, 3, 2, 1],
+            "clasificacion_esperada": "flujo_mod4_sin_ceros_certificado",
+            "rc_esperado": 0,
+            "n_wires_esperado": 29,
+            "n_constraints_esperado": 38,
+            "flujos_cero_esperados": 0,
+            "forjas_esperadas": 0,
+        },
+        {
+            "nombre": "tutte_flujo_sin_ceros_forjable_bn254",
+            "descripcion": ("flujo mod 4 de K4 sin sellos: el flujo nulo "
+                            "f = 0 pasa el .r1cs con seis ceros"),
+            "blindada": False,
+            "testigo": testigo,
+            "testigo_forjado": testigo_forjado,
+            "flujos_esperados": [1, 2, 1, 3, 2, 1],
+            "flujos_forjados": [0, 0, 0, 0, 0, 0],
+            "clasificacion_esperada": "vulnerable_flujo_mod4_con_ceros",
+            "rc_esperado": 2,
+            "n_wires_esperado": 29,
+            "n_constraints_esperado": 32,
+            "flujos_cero_esperados": 0,
+            "flujos_cero_forjados_esperados": 6,
+            "forjas_esperadas": 1,
+        },
+    ]

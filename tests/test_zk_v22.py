@@ -354,19 +354,19 @@ class TestCliConectividad(unittest.TestCase):
 
 
 class TestReciboV22(unittest.TestCase):
-    """Recibo ``recibo-v22``, retrocompatibilidad y verificador autonomo."""
+    """Recibo ``recibo-v23``, retrocompatibilidad y verificador autonomo."""
 
     @classmethod
     def setUpClass(cls):
         cls.recibo = recibo_cacheado()
 
     def test_version_global(self):
-        self.assertEqual(__version__, "2.2.0")
+        self.assertEqual(__version__, "2.3.0")
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.2.0")
+        self.assertEqual(self.recibo["version"], "2.3.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v22")
+                         "auditoria-circuitos-fp/recibo-v23")
 
     def test_seccion_fiabilidad_presente(self):
         bloque = self.recibo["tutte_fiabilidad"]
@@ -476,6 +476,8 @@ class TestReciboV22(unittest.TestCase):
         anterior = copy.deepcopy(self.recibo)
         del anterior["tutte_fiabilidad"]
         del anterior["tutte_conectividad"]
+        del anterior["tutte_flujos_sin_ceros"]
+        del anterior["tutte_flujo_sin_ceros_r1cs"]
         anterior["esquema"] = "auditoria-circuitos-fp/recibo-v21"
         anterior["version"] = "2.1.0"
         anterior = sellar(anterior)

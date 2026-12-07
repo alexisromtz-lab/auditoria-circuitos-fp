@@ -851,6 +851,106 @@ def auditar_tutte_conectividad_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
     return resultado["rc"]
 
 
+def auditar_tutte_flujo_sin_ceros_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
+                                       como_json=False):
+    """H_ZK_48: audita el flujo mod 4 sin ceros de un R1CS binario."""
+    from .r1cs_binario import (
+        auditar_tutte_flujo_sin_ceros_r1cs as _auditar)
+
+    try:
+        with open(ruta_r1cs, "rb") as f:
+            datos = f.read()
+        if ruta_sym is None:
+            raise ValueError("la auditoria de flujo exige --sym")
+        with open(ruta_sym, "rb") as f:
+            sym_datos = f.read()
+        with open(ruta_wtns, "rb") as f:
+            wtns_datos = f.read()
+        resultado = _auditar(datos, sym_datos, wtns_datos)
+    except (OSError, ValueError, FormatoR1CSInvalido,
+            FormatoWtnsInvalido) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    resumen = {
+        "metodo": resultado["metodo"],
+        "p": resultado["p"],
+        "n_wires": resultado["n_wires"],
+        "n_constraints": resultado["n_constraints"],
+        "cables": resultado["cables"],
+        "aristas": resultado["aristas"],
+        "nodos": resultado["nodos"],
+        "flujos_originales": resultado["flujos_originales"],
+        "booleanos": resultado["booleanos"],
+        "kcl": resultado["kcl"],
+        "kcl_mod4_valido": resultado["kcl_mod4_valido"],
+        "flujos_sin_ceros": resultado["flujos_sin_ceros"],
+        "aristas_cero": resultado["aristas_cero"],
+        "sellos_no_cero": resultado["sellos_no_cero"],
+        "sellos_presentes": resultado["sellos_presentes"],
+        "certificado_flujo_sin_ceros":
+            resultado["certificado_flujo_sin_ceros"],
+        "testigo_forjado": resultado["testigo_forjado"],
+        "residuos_forjado": resultado["residuos_forjado"],
+        "wtns_forjado_hex": resultado["wtns_forjado_hex"],
+        "wtns_forjado_sha256": resultado["wtns_forjado_sha256"],
+        "hay_forja": resultado["hay_forja"],
+        "num_flujos_cero": resultado["num_flujos_cero"],
+        "clasificacion": resultado["clasificacion"],
+        "rc": resultado["rc"],
+    }
+    if como_json:
+        sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
+                                    ensure_ascii=False) + "\n")
+        return resultado["rc"]
+    _salida("auditoria Tutte/flujo sin ceros: %s (RC %d)"
+            % (resultado["clasificacion"], resultado["rc"]))
+    _salida("  flujos: %s; booleanos %s; KCL mod 4: %s"
+            % (resultado["flujos_originales"], resultado["booleanos"],
+               resultado["kcl_mod4_valido"]))
+    _salida("  sellos de no cero: %s; certificado: %s"
+            % (resultado["sellos_presentes"],
+               resultado["certificado_flujo_sin_ceros"]))
+    if resultado["hay_forja"]:
+        residuos = resultado["residuos_forjado"]
+        _salida("  flujo forjado: %s; aristas cero %d"
+                % (residuos["flujos"], len(residuos["aristas_cero"])))
+        _salida("  .wtns forjado: %s" % resultado["wtns_forjado_hex"])
+    return resultado["rc"]
+
+
+def exportar_kit_auditoria(directorio):
+    """H_ZK_49: escribe un kit B2B autocontenido y determinista."""
+    from .kit_auditoria import exportar_kit_auditoria as _exportar
+
+    if directorio is None:
+        _salida("RC 1: --exportar-kit-auditoria requiere --salida-dir")
+        return 1
+    try:
+        resumen = _exportar(directorio)
+    except (OSError, ValueError, AssertionError) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    _salida("kit de auditoria: %s (%d fixtures)"
+            % (resumen["esquema"], len(resumen["fixtures"])))
+    _salida("  ancla SHA256SUMS: %s" % resumen["ancla_sha256sums"])
+    _salida("  ficheros: %d" % len(resumen["archivos"]))
+    return 0
+
+
+def verificar_kit_auditoria(directorio):
+    """H_ZK_49: ejecuta el verificador autonomo del kit exportado."""
+    from .kit_auditoria import verificar_kit_auditoria as _verificar
+
+    if directorio is None:
+        _salida("RC 1: --verificar-kit-auditoria requiere --dir")
+        return 1
+    try:
+        return _verificar(directorio)
+    except (OSError, ValueError) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+
+
 def _parsear_referencia(texto):
     """Convierte ``mod:cable`` en ``(mod, cable)`` o devuelve el texto."""
     if isinstance(texto, str) and ":" in texto:
@@ -1950,6 +2050,10 @@ def main(argv):
     grupo.add_argument("--auditar-tutte-conectividad-r1cs", metavar="R1CS",
                        help="audita la conectividad de un .r1cs sobre K4 y "
                             "detecta flujo fantasma (H_ZK_45)")
+    grupo.add_argument("--auditar-tutte-flujo-sin-ceros-r1cs",
+                       metavar="R1CS",
+                       help="audita el flujo mod 4 sin ceros de un .r1cs "
+                            "sobre K4 y detecta el flujo nulo (H_ZK_48)")
     grupo.add_argument("--componer-dag-r1cs", metavar="LISTA",
                        help="compone un DAG de modulos .r1cs con abanico y "
                             "calcula el corte minimo de blindaje (H_ZK_30)")
@@ -2000,6 +2104,16 @@ def main(argv):
                         help="ruta del .r1cs podado de salida")
     parser.add_argument("--directorio", default=".",
                         help="directorio de los artefactos (por defecto .)")
+    parser.add_argument("--exportar-kit-auditoria", action="store_true",
+                        help="exporta un kit B2B autocontenido y "
+                             "determinista en --salida-dir (H_ZK_49)")
+    parser.add_argument("--verificar-kit-auditoria", action="store_true",
+                        help="verifica el kit B2B exportado en --dir "
+                             "(H_ZK_49)")
+    parser.add_argument("--salida-dir", metavar="DIR",
+                        help="directorio de salida del kit de auditoria")
+    parser.add_argument("--dir", metavar="DIR",
+                        help="directorio del kit de auditoria a verificar")
     args = parser.parse_args(argv)
     acciones = (args.generar or args.verificar or args.mutacion
                 or args.self_test or args.inspeccionar is not None
@@ -2016,6 +2130,9 @@ def main(argv):
                 or args.auditar_tutte_flujos_r1cs is not None
                 or args.auditar_tutte_coloracion_r1cs is not None
                 or args.auditar_tutte_conectividad_r1cs is not None
+                or args.auditar_tutte_flujo_sin_ceros_r1cs is not None
+                or args.exportar_kit_auditoria
+                or args.verificar_kit_auditoria
                 or args.json)
     if not acciones:
         parser.error("se requiere una accion")
@@ -2118,6 +2235,18 @@ def main(argv):
         return auditar_tutte_conectividad_r1cs(
             args.auditar_tutte_conectividad_r1cs, args.sym, args.wtns,
             args.json)
+    if args.auditar_tutte_flujo_sin_ceros_r1cs is not None:
+        if args.sym is None or args.wtns is None:
+            parser.error(
+                "--auditar-tutte-flujo-sin-ceros-r1cs requiere --sym y "
+                "--wtns")
+        return auditar_tutte_flujo_sin_ceros_r1cs(
+            args.auditar_tutte_flujo_sin_ceros_r1cs, args.sym, args.wtns,
+            args.json)
+    if args.exportar_kit_auditoria:
+        return exportar_kit_auditoria(args.salida_dir)
+    if args.verificar_kit_auditoria:
+        return verificar_kit_auditoria(args.dir)
     if args.exportar_fixtures:
         return exportar_fixtures(args.directorio)
     if args.json:

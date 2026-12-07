@@ -37,6 +37,7 @@ from .circuitos_binarios import (construir_auditoria_binaria,
                                  construir_condensacion_simanzik_whitney,
                                  construir_tutte_coloracion,
                                  construir_tutte_conectividad,
+                                 construir_tutte_flujo_sin_ceros,
                                  construir_tutte_flujos)
 from .colisiones import decidir
 from .hensel import certificado_unico, contar_raices
@@ -50,10 +51,12 @@ from .polinomios import normalizar as normalizar_polinomio
 from .kron_kennelly import auditar_kennelly_kron
 from .simanzik_whitney import auditar_simanzik_whitney
 from .tutte import (auditar_tutte_coloracion,
-                    auditar_tutte_fiabilidad, auditar_tutte_flujos)
+                    auditar_tutte_fiabilidad,
+                    auditar_tutte_flujos,
+                    auditar_tutte_flujos_sin_ceros)
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v22"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v23"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -299,6 +302,16 @@ def construir_tutte_fiabilidad():
     return auditar_tutte_fiabilidad()
 
 
+def construir_tutte_flujos_sin_ceros():
+    """H_ZK_47: polinomio de flujos sin ceros sobre ``Z_k``."""
+    return auditar_tutte_flujos_sin_ceros()
+
+
+def construir_tutte_flujo_sin_ceros_r1cs():
+    """H_ZK_48: flujo sin ceros mod 4 de K4 en R1CS binario."""
+    return construir_tutte_flujo_sin_ceros()
+
+
 def construir_recibo():
     entradas = []
     for caso in casos():
@@ -354,6 +367,9 @@ def construir_recibo():
         "tutte_coloracion": construir_tutte_y_coloracion(),
         "tutte_fiabilidad": construir_tutte_fiabilidad(),
         "tutte_conectividad": construir_tutte_conectividad(),
+        "tutte_flujos_sin_ceros": construir_tutte_flujos_sin_ceros(),
+        "tutte_flujo_sin_ceros_r1cs":
+            construir_tutte_flujo_sin_ceros_r1cs(),
     }
     return sellar(recibo)
 
@@ -479,6 +495,12 @@ def verificar_recibo(recibo):
         fallos.append("tutte_fiabilidad no recomputa")
     if recibo.get("tutte_conectividad") != construir_tutte_conectividad():
         fallos.append("tutte_conectividad no recomputa")
+    if (recibo.get("tutte_flujos_sin_ceros")
+            != construir_tutte_flujos_sin_ceros()):
+        fallos.append("tutte_flujos_sin_ceros no recomputa")
+    if (recibo.get("tutte_flujo_sin_ceros_r1cs")
+            != construir_tutte_flujo_sin_ceros_r1cs()):
+        fallos.append("tutte_flujo_sin_ceros_r1cs no recomputa")
     return fallos
 
 

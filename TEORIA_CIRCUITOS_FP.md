@@ -2928,7 +2928,101 @@ python3 -B auditoria_fp.py --auditar-tutte-conectividad-r1cs con.r1cs \
 Devuelve `RC 0` para una conectividad con activación sellada, `RC 2` para un
 subgrafo vacío con flujo fantasma y `RC 1` si un artefacto es inválido.
 
-## 50. Recibo y verificación
+## 50. Flujos sin ceros sobre \(\mathbb Z_k\) (H_ZK_47)
+
+Un flujo sin ceros de \(G\) sobre \(\mathbb Z_k\) es una orientación
+\(f\in(\mathbb Z_k\setminus\{0\})^{|E|}\) con \(Bf\equiv0\pmod k\). El
+polinomio de flujos sin ceros \(F_G(k)\) los cuenta en función de \(k\). Se
+obtiene de la especialización de Tutte
+
+\[
+F_G(k)=\sum_{A\subseteq E}(-1)^{|E|-|V|+1}T_G(0,1-k)
+      =(-1)^{|E|-|V|+1}T_G(0,1-k),
+\]
+
+porque \(T_G(0,y)\) solo recibe los monomios con exponente \(x=0\). El auditor
+recomputa \(F_G(k)\) por dos vías independientes para \(k\in\{2,3,4,5\}\):
+enumeración bruta de \((\mathbb Z_k\setminus\{0\})^{|E|}\) con la condición
+\(Bf\equiv0\pmod k\), y evaluación de la forma cerrada extraída de \(T_G\).
+Exige que ambas coincidan y que el polinomio serializado case con la tabla.
+
+| Grafo | \(F_G(k)\) | \(F(2)\) | \(F(3)\) | \(F(4)\) | \(F(5)\) |
+|---|---|---|---|---|---|
+| \(K_4\) | \(k^3-6k^2+11k-6\) | 0 | 0 | 6 | 24 |
+| \(C_3\) | \(k-1\) | 1 | 2 | 3 | 4 |
+| \(C_4\) | \(k-1\) | 1 | 2 | 3 | 4 |
+| \(K_{1,3}\) | \(0\) | 0 | 0 | 0 | 0 |
+| \(W\) | \(k^2-3k+2\) | 0 | 2 | 6 | 12 |
+| \(P\) | \(0\) | 0 | 0 | 0 | 0 |
+
+En \(K_4\), el ciclo de longitud cuatro garantiza que \(k\ge4\) para tener
+flujos sin ceros; \(F_{K_4}(k)=(k-1)(k-2)(k-3)\). La dualidad planar
+coloración–flujo del capítulo 46 da \(P_{K_4}(k)=k\,F_{K_4}(k)\), que el
+auditor comprueba coeficiente a coeficiente y por evaluación en los cuatro
+valores de \(k\).
+
+## 51. Flujo mod 4 sin ceros en R1CS binario (H_ZK_48)
+
+El módulo usa veintinueve cables sobre \(K_4\): `one`, doce bits
+\(f_{e,b}\) (\(e=0,\dots,5\), \(b=0,1\)) y dieciséis bits de cociente
+\(q_{v,\pm}\) para los cuatro vértices. Cada flujo se recompone como
+\(f_e=f_{e,0}+2f_{e,1}\) y los cocientes codifican el balance entero
+módulo \(4\):
+
+\[
+f_{e,b}(f_{e,b}-1)=0,\qquad
+(Bf)_v=4\,(q_{v,+}-q_{v,-}),\qquad
+(1-f_{e,0})(1-f_{e,1})=0.
+\]
+
+Los sellos de no cero son cuadráticos: salvo que \(f_{e,0}=f_{e,1}=1\),
+alguno de los dos factores se anula. El auditor decide arista por arista si
+el ideal R1CS contiene \((1-f_{e,0})(1-f_{e,1})\), comparando el polinomio
+objetivo con los generadores y con su span de Schur.
+
+El testigo
+
+\[
+f=(1,2,1,3,2,1),\qquad q=(1,1,-1,-1)
+\]
+
+cierra las cuatro KCL módulo \(4\) y no anula ninguna arista; satisface las
+\(29+4+6-1=38\) restricciones y certifica `flujo_mod4_sin_ceros_certificado`
+con `RC 0`. Sin los seis sellos quedan 32 restricciones; el flujo nulo
+\(f=0\), \(q=0\) las satisface y clasifica `vulnerable_flujo_mod4_con_ceros`
+con `RC 2`. La variante forjable se serializa además como `.wtns`, se
+reparsea y se comprueba que anula las seis aristas.
+
+| Variante | Cables | Restricciones | Sellos | Flujo | Clasificación | RC |
+|---|---|---|---|---|---|---|
+| `tutte_flujo_sin_ceros_sellada_bn254` | 29 | 38 | sí | (1, 2, 1, 3, 2, 1) | `flujo_mod4_sin_ceros_certificado` | 0 |
+| `tutte_flujo_sin_ceros_forjable_bn254` | 29 | 32 | no | (1, 2, 1, 3, 2, 1) | `vulnerable_flujo_mod4_con_ceros` | 2 |
+
+```sh
+python3 -B auditoria_fp.py --auditar-tutte-flujo-sin-ceros-r1cs flujo.r1cs \
+    --sym flujo.sym --wtns flujo.wtns [--json]
+```
+
+## 52. Kit portátil de auditoría B2B (H_ZK_49)
+
+El emisor `--exportar-kit-auditoria --salida-dir DIR` produce un directorio
+autocontenido y determinista: `verificar_kit.py`, las seis fixtures
+`.r1cs`/`.sym`/`.wtns` de H_ZK_48, `reporte.json`, `reporte.sarif` v2.1.0 y
+`SHA256SUMS`. El verificador autónomo embebe el SHA-256 del fichero de sumas
+como ancla y no importa el paquete `auditoria_fp`: recalcula cada digest,
+valida las dos fixtures (una con `RC 0` y otra con `RC 2`), el esquema y la
+versión del reporte y la forma del SARIF.
+
+Dos exportaciones seguidas coinciden byte a byte (`diff -r` vacío). Cualquier
+mutación de un byte en una fixture, el reporte, el SARIF o `SHA256SUMS` hace
+que el verificador devuelva `RC 1`, tanto por el digest como por el ancla.
+
+```sh
+python3 -B auditoria_fp.py --exportar-kit-auditoria --salida-dir kit
+python3 -B auditoria_fp.py --verificar-kit-auditoria --dir kit
+```
+
+## 53. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -3166,6 +3260,17 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
   subgrafo vacío \(s=0\) con flujo fantasma \((1,1,1,0,0,0)\), comprueba
   que satisface el `.r1cs`, serializa su `.wtns`, lo reparsea y mide las
   cuatro componentes.
+* los flujos sin ceros `H_ZK_47`: cuenta por fuerza bruta los flujos de
+  \((\mathbb Z_k\setminus\{0\})^{|E|}\) con \(Bf\equiv0\pmod k\) para
+  \(k\in\{2,3,4,5\}\) y los compara con \((-1)^{|E|-|V|+1}T_G(0,1-k)\) y con
+  el polinomio serializado; comprueba \(F_{K_4}=(k-1)(k-2)(k-3)\), las
+  formas \(C_3,C_4,W,K_{1,3},P\) y la dualidad \(P_{K_4}=k\,F_{K_4}\).
+* el flujo mod 4 en R1CS `H_ZK_48`: reparsea `.r1cs`, `.sym` y `.wtns`,
+  recompone \(f_e=f_{e,0}+2f_{e,1}\), rehace los 28 sellos booleanos y las
+  cuatro KCL \(Bf=4(q_{v,+}-q_{v,-})\), decide la pertenencia de los seis
+  sellos \((1-f_{e,0})(1-f_{e,1})\) al ideal, y si faltan sintetiza el flujo
+  nulo \(f=0\), comprueba que satisface el `.r1cs`, serializa su `.wtns` y lo
+  reparsea con seis ceros.
 
 El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
 el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
@@ -3175,7 +3280,8 @@ esquema `v11` (`1.1.0`), el esquema `v12` (`1.2.0`), el esquema `v13`
 (`1.3.0`), el esquema `v14` (`1.4.0`), el esquema `v15` (`1.5.0`), el
 esquema `v16` (`1.6.0`), el esquema `v17` (`1.7.0`), el esquema `v18`
 (`1.8.0`), el esquema `v19` (`1.9.0`), el esquema `v20` (`2.0.0`), el
-esquema `v21` (`2.1.0`) y el esquema `v22` (`2.2.0`). En
+esquema `v21` (`2.1.0`) y el esquema `v22` (`2.2.0`) y el esquema `v23`
+(`2.3.0`). En
 `v2` exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
 `nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`; en
 `v5`, además, `circuitos_binarios`; en `v6`, además, el certificado `cociente`
@@ -3191,13 +3297,14 @@ además, `cono_tangente` y `dag_r1cs`; en `v16`, además, `energia_red` y
 `v18`, además, `kron_kennelly` y `estrella_triangulo`; en `v19`, además,
 `simanzik_whitney`; en `v20`, además, `tutte_y_flujos_fp`; en `v21`,
 además, `tutte_coloracion`; en `v22`, además, `tutte_fiabilidad` y
-`tutte_conectividad`.
+`tutte_conectividad`; en `v23`, además, `tutte_flujos_sin_ceros` y
+`tutte_flujo_sin_ceros_r1cs`.
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 51. Hipótesis revisadas
+## 54. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -3514,7 +3621,7 @@ las congruencias y la reparseación se comprueban directamente.
   de Gröbner de veinte variables, y no se prueba *soundness* del SNARK que
   envuelva el circuito.
 
-## 52. Fronteras
+## 55. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

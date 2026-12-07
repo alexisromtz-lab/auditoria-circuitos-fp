@@ -6939,7 +6939,8 @@ def verificar(recibo):
                  ("auditoria-circuitos-fp/recibo-v19", "1.9.0"),
                  ("auditoria-circuitos-fp/recibo-v20", "2.0.0"),
                  ("auditoria-circuitos-fp/recibo-v21", "2.1.0"),
-                 ("auditoria-circuitos-fp/recibo-v22", "2.2.0"))
+                 ("auditoria-circuitos-fp/recibo-v22", "2.2.0"),
+                 ("auditoria-circuitos-fp/recibo-v23", "2.3.0"))
     if (esquema, version) not in admitidos:
         fallos.append("esquema o version desconocidos")
     declarado = recibo.get("sha256")
@@ -6979,7 +6980,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v19",
                    "auditoria-circuitos-fp/recibo-v20",
                    "auditoria-circuitos-fp/recibo-v21",
-                   "auditoria-circuitos-fp/recibo-v22"):
+                   "auditoria-circuitos-fp/recibo-v22",
+                   "auditoria-circuitos-fp/recibo-v23"):
         verificar_algebra(recibo.get("algebra"), fallos)
         verificar_hensel_multivariado(recibo.get("hensel_multivariado"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v3",
@@ -7001,7 +7003,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v19",
                    "auditoria-circuitos-fp/recibo-v20",
                    "auditoria-circuitos-fp/recibo-v21",
-                   "auditoria-circuitos-fp/recibo-v22"):
+                   "auditoria-circuitos-fp/recibo-v22",
+                   "auditoria-circuitos-fp/recibo-v23"):
         verificar_nullstellensatz(recibo.get("nullstellensatz"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v4",
                    "auditoria-circuitos-fp/recibo-v5",
@@ -7021,7 +7024,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v19",
                    "auditoria-circuitos-fp/recibo-v20",
                    "auditoria-circuitos-fp/recibo-v21",
-                   "auditoria-circuitos-fp/recibo-v22"):
+                   "auditoria-circuitos-fp/recibo-v22",
+                   "auditoria-circuitos-fp/recibo-v23"):
         verificar_implicacion(recibo.get("implicacion"), fallos)
         verificar_obstruccion(recibo.get("obstruccion_p_adica"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v5",
@@ -7041,7 +7045,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v19",
                    "auditoria-circuitos-fp/recibo-v20",
                    "auditoria-circuitos-fp/recibo-v21",
-                   "auditoria-circuitos-fp/recibo-v22"):
+                   "auditoria-circuitos-fp/recibo-v22",
+                   "auditoria-circuitos-fp/recibo-v23"):
         verificar_circuitos_binarios(
             recibo.get("circuitos_binarios"), fallos,
             es_v6=(esquema in ("auditoria-circuitos-fp/recibo-v6",
@@ -7060,7 +7065,8 @@ def verificar(recibo):
                                "auditoria-circuitos-fp/recibo-v19",
                                "auditoria-circuitos-fp/recibo-v20",
                                "auditoria-circuitos-fp/recibo-v21",
-                               "auditoria-circuitos-fp/recibo-v22")))
+                               "auditoria-circuitos-fp/recibo-v22",
+                               "auditoria-circuitos-fp/recibo-v23")))
     if esquema in ("auditoria-circuitos-fp/recibo-v7",
                    "auditoria-circuitos-fp/recibo-v8",
                    "auditoria-circuitos-fp/recibo-v9",
@@ -7076,7 +7082,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v19",
                    "auditoria-circuitos-fp/recibo-v20",
                    "auditoria-circuitos-fp/recibo-v21",
-                   "auditoria-circuitos-fp/recibo-v22"):
+                   "auditoria-circuitos-fp/recibo-v22",
+                   "auditoria-circuitos-fp/recibo-v23"):
         verificar_stickelberger(recibo.get("stickelberger"), fallos)
         verificar_eliminacion(recibo.get("eliminacion"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v8",
@@ -7093,7 +7100,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v19",
                    "auditoria-circuitos-fp/recibo-v20",
                    "auditoria-circuitos-fp/recibo-v21",
-                   "auditoria-circuitos-fp/recibo-v22"):
+                   "auditoria-circuitos-fp/recibo-v22",
+                   "auditoria-circuitos-fp/recibo-v23"):
         verificar_jacobson(recibo.get("jacobson"), fallos)
         verificar_equivalencia(recibo.get("equivalencia"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v9",
@@ -7109,7 +7117,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v19",
                    "auditoria-circuitos-fp/recibo-v20",
                    "auditoria-circuitos-fp/recibo-v21",
-                   "auditoria-circuitos-fp/recibo-v22"):
+                   "auditoria-circuitos-fp/recibo-v22",
+                   "auditoria-circuitos-fp/recibo-v23"):
         verificar_saturacion(recibo.get("saturacion"), fallos)
         verificar_hilbert(recibo.get("hilbert"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v10",
@@ -7124,7 +7133,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v19",
                    "auditoria-circuitos-fp/recibo-v20",
                    "auditoria-circuitos-fp/recibo-v21",
-                   "auditoria-circuitos-fp/recibo-v22"):
+                   "auditoria-circuitos-fp/recibo-v22",
+                   "auditoria-circuitos-fp/recibo-v23"):
         verificar_radical(recibo.get("radical"), fallos)
         verificar_sizigias(recibo.get("sizigias"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v11",
@@ -7138,7 +7148,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v19",
                    "auditoria-circuitos-fp/recibo-v20",
                    "auditoria-circuitos-fp/recibo-v21",
-                   "auditoria-circuitos-fp/recibo-v22"):
+                   "auditoria-circuitos-fp/recibo-v22",
+                   "auditoria-circuitos-fp/recibo-v23"):
         v11_verificar_primaria(recibo.get("primaria"), fallos)
         v11_verificar_resolucion(recibo.get("resolucion"), fallos)
         v11_verificar_poda_binaria(recibo.get("poda_binaria"), fallos)
@@ -7152,7 +7163,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v19",
                    "auditoria-circuitos-fp/recibo-v20",
                    "auditoria-circuitos-fp/recibo-v21",
-                   "auditoria-circuitos-fp/recibo-v22"):
+                   "auditoria-circuitos-fp/recibo-v22",
+                   "auditoria-circuitos-fp/recibo-v23"):
         v12_verificar_koszul(recibo.get("koszul"), fallos)
         v12_verificar_fibra_noether(recibo.get("fibra_noether"), fallos)
         v12_verificar_auditoria_binaria(recibo.get("auditoria_binaria"), fallos)
@@ -7165,7 +7177,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v19",
                    "auditoria-circuitos-fp/recibo-v20",
                    "auditoria-circuitos-fp/recibo-v21",
-                   "auditoria-circuitos-fp/recibo-v22"):
+                   "auditoria-circuitos-fp/recibo-v22",
+                   "auditoria-circuitos-fp/recibo-v23"):
         v13_verificar_discriminante(recibo.get("discriminante"), fallos)
         v13_verificar_blindaje_r1cs(recibo.get("blindaje_r1cs"), fallos)
         v13_verificar_composicion_r1cs(recibo.get("composicion_r1cs"), fallos)
@@ -7177,7 +7190,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v19",
                    "auditoria-circuitos-fp/recibo-v20",
                    "auditoria-circuitos-fp/recibo-v21",
-                   "auditoria-circuitos-fp/recibo-v22"):
+                   "auditoria-circuitos-fp/recibo-v22",
+                   "auditoria-circuitos-fp/recibo-v23"):
         v14_verificar_jacobiana(recibo.get("jacobiana"), fallos)
         v14_verificar_cadena_r1cs(recibo.get("cadena_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v15",
@@ -7187,7 +7201,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v19",
                    "auditoria-circuitos-fp/recibo-v20",
                    "auditoria-circuitos-fp/recibo-v21",
-                   "auditoria-circuitos-fp/recibo-v22"):
+                   "auditoria-circuitos-fp/recibo-v22",
+                   "auditoria-circuitos-fp/recibo-v23"):
         v15_verificar_cono_tangente(recibo.get("cono_tangente"), fallos)
         v15_verificar_dag_r1cs(recibo.get("dag_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v16",
@@ -7196,7 +7211,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v19",
                    "auditoria-circuitos-fp/recibo-v20",
                    "auditoria-circuitos-fp/recibo-v21",
-                   "auditoria-circuitos-fp/recibo-v22"):
+                   "auditoria-circuitos-fp/recibo-v22",
+                   "auditoria-circuitos-fp/recibo-v23"):
         v16_verificar_energia_red(recibo.get("energia_red"), fallos)
         v16_verificar_energia_r1cs(recibo.get("energia_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v17",
@@ -7204,37 +7220,48 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v19",
                    "auditoria-circuitos-fp/recibo-v20",
                    "auditoria-circuitos-fp/recibo-v21",
-                   "auditoria-circuitos-fp/recibo-v22"):
+                   "auditoria-circuitos-fp/recibo-v22",
+                   "auditoria-circuitos-fp/recibo-v23"):
         v17_verificar_thomson_malla(recibo.get("thomson_malla"), fallos)
         v17_verificar_flujo_malla(recibo.get("flujo_malla"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v18",
                    "auditoria-circuitos-fp/recibo-v19",
                    "auditoria-circuitos-fp/recibo-v20",
                    "auditoria-circuitos-fp/recibo-v21",
-                   "auditoria-circuitos-fp/recibo-v22"):
+                   "auditoria-circuitos-fp/recibo-v22",
+                   "auditoria-circuitos-fp/recibo-v23"):
         v18_verificar_kron_kennelly(recibo.get("kron_kennelly"), fallos)
         v18_verificar_estrella_triangulo(
             recibo.get("estrella_triangulo"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v19",
                    "auditoria-circuitos-fp/recibo-v20",
                    "auditoria-circuitos-fp/recibo-v21",
-                   "auditoria-circuitos-fp/recibo-v22"):
+                   "auditoria-circuitos-fp/recibo-v22",
+                   "auditoria-circuitos-fp/recibo-v23"):
         v19_verificar_simanzik_whitney(
             recibo.get("simanzik_whitney"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v20",
                    "auditoria-circuitos-fp/recibo-v21",
-                   "auditoria-circuitos-fp/recibo-v22"):
+                   "auditoria-circuitos-fp/recibo-v22",
+                   "auditoria-circuitos-fp/recibo-v23"):
         v20_verificar_tutte_y_flujos(
             recibo.get("tutte_y_flujos_fp"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v21",
-                   "auditoria-circuitos-fp/recibo-v22"):
+                   "auditoria-circuitos-fp/recibo-v22",
+                   "auditoria-circuitos-fp/recibo-v23"):
         v21_verificar_tutte_coloracion(
             recibo.get("tutte_coloracion"), fallos)
-    if esquema == "auditoria-circuitos-fp/recibo-v22":
+    if esquema in ("auditoria-circuitos-fp/recibo-v22",
+                   "auditoria-circuitos-fp/recibo-v23"):
         v22_verificar_tutte_fiabilidad(
             recibo.get("tutte_fiabilidad"), fallos)
         v22_verificar_tutte_conectividad(
             recibo.get("tutte_conectividad"), fallos)
+    if esquema == "auditoria-circuitos-fp/recibo-v23":
+        v23_verificar_tutte_flujos_sin_ceros(
+            recibo.get("tutte_flujos_sin_ceros"), fallos)
+        v23_verificar_tutte_flujo_sin_ceros_r1cs(
+            recibo.get("tutte_flujo_sin_ceros_r1cs"), fallos)
     return fallos
 
 
@@ -14963,6 +14990,516 @@ def main(argv):
     print("RC 0: recibo valido (%d bytes, sha256 %s)"
           % (len(json_canonico(recibo).encode("utf-8")), recibo["sha256"][:16]))
     return 0
+
+
+# ---------------------------------------------------------------------------
+# v23: H_ZK_47 (polinomio de flujos sin ceros sobre Z_k) y H_ZK_48 (flujo
+# mod 4 de K4 sobre R1CS). Reimplementacion independiente desde el recibo.
+# ---------------------------------------------------------------------------
+
+V23_VALORES_FLUJOS = (2, 3, 4, 5)
+V23_GRAFOS_FLUJOS = ("K4", "C3", "C4", "K13", "W", "Pata")
+
+
+def v23_contar_flujos(nodos, aristas, k):
+    total = 0
+    for flujo in itertools.product(range(1, k), repeat=len(aristas)):
+        residuos = [0] * nodos
+        for (u, v), valor in zip(aristas, flujo):
+            residuos[u] = (residuos[u] + valor) % k
+            residuos[v] = (residuos[v] - valor) % k
+        if all(not residuo for residuo in residuos):
+            total += 1
+    return total
+
+
+def v23_flujos_polinomio(nodos, aristas):
+    polinomio = v20_tutte(nodos, aristas)
+    signo = (-1) ** (len(aristas) - nodos + v20_componentes(nodos, aristas))
+    resultado = {}
+    for (i, j), coeficiente in polinomio.items():
+        if i:
+            continue
+        for k in range(j + 1):
+            termino = (signo * coeficiente * v21_binomio(j, k)
+                       * (-1) ** k)
+            resultado[k] = resultado.get(k, 0) + termino
+    return {e: c for e, c in resultado.items() if c}
+
+
+def v23_informe_flujos(nombre):
+    nodos, aristas, _ = V20_GRAFOS[nombre]
+    polinomio = v23_flujos_polinomio(nodos, aristas)
+    tuttes = v20_tutte(nodos, aristas)
+    signo = (-1) ** (len(aristas) - nodos + v20_componentes(nodos, aristas))
+    brutos = {}
+    desde_tutte = {}
+    evaluaciones = {}
+    for k in V23_VALORES_FLUJOS:
+        clave = str(k)
+        brutos[clave] = v23_contar_flujos(nodos, aristas, k)
+        desde_tutte[clave] = signo * int(v20_evaluar(tuttes, 0, 1 - k))
+        evaluaciones[clave] = v21_evaluar_univariado(polinomio, k)
+    return {
+        "nodos": nodos,
+        "aristas": [list(arista) for arista in aristas],
+        "componentes": v20_componentes(nodos, aristas),
+        "flujos": v21_serializar_univariado(polinomio),
+        "evaluaciones": brutos,
+        "evaluaciones_polinomio": evaluaciones,
+        "evaluaciones_tutte": desde_tutte,
+        "identidad_bruta": brutos == evaluaciones,
+        "identidad_tutte": brutos == desde_tutte,
+    }
+
+
+def v23_dualidad_k4_esperada():
+    nodos, aristas, _ = V20_GRAFOS["K4"]
+    cromatico = v21_cromatico(nodos, aristas)
+    flujos = v23_flujos_polinomio(nodos, aristas)
+    producto = {exponente + 1: coeficiente
+                for exponente, coeficiente in flujos.items()}
+    evaluaciones = {}
+    for k in V23_VALORES_FLUJOS:
+        evaluaciones[str(k)] = {
+            "P_K4": v21_evaluar_univariado(cromatico, k),
+            "k_F_K4": k * v21_evaluar_univariado(flujos, k),
+        }
+    return {
+        "P_K4": v21_serializar_univariado(cromatico),
+        "k_F_K4": v21_serializar_univariado(producto),
+        "evaluaciones": evaluaciones,
+        "identidad": cromatico == producto,
+    }
+
+
+def v23_teoria_flujos_esperada():
+    return {
+        "metodo": "tutte_flujos_sin_ceros",
+        "variable": "k",
+        "valores": list(V23_VALORES_FLUJOS),
+        "grafos": {nombre: v23_informe_flujos(nombre)
+                   for nombre in V23_GRAFOS_FLUJOS},
+        "dualidad_k4": v23_dualidad_k4_esperada(),
+        "verificado": True,
+    }
+
+
+V23_FORMAS_FLUJOS = {
+    "K4": [[0, -6], [1, 11], [2, -6], [3, 1]],
+    "C3": [[0, -1], [1, 1]],
+    "C4": [[0, -1], [1, 1]],
+    "K13": [],
+    "W": [[0, 2], [1, -3], [2, 1]],
+    "Pata": [],
+}
+V23_EVALUACIONES_FLUJOS = {
+    "K4": [0, 0, 6, 24],
+    "C3": [1, 2, 3, 4],
+    "C4": [1, 2, 3, 4],
+    "K13": [0, 0, 0, 0],
+    "W": [0, 2, 6, 12],
+    "Pata": [0, 0, 0, 0],
+}
+
+
+def v23_verificar_tutte_flujos_sin_ceros(bloque, fallos):
+    etiqueta = "tutte_flujos_sin_ceros"
+    if not isinstance(bloque, dict):
+        fallos.append("%s: bloque ausente" % etiqueta)
+        return
+    if set(bloque) != {"metodo", "variable", "valores", "grafos",
+                       "dualidad_k4", "verificado"}:
+        fallos.append("%s: faltan o sobran campos" % etiqueta)
+    esperado = v23_teoria_flujos_esperada()
+    if bloque != esperado:
+        for clave in sorted(set(esperado) | set(bloque)):
+            if bloque.get(clave) != esperado.get(clave):
+                fallos.append("%s: %s no recomputa" % (etiqueta, clave))
+    grafos = bloque.get("grafos")
+    if isinstance(grafos, dict):
+        if set(grafos) != set(V23_GRAFOS_FLUJOS):
+            fallos.append("%s: faltan o sobran grafos" % etiqueta)
+        for nombre, forma in V23_FORMAS_FLUJOS.items():
+            informe = grafos.get(nombre)
+            if not isinstance(informe, dict):
+                fallos.append("%s/%s: informe invalido" % (etiqueta, nombre))
+                continue
+            if informe.get("flujos") != forma:
+                fallos.append("%s/%s: el polinomio no coincide con la "
+                              "forma cerrada" % (etiqueta, nombre))
+            valores = [informe.get("evaluaciones", {}).get(str(k))
+                       for k in V23_VALORES_FLUJOS]
+            if valores != V23_EVALUACIONES_FLUJOS[nombre]:
+                fallos.append("%s/%s: las evaluaciones no coinciden"
+                              % (etiqueta, nombre))
+            if informe.get("identidad_bruta") is not True:
+                fallos.append("%s/%s: el conteo bruto no coincide con el "
+                              "polinomio" % (etiqueta, nombre))
+            if informe.get("identidad_tutte") is not True:
+                fallos.append("%s/%s: el conteo bruto no coincide con Tutte"
+                              % (etiqueta, nombre))
+    dualidad = bloque.get("dualidad_k4")
+    if isinstance(dualidad, dict):
+        if dualidad.get("P_K4") != [[1, -6], [2, 11], [3, -6], [4, 1]]:
+            fallos.append("%s: P_K4 no es k(k-1)(k-2)(k-3)" % etiqueta)
+        if dualidad.get("k_F_K4") != dualidad.get("P_K4"):
+            fallos.append("%s: k*F_K4 no coincide con P_K4" % etiqueta)
+        if dualidad.get("identidad") is not True:
+            fallos.append("%s: falla la dualidad P_K4 = k*F_K4" % etiqueta)
+
+
+V23_NOMBRES_FLUJO = (
+    ["one"]
+    + ["f%d%d" % (indice, bit)
+       for indice in range(6) for bit in (0, 1)]
+    + ["qp%d%d" % (vertice, bit)
+       for vertice in range(4) for bit in (0, 1)]
+    + ["qm%d%d" % (vertice, bit)
+       for vertice in range(4) for bit in (0, 1)]
+)
+V23_ARISTAS_FLUJO = [
+    (0, 1, 0),
+    (0, 2, 1),
+    (0, 3, 2),
+    (1, 2, 3),
+    (1, 3, 4),
+    (2, 3, 5),
+]
+V23_NODOS_FLUJO = 4
+
+
+def v23_cable_flujo(nombre):
+    return V23_NOMBRES_FLUJO.index(nombre)
+
+
+def v23_terminos_kcl_flujo():
+    filas = []
+    for vertice in range(V23_NODOS_FLUJO):
+        fila = []
+        for origen, destino, indice in V23_ARISTAS_FLUJO:
+            if vertice == origen:
+                signo = 1
+            elif vertice == destino:
+                signo = -1
+            else:
+                continue
+            fila.append((v23_cable_flujo("f%d0" % indice), signo))
+            fila.append((v23_cable_flujo("f%d1" % indice), 2 * signo))
+        fila.append((v23_cable_flujo("qp%d0" % vertice), -4))
+        fila.append((v23_cable_flujo("qp%d1" % vertice), -8))
+        fila.append((v23_cable_flujo("qm%d0" % vertice), 4))
+        fila.append((v23_cable_flujo("qm%d1" % vertice), 8))
+        filas.append(fila)
+    return filas
+
+
+def v23_restricciones_flujo_esperadas(p, blindada):
+    n_wires = len(V23_NOMBRES_FLUJO)
+    restricciones = []
+    for nombre in V23_NOMBRES_FLUJO[1:]:
+        cable = v23_cable_flujo(nombre)
+        restricciones.append({
+            "A": [[cable, 1]],
+            "B": [[cable, 1],
+                  [v23_cable_flujo("one"), -1]],
+            "C": [],
+        })
+    for fila in v23_terminos_kcl_flujo():
+        restricciones.append(v22_restriccion_lineal(fila, n_wires, p))
+    if blindada:
+        for _, _, indice in V23_ARISTAS_FLUJO:
+            restricciones.append({
+                "A": [[v23_cable_flujo("one"), 1],
+                      [v23_cable_flujo("f%d0" % indice), -1]],
+                "B": [[v23_cable_flujo("one"), 1],
+                      [v23_cable_flujo("f%d1" % indice), -1]],
+                "C": [],
+            })
+    return [v19_normalizar_restriccion(r, p) for r in restricciones]
+
+
+def v23_testigo_valido():
+    flujos = (1, 2, 1, 3, 2, 1)
+    bits = []
+    for valor in flujos:
+        bits.extend((valor % 2, valor // 2))
+    cocientes = (1, 1, -1, -1)
+    positivos = []
+    negativos = []
+    for valor in cocientes:
+        magnitud = abs(valor)
+        positivos.extend((magnitud % 2, magnitud // 2) if valor > 0
+                         else (0, 0))
+        negativos.extend((magnitud % 2, magnitud // 2) if valor < 0
+                         else (0, 0))
+    return [1] + bits + positivos + negativos
+
+
+def v23_testigo_forjado():
+    return [1] + [0] * (len(V23_NOMBRES_FLUJO) - 1)
+
+
+def v23_residuos_flujo(cables, testigo, p):
+    bits = [testigo[cables[nombre]] % p
+            for nombre in V23_NOMBRES_FLUJO
+            if nombre.startswith(("f", "q"))]
+    flujos = [((testigo[cables["f%d0" % indice]]
+                + 2 * testigo[cables["f%d1" % indice]]) % p)
+              for indice in range(6)]
+    booleanos = all(valor in (0, 1) for valor in bits)
+    kcl = []
+    for vertice in range(V23_NODOS_FLUJO):
+        neto = 0
+        for origen, destino, indice in V23_ARISTAS_FLUJO:
+            if vertice == origen:
+                neto += flujos[indice]
+            elif vertice == destino:
+                neto -= flujos[indice]
+        kcl.append({"neto": neto, "mod4": neto % 4})
+    aristas_cero = ["e%d" % indice for indice, valor in enumerate(flujos)
+                    if valor == 0]
+    return {
+        "bits": bits,
+        "flujos": flujos,
+        "booleanos": booleanos,
+        "kcl": kcl,
+        "kcl_mod4_valido": all(entrada["mod4"] == 0 for entrada in kcl),
+        "flujos_sin_ceros": not aristas_cero,
+        "aristas_cero": aristas_cero,
+    }
+
+
+def v23_polinomio_sello_flujo(indice, n_wires, p):
+    return v11_restriccion_r1cs(
+        {"A": [[v23_cable_flujo("one"), 1],
+               [v23_cable_flujo("f%d0" % indice), -1]],
+         "B": [[v23_cable_flujo("one"), 1],
+               [v23_cable_flujo("f%d1" % indice), -1]],
+         "C": []}, n_wires, p)
+
+
+def v23_auditar_esperado(binario, simbolos, wtns, blindada):
+    p = binario["p"]
+    cables = {simbolo["nombre"]: simbolo["wire"] for simbolo in simbolos}
+    n_wires = binario["n_wires"]
+    testigo = list(wtns["witness"])
+    residuos = v23_residuos_flujo(cables, testigo, p)
+    generadores = [v11_restriccion_r1cs(r, n_wires, p)
+                   for r in binario["restricciones"]]
+    monicos = [v19_monico(g, p) for g in generadores if g]
+    sellos = {}
+    for _, _, indice in V23_ARISTAS_FLUJO:
+        objetivo = v23_polinomio_sello_flujo(indice, n_wires, p)
+        en_generadores = v19_monico(objetivo, p) in monicos
+        en_span = v19_en_span(objetivo, generadores, p)
+        sellos["e%d" % indice] = {
+            "en_generadores": en_generadores,
+            "en_span": en_span,
+            "sellado": bool(en_generadores or en_span),
+        }
+    sellos_presentes = all(sello["sellado"] for sello in sellos.values())
+    certificado = bool(
+        sellos_presentes
+        and residuos["booleanos"]
+        and residuos["kcl_mod4_valido"]
+        and residuos["flujos_sin_ceros"])
+
+    testigo_forjado = None
+    residuos_forjado = None
+    wtns_forjado_hex = None
+    wtns_forjado_sha256 = None
+    forjado_reparsea = False
+    forjado_satisface = False
+    if not sellos_presentes:
+        testigo_forjado = v23_testigo_forjado()
+        forjado_satisface = v20_satisfaccion(binario, testigo_forjado)
+        wtns_forjado = v20_wtns_bytes(
+            binario["field_size"], p, testigo_forjado)
+        wtns_forjado_hex = wtns_forjado.hex()
+        wtns_forjado_sha256 = hashlib.sha256(wtns_forjado).hexdigest()
+        reparseado = rb_parsear_wtns(wtns_forjado)
+        forjado_reparsea = reparseado["witness"] == testigo_forjado
+        residuos_forjado = v23_residuos_flujo(
+            cables, testigo_forjado, p)
+    return {
+        "metodo": "auditoria_tutte_flujo_sin_ceros_r1cs",
+        "p": p,
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(V23_NOMBRES_FLUJO),
+        "cables": cables,
+        "aristas": [[u, v, indice]
+                    for u, v, indice in V23_ARISTAS_FLUJO],
+        "nodos": V23_NODOS_FLUJO,
+        "witness_original": testigo,
+        "bits_originales": residuos["bits"],
+        "flujos_originales": residuos["flujos"],
+        "booleanos": residuos["booleanos"],
+        "kcl": residuos["kcl"],
+        "kcl_mod4_valido": residuos["kcl_mod4_valido"],
+        "flujos_sin_ceros": residuos["flujos_sin_ceros"],
+        "aristas_cero": residuos["aristas_cero"],
+        "sellos_no_cero": sellos,
+        "sellos_presentes": sellos_presentes,
+        "certificado_flujo_sin_ceros": certificado,
+        "testigo_forjado": testigo_forjado,
+        "residuos_forjado": (None if residuos_forjado is None else {
+            "flujos": residuos_forjado["flujos"],
+            "booleanos": residuos_forjado["booleanos"],
+            "kcl": residuos_forjado["kcl"],
+            "kcl_mod4_valido": residuos_forjado["kcl_mod4_valido"],
+            "flujos_sin_ceros": residuos_forjado["flujos_sin_ceros"],
+            "aristas_cero": residuos_forjado["aristas_cero"],
+        }),
+        "wtns_forjado_hex": wtns_forjado_hex,
+        "wtns_forjado_sha256": wtns_forjado_sha256,
+        "forjado_reparsea": forjado_reparsea,
+        "forjado_satisface_r1cs": forjado_satisface,
+        "hay_forja": bool(not sellos_presentes and forjado_satisface),
+        "num_flujos_cero": (0 if residuos_forjado is None
+                            else len(residuos_forjado["aristas_cero"])),
+        "clasificacion": ("flujo_mod4_sin_ceros_certificado"
+                          if sellos_presentes
+                          else "vulnerable_flujo_mod4_con_ceros"),
+        "rc": 0 if sellos_presentes else 2,
+        "verificado": True,
+    }
+
+
+def v23_verificar_tutte_flujo_sin_ceros_r1cs(entradas, fallos):
+    etiqueta = "tutte_flujo_sin_ceros_r1cs"
+    if not isinstance(entradas, list) or len(entradas) != 2:
+        fallos.append("%s: faltan casos" % etiqueta)
+        return
+    nombres_vistos = set()
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("%s: caso no es objeto" % etiqueta)
+            continue
+        nombre = entrada.get("nombre")
+        if not isinstance(nombre, str) or nombre in nombres_vistos:
+            fallos.append("%s: nombre invalido o repetido" % etiqueta)
+            continue
+        nombres_vistos.add(nombre)
+        sub = "%s/%s" % (etiqueta, nombre)
+        blindada = entrada.get("blindada")
+        if not isinstance(blindada, bool):
+            fallos.append("%s: blindada invalida" % sub)
+            continue
+        esperado_nombre = ("tutte_flujo_sin_ceros_sellada_bn254"
+                           if blindada
+                           else "tutte_flujo_sin_ceros_forjable_bn254")
+        if nombre != esperado_nombre:
+            fallos.append("%s: la etiqueta de blindaje no coincide" % sub)
+        modulo = entrada.get("modulo")
+        if not isinstance(modulo, dict):
+            fallos.append("%s: falta el modulo" % sub)
+            continue
+        resultado = entrada.get("resultado")
+        if not isinstance(resultado, dict):
+            fallos.append("%s: falta el resultado" % sub)
+            continue
+        try:
+            binario = rb_parsear(bytes.fromhex(modulo["r1cs_hex"]))
+            simbolos = rb_parsear_sym(modulo.get("sym"))
+            wtns = rb_parsear_wtns(bytes.fromhex(modulo["wtns_hex"]))
+        except (KeyError, TypeError, ValueError):
+            fallos.append("%s: el modulo no reparsea" % sub)
+            continue
+        p = binario["p"]
+        if p != R1CS_PRIMO_BN254:
+            fallos.append("%s: el primo no es el de BN254" % sub)
+            continue
+        if binario["n_wires"] != len(V23_NOMBRES_FLUJO):
+            fallos.append("%s: el modulo no tiene 29 cables" % sub)
+            continue
+        if binario["n_constraints"] != (38 if blindada else 32):
+            fallos.append("%s: numero de restricciones invalido" % sub)
+        esperados_cables = [{"id": i, "wire": i, "componente": 0,
+                             "nombre": nombre_cable}
+                            for i, nombre_cable
+                            in enumerate(V23_NOMBRES_FLUJO)]
+        if simbolos != esperados_cables:
+            fallos.append("%s: el .sym no sigue el orden canonico" % sub)
+            continue
+        canalizadas = [v19_normalizar_restriccion(r, p)
+                       for r in binario["restricciones"]]
+        if canalizadas != v23_restricciones_flujo_esperadas(p, blindada):
+            fallos.append("%s: las restricciones no son canonicas" % sub)
+            continue
+        testigo = wtns["witness"]
+        if testigo != v23_testigo_valido():
+            fallos.append("%s: el testigo valido no recomputa" % sub)
+            continue
+        if not v20_satisfaccion(binario, testigo):
+            fallos.append("%s: el testigo no satisface el .r1cs" % sub)
+            continue
+        esperado = v23_auditar_esperado(binario, simbolos, wtns, blindada)
+        if resultado != esperado:
+            fallos.append("%s: el resultado no recomputa" % sub)
+            continue
+        if resultado.get("flujos_originales") != [1, 2, 1, 3, 2, 1]:
+            fallos.append("%s: el flujo original no es (1,2,1,3,2,1)"
+                          % sub)
+        if resultado.get("booleanos") is not True:
+            fallos.append("%s: los bits del flujo no son booleanos" % sub)
+        if resultado.get("kcl_mod4_valido") is not True:
+            fallos.append("%s: el flujo no cierra la KCL mod 4" % sub)
+        if resultado.get("flujos_sin_ceros") is not True:
+            fallos.append("%s: el flujo original tiene algun cero" % sub)
+        if blindada:
+            if resultado.get("clasificacion") != \
+                    "flujo_mod4_sin_ceros_certificado":
+                fallos.append("%s: la clasificacion sellada no coincide"
+                              % sub)
+            if resultado.get("rc") != 0:
+                fallos.append("%s: el RC sellado no es 0" % sub)
+            if resultado.get("sellos_presentes") is not True:
+                fallos.append("%s: faltan los seis sellos de no cero"
+                              % sub)
+            if resultado.get("certificado_flujo_sin_ceros") is not True:
+                fallos.append("%s: falta el certificado de flujo" % sub)
+            if resultado.get("hay_forja") is not False:
+                fallos.append("%s: el modelo sellado admite una forja"
+                              % sub)
+            if resultado.get("testigo_forjado") is not None:
+                fallos.append("%s: un modelo sellado sintetiza una forja"
+                              % sub)
+        else:
+            if resultado.get("clasificacion") != \
+                    "vulnerable_flujo_mod4_con_ceros":
+                fallos.append("%s: la clasificacion forjable no coincide"
+                              % sub)
+            if resultado.get("rc") != 2:
+                fallos.append("%s: el RC forjable no es 2" % sub)
+            if resultado.get("sellos_presentes") is not False:
+                fallos.append("%s: el modelo sin sellos contiene sellos"
+                              % sub)
+            if resultado.get("hay_forja") is not True:
+                fallos.append("%s: falta la forja del flujo nulo" % sub)
+            if resultado.get("forjado_satisface_r1cs") is not True:
+                fallos.append("%s: el flujo nulo no satisface el .r1cs"
+                              % sub)
+            if resultado.get("forjado_reparsea") is not True:
+                fallos.append("%s: el .wtns forjado no reparsea" % sub)
+            if resultado.get("num_flujos_cero") != 6:
+                fallos.append("%s: la forja no anula los seis flujos"
+                              % sub)
+            residuos = resultado.get("residuos_forjado")
+            if not isinstance(residuos, dict):
+                fallos.append("%s: falta el testigo forjado" % sub)
+            else:
+                if residuos.get("flujos") != [0, 0, 0, 0, 0, 0]:
+                    fallos.append("%s: la forja no usa el flujo nulo" % sub)
+                if residuos.get("kcl_mod4_valido") is not True:
+                    fallos.append("%s: la forja no cierra la KCL mod 4"
+                                  % sub)
+                if residuos.get("flujos_sin_ceros") is not False:
+                    fallos.append("%s: la forja se declara sin ceros" % sub)
+    if nombres_vistos != {"tutte_flujo_sin_ceros_sellada_bn254",
+                          "tutte_flujo_sin_ceros_forjable_bn254"}:
+        fallos.append("%s: faltan o sobran casos" % etiqueta)
 
 
 if __name__ == "__main__":

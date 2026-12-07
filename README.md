@@ -1473,6 +1473,81 @@ python3 -B auditoria_fp.py --auditar-tutte-conectividad-r1cs con.r1cs \
 Devuelve `RC 0` para una conectividad con activación sellada, `RC 2` para un
 subgrafo vacío con flujo fantasma y `RC 1` si un artefacto es inválido.
 
+## Flujos sin ceros `v2.3.0`: H_ZK_47
+
+El polinomio de flujos sin ceros cuenta las orientaciones de \(G\) que no
+anulan ninguna arista y que conservan el flujo en cada vértice. Por la
+dualidad de Whitney se obtiene de \(T_G\):
+
+\[
+F_G(k)=\sum_{A\subseteq E}(-1)^{|E|-|V|+1}T_G(0,1-k)
+      =(-1)^{|E|-|V|+1}T_G(0,1-k).
+\]
+
+El auditor cuenta a mano los flujos en \((\mathbb Z_k\setminus\{0\})^{|E|}\)
+que satisfacen \(Bf\equiv0\pmod k\) para \(k\in\{2,3,4,5\}\) y exige que
+coincidan con la evaluación de Tutte y con el polinomio serializado. En
+\(K_4\), \(F_{K_4}(k)=(k-1)(k-2)(k-3)\) se anula en \(k=2,3\) y vale \(6\) y
+\(24\) en \(k=4,5\); la dualidad cromática da \(P_{K_4}(k)=k\,F_{K_4}(k)\).
+
+| Grafo | \(F_G(k)\) | \(F(2)\) | \(F(3)\) | \(F(4)\) | \(F(5)\) |
+|---|---|---|---|---|---|
+| \(K_4\) | \(k^3-6k^2+11k-6\) | 0 | 0 | 6 | 24 |
+| \(C_3\) | \(k-1\) | 1 | 2 | 3 | 4 |
+| \(C_4\) | \(k-1\) | 1 | 2 | 3 | 4 |
+| \(K_{1,3}\) | \(0\) | 0 | 0 | 0 | 0 |
+| \(W\) | \(k^2-3k+2\) | 0 | 2 | 6 | 12 |
+| \(P\) | \(0\) | 0 | 0 | 0 | 0 |
+
+## Flujo sin ceros en R1CS `v2.3.0`: H_ZK_48
+
+El módulo de flujo mod 4 usa veintinueve cables
+`one, f00..f51, qp00..qp31, qm00..qm31` sobre \(K_4\). Cada flujo se
+descompone en dos bits \(f_e=f_{e,0}+2f_{e,1}\), y los ocho bits \(q_{v,\pm}\)
+representan el cociente entero de cada balance. El modelo sellado impone:
+
+* veintiocho restricciones booleanas \(b(b-1)=0\) sobre todos los bits;
+* cuatro balances \(Bf=4(q_{v,+}-q_{v,-})\), es decir, KCL módulo \(4\);
+* seis sellos de no cero \((1-f_{e,0})(1-f_{e,1})=0\) por arista.
+
+El testigo \(f=(1,2,1,3,2,1)\) con \(q=(1,1,-1,-1)\) satisface las 38
+restricciones, cierra las cuatro KCL módulo 4 y certifica
+`flujo_mod4_sin_ceros_certificado` con `RC 0`. Sin los seis sellos quedan 32
+restricciones: el flujo nulo \(f=0\) satisface el `.r1cs` con seis ceros y
+clasifica `vulnerable_flujo_mod4_con_ceros` con `RC 2`.
+
+| Variante | Cables | Restricciones | Sellos | Flujo | Clasificación | RC |
+|---|---|---|---|---|---|---|
+| `tutte_flujo_sin_ceros_sellada_bn254` | 29 | 38 | sí | (1, 2, 1, 3, 2, 1) | `flujo_mod4_sin_ceros_certificado` | 0 |
+| `tutte_flujo_sin_ceros_forjable_bn254` | 29 | 32 | no | (1, 2, 1, 3, 2, 1) | `vulnerable_flujo_mod4_con_ceros` | 2 |
+
+```sh
+python3 -B auditoria_fp.py --auditar-tutte-flujo-sin-ceros-r1cs flujo.r1cs \
+    --sym flujo.sym --wtns flujo.wtns [--json]
+```
+
+Devuelve `RC 0` para un flujo sin ceros sellado, `RC 2` para el flujo nulo
+forjado y `RC 1` si un artefacto es inválido.
+
+## Kit portátil de auditoría `v2.3.0`: H_ZK_49
+
+`--exportar-kit-auditoria --salida-dir DIR` escribe un directorio
+autocontenido y determinista con `verificar_kit.py`, las seis fixtures
+`.r1cs`/`.sym`/`.wtns` de H_ZK_48 (sellada con `RC 0` y forjable con `RC 2`),
+`reporte.json`, `reporte.sarif` v2.1.0 y `SHA256SUMS`. El verificador
+autónomo no importa `auditoria_fp`: ancla `SHA256SUMS` contra el hash
+embebido, comprueba cada fichero y valida la estructura del reporte y del
+SARIF.
+
+```sh
+python3 -B auditoria_fp.py --exportar-kit-auditoria --salida-dir kit
+python3 -B auditoria_fp.py --verificar-kit-auditoria --dir kit
+```
+
+Dos exportaciones seguidas son idénticas (`diff -r` vacío) y cualquier
+mutación de un byte en una fixture, el reporte, el SARIF o `SHA256SUMS`
+devuelve `RC 1`.
+
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
 Sea \(w^*\) una solución de \(F\equiv0\pmod p\) con jacobiano \(J=\mathrm dF(w^*)\)
@@ -1572,7 +1647,9 @@ esos flujos en R1CS `H_ZK_40`, y el esquema `v21` (`2.1.0`) con el polinomio
 cromático, la dualidad planar coloración–flujo \(P_G(q)=q\,F_{G^*}(q)\)
 `H_ZK_41` y la coloración propia en R1CS `H_ZK_42`, y el esquema `v22`
 (`2.2.0`) con la fiabilidad de todas las terminales \(R_G(p)\) `H_ZK_44` y
-la conectividad de todas las terminales en R1CS `H_ZK_45`.
+la conectividad de todas las terminales en R1CS `H_ZK_45`, y el esquema
+`v23` (`2.3.0`) con los flujos sin ceros \(F_G(k)\) `H_ZK_47`, el flujo mod 4
+en R1CS `H_ZK_48` y el kit portátil de auditoría `H_ZK_49`.
 
 ## Hensel univariado
 

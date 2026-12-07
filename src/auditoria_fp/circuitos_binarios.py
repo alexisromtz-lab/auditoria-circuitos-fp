@@ -2825,3 +2825,103 @@ NOMBRES_TUTTE_CONECTIVIDAD = {
     "tutte_conectividad_sellada_bn254",
     "tutte_conectividad_forjable_bn254",
 }
+
+
+def construir_tutte_flujo_sin_ceros():
+    """Casos sellado y forjable de H_ZK_48 sobre BN254."""
+    from .r1cs_binario import (
+        auditar_tutte_flujo_sin_ceros_r1cs,
+        construir_tutte_flujo_sin_ceros_r1cs_bn254)
+
+    entradas = []
+    for blindada in (True, False):
+        modulo = construir_tutte_flujo_sin_ceros_r1cs_bn254(blindada)
+        resultado = auditar_tutte_flujo_sin_ceros_r1cs(
+            bytes.fromhex(modulo["r1cs_hex"]),
+            modulo["sym"].encode("utf-8"),
+            bytes.fromhex(modulo["wtns_hex"]))
+        if not resultado["booleanos"]:
+            raise AssertionError("los bits del flujo no son booleanos")
+        if not resultado["kcl_mod4_valido"]:
+            raise AssertionError("el flujo original no cierra la KCL mod 4")
+        if not resultado["flujos_sin_ceros"]:
+            raise AssertionError("el flujo original tiene algun cero")
+        if resultado["flujos_originales"] != [1, 2, 1, 3, 2, 1]:
+            raise AssertionError("el flujo original no es (1,2,1,3,2,1)")
+        if blindada:
+            if resultado["clasificacion"] != \
+                    "flujo_mod4_sin_ceros_certificado":
+                raise AssertionError(
+                    "el modelo sellado no certifica el flujo sin ceros")
+            if resultado["rc"] != 0 or resultado["hay_forja"]:
+                raise AssertionError("el modelo sellado admite una forja")
+            if not resultado["sellos_presentes"]:
+                raise AssertionError("faltan los seis sellos de no cero")
+            if not resultado["certificado_flujo_sin_ceros"]:
+                raise AssertionError("falta el certificado de flujo")
+            if resultado["n_constraints"] != 38:
+                raise AssertionError(
+                    "el modelo sellado no tiene 38 restricciones")
+            if resultado["n_wires"] != 29:
+                raise AssertionError("el modelo sellado no tiene 29 cables")
+            if resultado["testigo_forjado"] is not None:
+                raise AssertionError(
+                    "el modelo sellado sintetizo un testigo forjado")
+        else:
+            if resultado["clasificacion"] != \
+                    "vulnerable_flujo_mod4_con_ceros":
+                raise AssertionError(
+                    "el modelo sin sellos no es flujo-forjable")
+            if resultado["rc"] != 2:
+                raise AssertionError("el modelo forjable no da RC 2")
+            if resultado["sellos_presentes"]:
+                raise AssertionError(
+                    "el modelo sin sellos contiene los sellos")
+            if resultado["n_constraints"] != 32:
+                raise AssertionError(
+                    "el modelo forjable no tiene 32 restricciones")
+            if resultado["n_wires"] != 29:
+                raise AssertionError("el modelo forjable no tiene 29 cables")
+            if not resultado["hay_forja"]:
+                raise AssertionError("falta la forja del flujo nulo")
+            if not resultado["forjado_satisface_r1cs"]:
+                raise AssertionError(
+                    "el flujo nulo no satisface el .r1cs sin sellos")
+            if not resultado["forjado_reparsea"]:
+                raise AssertionError("el .wtns forjado no reparsea")
+            if resultado["num_flujos_cero"] != 6:
+                raise AssertionError("la forja no anula los seis flujos")
+            residuos = resultado["residuos_forjado"]
+            if not isinstance(residuos, dict):
+                raise AssertionError("falta el testigo forjado")
+            if residuos["flujos"] != [0, 0, 0, 0, 0, 0]:
+                raise AssertionError("la forja no usa el flujo nulo")
+            if not residuos["kcl_mod4_valido"]:
+                raise AssertionError("la forja no cierra las KCL mod 4")
+            if residuos["flujos_sin_ceros"]:
+                raise AssertionError("la forja se declara sin ceros")
+        entradas.append({
+            "nombre": ("tutte_flujo_sin_ceros_sellada_bn254" if blindada
+                       else "tutte_flujo_sin_ceros_forjable_bn254"),
+            "descripcion": (
+                "flujo mod 4 de K4 sin ceros con sellos "
+                "(1 - f_e0)(1 - f_e1) = 0 por arista"
+                if blindada
+                else "flujo mod 4 de K4 sin sellos: el flujo nulo f = 0 "
+                     "satisface el .r1cs con seis ceros"),
+            "blindada": blindada,
+            "modulo": {
+                "r1cs_hex": modulo["r1cs_hex"],
+                "sym": modulo["sym"],
+                "wtns_hex": modulo["wtns_hex"],
+            },
+            "resultado": resultado,
+            "verificado": True,
+        })
+    return entradas
+
+
+NOMBRES_TUTTE_FLUJO_SIN_CEROS = {
+    "tutte_flujo_sin_ceros_sellada_bn254",
+    "tutte_flujo_sin_ceros_forjable_bn254",
+}

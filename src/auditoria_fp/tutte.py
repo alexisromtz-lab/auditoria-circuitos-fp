@@ -888,6 +888,155 @@ def fiabilidad_polinomio(nombre):
 
 
 # ---------------------------------------------------------------------------
+# H_ZK_47: polinomio de flujos sin ceros sobre Z_k.
+#
+# Un flujo sin ceros es una asignacion ``f: E -> Z_k \ {0}`` con
+# ``B f = 0`` en ``Z_k``. Su numero ``F_G(k)`` coincide con la
+# especializacion ``(-1)^{|E|-|V|+c} T_G(0, 1-k)`` del polinomio de Tutte.
+# La auditoria enumera los ``(k-1)^{|E|}`` flujos para ``k = 2, 3, 4, 5`` y
+# compara el conteo bruto con el polinomio extraido de Tutte.
+# ---------------------------------------------------------------------------
+
+VALORES_FLUJOS_SIN_CEROS = (2, 3, 4, 5)
+
+GRAFOS_FLUJOS_SIN_CEROS = ("K4", "C3", "C4", "K13", "W", "Pata")
+
+FLUJOS_SIN_CEROS_CANONICOS = {
+    "K4": {0: -6, 1: 11, 2: -6, 3: 1},
+    "C3": {0: -1, 1: 1},
+    "C4": {0: -1, 1: 1},
+    "K13": {},
+    "W": {0: 2, 1: -3, 2: 1},
+    "Pata": {},
+}
+
+
+def _flujo_sin_ceros(nodos, aristas, k):
+    """Cuenta los flujos sin ceros sobre ``Z_k`` por fuerza bruta."""
+    return _contar_flujos(nodos, aristas, k)
+
+
+def _flujos_sin_ceros_desde_tutte(polinomio, nodos, aristas, k):
+    """``(-1)^{|E|-|V|+c} T_G(0, 1-k)`` evaluado en un entero ``k``."""
+    return _flujos_de_tutte(polinomio, nodos, aristas, k)
+
+
+def _informe_flujos_sin_ceros(nombre):
+    grafo = GRAFOS[nombre]
+    nodos = grafo["nodos"]
+    aristas = grafo["aristas"]
+    tuttes = _tutte(nodos, aristas)
+    polinomio = _flujos_polinomio(nodos, aristas)
+    brutos = {}
+    tuttes_k = {}
+    polinomios_k = {}
+    for k in VALORES_FLUJOS_SIN_CEROS:
+        clave = str(k)
+        brutos[clave] = _flujo_sin_ceros(nodos, aristas, k)
+        tuttes_k[clave] = _flujos_sin_ceros_desde_tutte(
+            tuttes, nodos, aristas, k)
+        polinomios_k[clave] = _evaluar_univariado(polinomio, k)
+    identidad_bruta = all(brutos[clave] == polinomios_k[clave]
+                          for clave in brutos)
+    identidad_tutte = all(brutos[clave] == tuttes_k[clave]
+                          for clave in brutos)
+    return {
+        "nodos": nodos,
+        "aristas": [list(arista) for arista in aristas],
+        "componentes": _componentes(nodos, aristas),
+        "flujos": _serializar_univariado(polinomio),
+        "evaluaciones": brutos,
+        "evaluaciones_polinomio": polinomios_k,
+        "evaluaciones_tutte": tuttes_k,
+        "identidad_bruta": identidad_bruta,
+        "identidad_tutte": identidad_tutte,
+    }
+
+
+def _dualidad_flujos_k4():
+    grafo = GRAFOS["K4"]
+    nodos = grafo["nodos"]
+    aristas = grafo["aristas"]
+    cromatico = _cromatico(nodos, aristas)
+    flujos = _flujos_polinomio(nodos, aristas)
+    producto = _desplazar_univariado(flujos, 1)
+    evaluaciones = {}
+    for k in VALORES_FLUJOS_SIN_CEROS:
+        evaluaciones[str(k)] = {
+            "P_K4": _evaluar_univariado(cromatico, k),
+            "k_F_K4": k * _evaluar_univariado(flujos, k),
+        }
+    return {
+        "P_K4": _serializar_univariado(cromatico),
+        "k_F_K4": _serializar_univariado(producto),
+        "evaluaciones": evaluaciones,
+        "identidad": cromatico == producto,
+    }
+
+
+def auditar_tutte_flujos_sin_ceros():
+    """Ejecuta H_ZK_47: flujos sin ceros sobre ``Z_k`` desde Tutte."""
+    grafos = {nombre: _informe_flujos_sin_ceros(nombre)
+              for nombre in GRAFOS_FLUJOS_SIN_CEROS}
+    resultado = {
+        "metodo": "tutte_flujos_sin_ceros",
+        "variable": "k",
+        "valores": list(VALORES_FLUJOS_SIN_CEROS),
+        "grafos": grafos,
+        "dualidad_k4": _dualidad_flujos_k4(),
+        "verificado": True,
+    }
+    _comprobar_invariantes_flujos_sin_ceros(resultado)
+    return resultado
+
+
+def _comprobar_invariantes_flujos_sin_ceros(resultado):
+    grafos = resultado["grafos"]
+    if set(grafos) != set(GRAFOS_FLUJOS_SIN_CEROS):
+        raise AssertionError("faltan o sobran grafos de flujos sin ceros")
+    for nombre, esperado in FLUJOS_SIN_CEROS_CANONICOS.items():
+        if grafos[nombre]["flujos"] != _serializar_univariado(esperado):
+            raise AssertionError(
+                "el polinomio de flujos de %s no coincide con la forma "
+                "cerrada" % nombre)
+    for nombre, informe in grafos.items():
+        if not informe["identidad_bruta"]:
+            raise AssertionError(
+                "los flujos de %s no coinciden con el polinomio" % nombre)
+        if not informe["identidad_tutte"]:
+            raise AssertionError(
+                "los flujos de %s no coinciden con Tutte" % nombre)
+    k4 = grafos["K4"]["evaluaciones"]
+    if [k4[str(k)] for k in VALORES_FLUJOS_SIN_CEROS] != [0, 0, 6, 24]:
+        raise AssertionError("F_K4 no vale (k-1)(k-2)(k-3)")
+    for nombre in ("C3", "C4"):
+        valores = grafos[nombre]["evaluaciones"]
+        if [valores[str(k)] for k in VALORES_FLUJOS_SIN_CEROS] != \
+                [1, 2, 3, 4]:
+            raise AssertionError("F_%s no vale k-1" % nombre)
+    valores_w = grafos["W"]["evaluaciones"]
+    if [valores_w[str(k)] for k in VALORES_FLUJOS_SIN_CEROS] != \
+            [0, 2, 6, 12]:
+        raise AssertionError("F_W no vale (k-1)(k-2)")
+    for nombre in ("K13", "Pata"):
+        valores = grafos[nombre]["evaluaciones"]
+        if any(valores[str(k)] for k in VALORES_FLUJOS_SIN_CEROS):
+            raise AssertionError("F_%s deberia anularse" % nombre)
+    dualidad = resultado["dualidad_k4"]
+    if not dualidad["identidad"]:
+        raise AssertionError("P_K4 no vale k por F_K4")
+    if dualidad["P_K4"] != [[1, -6], [2, 11], [3, -6], [4, 1]]:
+        raise AssertionError("P_K4 no es k(k-1)(k-2)(k-3)")
+
+
+def flujos_sin_ceros_polinomio(nombre):
+    """Polinomio de flujos sin ceros serializado de un grafo canonico."""
+    grafo = GRAFOS[nombre]
+    return _serializar_univariado(
+        _flujos_polinomio(grafo["nodos"], grafo["aristas"]))
+
+
+# ---------------------------------------------------------------------------
 # Resultado H_ZK_39.
 # ---------------------------------------------------------------------------
 

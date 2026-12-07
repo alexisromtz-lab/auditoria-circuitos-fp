@@ -5080,3 +5080,361 @@ def auditar_tutte_conectividad_r1cs(r1cs_bytes, sym_bytes, wtns_bytes):
         "rc": codigo,
         "verificado": True,
     }
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_48: flujo sin ceros en Z_4 sobre K4 en R1CS binario (v2.3.0).
+#
+# Cada arista transporta ``f_e = f_{e,0} + 2 f_{e,1}`` con bits booleanos,
+# de modo que ``f_e`` recorre ``{0, 1, 2, 3}``. La KCL se impone modulo 4
+# con dos bits de cociente con signo por vertice, ``q_v = q_{v,+} - q_{v,-}``
+# y ``q_{v,\pm} = q_{v,\pm,0} + 2 q_{v,\pm,1}``; la fila lineal
+# ``sum_e +- f_e - 4 q_v = 0`` fija la conservacion exacta en ``Z_4``. El
+# sello ``(1 - f_{e,0})(1 - f_{e,1}) = 0`` prohibe ``f_e = 0``. Sin el, el
+# flujo nulo satisface toda la red y certifica un flujo con seis ceros.
+# ---------------------------------------------------------------------------
+
+NOMBRES_FLUJO_SIN_CEROS_R1CS = (
+    ["one"]
+    + ["f%d%d" % (indice, bit)
+       for indice in range(6) for bit in (0, 1)]
+    + ["qp%d%d" % (vertice, bit)
+       for vertice in range(4) for bit in (0, 1)]
+    + ["qm%d%d" % (vertice, bit)
+       for vertice in range(4) for bit in (0, 1)]
+)
+
+_CABLE_FLUJO_SIN_CEROS = {
+    nombre: indice
+    for indice, nombre in enumerate(NOMBRES_FLUJO_SIN_CEROS_R1CS)
+}
+
+# Arista orientada ``u < v`` con su indice canonico ``e``.
+ARISTAS_FLUJO_SIN_CEROS_R1CS = [
+    (0, 1, 0),
+    (0, 2, 1),
+    (0, 3, 2),
+    (1, 2, 3),
+    (1, 3, 4),
+    (2, 3, 5),
+]
+
+NODOS_FLUJO_SIN_CEROS_R1CS = 4
+
+
+def _cable_flujo_sin_ceros(nombre):
+    return _CABLE_FLUJO_SIN_CEROS[nombre]
+
+
+def _cable_bit_flujo(indice, bit):
+    return _cable_flujo_sin_ceros("f%d%d" % (indice, bit))
+
+
+def _cable_cociente(vertice, signo, bit):
+    return _cable_flujo_sin_ceros(
+        "%s%d%d" % ("qp" if signo else "qm", vertice, bit))
+
+
+def _terminos_kcl_flujo_sin_ceros(nodos=NODOS_FLUJO_SIN_CEROS_R1CS):
+    """Filas ``sum_e +- f_e - 4 q_v = 0`` con ``f_e`` y ``q_v`` en bits."""
+    filas = []
+    for vertice in range(nodos):
+        fila = []
+        for origen, destino, indice in ARISTAS_FLUJO_SIN_CEROS_R1CS:
+            if vertice == origen:
+                signo = 1
+            elif vertice == destino:
+                signo = -1
+            else:
+                continue
+            fila.append((_cable_bit_flujo(indice, 0), signo))
+            fila.append((_cable_bit_flujo(indice, 1), 2 * signo))
+        fila.append((_cable_cociente(vertice, True, 0), -4))
+        fila.append((_cable_cociente(vertice, True, 1), -8))
+        fila.append((_cable_cociente(vertice, False, 0), 4))
+        fila.append((_cable_cociente(vertice, False, 1), 8))
+        filas.append(fila)
+    return filas
+
+
+def _booleana_flujo_sin_ceros(nombre):
+    cable = _cable_flujo_sin_ceros(nombre)
+    return {
+        "A": [[cable, 1]],
+        "B": [[cable, 1],
+              [_cable_flujo_sin_ceros("one"), -1]],
+        "C": [],
+    }
+
+
+def _flujo_sin_ceros_r1cs_binario(blindada):
+    """R1CS del flujo mod 4: bits, KCL con cocientes y sellos de no cero."""
+    p = PRIMO_MICRORED_BN254
+    n_wires = len(NOMBRES_FLUJO_SIN_CEROS_R1CS)
+    restricciones = []
+    for nombre in NOMBRES_FLUJO_SIN_CEROS_R1CS[1:]:
+        restricciones.append(_booleana_flujo_sin_ceros(nombre))
+    for fila in _terminos_kcl_flujo_sin_ceros():
+        restricciones.append(_restriccion_lineal(fila, n_wires, p))
+    if blindada:
+        for _, _, indice in ARISTAS_FLUJO_SIN_CEROS_R1CS:
+            restricciones.append({
+                "A": [[_cable_flujo_sin_ceros("one"), 1],
+                      [_cable_bit_flujo(indice, 0), -1]],
+                "B": [[_cable_flujo_sin_ceros("one"), 1],
+                      [_cable_bit_flujo(indice, 1), -1]],
+                "C": [],
+            })
+    binario = {
+        "field_size": (p.bit_length() + 7) // 8,
+        "p": p,
+        "n_wires": n_wires,
+        "n_pub_out": 1,
+        "n_pub_in": 0,
+        "n_prv_in": n_wires - 2,
+        "n_labels": n_wires,
+        "n_constraints": len(restricciones),
+        "restricciones": restricciones,
+        "wire2label": list(range(n_wires)),
+    }
+    validar_binario(binario)
+    return binario
+
+
+def _testigo_flujo_sin_ceros_valido():
+    """Flujo ``f = (1, 2, 1, 3, 2, 1)`` con ``q = (1, 1, -1, -1)``."""
+    flujos = (1, 2, 1, 3, 2, 1)
+    bits = []
+    for valor in flujos:
+        bits.extend((valor % 2, valor // 2))
+    cocientes = (1, 1, -1, -1)
+    positivos = []
+    negativos = []
+    for valor in cocientes:
+        magnitud = abs(valor)
+        positivos.extend((magnitud % 2, magnitud // 2) if valor > 0
+                         else (0, 0))
+        negativos.extend((magnitud % 2, magnitud // 2) if valor < 0
+                         else (0, 0))
+    return [1] + bits + positivos + negativos
+
+
+def _testigo_flujo_sin_ceros_forjado():
+    """Flujo nulo ``f = 0`` con todos los cocientes en cero."""
+    return [1] + [0] * (len(NOMBRES_FLUJO_SIN_CEROS_R1CS) - 1)
+
+
+def construir_tutte_flujo_sin_ceros_r1cs_bn254(blindada=True):
+    """H_ZK_48: serializa el flujo mod 4 de K4 como R1CS binario.
+
+    Cables sellados: ``one``, doce bits de flujo ``f00..f51``, ocho bits
+    ``qp00..qp31`` y ocho bits ``qm00..qm31`` (29). La variante blindada
+    impone seis sellos ``(1 - f_{e,0})(1 - f_{e,1}) = 0``; sin ellos el
+    flujo nulo satisface las 32 restricciones restantes.
+    """
+    binario = _flujo_sin_ceros_r1cs_binario(bool(blindada))
+    testigo = _testigo_flujo_sin_ceros_valido()
+    if not _verificar_satisfaccion(binario, testigo):
+        raise AssertionError(
+            "el flujo valido no satisface H_ZK_48")
+    simbolos = [{"id": i, "wire": i, "componente": 0, "nombre": nombre}
+                for i, nombre in enumerate(NOMBRES_FLUJO_SIN_CEROS_R1CS)]
+    return {
+        "blindada": bool(blindada),
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_FLUJO_SIN_CEROS_R1CS),
+        "testigo": testigo,
+        "r1cs_hex": serializar_r1cs(binario).hex(),
+        "sym": serializar_sym(simbolos),
+        "wtns_hex": serializar_wtns(
+            binario["p"], binario["field_size"], testigo).hex(),
+    }
+
+
+def _flujos_desde_bits_flujo_sin_ceros(cables, testigo, p):
+    return [((testigo[cables["f%d0" % indice]]
+             + 2 * testigo[cables["f%d1" % indice]]) % p)
+            for indice in range(6)]
+
+
+def _residuos_flujo_sin_ceros(cables, testigo, p):
+    """Flujos, bits, KCL mod 4 y soporte del testigo."""
+    bits = [testigo[cables[nombre]] % p
+            for nombre in NOMBRES_FLUJO_SIN_CEROS_R1CS
+            if nombre.startswith(("f", "q"))]
+    flujos = _flujos_desde_bits_flujo_sin_ceros(cables, testigo, p)
+    booleanos = all(valor in (0, 1) for valor in bits)
+    kcl = []
+    for vertice in range(NODOS_FLUJO_SIN_CEROS_R1CS):
+        neto = 0
+        for origen, destino, indice in ARISTAS_FLUJO_SIN_CEROS_R1CS:
+            if vertice == origen:
+                neto += flujos[indice]
+            elif vertice == destino:
+                neto -= flujos[indice]
+        kcl.append({"neto": neto, "mod4": neto % 4})
+    aristas_cero = ["e%d" % indice for indice, valor in enumerate(flujos)
+                    if valor == 0]
+    return {
+        "bits": bits,
+        "flujos": flujos,
+        "booleanos": booleanos,
+        "kcl": kcl,
+        "kcl_mod4_valido": all(entrada["mod4"] == 0 for entrada in kcl),
+        "flujos_sin_ceros": not aristas_cero,
+        "aristas_cero": aristas_cero,
+    }
+
+
+def _polinomio_sello_flujo_sin_ceros(indice, n_wires, p):
+    return _restriccion_a_polinomio(
+        {"A": [[_cable_flujo_sin_ceros("one"), 1],
+               [_cable_bit_flujo(indice, 0), -1]],
+         "B": [[_cable_flujo_sin_ceros("one"), 1],
+               [_cable_bit_flujo(indice, 1), -1]],
+         "C": []}, n_wires, p)
+
+
+def auditar_tutte_flujo_sin_ceros_r1cs(r1cs_bytes, sym_bytes, wtns_bytes):
+    """H_ZK_48: audita el flujo mod 4 de K4 sobre un R1CS binario.
+
+    Reconstruye los bits ``f_{e,b}`` y decide, arista por arista, si el
+    ideal R1CS contiene el sello ``(1 - f_{e,0})(1 - f_{e,1})``.
+
+    * Con los seis sellos, el flujo ``(1, 2, 1, 3, 2, 1)`` no tiene ceros y
+      cierra las cuatro KCL modulo 4: ``RC 0`` y clasificacion
+      ``flujo_mod4_sin_ceros_certificado``.
+    * Sin ellos se sintetiza ``f = 0``, que satisface el ``.r1cs`` con seis
+      flujos nulos: ``RC 2`` y clasificacion
+      ``vulnerable_flujo_mod4_con_ceros``.
+    """
+    binario = parsear_r1cs(r1cs_bytes)
+    p = binario["p"]
+    if p != PRIMO_MICRORED_BN254:
+        raise FormatoR1CSInvalido("el primo no es el de BN254")
+    wtns = parsear_wtns(wtns_bytes)
+    validar_wtns_para_circuito(wtns, binario)
+    testigo = list(wtns["witness"])
+
+    if sym_bytes is None:
+        raise FormatoR1CSInvalido(
+            "la auditoria de flujo sin ceros exige un .sym")
+    texto = sym_bytes
+    if isinstance(texto, (bytes, bytearray)):
+        texto = bytes(texto).decode("utf-8")
+    simbolos = parsear_sym(texto)
+    nombres = [simbolo["nombre"] for simbolo in simbolos]
+    if nombres != list(NOMBRES_FLUJO_SIN_CEROS_R1CS):
+        raise FormatoR1CSInvalido(
+            "los cables de flujo no siguen el orden canonico")
+    cables = {nombre: _cable_por_nombre(simbolos, nombre)
+              for nombre in NOMBRES_FLUJO_SIN_CEROS_R1CS}
+    if any(cables[nombre] != indice
+           for indice, nombre in enumerate(NOMBRES_FLUJO_SIN_CEROS_R1CS)):
+        raise FormatoR1CSInvalido(
+            "los cables de flujo no siguen el orden canonico")
+    if binario["n_wires"] != len(NOMBRES_FLUJO_SIN_CEROS_R1CS):
+        raise FormatoR1CSInvalido(
+            "el numero de cables no coincide con el mapa de senales")
+    if not _verificar_satisfaccion(binario, testigo):
+        raise FormatoWtnsInvalido(
+            "el testigo original no satisface la red de flujo mod 4")
+
+    residuos = _residuos_flujo_sin_ceros(cables, testigo, p)
+
+    n_wires = binario["n_wires"]
+    generadores = [_restriccion_a_polinomio(restriccion, n_wires, p)
+                   for restriccion in binario["restricciones"]]
+    monicos = [_monico_schur(g, p) for g in generadores if g]
+    sellos = {}
+    for _, _, indice in ARISTAS_FLUJO_SIN_CEROS_R1CS:
+        objetivo = _polinomio_sello_flujo_sin_ceros(indice, n_wires, p)
+        en_generadores = _monico_schur(objetivo, p) in monicos
+        en_span = _en_span_schur(objetivo, generadores, p)
+        sellos["e%d" % indice] = {
+            "en_generadores": en_generadores,
+            "en_span": en_span,
+            "sellado": bool(en_generadores or en_span),
+        }
+    sellos_presentes = all(sello["sellado"] for sello in sellos.values())
+
+    certificado = bool(
+        sellos_presentes
+        and residuos["booleanos"]
+        and residuos["kcl_mod4_valido"]
+        and residuos["flujos_sin_ceros"])
+
+    testigo_forjado = None
+    residuos_forjado = None
+    wtns_forjado_hex = None
+    wtns_forjado_sha256 = None
+    forjado_reparsea = False
+    forjado_satisface = False
+
+    if not sellos_presentes:
+        testigo_forjado = _testigo_flujo_sin_ceros_forjado()
+        forjado_satisface = _verificar_satisfaccion(
+            binario, testigo_forjado)
+        if not forjado_satisface:
+            raise AssertionError(
+                "un modelo sin sellos debe admitir el flujo nulo")
+        wtns_forjado = serializar_wtns(
+            p, binario["field_size"], testigo_forjado)
+        wtns_forjado_hex = wtns_forjado.hex()
+        wtns_forjado_sha256 = hashlib.sha256(wtns_forjado).hexdigest()
+        reparseado = parsear_wtns(wtns_forjado)
+        validar_wtns_para_circuito(reparseado, binario)
+        forjado_reparsea = reparseado["witness"] == testigo_forjado
+        residuos_forjado = _residuos_flujo_sin_ceros(
+            cables, testigo_forjado, p)
+        if residuos_forjado["flujos_sin_ceros"]:
+            raise AssertionError("la forja no anula los seis flujos")
+        if not residuos_forjado["kcl_mod4_valido"]:
+            raise AssertionError("la forja no cierra las KCL modulo 4")
+
+    clasificacion = ("flujo_mod4_sin_ceros_certificado" if sellos_presentes
+                     else "vulnerable_flujo_mod4_con_ceros")
+    codigo = 0 if sellos_presentes else 2
+
+    return {
+        "metodo": "auditoria_tutte_flujo_sin_ceros_r1cs",
+        "p": p,
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_FLUJO_SIN_CEROS_R1CS),
+        "cables": cables,
+        "aristas": [[u, v, indice]
+                    for u, v, indice in ARISTAS_FLUJO_SIN_CEROS_R1CS],
+        "nodos": NODOS_FLUJO_SIN_CEROS_R1CS,
+        "witness_original": testigo,
+        "bits_originales": residuos["bits"],
+        "flujos_originales": residuos["flujos"],
+        "booleanos": residuos["booleanos"],
+        "kcl": residuos["kcl"],
+        "kcl_mod4_valido": residuos["kcl_mod4_valido"],
+        "flujos_sin_ceros": residuos["flujos_sin_ceros"],
+        "aristas_cero": residuos["aristas_cero"],
+        "sellos_no_cero": sellos,
+        "sellos_presentes": sellos_presentes,
+        "certificado_flujo_sin_ceros": certificado,
+        "testigo_forjado": testigo_forjado,
+        "residuos_forjado": (None if residuos_forjado is None else {
+            "flujos": residuos_forjado["flujos"],
+            "booleanos": residuos_forjado["booleanos"],
+            "kcl": residuos_forjado["kcl"],
+            "kcl_mod4_valido": residuos_forjado["kcl_mod4_valido"],
+            "flujos_sin_ceros": residuos_forjado["flujos_sin_ceros"],
+            "aristas_cero": residuos_forjado["aristas_cero"],
+        }),
+        "wtns_forjado_hex": wtns_forjado_hex,
+        "wtns_forjado_sha256": wtns_forjado_sha256,
+        "forjado_reparsea": forjado_reparsea,
+        "forjado_satisface_r1cs": forjado_satisface,
+        "hay_forja": bool(not sellos_presentes and forjado_satisface),
+        "num_flujos_cero": (0 if residuos_forjado is None
+                            else len(residuos_forjado["aristas_cero"])),
+        "clasificacion": clasificacion,
+        "rc": codigo,
+        "verificado": True,
+    }
