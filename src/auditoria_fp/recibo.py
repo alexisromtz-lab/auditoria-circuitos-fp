@@ -37,6 +37,7 @@ from .circuitos_binarios import (construir_auditoria_binaria,
                                  construir_condensacion_simanzik_whitney,
                                  construir_tutte_coloracion,
                                  construir_tutte_conectividad,
+                                 construir_tutte_dag_aciclico,
                                  construir_tutte_flujo_sin_ceros,
                                  construir_tutte_flujos)
 from .colisiones import decidir
@@ -53,10 +54,11 @@ from .simanzik_whitney import auditar_simanzik_whitney
 from .tutte import (auditar_tutte_coloracion,
                     auditar_tutte_fiabilidad,
                     auditar_tutte_flujos,
-                    auditar_tutte_flujos_sin_ceros)
+                    auditar_tutte_flujos_sin_ceros,
+                    auditar_tutte_potts_fk)
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v23"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v24"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -312,6 +314,16 @@ def construir_tutte_flujo_sin_ceros_r1cs():
     return construir_tutte_flujo_sin_ceros()
 
 
+def construir_tutte_potts_fk():
+    """H_ZK_50: particion de Potts / Fortuin-Kasteleyn sobre Z."""
+    return auditar_tutte_potts_fk()
+
+
+def construir_tutte_dag_aciclico_r1cs():
+    """H_ZK_51: orientaciones aciclicas de K4 en R1CS binario."""
+    return construir_tutte_dag_aciclico()
+
+
 def construir_recibo():
     entradas = []
     for caso in casos():
@@ -370,6 +382,8 @@ def construir_recibo():
         "tutte_flujos_sin_ceros": construir_tutte_flujos_sin_ceros(),
         "tutte_flujo_sin_ceros_r1cs":
             construir_tutte_flujo_sin_ceros_r1cs(),
+        "tutte_potts_fk": construir_tutte_potts_fk(),
+        "tutte_dag_aciclico_r1cs": construir_tutte_dag_aciclico_r1cs(),
     }
     return sellar(recibo)
 
@@ -501,6 +515,11 @@ def verificar_recibo(recibo):
     if (recibo.get("tutte_flujo_sin_ceros_r1cs")
             != construir_tutte_flujo_sin_ceros_r1cs()):
         fallos.append("tutte_flujo_sin_ceros_r1cs no recomputa")
+    if recibo.get("tutte_potts_fk") != construir_tutte_potts_fk():
+        fallos.append("tutte_potts_fk no recomputa")
+    if (recibo.get("tutte_dag_aciclico_r1cs")
+            != construir_tutte_dag_aciclico_r1cs()):
+        fallos.append("tutte_dag_aciclico_r1cs no recomputa")
     return fallos
 
 

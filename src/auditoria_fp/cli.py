@@ -918,6 +918,111 @@ def auditar_tutte_flujo_sin_ceros_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
     return resultado["rc"]
 
 
+def auditar_tutte_dag_aciclico_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
+                                    como_json=False):
+    """H_ZK_51: audita las orientaciones aciclicas de un R1CS binario."""
+    from .r1cs_binario import (
+        auditar_tutte_dag_aciclico_r1cs as _auditar)
+
+    try:
+        with open(ruta_r1cs, "rb") as f:
+            datos = f.read()
+        if ruta_sym is None:
+            raise ValueError("la auditoria de orientaciones exige --sym")
+        with open(ruta_sym, "rb") as f:
+            sym_datos = f.read()
+        with open(ruta_wtns, "rb") as f:
+            wtns_datos = f.read()
+        resultado = _auditar(datos, sym_datos, wtns_datos)
+    except (OSError, ValueError, FormatoR1CSInvalido,
+            FormatoWtnsInvalido) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    resumen = {
+        "metodo": resultado["metodo"],
+        "p": resultado["p"],
+        "n_wires": resultado["n_wires"],
+        "n_constraints": resultado["n_constraints"],
+        "cables": resultado["cables"],
+        "aristas": resultado["aristas"],
+        "nodos": resultado["nodos"],
+        "orientaciones_originales": resultado["orientaciones_originales"],
+        "potenciales_originales": resultado["potenciales_originales"],
+        "holguras_originales": resultado["holguras_originales"],
+        "booleanos_o_u": resultado["booleanos_o_u"],
+        "booleanos_d": resultado["booleanos_d"],
+        "monotonia_valida": resultado["monotonia_valida"],
+        "orientacion_aciclica": resultado["orientacion_aciclica"],
+        "orientaciones_aciclicas": resultado["orientaciones_aciclicas"],
+        "tutte_k4_2_0": resultado["tutte_k4_2_0"],
+        "orientaciones_iguales_tutte":
+            resultado["orientaciones_iguales_tutte"],
+        "sellos_holgura": resultado["sellos_holgura"],
+        "sellos_presentes": resultado["sellos_presentes"],
+        "certificado_dag_aciclico": resultado["certificado_dag_aciclico"],
+        "testigo_forjado": resultado["testigo_forjado"],
+        "residuos_forjado": resultado["residuos_forjado"],
+        "wtns_forjado_hex": resultado["wtns_forjado_hex"],
+        "wtns_forjado_sha256": resultado["wtns_forjado_sha256"],
+        "hay_forja": resultado["hay_forja"],
+        "num_holguras_negativas": resultado["num_holguras_negativas"],
+        "clasificacion": resultado["clasificacion"],
+        "rc": resultado["rc"],
+    }
+    if como_json:
+        sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
+                                    ensure_ascii=False) + "\n")
+        return resultado["rc"]
+    _salida("auditoria Tutte/DAG aciclico: %s (RC %d)"
+            % (resultado["clasificacion"], resultado["rc"]))
+    _salida("  orientacion: %s; potenciales: %s; holguras: %s"
+            % (resultado["orientaciones_originales"],
+               resultado["potenciales_originales"],
+               resultado["holguras_originales"]))
+    _salida("  aciclica: %s; orientaciones: %d = T_K4(2,0): %d"
+            % (resultado["orientacion_aciclica"],
+               resultado["orientaciones_aciclicas"],
+               resultado["tutte_k4_2_0"]))
+    _salida("  sellos booleanos: %s; certificado: %s"
+            % (resultado["sellos_presentes"],
+               resultado["certificado_dag_aciclico"]))
+    if resultado["hay_forja"]:
+        residuos = resultado["residuos_forjado"]
+        _salida("  ciclo forjado: %s; holguras negativas %d"
+                % (residuos["orientaciones"],
+                   residuos["holguras_negativas"]))
+        _salida("  .wtns forjado: %s" % resultado["wtns_forjado_hex"])
+    return resultado["rc"]
+
+
+def auditar_lote_r1cs(directorio, salida_dir=None, como_json=False):
+    """H_ZK_52: audita un lote de tripletas .r1cs/.sym/.wtns."""
+    from .kit_auditoria import auditar_lote_r1cs as _auditar_lote
+
+    if directorio is None:
+        _salida("RC 1: --auditar-lote-r1cs requiere --dir")
+        return 1
+    try:
+        resumen = _auditar_lote(directorio, salida_dir)
+    except (OSError, ValueError, AssertionError) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    if como_json:
+        sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
+                                    ensure_ascii=False) + "\n")
+    else:
+        _salida("lote de auditoria: %d fixtures; codigos %s"
+                % (len(resumen["fixtures"]),
+                   [entrada["rc"] for entrada in resumen["fixtures"]]))
+        for entrada in resumen["fixtures"]:
+            _salida("  %s: %s (RC %d)"
+                    % (entrada["ruta"], entrada["clasificacion"],
+                       entrada["rc"]))
+        _salida("  resumen: %s; SARIF: %s"
+                % (resumen["archivo_json"], resumen["archivo_sarif"]))
+    return resumen["rc"]
+
+
 def exportar_kit_auditoria(directorio):
     """H_ZK_49: escribe un kit B2B autocontenido y determinista."""
     from .kit_auditoria import exportar_kit_auditoria as _exportar
@@ -2054,6 +2159,13 @@ def main(argv):
                        metavar="R1CS",
                        help="audita el flujo mod 4 sin ceros de un .r1cs "
                             "sobre K4 y detecta el flujo nulo (H_ZK_48)")
+    grupo.add_argument("--auditar-tutte-dag-aciclico-r1cs",
+                       metavar="R1CS",
+                       help="audita las orientaciones aciclicas de un .r1cs "
+                            "sobre K4 y detecta un ciclo forjado (H_ZK_51)")
+    grupo.add_argument("--auditar-lote-r1cs", metavar="CARPETA",
+                       help="audita un lote de tripletas .r1cs/.sym/.wtns y "
+                            "emite JSON y SARIF (H_ZK_52)")
     grupo.add_argument("--componer-dag-r1cs", metavar="LISTA",
                        help="compone un DAG de modulos .r1cs con abanico y "
                             "calcula el corte minimo de blindaje (H_ZK_30)")
@@ -2131,6 +2243,8 @@ def main(argv):
                 or args.auditar_tutte_coloracion_r1cs is not None
                 or args.auditar_tutte_conectividad_r1cs is not None
                 or args.auditar_tutte_flujo_sin_ceros_r1cs is not None
+                or args.auditar_tutte_dag_aciclico_r1cs is not None
+                or args.auditar_lote_r1cs is not None
                 or args.exportar_kit_auditoria
                 or args.verificar_kit_auditoria
                 or args.json)
@@ -2243,6 +2357,17 @@ def main(argv):
         return auditar_tutte_flujo_sin_ceros_r1cs(
             args.auditar_tutte_flujo_sin_ceros_r1cs, args.sym, args.wtns,
             args.json)
+    if args.auditar_tutte_dag_aciclico_r1cs is not None:
+        if args.sym is None or args.wtns is None:
+            parser.error(
+                "--auditar-tutte-dag-aciclico-r1cs requiere --sym y "
+                "--wtns")
+        return auditar_tutte_dag_aciclico_r1cs(
+            args.auditar_tutte_dag_aciclico_r1cs, args.sym, args.wtns,
+            args.json)
+    if args.auditar_lote_r1cs is not None:
+        return auditar_lote_r1cs(
+            args.auditar_lote_r1cs, args.salida_dir, args.json)
     if args.exportar_kit_auditoria:
         return exportar_kit_auditoria(args.salida_dir)
     if args.verificar_kit_auditoria:

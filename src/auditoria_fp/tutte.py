@@ -1037,6 +1037,196 @@ def flujos_sin_ceros_polinomio(nombre):
 
 
 # ---------------------------------------------------------------------------
+# H_ZK_50: particion de Potts / Fortuin-Kasteleyn sobre Z.
+#
+#     Z_G(q, v) = sum_{A subconjunto E} q^{c(A)} v^{|A|}
+#               = q^{c(G)} v^{|V|-c(G)} T_G(1 + q/v, 1 + v).
+#
+# La auditoria enumera los ``2^{|E|}`` subconjuntos y contrasta el
+# polinomio bivariado con la sustitucion exacta en el polinomio de Tutte.
+# Se certifican ``Z_G(1,1) = 2^{|E|}``, la especializacion cromatica
+# ``Z_G(k,-1) = P_G(k)`` para ``k = 2, 3, 4`` y la funcion de particion de
+# Ising ``Z_G(2,1)`` y ``Z_G(2,2)``. El coeficiente ``[q^1] Z_G`` enumera
+# los subgrafos conexos abarcadores por numero de aristas; en ``K4`` son
+# ``16 v^3 + 15 v^4 + 6 v^5 + v^6`` (38 subgrafos), de donde
+# ``R_K4(1/2) = 38/64 = 19/32``.
+# ---------------------------------------------------------------------------
+
+VALORES_POTTS_FK = ((1, 1), (2, 1), (2, 2), (2, -1), (3, -1), (4, -1))
+
+GRAFOS_POTTS_FK = ("K4", "C3", "C4", "K13", "W", "Pata")
+
+POTTS_FK_CANONICOS = {
+    "K4": {(4, 0): 1, (3, 1): 6, (2, 2): 15, (2, 3): 4,
+           (1, 3): 16, (1, 4): 15, (1, 5): 6, (1, 6): 1},
+    "C3": {(3, 0): 1, (2, 1): 3, (1, 2): 3, (1, 3): 1},
+    "C4": {(4, 0): 1, (3, 1): 4, (2, 2): 6, (1, 3): 4, (1, 4): 1},
+    "K13": {(4, 0): 1, (3, 1): 3, (2, 2): 3, (1, 3): 1},
+    "W": {(4, 0): 1, (3, 1): 5, (2, 2): 10, (2, 3): 2,
+          (1, 3): 8, (1, 4): 5, (1, 5): 1},
+    "Pata": {(6, 0): 1, (5, 1): 7, (4, 2): 21, (4, 3): 2,
+             (3, 3): 33, (3, 4): 8, (2, 4): 27, (2, 5): 12,
+             (2, 6): 1, (1, 5): 9, (1, 6): 6, (1, 7): 1},
+}
+
+POTTS_FK_EVALUACIONES = {
+    "K4": {"1,1": 64, "2,1": 216, "2,2": 1728,
+           "2,-1": 0, "3,-1": 0, "4,-1": 24},
+    "C3": {"1,1": 8, "2,1": 28, "2,2": 72,
+           "2,-1": 0, "3,-1": 6, "4,-1": 24},
+    "C4": {"1,1": 16, "2,1": 82, "2,2": 272,
+           "2,-1": 2, "3,-1": 18, "4,-1": 84},
+    "K13": {"1,1": 8, "2,1": 54, "2,2": 128,
+            "2,-1": 2, "3,-1": 24, "4,-1": 108},
+    "W": {"1,1": 32, "2,1": 132, "2,2": 672,
+          "2,-1": 0, "3,-1": 6, "4,-1": 48},
+    "Pata": {"1,1": 128, "2,1": 1176, "2,2": 10368,
+             "2,-1": 0, "3,-1": 24, "4,-1": 432},
+}
+
+
+def _potts_fk_bruto(nodos, aristas):
+    """``{(c(A), |A|): numero de subconjuntos}`` por fuerza bruta."""
+    resultado = {}
+    for subconjunto in _subconjuntos(aristas):
+        clave = (_componentes(nodos, subconjunto), len(subconjunto))
+        resultado[clave] = resultado.get(clave, 0) + 1
+    return {clave: valor for clave, valor in resultado.items() if valor}
+
+
+def _potts_fk_desde_tutte(polinomio, nodos, aristas):
+    """Sustitucion exacta ``q^c v^{|V|-c} T_G(1+q/v, 1+v)``.
+
+    Expande ``(1+q/v)^i (1+v)^j`` con coeficientes binomiales enteros; no
+    divide por ``v`` en ningun punto. Devuelve ``{(i, j): coeficiente}``.
+    """
+    componentes = _componentes(nodos, aristas)
+    desplazamiento = nodos - componentes
+    resultado = {}
+    for (i, j), coeficiente in polinomio.items():
+        for a in range(i + 1):
+            for b in range(j + 1):
+                exponente_q = componentes + a
+                exponente_v = desplazamiento - a + b
+                termino = (coeficiente * _binomial(i, a)
+                           * _binomial(j, b))
+                clave = (exponente_q, exponente_v)
+                resultado[clave] = resultado.get(clave, 0) + termino
+    return {clave: valor for clave, valor in resultado.items() if valor}
+
+
+def _potts_fk_coeficiente_conexo(nodos, aristas):
+    """``[q^1] Z_G``: subgrafos conexos abarcadores por numero de aristas."""
+    polinomio = _potts_fk_bruto(nodos, aristas)
+    return {j: coeficiente for (i, j), coeficiente in polinomio.items()
+            if i == 1}
+
+
+def _informe_potts_fk(nombre):
+    grafo = GRAFOS[nombre]
+    nodos = grafo["nodos"]
+    aristas = grafo["aristas"]
+    tuttes = _tutte(nodos, aristas)
+    bruto = _potts_fk_bruto(nodos, aristas)
+    desde_tutte = _potts_fk_desde_tutte(tuttes, nodos, aristas)
+    evaluaciones = {}
+    evaluaciones_tutte = {}
+    for q, v in VALORES_POTTS_FK:
+        clave = "%d,%d" % (q, v)
+        evaluaciones[clave] = int(_evaluar(bruto, q, v))
+        evaluaciones_tutte[clave] = int(_evaluar(desde_tutte, q, v))
+    cromatico = _cromatico(nodos, aristas)
+    cromaticas = {str(k): _evaluar_univariado(cromatico, k)
+                  for k in (2, 3, 4)}
+    conexos = _potts_fk_coeficiente_conexo(nodos, aristas)
+    total_conexos = sum(conexos.values())
+    return {
+        "nodos": nodos,
+        "aristas": [list(arista) for arista in aristas],
+        "componentes": _componentes(nodos, aristas),
+        "potts": _serializar(bruto),
+        "evaluaciones": evaluaciones,
+        "evaluaciones_tutte": evaluaciones_tutte,
+        "identidad_bruta": bruto == desde_tutte,
+        "identidad_tutte": evaluaciones == evaluaciones_tutte,
+        "ising": {"2,1": evaluaciones["2,1"],
+                  "2,2": evaluaciones["2,2"]},
+        "cromatico": _serializar_univariado(cromatico),
+        "evaluaciones_cromaticas": cromaticas,
+        "identidad_cromatica": all(
+            evaluaciones["%d,-1" % k] == cromaticas[str(k)]
+            for k in (2, 3, 4)),
+        "conexos_por_aristas": _serializar_univariado(conexos),
+        "total_conexos": total_conexos,
+        "fiabilidad_medio": _serializar_fraccion(
+            Fraction(total_conexos, 1 << len(aristas))),
+    }
+
+
+def auditar_tutte_potts_fk():
+    """Ejecuta H_ZK_50: particion de Potts / Fortuin-Kasteleyn."""
+    grafos = {nombre: _informe_potts_fk(nombre)
+              for nombre in GRAFOS_POTTS_FK}
+    resultado = {
+        "metodo": "tutte_potts_fk",
+        "valores": [[q, v] for q, v in VALORES_POTTS_FK],
+        "grafos": grafos,
+        "verificado": True,
+    }
+    _comprobar_invariantes_potts_fk(resultado)
+    return resultado
+
+
+def _comprobar_invariantes_potts_fk(resultado):
+    grafos = resultado["grafos"]
+    if set(grafos) != set(GRAFOS_POTTS_FK):
+        raise AssertionError("faltan o sobran grafos de Potts/FK")
+    for nombre, esperado in POTTS_FK_CANONICOS.items():
+        if grafos[nombre]["potts"] != _serializar(esperado):
+            raise AssertionError(
+                "el polinomio de Potts de %s no coincide con la forma "
+                "cerrada" % nombre)
+    for nombre, informe in grafos.items():
+        if not informe["identidad_bruta"]:
+            raise AssertionError(
+                "el polinomio de Potts de %s no coincide con Tutte" % nombre)
+        if not informe["identidad_tutte"]:
+            raise AssertionError(
+                "las evaluaciones de Potts de %s no coinciden con Tutte"
+                % nombre)
+        if not informe["identidad_cromatica"]:
+            raise AssertionError(
+                "Z_%s(k,-1) no coincide con P_%s(k)" % (nombre, nombre))
+        if informe["evaluaciones"] != POTTS_FK_EVALUACIONES[nombre]:
+            raise AssertionError(
+                "las evaluaciones de Potts de %s no coinciden" % nombre)
+        aristas = GRAFOS[nombre]["aristas"]
+        if informe["evaluaciones"]["1,1"] != 1 << len(aristas):
+            raise AssertionError(
+                "Z_%s(1,1) no vale 2^{|E|}" % nombre)
+    k4 = grafos["K4"]
+    if k4["conexos_por_aristas"] != [[3, 16], [4, 15], [5, 6], [6, 1]]:
+        raise AssertionError(
+            "los conexos de K4 no son 16v^3+15v^4+6v^5+v^6")
+    if k4["total_conexos"] != 38:
+        raise AssertionError("K4 no tiene 38 subgrafos conexos")
+    if k4["fiabilidad_medio"] != [19, 32]:
+        raise AssertionError("R_K4(1/2) no vale 19/32")
+    if k4["ising"] != {"2,1": 216, "2,2": 1728}:
+        raise AssertionError("el Ising de K4 no coincide")
+    if grafos["C3"]["ising"] != {"2,1": 28, "2,2": 72}:
+        raise AssertionError("el Ising de C3 no coincide")
+    if grafos["K13"]["ising"] != {"2,1": 54, "2,2": 128}:
+        raise AssertionError("el Ising de K13 no coincide")
+
+
+def potts_fk_polinomio(nombre):
+    """Polinomio de Potts serializado de un grafo canonico."""
+    grafo = GRAFOS[nombre]
+    return _serializar(_potts_fk_bruto(grafo["nodos"], grafo["aristas"]))
+
+
+# ---------------------------------------------------------------------------
 # Resultado H_ZK_39.
 # ---------------------------------------------------------------------------
 

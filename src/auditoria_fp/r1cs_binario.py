@@ -5438,3 +5438,423 @@ def auditar_tutte_flujo_sin_ceros_r1cs(r1cs_bytes, sym_bytes, wtns_bytes):
         "rc": codigo,
         "verificado": True,
     }
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_51: orientaciones aciclicas de K4 sobre R1CS binario (v2.4.0).
+#
+# Por el teorema de Stanley, ``T_G(2, 0)`` cuenta las orientaciones
+# aciclicas de ``G``; en ``K4`` vale 24. El circuito codifica una
+# orientacion ``o_e`` por arista y un potencial ``u_v`` en ``{0, 1, 2, 3}``
+# con dos bits ``u_v = u_{v,0} + 2 u_{v,1}``. La fila
+#
+#     (2 o_e - 1) (u_{w_e} - u_{v_e}) - 1 = d_{e,0} + 2 d_{e,1}
+#
+# exige que el potencial crezca al menos uno en el sentido elegido; la
+# holgura ``d_e`` mide el exceso. En la variante blindada los doce bits
+# ``d_{e,b}`` llevan sellos booleanos ``d_{e,b}(d_{e,b} - 1) = 0``, de modo
+# que ``d_e >= 0`` y ningun ciclo puede cerrarse. Sin esos sellos la
+# orientacion ``0 -> 1 -> 2 -> 0`` se satisface con ``u = 0`` y
+# ``d_e = -1`` (doce bits en ``p - 1``): el modelo admite un ciclo.
+# ---------------------------------------------------------------------------
+
+NOMBRES_TUTTE_DAG_ACICLICO_R1CS = (
+    ["one"]
+    + ["o%d" % indice for indice in range(6)]
+    + ["u%d%d" % (vertice, bit)
+       for vertice in range(4) for bit in (0, 1)]
+    + ["d%d%d" % (indice, bit)
+       for indice in range(6) for bit in (0, 1)]
+)
+
+_CABLE_TUTTE_DAG_ACICLICO = {
+    nombre: indice
+    for indice, nombre in enumerate(NOMBRES_TUTTE_DAG_ACICLICO_R1CS)
+}
+
+ARISTAS_TUTTE_DAG_ACICLICO_R1CS = [
+    (0, 1, 0),
+    (0, 2, 1),
+    (0, 3, 2),
+    (1, 2, 3),
+    (1, 3, 4),
+    (2, 3, 5),
+]
+
+NODOS_TUTTE_DAG_ACICLICO_R1CS = 4
+ARISTAS_TUTTE_DAG_ACICLICO_K4 = [(u, v) for u, v, _ in
+                                 ARISTAS_TUTTE_DAG_ACICLICO_R1CS]
+ORIENTACIONES_ACICLICAS_K4 = 24
+
+
+def _cable_tutte_dag(nombre):
+    return _CABLE_TUTTE_DAG_ACICLICO[nombre]
+
+
+def _cable_orientacion(indice):
+    return _cable_tutte_dag("o%d" % indice)
+
+
+def _cable_potencial(vertice, bit):
+    return _cable_tutte_dag("u%d%d" % (vertice, bit))
+
+
+def _cable_holgura(indice, bit):
+    return _cable_tutte_dag("d%d%d" % (indice, bit))
+
+
+def _booleana_tutte_dag(nombre):
+    cable = _cable_tutte_dag(nombre)
+    return {
+        "A": [[cable, 1]],
+        "B": [[cable, 1],
+              [_cable_tutte_dag("one"), -1]],
+        "C": [],
+    }
+
+
+def _monotonia_tutte_dag(origen, destino, indice):
+    """Fila ``(2 o_e - 1)(u_w - u_v) - 1 = 1 + d_{e,0} + 2 d_{e,1}``."""
+    return {
+        "A": [[_cable_orientacion(indice), 2],
+              [_cable_tutte_dag("one"), -1]],
+        "B": [[_cable_potencial(destino, 0), 1],
+              [_cable_potencial(destino, 1), 2],
+              [_cable_potencial(origen, 0), -1],
+              [_cable_potencial(origen, 1), -2]],
+        "C": [[_cable_tutte_dag("one"), 1],
+              [_cable_holgura(indice, 0), 1],
+              [_cable_holgura(indice, 1), 2]],
+    }
+
+
+def _tutte_dag_r1cs_binario(blindada):
+    """R1CS de orientaciones aciclicas: bits, potenciales y monotonias."""
+    p = PRIMO_MICRORED_BN254
+    n_wires = len(NOMBRES_TUTTE_DAG_ACICLICO_R1CS)
+    restricciones = []
+    for nombre in NOMBRES_TUTTE_DAG_ACICLICO_R1CS[1:]:
+        if nombre.startswith("d"):
+            continue
+        restricciones.append(_booleana_tutte_dag(nombre))
+    for origen, destino, indice in ARISTAS_TUTTE_DAG_ACICLICO_R1CS:
+        restricciones.append(_monotonia_tutte_dag(origen, destino, indice))
+    if blindada:
+        for indice in range(6):
+            for bit in (0, 1):
+                restricciones.append(
+                    _booleana_tutte_dag("d%d%d" % (indice, bit)))
+    binario = {
+        "field_size": (p.bit_length() + 7) // 8,
+        "p": p,
+        "n_wires": n_wires,
+        "n_pub_out": 1,
+        "n_pub_in": 0,
+        "n_prv_in": n_wires - 2,
+        "n_labels": n_wires,
+        "n_constraints": len(restricciones),
+        "restricciones": restricciones,
+        "wire2label": list(range(n_wires)),
+    }
+    validar_binario(binario)
+    return binario
+
+
+def _testigo_tutte_dag_valido():
+    """Orientacion total ``o = 1`` con ``u = (0, 1, 2, 3)``.
+
+    La holgura es ``d_e = (u_{w_e} - u_{v_e}) - 1``; en las aristas
+    ``(0,1), (0,2), (0,3), (1,2), (1,3), (2,3)`` vale ``0, 1, 2, 0, 1, 0``.
+    """
+    orientaciones = [1] * 6
+    potenciales = []
+    for valor in (0, 1, 2, 3):
+        potenciales.extend((valor % 2, valor // 2))
+    holguras = []
+    for valor in (0, 1, 2, 0, 1, 0):
+        holguras.extend((valor % 2, valor // 2))
+    return [1] + orientaciones + potenciales + holguras
+
+
+def _testigo_tutte_dag_forjado(p=PRIMO_MICRORED_BN254):
+    """Ciclo ``0 -> 1 -> 2 -> 0`` con ``u = 0`` y ``d_e = -1``."""
+    orientaciones = [1, 0, 1, 1, 1, 1]
+    potenciales = [0] * 8
+    holguras = []
+    for _ in range(6):
+        holguras.extend((p - 1, 0))
+    return [1] + orientaciones + potenciales + holguras
+
+
+def construir_tutte_dag_aciclico_r1cs_bn254(blindada=True):
+    """H_ZK_51: serializa las orientaciones aciclicas de K4 como R1CS.
+
+    Cables: ``one``, seis bits de orientacion ``o0..o5``, ocho bits de
+    potencial ``u00..u31`` y doce bits de holgura ``d00..d51`` (27). La
+    variante blindada impone doce sellos booleanos sobre ``d``; sin ellos
+    el ciclo ``0 -> 1 -> 2 -> 0`` satisface las 20 restricciones restantes
+    con ``d_e = -1``.
+    """
+    binario = _tutte_dag_r1cs_binario(bool(blindada))
+    testigo = _testigo_tutte_dag_valido()
+    if not _verificar_satisfaccion(binario, testigo):
+        raise AssertionError(
+            "la orientacion aciclica no satisface H_ZK_51")
+    simbolos = [{"id": i, "wire": i, "componente": 0, "nombre": nombre}
+                for i, nombre in enumerate(NOMBRES_TUTTE_DAG_ACICLICO_R1CS)]
+    return {
+        "blindada": bool(blindada),
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_TUTTE_DAG_ACICLICO_R1CS),
+        "testigo": testigo,
+        "r1cs_hex": serializar_r1cs(binario).hex(),
+        "sym": serializar_sym(simbolos),
+        "wtns_hex": serializar_wtns(
+            binario["p"], binario["field_size"], testigo).hex(),
+    }
+
+
+def _es_aciclica_tutte_dag(nodos, aristas, orientaciones):
+    """``True`` si la orientacion ``o_e`` (1 = ``u -> v``) no tiene ciclos."""
+    adyacencia = [[] for _ in range(nodos)]
+    for (origen, destino, indice), sentido in zip(aristas, orientaciones):
+        if sentido:
+            adyacencia[origen].append(destino)
+        else:
+            adyacencia[destino].append(origen)
+    color = [0] * nodos
+
+    def visitar(vertice):
+        color[vertice] = 1
+        for vecino in adyacencia[vertice]:
+            if color[vecino] == 1:
+                return False
+            if color[vecino] == 0 and not visitar(vecino):
+                return False
+        color[vertice] = 2
+        return True
+
+    return all(color[vertice] or visitar(vertice)
+               for vertice in range(nodos))
+
+
+def _contar_orientaciones_aciclicas(nodos, aristas):
+    """Enumera las ``2^{|E|}`` orientaciones y cuenta las aciclicas."""
+    total = 0
+    for mascara in range(1 << len(aristas)):
+        orientaciones = [bool((mascara >> indice) & 1)
+                         for indice in range(len(aristas))]
+        if _es_aciclica_tutte_dag(nodos, aristas, orientaciones):
+            total += 1
+    return total
+
+
+def _tutte_dos_cero_k4():
+    """``T_K4(2, 0)``, el numero de orientaciones aciclicas de Stanley."""
+    from .tutte import _evaluar, _tutte
+
+    return int(_evaluar(_tutte(NODOS_TUTTE_DAG_ACICLICO_R1CS,
+                               ARISTAS_TUTTE_DAG_ACICLICO_K4), 2, 0))
+
+
+def _residuos_tutte_dag(cables, testigo, p):
+    """Orientaciones, potenciales, holguras y ciclo del testigo."""
+    orientaciones = [testigo[cables["o%d" % indice]] % p
+                     for indice in range(6)]
+    potenciales = [(testigo[cables["u%d0" % vertice]]
+                    + 2 * testigo[cables["u%d1" % vertice]]) % p
+                   for vertice in range(4)]
+    holguras = [(testigo[cables["d%d0" % indice]]
+                 + 2 * testigo[cables["d%d1" % indice]]) % p
+                for indice in range(6)]
+    residuos = []
+    for (origen, destino, indice), sentido in zip(
+            ARISTAS_TUTTE_DAG_ACICLICO_R1CS, orientaciones):
+        residuos.append(((2 * sentido - 1)
+                         * (potenciales[destino] - potenciales[origen])
+                         - 1) % p)
+    bits = [testigo[cable] % p for cable in cables.values()]
+    booleanos_o_u = all(valor in (0, 1) for valor in bits[:15])
+    booleanos_d = all(valor in (0, 1) for valor in bits[15:])
+    negativas = sum(1 for valor in holguras if valor > p // 2)
+    return {
+        "orientaciones": orientaciones,
+        "potenciales": potenciales,
+        "holguras": holguras,
+        "residuos": residuos,
+        "booleanos_o_u": booleanos_o_u,
+        "booleanos_d": booleanos_d,
+        "monotonia_valida": holguras == residuos,
+        "orientacion_aciclica": _es_aciclica_tutte_dag(
+            NODOS_TUTTE_DAG_ACICLICO_R1CS,
+            ARISTAS_TUTTE_DAG_ACICLICO_R1CS, orientaciones),
+        "holguras_negativas": negativas,
+    }
+
+
+def _polinomio_sello_tutte_dag(indice, bit, n_wires, p):
+    """Polinomio booleano ``d_{e,b} (d_{e,b} - 1)`` de la holgura."""
+    return _restriccion_a_polinomio(
+        _booleana_tutte_dag("d%d%d" % (indice, bit)), n_wires, p)
+
+
+def auditar_tutte_dag_aciclico_r1cs(r1cs_bytes, sym_bytes, wtns_bytes):
+    """H_ZK_51: audita el circuito de orientaciones aciclicas de K4.
+
+    Reconstruye las orientaciones ``o_e``, los potenciales ``u_v`` y las
+    holguras ``d_e``, y decide si el ideal R1CS contiene los doce sellos
+    booleanos sobre ``d``.
+
+    * Con los sellos, la orientacion total ``o = 1`` y ``u = (0, 1, 2, 3)``
+      es aciclica y ``T_K4(2, 0) = 24`` cierra el conteo: ``RC 0`` y
+      clasificacion ``dag_aciclico_certificado``.
+    * Sin ellos, el ciclo ``0 -> 1 -> 2 -> 0`` se satisface con ``u = 0`` y
+      doce bits de holgura en ``p - 1``: ``RC 2`` y clasificacion
+      ``vulnerable_dag_con_ciclo``.
+    """
+    binario = parsear_r1cs(r1cs_bytes)
+    p = binario["p"]
+    if p != PRIMO_MICRORED_BN254:
+        raise FormatoR1CSInvalido("el primo no es el de BN254")
+    wtns = parsear_wtns(wtns_bytes)
+    validar_wtns_para_circuito(wtns, binario)
+    testigo = list(wtns["witness"])
+
+    if sym_bytes is None:
+        raise FormatoR1CSInvalido(
+            "la auditoria de orientaciones exige un .sym")
+    texto = sym_bytes
+    if isinstance(texto, (bytes, bytearray)):
+        texto = bytes(texto).decode("utf-8")
+    simbolos = parsear_sym(texto)
+    nombres = [simbolo["nombre"] for simbolo in simbolos]
+    if nombres != list(NOMBRES_TUTTE_DAG_ACICLICO_R1CS):
+        raise FormatoR1CSInvalido(
+            "los cables de orientacion no siguen el orden canonico")
+    cables = {nombre: _cable_por_nombre(simbolos, nombre)
+              for nombre in NOMBRES_TUTTE_DAG_ACICLICO_R1CS}
+    if any(cables[nombre] != indice
+           for indice, nombre in enumerate(
+               NOMBRES_TUTTE_DAG_ACICLICO_R1CS)):
+        raise FormatoR1CSInvalido(
+            "los cables de orientacion no siguen el orden canonico")
+    if binario["n_wires"] != len(NOMBRES_TUTTE_DAG_ACICLICO_R1CS):
+        raise FormatoR1CSInvalido(
+            "el numero de cables no coincide con el mapa de senales")
+    if not _verificar_satisfaccion(binario, testigo):
+        raise FormatoWtnsInvalido(
+            "el testigo original no satisface las orientaciones")
+
+    residuos = _residuos_tutte_dag(cables, testigo, p)
+    acliclicas = _contar_orientaciones_aciclicas(
+        NODOS_TUTTE_DAG_ACICLICO_R1CS, ARISTAS_TUTTE_DAG_ACICLICO_R1CS)
+    tutte = _tutte_dos_cero_k4()
+
+    n_wires = binario["n_wires"]
+    generadores = [_restriccion_a_polinomio(restriccion, n_wires, p)
+                   for restriccion in binario["restricciones"]]
+    monicos = [_monico_schur(g, p) for g in generadores if g]
+    sellos = {}
+    for indice in range(6):
+        bits = {}
+        for bit in (0, 1):
+            objetivo = _polinomio_sello_tutte_dag(
+                indice, bit, n_wires, p)
+            en_generadores = _monico_schur(objetivo, p) in monicos
+            en_span = _en_span_schur(objetivo, generadores, p)
+            bits["d%d%d" % (indice, bit)] = {
+                "en_generadores": en_generadores,
+                "en_span": en_span,
+                "sellado": bool(en_generadores or en_span),
+            }
+        sellos["e%d" % indice] = {
+            "sellado": all(sello["sellado"] for sello in bits.values()),
+            "bits": bits,
+        }
+    sellos_presentes = all(sello["sellado"] for sello in sellos.values())
+
+    certificado = bool(
+        sellos_presentes
+        and residuos["booleanos_o_u"]
+        and residuos["booleanos_d"]
+        and residuos["monotonia_valida"]
+        and residuos["orientacion_aciclica"]
+        and acliclicas == tutte)
+
+    testigo_forjado = None
+    residuos_forjado = None
+    wtns_forjado_hex = None
+    wtns_forjado_sha256 = None
+    forjado_reparsea = False
+    forjado_satisface = False
+
+    if not sellos_presentes:
+        testigo_forjado = _testigo_tutte_dag_forjado(p)
+        forjado_satisface = _verificar_satisfaccion(
+            binario, testigo_forjado)
+        if not forjado_satisface:
+            raise AssertionError(
+                "un modelo sin sellos debe admitir un ciclo")
+        wtns_forjado = serializar_wtns(
+            p, binario["field_size"], testigo_forjado)
+        wtns_forjado_hex = wtns_forjado.hex()
+        wtns_forjado_sha256 = hashlib.sha256(wtns_forjado).hexdigest()
+        reparseado = parsear_wtns(wtns_forjado)
+        validar_wtns_para_circuito(reparseado, binario)
+        forjado_reparsea = reparseado["witness"] == testigo_forjado
+        residuos_forjado = _residuos_tutte_dag(
+            cables, testigo_forjado, p)
+        if residuos_forjado["orientacion_aciclica"]:
+            raise AssertionError("la forja no produce un ciclo")
+
+    clasificacion = ("dag_aciclico_certificado" if sellos_presentes
+                     else "vulnerable_dag_con_ciclo")
+    codigo = 0 if sellos_presentes else 2
+
+    return {
+        "metodo": "auditoria_tutte_dag_aciclico_r1cs",
+        "p": p,
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_TUTTE_DAG_ACICLICO_R1CS),
+        "cables": cables,
+        "aristas": [[u, v, indice]
+                    for u, v, indice in ARISTAS_TUTTE_DAG_ACICLICO_R1CS],
+        "nodos": NODOS_TUTTE_DAG_ACICLICO_R1CS,
+        "witness_original": testigo,
+        "orientaciones_originales": residuos["orientaciones"],
+        "potenciales_originales": residuos["potenciales"],
+        "holguras_originales": residuos["holguras"],
+        "booleanos_o_u": residuos["booleanos_o_u"],
+        "booleanos_d": residuos["booleanos_d"],
+        "monotonia_valida": residuos["monotonia_valida"],
+        "orientacion_aciclica": residuos["orientacion_aciclica"],
+        "orientaciones_aciclicas": acliclicas,
+        "tutte_k4_2_0": tutte,
+        "orientaciones_iguales_tutte": acliclicas == tutte,
+        "sellos_holgura": sellos,
+        "sellos_presentes": sellos_presentes,
+        "certificado_dag_aciclico": certificado,
+        "testigo_forjado": testigo_forjado,
+        "residuos_forjado": (None if residuos_forjado is None else {
+            "orientaciones": residuos_forjado["orientaciones"],
+            "potenciales": residuos_forjado["potenciales"],
+            "holguras": residuos_forjado["holguras"],
+            "monotonia_valida": residuos_forjado["monotonia_valida"],
+            "orientacion_aciclica":
+                residuos_forjado["orientacion_aciclica"],
+            "holguras_negativas": residuos_forjado["holguras_negativas"],
+        }),
+        "wtns_forjado_hex": wtns_forjado_hex,
+        "wtns_forjado_sha256": wtns_forjado_sha256,
+        "forjado_reparsea": forjado_reparsea,
+        "forjado_satisface_r1cs": forjado_satisface,
+        "hay_forja": bool(not sellos_presentes and forjado_satisface),
+        "num_holguras_negativas": (
+            0 if residuos_forjado is None
+            else residuos_forjado["holguras_negativas"]),
+        "clasificacion": clasificacion,
+        "rc": codigo,
+        "verificado": True,
+    }

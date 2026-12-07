@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `2.2.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `2.4.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -1532,12 +1532,12 @@ forjado y `RC 1` si un artefacto es inválido.
 ## Kit portátil de auditoría `v2.3.0`: H_ZK_49
 
 `--exportar-kit-auditoria --salida-dir DIR` escribe un directorio
-autocontenido y determinista con `verificar_kit.py`, las seis fixtures
-`.r1cs`/`.sym`/`.wtns` de H_ZK_48 (sellada con `RC 0` y forjable con `RC 2`),
-`reporte.json`, `reporte.sarif` v2.1.0 y `SHA256SUMS`. El verificador
-autónomo no importa `auditoria_fp`: ancla `SHA256SUMS` contra el hash
-embebido, comprueba cada fichero y valida la estructura del reporte y del
-SARIF.
+autocontenido y determinista con `verificar_kit.py`, los doce ficheros
+`.r1cs`/`.sym`/`.wtns` de las cuatro fixtures de H_ZK_48 y H_ZK_51 (sellada y
+forjable de cada familia), `reporte.json`, `reporte.sarif` v2.1.0, `lote.json`,
+`lote.sarif` y `SHA256SUMS`. El verificador autónomo no importa
+`auditoria_fp`: ancla `SHA256SUMS` contra el hash embebido, comprueba cada
+fichero y valida la estructura del reporte, del SARIF y del lote.
 
 ```sh
 python3 -B auditoria_fp.py --exportar-kit-auditoria --salida-dir kit
@@ -1546,7 +1546,95 @@ python3 -B auditoria_fp.py --verificar-kit-auditoria --dir kit
 
 Dos exportaciones seguidas son idénticas (`diff -r` vacío) y cualquier
 mutación de un byte en una fixture, el reporte, el SARIF o `SHA256SUMS`
-devuelve `RC 1`.
+devuelve `RC 1`; esto incluye `lote.json` y `lote.sarif`.
+
+## Partición de Potts y Fortuin–Kasteleyn `v2.4.0`: H_ZK_50
+
+La partición de Potts/Fortuin–Kasteleyn pesa cada subconjunto de aristas por
+el número de componentes que deja y por su tamaño. Su identidad con el
+polinomio de Tutte es
+
+\[
+Z_G(q,v)=\sum_{A\subseteq E}q^{c(A)}v^{|A|}
+      =q^{c(G)}v^{|V|-c(G)}T_G(1+q/v,1+v).
+\]
+
+El auditor calcula \(Z_G\) por dos vías independientes: enumera los
+\(2^{|E|}\) subconjuntos y suma \(q^{c(A)}v^{|A|}\), y sustituye
+polinómicamente en Tutte; exige cero discrepancias y certifica en
+\(K_4,C_3,C_4,K_{1,3},W,P\):
+
+* \(Z_G(1,1)=2^{|E|}\) (64, 8, 16, 8, 32 y 128);
+* \(Z_G(k,-1)=P_G(k)\) para \(k\in\{2,3,4\}\), con \(P_G\) el polinomio
+  cromático;
+* las evaluaciones de Ising \(Z_G(2,1)\) y \(Z_G(2,2)\).
+
+| Grafo | \(Z_G(q,v)\) | \(Z(1,1)\) | \(Z(2,-1)\) | \(Z(3,-1)\) | \(Z(4,-1)\) | \(Z(2,1)\) | \(Z(2,2)\) |
+|---|---|---|---|---|---|---|---|
+| \(K_4\) | \(16qv^3 + 15qv^4 + 6qv^5 + qv^6 + 15q^2v^2 + 4q^2v^3 + 6q^3v + q^4\) | 64 | 0 | 0 | 24 | 216 | 1728 |
+| \(C_3\) | \(3qv^2 + qv^3 + 3q^2v + q^3\) | 8 | 0 | 6 | 24 | 28 | 72 |
+| \(C_4\) | \(4qv^3 + qv^4 + 6q^2v^2 + 4q^3v + q^4\) | 16 | 2 | 18 | 84 | 82 | 272 |
+| \(K_{1,3}\) | \(qv^3 + 3q^2v^2 + 3q^3v + q^4\) | 8 | 2 | 24 | 108 | 54 | 128 |
+| \(W\) | \(8qv^3 + 5qv^4 + qv^5 + 10q^2v^2 + 2q^2v^3 + 5q^3v + q^4\) | 32 | 0 | 6 | 48 | 132 | 672 |
+| \(P\) | \(9qv^5 + 6qv^6 + qv^7 + 27q^2v^4 + 12q^2v^5 + q^2v^6 + 33q^3v^3 + 8q^3v^4 + 21q^4v^2 + 2q^4v^3 + 7q^5v + q^6\) | 128 | 0 | 24 | 432 | 1176 | 10368 |
+
+El coeficiente de \(q^1\) enumera los subgrafos conexos por aristas: en
+\(K_4\) vale \(16v^3+15v^4+6v^5+v^6\), es decir, 38 subgrafos conexos, y
+la fiabilidad de todas las terminales en el punto medio es
+\(R_{K_4}(1/2)=19/32\). El auditor recomputa además
+\(T_{K_4}(2,0)=24\), el número de orientaciones acíclicas que usa H_ZK_51.
+
+## Orientaciones acíclicas de \(K_4\) en R1CS `v2.4.0`: H_ZK_51
+
+El módulo usa veintisiete cables `one, o0..o5, u00..u31, d00..d51`. Cada
+arista ordenada \((v,w)\) lleva un bit de orientación \(o_e\), y cada
+vértice un potencial \(u_v=u_{v,0}+2u_{v,1}\in\{0,1,2,3\}\). El modelo
+sellado impone:
+
+* catorce restricciones booleanas sobre \(o_e\) y \(u_{v,b}\);
+* seis monotonías
+  \((2o_e-1)(u_{w_e}-u_{v_e})-1=d_{e,0}+2d_{e,1}\);
+* doce sellos booleanos \(d_{e,b}(d_{e,b}-1)=0\) sobre las holguras.
+
+El testigo \(o=(1,1,1,1,1,1)\), \(u=(0,1,2,3)\) y holguras
+\((0,1,2,0,1,0)\) satisface las 32 restricciones y certifica
+`dag_aciclico_certificado` con `RC 0`. Sin los doce sellos quedan 20
+restricciones: el ciclo \(0\to1\to2\to0\), con
+\(o=(1,0,1,1,1,1)\), \(u=(0,0,0,0)\) y las seis holguras
+\(d_{e,0}=p-1,d_{e,1}=0\), satisface el `.r1cs` y clasifica
+`vulnerable_dag_con_ciclo` con `RC 2`. El auditor cuenta las orientaciones
+acíclicas por fuerza bruta (24) y las contrasta con \(T_{K_4}(2,0)=24\).
+
+| Variante | Cables | Restricciones | Sellos | Orientación | Potenciales | Acíclicas | Clasificación | RC |
+|---|---|---|---|---|---|---|---|---|
+| `tutte_dag_aciclico_sellada_bn254` | 27 | 32 | sí | (1, 1, 1, 1, 1, 1) | (0, 1, 2, 3) | 24 | `dag_aciclico_certificado` | 0 |
+| `tutte_dag_aciclico_forjable_bn254` | 27 | 20 | no | (1, 1, 1, 1, 1, 1) | (0, 1, 2, 3) | 24 | `vulnerable_dag_con_ciclo` | 2 |
+
+```sh
+python3 -B auditoria_fp.py --auditar-tutte-dag-aciclico-r1cs dag.r1cs \
+    --sym dag.sym --wtns dag.wtns [--json]
+```
+
+Devuelve `RC 0` para un DAG certificado, `RC 2` para el ciclo forjado y
+`RC 1` si un artefacto es inválido.
+
+## Auditoría por lotes `v2.4.0`: H_ZK_52
+
+`--auditar-lote-r1cs CARPETA` recorre deterministamente los tallos
+`.r1cs`/`.sym`/`.wtns` de un directorio, detecta la familia por los nombres
+del `.sym`, clasifica cada caso con `RC 0` (certificado), `RC 1` (entrada
+inválida o incompleta) o `RC 2` (vulnerable) y escribe `lote.json` y
+`lote.sarif` v2.1.0 con rutas relativas. El código global es `0` si todo
+certifica, `2` si hay algún vulnerable y ningún inválido, y `1` en caso
+contrario.
+
+```sh
+python3 -B auditoria_fp.py --auditar-lote-r1cs fixtures --salida-dir informe
+```
+
+El kit de H_ZK_49 incluye ya `lote.json` y `lote.sarif` generados sobre sus
+cuatro fixtures, de modo que el verificador autónomo comprueba también el
+resumen consolidado.
 
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
@@ -1649,7 +1737,10 @@ cromático, la dualidad planar coloración–flujo \(P_G(q)=q\,F_{G^*}(q)\)
 (`2.2.0`) con la fiabilidad de todas las terminales \(R_G(p)\) `H_ZK_44` y
 la conectividad de todas las terminales en R1CS `H_ZK_45`, y el esquema
 `v23` (`2.3.0`) con los flujos sin ceros \(F_G(k)\) `H_ZK_47`, el flujo mod 4
-en R1CS `H_ZK_48` y el kit portátil de auditoría `H_ZK_49`.
+en R1CS `H_ZK_48` y el kit portátil de auditoría `H_ZK_49`, y el esquema `v24`
+(`2.4.0`) con la partición de Potts/Fortuin–Kasteleyn \(Z_G(q,v)\) `H_ZK_50`,
+las orientaciones acíclicas de \(K_4\) en R1CS `H_ZK_51` y la auditoría por
+lotes `H_ZK_52`.
 
 ## Hensel univariado
 

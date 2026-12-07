@@ -2383,3 +2383,59 @@ def tutte_flujo_sin_ceros_r1cs_bn254():
             "forjas_esperadas": 1,
         },
     ]
+
+
+def tutte_dag_aciclico_r1cs_bn254():
+    """Fixtures de H_ZK_51: orientaciones aciclicas de K4 selladas y forjables.
+
+    Cables: ``one``, seis bits ``o0..o5``, ocho bits ``u00..u31`` y doce
+    bits ``d00..d51`` (27). La orientacion total ``o = 1`` con
+    ``u = (0, 1, 2, 3)`` es aciclica y deja ``d = (0, 1, 2, 0, 1, 0)``.
+    Sin los doce sellos booleanos sobre ``d`` el ciclo ``0 -> 1 -> 2 -> 0``
+    se satisface con ``u = 0`` y doce bits de holgura en ``p - 1``.
+    """
+    orientaciones = [1] * 6
+    potenciales = [0, 0, 1, 0, 0, 1, 1, 1]
+    holguras = [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0]
+    testigo = [1] + orientaciones + potenciales + holguras
+    testigo_forjado = ([1] + [1, 0, 1, 1, 1, 1] + [0] * 8
+                       + [P_BN254 - 1, 0] * 6)
+    return [
+        {
+            "nombre": "tutte_dag_aciclico_sellada_bn254",
+            "descripcion": ("orientaciones aciclicas de K4 con sellos "
+                            "booleanos sobre las holguras d"),
+            "blindada": True,
+            "testigo": testigo,
+            "orientaciones_esperadas": [1, 1, 1, 1, 1, 1],
+            "potenciales_esperados": [0, 1, 2, 3],
+            "holguras_esperadas": [0, 1, 2, 0, 1, 0],
+            "clasificacion_esperada": "dag_aciclico_certificado",
+            "rc_esperado": 0,
+            "n_wires_esperado": 27,
+            "n_constraints_esperado": 32,
+            "orientaciones_aciclicas_esperadas": 24,
+            "forjas_esperadas": 0,
+        },
+        {
+            "nombre": "tutte_dag_aciclico_forjable_bn254",
+            "descripcion": ("orientaciones aciclicas de K4 sin sellos: el "
+                            "ciclo 0 -> 1 -> 2 -> 0 pasa el .r1cs con "
+                            "holguras d = -1"),
+            "blindada": False,
+            "testigo": testigo,
+            "testigo_forjado": testigo_forjado,
+            "orientaciones_esperadas": [1, 1, 1, 1, 1, 1],
+            "potenciales_esperados": [0, 1, 2, 3],
+            "holguras_esperadas": [0, 1, 2, 0, 1, 0],
+            "orientaciones_forjadas": [1, 0, 1, 1, 1, 1],
+            "potenciales_forjados": [0, 0, 0, 0],
+            "clasificacion_esperada": "vulnerable_dag_con_ciclo",
+            "rc_esperado": 2,
+            "n_wires_esperado": 27,
+            "n_constraints_esperado": 20,
+            "orientaciones_aciclicas_esperadas": 24,
+            "holguras_negativas_forjadas_esperadas": 6,
+            "forjas_esperadas": 1,
+        },
+    ]

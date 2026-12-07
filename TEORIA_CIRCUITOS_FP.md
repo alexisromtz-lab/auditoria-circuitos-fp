@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `2.1.0`.
+certifica y las fronteras que el código no cruza. La versión es `2.4.0`.
 
 ## 1. Circuito y testigo
 
@@ -3006,23 +3006,107 @@ python3 -B auditoria_fp.py --auditar-tutte-flujo-sin-ceros-r1cs flujo.r1cs \
 ## 52. Kit portátil de auditoría B2B (H_ZK_49)
 
 El emisor `--exportar-kit-auditoria --salida-dir DIR` produce un directorio
-autocontenido y determinista: `verificar_kit.py`, las seis fixtures
-`.r1cs`/`.sym`/`.wtns` de H_ZK_48, `reporte.json`, `reporte.sarif` v2.1.0 y
-`SHA256SUMS`. El verificador autónomo embebe el SHA-256 del fichero de sumas
-como ancla y no importa el paquete `auditoria_fp`: recalcula cada digest,
-valida las dos fixtures (una con `RC 0` y otra con `RC 2`), el esquema y la
-versión del reporte y la forma del SARIF.
+autocontenido y determinista: `verificar_kit.py`, los doce ficheros
+`.r1cs`/`.sym`/`.wtns` de las cuatro fixtures de H_ZK_48 y H_ZK_51, `reporte.json`,
+`reporte.sarif` v2.1.0, `lote.json`, `lote.sarif` y `SHA256SUMS`. El
+verificador autónomo embebe el SHA-256 del fichero de sumas como ancla y no
+importa el paquete `auditoria_fp`: recalcula cada digest, valida las cuatro
+fixtures (dos con `RC 0` y dos con `RC 2`), el esquema y la versión del
+reporte, la forma del SARIF y el resumen consolidado del lote.
 
 Dos exportaciones seguidas coinciden byte a byte (`diff -r` vacío). Cualquier
-mutación de un byte en una fixture, el reporte, el SARIF o `SHA256SUMS` hace
-que el verificador devuelva `RC 1`, tanto por el digest como por el ancla.
+mutación de un byte en una fixture, el reporte, el SARIF, el lote o
+`SHA256SUMS` hace que el verificador devuelva `RC 1`, tanto por el digest como
+por el ancla.
 
 ```sh
 python3 -B auditoria_fp.py --exportar-kit-auditoria --salida-dir kit
 python3 -B auditoria_fp.py --verificar-kit-auditoria --dir kit
 ```
 
-## 53. Recibo y verificación
+## 53. Partición de Potts y Fortuin–Kasteleyn (H_ZK_50)
+
+La partición de Potts/Fortuin–Kasteleyn suma sobre los subconjuntos de
+aristas el peso \(q^{c(A)}v^{|A|}\), donde \(c(A)\) es el número de
+componentes del subgrafo \((V,A)\). La identidad con Tutte
+
+\[
+Z_G(q,v)=\sum_{A\subseteq E}q^{c(A)}v^{|A|}
+      =q^{c(G)}v^{|V|-c(G)}T_G(1+q/v,1+v)
+\]
+
+se obtiene expandiendo \(T_G(x,y)\) en la base \(x=1+q/v\), \(y=1+v\). El
+auditor recomputa \(Z_G\) por dos vías independientes —enumeración de los
+\(2^{|E|}\) subconjuntos y sustitución polinómica desde \(T_G\)— y exige cero
+discrepancias en los seis grafos canónicos. Como controles adicionales
+comprueba \(Z_G(1,1)=2^{|E|}\), que el peso de Potts evalúa el polinomio
+cromático en \(Z_G(k,-1)=P_G(k)\) para \(k\in\{2,3,4\}\) y las
+evaluaciones de Ising \(Z_G(2,1)\) y \(Z_G(2,2)\).
+
+| Grafo | \(Z_G(q,v)\) | \(Z(1,1)\) | \(Z(2,-1)\) | \(Z(3,-1)\) | \(Z(4,-1)\) | \(Z(2,1)\) | \(Z(2,2)\) |
+|---|---|---|---|---|---|---|---|
+| \(K_4\) | \(16qv^3 + 15qv^4 + 6qv^5 + qv^6 + 15q^2v^2 + 4q^2v^3 + 6q^3v + q^4\) | 64 | 0 | 0 | 24 | 216 | 1728 |
+| \(C_3\) | \(3qv^2 + qv^3 + 3q^2v + q^3\) | 8 | 0 | 6 | 24 | 28 | 72 |
+| \(C_4\) | \(4qv^3 + qv^4 + 6q^2v^2 + 4q^3v + q^4\) | 16 | 2 | 18 | 84 | 82 | 272 |
+| \(K_{1,3}\) | \(qv^3 + 3q^2v^2 + 3q^3v + q^4\) | 8 | 2 | 24 | 108 | 54 | 128 |
+| \(W\) | \(8qv^3 + 5qv^4 + qv^5 + 10q^2v^2 + 2q^2v^3 + 5q^3v + q^4\) | 32 | 0 | 6 | 48 | 132 | 672 |
+| \(P\) | \(9qv^5 + 6qv^6 + qv^7 + 27q^2v^4 + 12q^2v^5 + q^2v^6 + 33q^3v^3 + 8q^3v^4 + 21q^4v^2 + 2q^4v^3 + 7q^5v + q^6\) | 128 | 0 | 24 | 432 | 1176 | 10368 |
+
+El coeficiente de \(q^1\) aísla los subgrafos conexos por aristas: en
+\(K_4\) es \(16v^3+15v^4+6v^5+v^6\), con 38 subgrafos conexos, y la
+fiabilidad de todas las terminales en el punto medio vale
+\(R_{K_4}(1/2)=19/32\). El mismo auditor recomputa \(T_{K_4}(2,0)=24\), el
+número de orientaciones acíclicas de \(K_4\).
+
+## 54. Orientaciones acíclicas de \(K_4\) en R1CS binario (H_ZK_51)
+
+El módulo usa veintisiete cables `one`, seis bits \(o_e\), ocho bits de
+potencial \(u_{v,b}\) y doce bits de holgura \(d_{e,b}\). Cada arista ordenada
+\((v,w)\) fija su sentido con \(o_e\) y compara los potenciales
+\(u_v=u_{v,0}+2u_{v,1}\):
+
+\[
+o_e(o_e-1)=0,\qquad u_{v,b}(u_{v,b}-1)=0,\qquad
+(2o_e-1)(u_w-u_v)-1=d_{e,0}+2d_{e,1},\qquad
+d_{e,b}(d_{e,b}-1)=0.
+\]
+
+Los doce sellos booleanos sobre \(d_{e,b}\) son lo que prohíbe holguras
+negativas: en \(\mathbb F_p\), \(d=-1\) se codifica como \(p-1\) y satisface
+una única de las dos ecuaciones \(d(d-1)=0\), de modo que el ideal R1CS debe
+contener las dos restricciones por arista para cerrar la forja. El auditor
+decide la pertenencia de cada sello al ideal (generadores y span de Schur),
+recompone orientaciones, potenciales y holguras, y cuenta por fuerza bruta
+las orientaciones acíclicas contrastándolas con \(T_{K_4}(2,0)=24\).
+
+El testigo \(o=(1,\dots,1)\), \(u=(0,1,2,3)\) y holguras \((0,1,2,0,1,0)\)
+satisface 32 restricciones y certifica `dag_aciclico_certificado` con
+`RC 0`. Sin los doce sellos quedan 20 restricciones: el ciclo
+\(0	o1	o2	o0\), con \(o=(1,0,1,1,1,1)\), \(u=(0,0,0,0)\) y las seis
+holguras \(d_{e,0}=p-1,d_{e,1}=0\), satisface el `.r1cs`, se serializa y se
+reparsea, y clasifica `vulnerable_dag_con_ciclo` con `RC 2`.
+
+| Variante | Cables | Restricciones | Sellos | Orientación | Potenciales | Acíclicas | Clasificación | RC |
+|---|---|---|---|---|---|---|---|---|
+| `tutte_dag_aciclico_sellada_bn254` | 27 | 32 | sí | (1, 1, 1, 1, 1, 1) | (0, 1, 2, 3) | 24 | `dag_aciclico_certificado` | 0 |
+| `tutte_dag_aciclico_forjable_bn254` | 27 | 20 | no | (1, 1, 1, 1, 1, 1) | (0, 1, 2, 3) | 24 | `vulnerable_dag_con_ciclo` | 2 |
+
+```sh
+python3 -B auditoria_fp.py --auditar-tutte-dag-aciclico-r1cs dag.r1cs \
+    --sym dag.sym --wtns dag.wtns [--json]
+```
+
+## 55. Auditoría por lotes (H_ZK_52)
+
+`--auditar-lote-r1cs CARPETA` recorre deterministamente los tallos
+`.r1cs`/`.sym`/`.wtns`, detecta la familia por los nombres del `.sym`,
+clasifica cada caso con `RC 0`/`RC 1`/`RC 2` y emite `lote.json` y
+`lote.sarif` v2.1.0 con rutas relativas y digests de cada `.r1cs`. El código
+global es \(0\) si todos certifican, \(2\) si hay algún vulnerable y ningún
+inválido, y \(1\) en caso contrario. El kit de H_ZK_49 incluye el lote de sus
+cuatro fixtures para que el verificador autónomo lo valide.
+
+## 56. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -3271,6 +3355,22 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
   sellos \((1-f_{e,0})(1-f_{e,1})\) al ideal, y si faltan sintetiza el flujo
   nulo \(f=0\), comprueba que satisface el `.r1cs`, serializa su `.wtns` y lo
   reparsea con seis ceros.
+* la partición de Potts `H_ZK_50`: enumera los \(2^{|E|}\) subconjuntos de
+  cada grafo, suma \(q^{c(A)}v^{|A|}\), la contrasta con la sustitución
+  polinómica en \(T_G\) y comprueba \(Z_G(1,1)=2^{|E|}\),
+  \(Z_G(k,-1)=P_G(k)\), las evaluaciones de Ising, los subgrafos conexos de
+  \(K_4\) y \(R_{K_4}(1/2)=19/32\).
+* las orientaciones acíclicas `H_ZK_51`: reparsea `.r1cs`, `.sym` y `.wtns`,
+  rehace las catorce booleanas, las seis monotonías y los doce sellos
+  \(d_{e,b}(d_{e,b}-1)=0\), decide su pertenencia al ideal, recomputa
+  orientaciones, potenciales y holguras, cuenta las 24 orientaciones
+  acíclicas y las contrasta con \(T_{K_4}(2,0)=24\); si faltan los sellos
+  sintetiza el ciclo \(0\to1\to2\to0\) con seis holguras \(p-1\),
+  comprueba que satisface el `.r1cs`, serializa su `.wtns` y lo reparsea.
+* la auditoría por lotes `H_ZK_52`: recorre deterministamente los tallos
+  `.r1cs`/`.sym`/`.wtns`, detecta la familia por el `.sym`, clasifica cada
+  caso con `RC 0`/`RC 1`/`RC 2` y valida el resumen consolidado y el SARIF
+  v2.1.0 que emite el kit.
 
 El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
 el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
@@ -3280,8 +3380,8 @@ esquema `v11` (`1.1.0`), el esquema `v12` (`1.2.0`), el esquema `v13`
 (`1.3.0`), el esquema `v14` (`1.4.0`), el esquema `v15` (`1.5.0`), el
 esquema `v16` (`1.6.0`), el esquema `v17` (`1.7.0`), el esquema `v18`
 (`1.8.0`), el esquema `v19` (`1.9.0`), el esquema `v20` (`2.0.0`), el
-esquema `v21` (`2.1.0`) y el esquema `v22` (`2.2.0`) y el esquema `v23`
-(`2.3.0`). En
+esquema `v21` (`2.1.0`), el esquema `v22` (`2.2.0`), el esquema `v23`
+(`2.3.0`) y el esquema `v24` (`2.4.0`). En
 `v2` exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
 `nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`; en
 `v5`, además, `circuitos_binarios`; en `v6`, además, el certificado `cociente`
@@ -3298,13 +3398,14 @@ además, `cono_tangente` y `dag_r1cs`; en `v16`, además, `energia_red` y
 `simanzik_whitney`; en `v20`, además, `tutte_y_flujos_fp`; en `v21`,
 además, `tutte_coloracion`; en `v22`, además, `tutte_fiabilidad` y
 `tutte_conectividad`; en `v23`, además, `tutte_flujos_sin_ceros` y
-`tutte_flujo_sin_ceros_r1cs`.
+`tutte_flujo_sin_ceros_r1cs`; en `v24`, además, `tutte_potts_fk` y
+`tutte_dag_aciclico_r1cs`.
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 54. Hipótesis revisadas
+## 57. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -3621,7 +3722,7 @@ las congruencias y la reparseación se comprueban directamente.
   de Gröbner de veinte variables, y no se prueba *soundness* del SNARK que
   envuelva el circuito.
 
-## 55. Fronteras
+## 58. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

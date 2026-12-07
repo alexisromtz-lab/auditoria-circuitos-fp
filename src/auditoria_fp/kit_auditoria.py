@@ -1,17 +1,18 @@
-"""Emisor y verificador del kit portatil de auditoria B2B (H_ZK_49).
+"""Emisor, verificador y auditoria por lotes del kit B2B (H_ZK_49/H_ZK_52).
 
 El kit es un directorio autocontenido y determinista:
 
 * ``verificar_kit.py``: verificador autonomo sin dependencias del paquete;
-* ``fixtures/``: los seis ficheros ``.r1cs``/``.sym``/``.wtns`` de los casos
-  sellado (RC 0) y forjable (RC 2) de H_ZK_48;
+* ``fixtures/``: los doce ficheros ``.r1cs``/``.sym``/``.wtns`` de los casos
+  sellado (RC 0) y forjable (RC 2) de H_ZK_48 y H_ZK_51;
 * ``reporte.json``: clasificacion y digests de cada fixture;
 * ``reporte.sarif``: SARIF v2.1.0 con un resultado por fixture;
+* ``lote.json`` y ``lote.sarif``: resumen consolidado del lote H_ZK_52;
 * ``SHA256SUMS``: digests de todos los anteriores, anclados en el hash que
   embebe ``verificar_kit.py``.
 
-Cualquier mutacion de un byte en un fixture, el reporte, el SARIF o el
-``SHA256SUMS`` hace que el verificador devuelva ``RC 1``.
+Cualquier mutacion de un byte en un fixture, el reporte, el SARIF, el lote o
+el ``SHA256SUMS`` hace que el verificador devuelva ``RC 1``.
 """
 
 import hashlib
@@ -21,28 +22,38 @@ import subprocess
 import sys
 
 from . import __version__
-from .r1cs_binario import (auditar_tutte_flujo_sin_ceros_r1cs,
-                           construir_tutte_flujo_sin_ceros_r1cs_bn254)
+from .r1cs_binario import (NOMBRES_TUTTE_DAG_ACICLICO_R1CS,
+                           auditar_tutte_dag_aciclico_r1cs,
+                           auditar_tutte_flujo_sin_ceros_r1cs,
+                           construir_tutte_dag_aciclico_r1cs_bn254,
+                           construir_tutte_flujo_sin_ceros_r1cs_bn254,
+                           parsear_sym)
 
-ESQUEMA_KIT = "auditoria-circuitos-fp/kit-v23"
+ESQUEMA_KIT = "auditoria-circuitos-fp/kit-v24"
+ESQUEMA_LOTE = "auditoria-circuitos-fp/lote-v24"
 NOMBRE_VERIFICADOR_KIT = "verificar_kit.py"
 NOMBRE_REPORTE = "reporte.json"
 NOMBRE_SARIF = "reporte.sarif"
+NOMBRE_LOTE_JSON = "lote.json"
+NOMBRE_LOTE_SARIF = "lote.sarif"
 NOMBRE_SUMAS = "SHA256SUMS"
 DIRECTORIO_FIXTURES = "fixtures"
 
 FIXTURES_KIT = (
-    ("tutte_flujo_sin_ceros_sellada_bn254", True),
-    ("tutte_flujo_sin_ceros_forjable_bn254", False),
+    ("tutte_flujo_sin_ceros_sellada_bn254", "flujo", True),
+    ("tutte_flujo_sin_ceros_forjable_bn254", "flujo", False),
+    ("tutte_dag_aciclico_sellada_bn254", "dag", True),
+    ("tutte_dag_aciclico_forjable_bn254", "dag", False),
 )
 
 _PLANTILLA_VERIFICADOR = '''#!/usr/bin/env python3
-"""Verificador autonomo del kit de auditoria B2B (H_ZK_49).
+"""Verificador autonomo del kit de auditoria B2B (H_ZK_49/H_ZK_52).
 
 No importa el paquete ``auditoria_fp``: comprueba la integridad de
 ``SHA256SUMS`` contra el ancla embebida, verifica cada fichero y valida la
-estructura de ``reporte.json`` y ``reporte.sarif``. Devuelve RC 0 si el kit
-esta intacto y RC 1 ante cualquier mutacion.
+estructura de ``reporte.json``, ``reporte.sarif``, ``lote.json`` y
+``lote.sarif``. Devuelve RC 0 si el kit esta intacto y RC 1 ante cualquier
+mutacion.
 """
 
 import hashlib
@@ -52,10 +63,15 @@ import sys
 
 ANCLA_SHA256SUMS = "@ANCLA@"
 ESQUEMA_KIT = "@ESQUEMA@"
+ESQUEMA_LOTE = "@ESQUEMA_LOTE@"
 VERSION_KIT = "@VERSION@"
 NOMBRE_SUMAS = "@SUMAS@"
+NOMBRE_LOTE_JSON = "@LOTE_JSON@"
+NOMBRE_LOTE_SARIF = "@LOTE_SARIF@"
 
 FIXTURES_ESPERADAS = @FIXTURES@
+NUM_FIXTURES = @NUM_FIXTURES@
+CODIGOS_ESPERADOS = @CODIGOS@
 
 
 def sha256_bytes(datos):
@@ -112,13 +128,18 @@ def verificar(directorio):
         if reporte.get("version") != VERSION_KIT:
             fallos.append("reporte.json: version distinta de %s" % VERSION_KIT)
         fixtures = reporte.get("fixtures")
-        if not isinstance(fixtures, list) or len(fixtures) != 2:
-            fallos.append("reporte.json: se esperaban dos fixtures")
+        if not isinstance(fixtures, list) or len(fixtures) != NUM_FIXTURES:
+            fallos.append("reporte.json: se esperaban %d fixtures"
+                          % NUM_FIXTURES)
         else:
             codigos = [entrada.get("rc") for entrada in fixtures
                        if isinstance(entrada, dict)]
-            if codigos != [0, 2]:
-                fallos.append("reporte.json: se esperaba RC [0, 2]")
+            if codigos != CODIGOS_ESPERADOS:
+                fallos.append("reporte.json: codigos inesperados")
+            familias = [entrada.get("familia") for entrada in fixtures
+                        if isinstance(entrada, dict)]
+            if familias != ["flujo", "flujo", "dag", "dag"]:
+                fallos.append("reporte.json: familias inesperadas")
 
     try:
         sarif = leer_json(os.path.join(directorio, "reporte.sarif"))
@@ -133,8 +154,48 @@ def verificar(directorio):
             fallos.append("reporte.sarif: se esperaba una unica run")
         else:
             resultados = carreras[0].get("results")
-            if not isinstance(resultados, list) or len(resultados) != 2:
-                fallos.append("reporte.sarif: se esperaban dos resultados")
+            if (not isinstance(resultados, list)
+                    or len(resultados) != NUM_FIXTURES):
+                fallos.append("reporte.sarif: se esperaban %d resultados"
+                              % NUM_FIXTURES)
+
+    try:
+        lote = leer_json(os.path.join(directorio, NOMBRE_LOTE_JSON))
+    except (OSError, ValueError) as error:
+        fallos.append("%s ilegible: %s" % (NOMBRE_LOTE_JSON, error))
+        lote = None
+    if isinstance(lote, dict):
+        if lote.get("esquema") != ESQUEMA_LOTE:
+            fallos.append("%s: esquema desconocido" % NOMBRE_LOTE_JSON)
+        fixtures = lote.get("fixtures")
+        if not isinstance(fixtures, list) or len(fixtures) != NUM_FIXTURES:
+            fallos.append("%s: se esperaban %d fixtures"
+                          % (NOMBRE_LOTE_JSON, NUM_FIXTURES))
+        else:
+            codigos = [entrada.get("rc") for entrada in fixtures
+                       if isinstance(entrada, dict)]
+            if codigos != CODIGOS_ESPERADOS:
+                fallos.append("%s: codigos inesperados" % NOMBRE_LOTE_JSON)
+
+    try:
+        lote_sarif = leer_json(os.path.join(directorio, NOMBRE_LOTE_SARIF))
+    except (OSError, ValueError) as error:
+        fallos.append("%s ilegible: %s" % (NOMBRE_LOTE_SARIF, error))
+        lote_sarif = None
+    if isinstance(lote_sarif, dict):
+        if lote_sarif.get("version") != "2.1.0":
+            fallos.append("%s: version distinta de 2.1.0"
+                          % NOMBRE_LOTE_SARIF)
+        carreras = lote_sarif.get("runs")
+        if not isinstance(carreras, list) or len(carreras) != 1:
+            fallos.append("%s: se esperaba una unica run"
+                          % NOMBRE_LOTE_SARIF)
+        else:
+            resultados = carreras[0].get("results")
+            if (not isinstance(resultados, list)
+                    or len(resultados) != NUM_FIXTURES):
+                fallos.append("%s: se esperaban %d resultados"
+                              % (NOMBRE_LOTE_SARIF, NUM_FIXTURES))
     return fallos
 
 
@@ -151,7 +212,8 @@ def main(argv):
             sys.stdout.write("FALLO: %s\\n" % fallo)
         sys.stdout.write("kit de auditoria: RC 1\\n")
         return 1
-    sys.stdout.write("kit de auditoria: RC 0 (2 fixtures, SARIF 2.1.0)\\n")
+    sys.stdout.write("kit de auditoria: RC 0 (%d fixtures, SARIF 2.1.0)\\n"
+                     % NUM_FIXTURES)
     return 0
 
 
@@ -173,12 +235,18 @@ def _nombre_fixture(indice, sufijo):
     return "%s/fixture_%d.%s" % (DIRECTORIO_FIXTURES, indice, sufijo)
 
 
-def _construir_fixture(indice, nombre, blindada):
-    modulo = construir_tutte_flujo_sin_ceros_r1cs_bn254(blindada)
+def _construir_fixture(indice, nombre, familia, blindada):
+    if familia == "dag":
+        modulo = construir_tutte_dag_aciclico_r1cs_bn254(blindada)
+    else:
+        modulo = construir_tutte_flujo_sin_ceros_r1cs_bn254(blindada)
     r1cs = bytes.fromhex(modulo["r1cs_hex"])
     sym = modulo["sym"].encode("utf-8")
     wtns = bytes.fromhex(modulo["wtns_hex"])
-    resultado = auditar_tutte_flujo_sin_ceros_r1cs(r1cs, sym, wtns)
+    if familia == "dag":
+        resultado = auditar_tutte_dag_aciclico_r1cs(r1cs, sym, wtns)
+    else:
+        resultado = auditar_tutte_flujo_sin_ceros_r1cs(r1cs, sym, wtns)
     archivos = {
         _nombre_fixture(indice, "r1cs"): r1cs,
         _nombre_fixture(indice, "sym"): sym,
@@ -188,27 +256,231 @@ def _construir_fixture(indice, nombre, blindada):
     if resultado["rc"] != esperado:
         raise AssertionError(
             "el fixture %s no da RC %d" % (nombre, esperado))
-    return {
+    reporte = {
         "nombre": nombre,
+        "familia": familia,
         "blindada": bool(blindada),
-        "archivos": archivos,
-        "reporte": {
-            "nombre": nombre,
-            "blindada": bool(blindada),
-            "archivos": {ruta: _sha256_bytes(datos)
-                         for ruta, datos in sorted(archivos.items())},
-            "n_wires": resultado["n_wires"],
-            "n_constraints": resultado["n_constraints"],
+        "archivos": {ruta: _sha256_bytes(datos)
+                     for ruta, datos in sorted(archivos.items())},
+        "n_wires": resultado["n_wires"],
+        "n_constraints": resultado["n_constraints"],
+        "clasificacion": resultado["clasificacion"],
+        "rc": resultado["rc"],
+        "sellos_presentes": resultado["sellos_presentes"],
+        "hay_forja": resultado["hay_forja"],
+    }
+    if familia == "dag":
+        reporte.update({
+            "orientaciones": resultado["orientaciones_originales"],
+            "potenciales": resultado["potenciales_originales"],
+            "holguras": resultado["holguras_originales"],
+            "orientaciones_aciclicas":
+                resultado["orientaciones_aciclicas"],
+            "tutte_k4_2_0": resultado["tutte_k4_2_0"],
+            "certificado_dag_aciclico":
+                resultado["certificado_dag_aciclico"],
+            "num_holguras_negativas":
+                resultado["num_holguras_negativas"],
+        })
+    else:
+        reporte.update({
             "flujos": resultado["flujos_originales"],
-            "sellos_presentes": resultado["sellos_presentes"],
             "certificado_flujo_sin_ceros":
                 resultado["certificado_flujo_sin_ceros"],
-            "hay_forja": resultado["hay_forja"],
             "num_flujos_cero": resultado["num_flujos_cero"],
-            "clasificacion": resultado["clasificacion"],
-            "rc": resultado["rc"],
-        },
+        })
+    return {
+        "nombre": nombre,
+        "familia": familia,
+        "blindada": bool(blindada),
+        "archivos": archivos,
+        "reporte": reporte,
     }
+
+
+def _entrada_lote(reporte, ruta_r1cs):
+    return {
+        "nombre": reporte["nombre"],
+        "ruta": ruta_r1cs,
+        "familia": reporte["familia"],
+        "n_wires": reporte["n_wires"],
+        "n_constraints": reporte["n_constraints"],
+        "clasificacion": reporte["clasificacion"],
+        "rc": reporte["rc"],
+        "r1cs_sha256": reporte["archivos"].get(ruta_r1cs),
+    }
+
+
+def _resumen_lote(entradas):
+    codigos = [entrada["rc"] for entrada in entradas]
+    invalidos = sum(1 for codigo in codigos if codigo == 1)
+    vulnerables = sum(1 for codigo in codigos if codigo == 2)
+    certificados = sum(1 for codigo in codigos if codigo == 0)
+    if invalidos:
+        codigo = 1
+    elif vulnerables:
+        codigo = 2
+    else:
+        codigo = 0
+    return {
+        "metodo": "auditoria_lote_r1cs",
+        "esquema": ESQUEMA_LOTE,
+        "version": __version__,
+        "fixtures": entradas,
+        "totales": {
+            "total": len(entradas),
+            "certificados": certificados,
+            "vulnerables": vulnerables,
+            "invalidos": invalidos,
+        },
+        "rc": codigo,
+        "verificado": True,
+    }
+
+
+def _texto_lote_json(entradas):
+    return _json_canonico(_resumen_lote(entradas))
+
+
+def _texto_lote_sarif(entradas):
+    resultados = []
+    for entrada in entradas:
+        nivel = "note" if entrada["rc"] == 0 else "error"
+        resultados.append({
+            "ruleId": entrada["clasificacion"],
+            "level": nivel,
+            "message": {
+                "text": "%s: %s (RC %d)"
+                        % (entrada["nombre"], entrada["clasificacion"],
+                           entrada["rc"]),
+            },
+            "locations": [{
+                "physicalLocation": {
+                    "artifactLocation": {
+                        "uri": entrada["ruta"],
+                    },
+                },
+            }],
+            "properties": {
+                "familia": entrada["familia"],
+                "rc": entrada["rc"],
+                "n_wires": entrada["n_wires"],
+                "n_constraints": entrada["n_constraints"],
+            },
+        })
+    return _json_canonico({
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [{
+            "tool": {
+                "driver": {
+                    "name": "auditoria-circuitos-fp",
+                    "version": __version__,
+                    "informationUri":
+                        "https://github.com/platino-labs/auditoria-circuitos-fp",
+                },
+            },
+            "results": resultados,
+        }],
+    })
+
+
+def _familia_de(sym_datos):
+    texto = sym_datos
+    if isinstance(texto, (bytes, bytearray)):
+        texto = bytes(texto).decode("utf-8")
+    simbolos = parsear_sym(texto)
+    nombres = [simbolo["nombre"] for simbolo in simbolos]
+    if nombres == list(NOMBRES_TUTTE_DAG_ACICLICO_R1CS):
+        return "dag"
+    return "flujo"
+
+
+def _auditar_fichero(directorio, tallo):
+    """Audita una tripleta ``.r1cs``/``.sym``/``.wtns`` y la clasifica."""
+    ruta_r1cs = "%s.r1cs" % tallo
+    rutas = {extension: os.path.join(directorio, "%s.%s" % (tallo, extension))
+             for extension in ("r1cs", "sym", "wtns")}
+    entrada = {
+        "nombre": tallo,
+        "ruta": ruta_r1cs,
+        "familia": "desconocida",
+        "n_wires": None,
+        "n_constraints": None,
+        "clasificacion": "entrada_incompleta",
+        "rc": 1,
+        "r1cs_sha256": None,
+    }
+    if not all(os.path.isfile(ruta) for ruta in rutas.values()):
+        return entrada
+    try:
+        with open(rutas["r1cs"], "rb") as f:
+            r1cs = f.read()
+        with open(rutas["sym"], "rb") as f:
+            sym = f.read()
+        with open(rutas["wtns"], "rb") as f:
+            wtns = f.read()
+        familia = _familia_de(sym)
+        if familia == "dag":
+            resultado = auditar_tutte_dag_aciclico_r1cs(r1cs, sym, wtns)
+        else:
+            resultado = auditar_tutte_flujo_sin_ceros_r1cs(r1cs, sym, wtns)
+    except Exception:  # noqa: BLE001 - una entrada rota no detiene el lote
+        entrada["clasificacion"] = "entrada_invalida"
+        entrada["rc"] = 1
+        return entrada
+    entrada.update({
+        "familia": familia,
+        "n_wires": resultado["n_wires"],
+        "n_constraints": resultado["n_constraints"],
+        "clasificacion": resultado["clasificacion"],
+        "rc": resultado["rc"],
+        "r1cs_sha256": _sha256_bytes(r1cs),
+    })
+    return entrada
+
+
+def _auditar_directorio(directorio):
+    if not os.path.isdir(directorio):
+        raise ValueError("el lote no es un directorio: %s"
+                         % os.path.basename(directorio))
+    tallos = set()
+    for archivo in sorted(os.listdir(directorio)):
+        ruta = os.path.join(directorio, archivo)
+        if not os.path.isfile(ruta):
+            continue
+        for extension in (".r1cs", ".sym", ".wtns"):
+            if archivo.endswith(extension):
+                tallos.add(archivo[:-len(extension)])
+                break
+    return [_auditar_fichero(directorio, tallo)
+            for tallo in sorted(tallos)]
+
+
+def auditar_lote_r1cs(directorio, salida_dir=None):
+    """H_ZK_52: audita un lote y escribe ``lote.json`` y ``lote.sarif``.
+
+    Recorre deterministamente los tallos ``.r1cs``/``.sym``/``.wtns`` del
+    directorio (pares o ternas), clasifica cada uno con RC 0/1/2 y emite un
+    resumen consolidado y un SARIF v2.1.0. Devuelve el resumen como diccionario;
+    ``rc`` global es 1 si hay entradas invalidas, 2 si hay vulnerables y 0 si
+    todas certifican.
+    """
+    entradas = _auditar_directorio(directorio)
+    salida = salida_dir if salida_dir is not None else directorio
+    os.makedirs(salida, exist_ok=True)
+    texto_json = _texto_lote_json(entradas)
+    texto_sarif = _texto_lote_sarif(entradas)
+    with open(os.path.join(salida, NOMBRE_LOTE_JSON), "w",
+              encoding="utf-8", newline="\n") as f:
+        f.write(texto_json)
+    with open(os.path.join(salida, NOMBRE_LOTE_SARIF), "w",
+              encoding="utf-8", newline="\n") as f:
+        f.write(texto_sarif)
+    resumen = _resumen_lote(entradas)
+    resumen["archivo_json"] = NOMBRE_LOTE_JSON
+    resumen["archivo_sarif"] = NOMBRE_LOTE_SARIF
+    return resumen
 
 
 def _sarif(fixtures):
@@ -216,13 +488,19 @@ def _sarif(fixtures):
     for indice, fixture in enumerate(fixtures):
         entrada = fixture["reporte"]
         nivel = "note" if entrada["rc"] == 0 else "error"
+        if entrada["familia"] == "dag":
+            detalle = ("%d orientaciones aciclicas"
+                       % entrada["orientaciones_aciclicas"])
+        else:
+            detalle = ("%d aristas con flujo cero"
+                       % entrada["num_flujos_cero"])
         resultados.append({
             "ruleId": entrada["clasificacion"],
             "level": nivel,
             "message": {
-                "text": ("%s: %s (RC %d, %d aristas con flujo cero)"
+                "text": ("%s: %s (RC %d, %s)"
                          % (entrada["nombre"], entrada["clasificacion"],
-                            entrada["rc"], entrada["num_flujos_cero"])),
+                            entrada["rc"], detalle)),
             },
             "locations": [{
                 "physicalLocation": {
@@ -232,6 +510,7 @@ def _sarif(fixtures):
                 },
             }],
             "properties": {
+                "familia": entrada["familia"],
                 "rc": entrada["rc"],
                 "n_wires": entrada["n_wires"],
                 "n_constraints": entrada["n_constraints"],
@@ -255,21 +534,29 @@ def _sarif(fixtures):
 
 
 def _texto_verificador(ancla):
-    fixtures = '("%s", "%s")' % (
-        _nombre_fixture(0, "r1cs"), _nombre_fixture(1, "r1cs"))
+    fixtures = "(%s)" % ", ".join(
+        '"%s"' % _nombre_fixture(indice, "r1cs")
+        for indice in range(len(FIXTURES_KIT)))
+    codigos = [0 if blindada else 2 for _, _, blindada in FIXTURES_KIT]
     texto = _PLANTILLA_VERIFICADOR
     texto = texto.replace("@ANCLA@", ancla)
+    texto = texto.replace("@ESQUEMA_LOTE@", ESQUEMA_LOTE)
     texto = texto.replace("@ESQUEMA@", ESQUEMA_KIT)
     texto = texto.replace("@VERSION@", __version__)
     texto = texto.replace("@SUMAS@", NOMBRE_SUMAS)
+    texto = texto.replace("@LOTE_JSON@", NOMBRE_LOTE_JSON)
+    texto = texto.replace("@LOTE_SARIF@", NOMBRE_LOTE_SARIF)
     texto = texto.replace("@FIXTURES@", fixtures)
+    texto = texto.replace("@NUM_FIXTURES@", str(len(FIXTURES_KIT)))
+    texto = texto.replace("@CODIGOS@", repr(codigos))
     return texto
 
 
 def exportar_kit_auditoria(directorio):
     """Escribe el kit determinista en ``directorio`` y devuelve su resumen."""
-    fixtures = [_construir_fixture(indice, nombre, blindada)
-                for indice, (nombre, blindada) in enumerate(FIXTURES_KIT)]
+    fixtures = [_construir_fixture(indice, nombre, familia, blindada)
+                for indice, (nombre, familia, blindada)
+                in enumerate(FIXTURES_KIT)]
     if os.path.isdir(directorio):
         for entrada in sorted(os.listdir(directorio)):
             ruta = os.path.join(directorio, entrada)
@@ -287,6 +574,13 @@ def exportar_kit_auditoria(directorio):
     }).encode("utf-8")
     archivos[NOMBRE_SARIF] = _json_canonico(
         _sarif(fixtures)).encode("utf-8")
+    entradas_lote = [
+        _entrada_lote(fixture["reporte"], _nombre_fixture(indice, "r1cs"))
+        for indice, fixture in enumerate(fixtures)]
+    archivos[NOMBRE_LOTE_JSON] = _texto_lote_json(
+        entradas_lote).encode("utf-8")
+    archivos[NOMBRE_LOTE_SARIF] = _texto_lote_sarif(
+        entradas_lote).encode("utf-8")
 
     for ruta, datos in sorted(archivos.items()):
         destino = os.path.join(directorio, ruta)

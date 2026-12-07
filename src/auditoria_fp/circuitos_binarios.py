@@ -2925,3 +2925,115 @@ NOMBRES_TUTTE_FLUJO_SIN_CEROS = {
     "tutte_flujo_sin_ceros_sellada_bn254",
     "tutte_flujo_sin_ceros_forjable_bn254",
 }
+
+
+def construir_tutte_dag_aciclico():
+    """Casos sellado y forjable de H_ZK_51 sobre BN254."""
+    from .r1cs_binario import (
+        auditar_tutte_dag_aciclico_r1cs,
+        construir_tutte_dag_aciclico_r1cs_bn254)
+
+    entradas = []
+    for blindada in (True, False):
+        modulo = construir_tutte_dag_aciclico_r1cs_bn254(blindada)
+        resultado = auditar_tutte_dag_aciclico_r1cs(
+            bytes.fromhex(modulo["r1cs_hex"]),
+            modulo["sym"].encode("utf-8"),
+            bytes.fromhex(modulo["wtns_hex"]))
+        if not resultado["booleanos_o_u"]:
+            raise AssertionError(
+                "los bits de orientacion y potencial no son booleanos")
+        if not resultado["monotonia_valida"]:
+            raise AssertionError("el testigo original no respeta la monotonia")
+        if not resultado["orientacion_aciclica"]:
+            raise AssertionError("la orientacion original tiene un ciclo")
+        if resultado["orientaciones_originales"] != [1, 1, 1, 1, 1, 1]:
+            raise AssertionError("la orientacion original no es total")
+        if resultado["potenciales_originales"] != [0, 1, 2, 3]:
+            raise AssertionError("los potenciales no son (0, 1, 2, 3)")
+        if resultado["holguras_originales"] != [0, 1, 2, 0, 1, 0]:
+            raise AssertionError("las holguras no son (0, 1, 2, 0, 1, 0)")
+        if resultado["orientaciones_aciclicas"] != 24:
+            raise AssertionError("K4 no tiene 24 orientaciones aciclicas")
+        if resultado["tutte_k4_2_0"] != 24:
+            raise AssertionError("T_K4(2, 0) no vale 24")
+        if not resultado["orientaciones_iguales_tutte"]:
+            raise AssertionError("el conteo no coincide con T_K4(2, 0)")
+        if blindada:
+            if resultado["clasificacion"] != "dag_aciclico_certificado":
+                raise AssertionError(
+                    "el modelo sellado no certifica la aciclicidad")
+            if resultado["rc"] != 0 or resultado["hay_forja"]:
+                raise AssertionError("el modelo sellado admite una forja")
+            if not resultado["sellos_presentes"]:
+                raise AssertionError("faltan los doce sellos booleanos")
+            if not resultado["certificado_dag_aciclico"]:
+                raise AssertionError("falta el certificado de aciclicidad")
+            if resultado["n_constraints"] != 32:
+                raise AssertionError(
+                    "el modelo sellado no tiene 32 restricciones")
+            if resultado["n_wires"] != 27:
+                raise AssertionError(
+                    "el modelo sellado no tiene 27 cables")
+            if resultado["testigo_forjado"] is not None:
+                raise AssertionError(
+                    "el modelo sellado sintetizo un testigo forjado")
+        else:
+            if resultado["clasificacion"] != "vulnerable_dag_con_ciclo":
+                raise AssertionError(
+                    "el modelo sin sellos no es ciclo-forjable")
+            if resultado["rc"] != 2:
+                raise AssertionError("el modelo forjable no da RC 2")
+            if resultado["sellos_presentes"]:
+                raise AssertionError(
+                    "el modelo sin sellos contiene los sellos")
+            if resultado["n_constraints"] != 20:
+                raise AssertionError(
+                    "el modelo forjable no tiene 20 restricciones")
+            if resultado["n_wires"] != 27:
+                raise AssertionError(
+                    "el modelo forjable no tiene 27 cables")
+            if not resultado["hay_forja"]:
+                raise AssertionError("falta la forja del ciclo")
+            if not resultado["forjado_satisface_r1cs"]:
+                raise AssertionError(
+                    "el ciclo no satisface el .r1cs sin sellos")
+            if not resultado["forjado_reparsea"]:
+                raise AssertionError("el .wtns forjado no reparsea")
+            if resultado["num_holguras_negativas"] != 6:
+                raise AssertionError(
+                    "la forja no usa seis holguras negativas")
+            residuos = resultado["residuos_forjado"]
+            if not isinstance(residuos, dict):
+                raise AssertionError("falta el testigo forjado")
+            if residuos["orientaciones"] != [1, 0, 1, 1, 1, 1]:
+                raise AssertionError("la forja no usa el ciclo 0 -> 1 -> 2")
+            if residuos["potenciales"] != [0, 0, 0, 0]:
+                raise AssertionError("la forja no anula los potenciales")
+            if residuos["orientacion_aciclica"]:
+                raise AssertionError("la forja se declara aciclica")
+        entradas.append({
+            "nombre": ("tutte_dag_aciclico_sellada_bn254" if blindada
+                       else "tutte_dag_aciclico_forjable_bn254"),
+            "descripcion": (
+                "orientaciones aciclicas de K4 con sellos booleanos sobre "
+                "las holguras d"
+                if blindada
+                else "orientaciones aciclicas de K4 sin sellos: el ciclo "
+                     "0 -> 1 -> 2 -> 0 satisface el .r1cs con d = -1"),
+            "blindada": blindada,
+            "modulo": {
+                "r1cs_hex": modulo["r1cs_hex"],
+                "sym": modulo["sym"],
+                "wtns_hex": modulo["wtns_hex"],
+            },
+            "resultado": resultado,
+            "verificado": True,
+        })
+    return entradas
+
+
+NOMBRES_TUTTE_DAG_ACICLICO = {
+    "tutte_dag_aciclico_sellada_bn254",
+    "tutte_dag_aciclico_forjable_bn254",
+}
