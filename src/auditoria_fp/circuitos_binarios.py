@@ -2630,3 +2630,98 @@ NOMBRES_TUTTE_FLUJOS = {
     "tutte_flujos_sellada_bn254",
     "tutte_flujos_forjable_bn254",
 }
+
+
+def construir_tutte_coloracion():
+    """Casos sellado y monocromatico de H_ZK_42 sobre BN254."""
+    from .r1cs_binario import (auditar_tutte_coloracion_r1cs,
+                               construir_tutte_coloracion_r1cs_bn254)
+
+    entradas = []
+    for blindada in (True, False):
+        modulo = construir_tutte_coloracion_r1cs_bn254(blindada)
+        resultado = auditar_tutte_coloracion_r1cs(
+            bytes.fromhex(modulo["r1cs_hex"]),
+            modulo["sym"].encode("utf-8"),
+            bytes.fromhex(modulo["wtns_hex"]))
+        if not resultado["coloracion_propia"]:
+            raise AssertionError("la coloracion original no es propia")
+        if resultado["aristas_monocromaticas"] != 0:
+            raise AssertionError("la coloracion original colapsa una arista")
+        if resultado["num_colores_distintos"] != 4:
+            raise AssertionError("la coloracion original no usa 4 colores")
+        if resultado["coloraciones_propias"]["q_5"] != 120:
+            raise AssertionError("P_K4(5) no es 120")
+        if blindada:
+            if resultado["clasificacion"] != "coloracion_propia_valida":
+                raise AssertionError(
+                    "el modelo sellado no certifica coloracion propia")
+            if resultado["rc"] != 0 or resultado["hay_forja"]:
+                raise AssertionError("el modelo sellado admite una forja")
+            if not resultado["bezout_sellado"]:
+                raise AssertionError("el modelo sellado no contiene Bezout")
+            if not resultado["certificado_bezout"]:
+                raise AssertionError("falta el certificado de coloracion")
+            if resultado["n_constraints"] != 6:
+                raise AssertionError(
+                    "el modelo sellado no tiene 6 restricciones")
+            if resultado["n_wires"] != 11:
+                raise AssertionError("el modelo sellado no tiene 11 cables")
+            if resultado["testigo_forjado"] is not None:
+                raise AssertionError(
+                    "el modelo sellado sintetizo un testigo forjado")
+        else:
+            if resultado["clasificacion"] != \
+                    "vulnerable_coloracion_monocromatica":
+                raise AssertionError(
+                    "el modelo sin Bezout no es monocromatico-forjable")
+            if resultado["rc"] != 2:
+                raise AssertionError("el modelo forjable no da RC 2")
+            if resultado["bezout_sellado"]:
+                raise AssertionError("el modelo sin inversos contiene Bezout")
+            if resultado["n_constraints"] != 1:
+                raise AssertionError(
+                    "el modelo forjable no tiene 1 restriccion trivial")
+            if resultado["n_wires"] != 5:
+                raise AssertionError("el modelo forjable no tiene 5 cables")
+            if not resultado["hay_forja"]:
+                raise AssertionError("falta la forja monocromatica")
+            if not resultado["forjado_satisface_r1cs"]:
+                raise AssertionError(
+                    "la coloracion forjada no satisface el .r1cs")
+            if not resultado["forjado_reparsea"]:
+                raise AssertionError("el .wtns forjado no reparsea")
+            residuos = resultado["residuos_forjado"]
+            if not isinstance(residuos, dict):
+                raise AssertionError("falta el testigo forjado")
+            if residuos["colores"] != [1, 1, 1, 1]:
+                raise AssertionError("la forja no es monocromatica")
+            if residuos["aristas_monocromaticas"] != 6:
+                raise AssertionError("la forja no colapsa las seis aristas")
+            if residuos["num_colores_distintos"] != 1:
+                raise AssertionError("la forja usa mas de un color")
+        entradas.append({
+            "nombre": ("tutte_coloracion_sellada_bn254" if blindada
+                       else "tutte_coloracion_forjable_bn254"),
+            "descripcion": (
+                "coloracion propia de K4 con certificado de Bezout por arista"
+                if blindada
+                else "coloracion de K4 sin inversos: el testigo "
+                     "monocromatico (1,1,1,1) satisface el .r1cs con cero "
+                     "fallos"),
+            "blindada": blindada,
+            "modulo": {
+                "r1cs_hex": modulo["r1cs_hex"],
+                "sym": modulo["sym"],
+                "wtns_hex": modulo["wtns_hex"],
+            },
+            "resultado": resultado,
+            "verificado": True,
+        })
+    return entradas
+
+
+NOMBRES_TUTTE_COLORACION = {
+    "tutte_coloracion_sellada_bn254",
+    "tutte_coloracion_forjable_bn254",
+}

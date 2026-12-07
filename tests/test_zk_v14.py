@@ -6,7 +6,7 @@ clasificacion liso/singular, la construccion de ``Sing(I)`` mediante
 menores y la composicion de cadenas homogeneas de ``k >= 2`` modulos
 ``.r1cs`` con propagacion exacta del blindaje. Incluyen las rutas de linea
 de comandos, el rechazo de una frontera inconsistente y la verificacion
-independiente del recibo ``recibo-v20``.
+independiente del recibo ``recibo-v21``.
 """
 
 import json
@@ -18,6 +18,8 @@ import unittest
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, "src"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _cache_recibo import recibo_cacheado  # noqa: E402
 
 from auditoria_fp.casos import (  # noqa: E402
     P_BN254, cadenas_r1cs_bn254, hilbert_bn254, jacobiana_bn254)
@@ -660,16 +662,16 @@ class TestCLICadena(unittest.TestCase):
 
 
 class TestReciboV14(unittest.TestCase):
-    """Recibo ``recibo-v20`` y su verificador autonomo."""
+    """Recibo ``recibo-v21`` y su verificador autonomo."""
 
     @classmethod
     def setUpClass(cls):
-        cls.recibo = construir_recibo()
+        cls.recibo = recibo_cacheado()
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.0.0")
+        self.assertEqual(self.recibo["version"], "2.1.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v20")
+                         "auditoria-circuitos-fp/recibo-v21")
 
     def test_recibo_verifica(self):
         self.assertEqual(verificar_recibo(self.recibo), [])

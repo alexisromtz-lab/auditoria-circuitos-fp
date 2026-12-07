@@ -6937,7 +6937,8 @@ def verificar(recibo):
                  ("auditoria-circuitos-fp/recibo-v17", "1.7.0"),
                  ("auditoria-circuitos-fp/recibo-v18", "1.8.0"),
                  ("auditoria-circuitos-fp/recibo-v19", "1.9.0"),
-                 ("auditoria-circuitos-fp/recibo-v20", "2.0.0"))
+                 ("auditoria-circuitos-fp/recibo-v20", "2.0.0"),
+                 ("auditoria-circuitos-fp/recibo-v21", "2.1.0"))
     if (esquema, version) not in admitidos:
         fallos.append("esquema o version desconocidos")
     declarado = recibo.get("sha256")
@@ -6975,7 +6976,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v17",
                    "auditoria-circuitos-fp/recibo-v18",
                    "auditoria-circuitos-fp/recibo-v19",
-                   "auditoria-circuitos-fp/recibo-v20"):
+                   "auditoria-circuitos-fp/recibo-v20",
+                   "auditoria-circuitos-fp/recibo-v21"):
         verificar_algebra(recibo.get("algebra"), fallos)
         verificar_hensel_multivariado(recibo.get("hensel_multivariado"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v3",
@@ -6995,7 +6997,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v17",
                    "auditoria-circuitos-fp/recibo-v18",
                    "auditoria-circuitos-fp/recibo-v19",
-                   "auditoria-circuitos-fp/recibo-v20"):
+                   "auditoria-circuitos-fp/recibo-v20",
+                   "auditoria-circuitos-fp/recibo-v21"):
         verificar_nullstellensatz(recibo.get("nullstellensatz"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v4",
                    "auditoria-circuitos-fp/recibo-v5",
@@ -7013,7 +7016,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v17",
                    "auditoria-circuitos-fp/recibo-v18",
                    "auditoria-circuitos-fp/recibo-v19",
-                   "auditoria-circuitos-fp/recibo-v20"):
+                   "auditoria-circuitos-fp/recibo-v20",
+                   "auditoria-circuitos-fp/recibo-v21"):
         verificar_implicacion(recibo.get("implicacion"), fallos)
         verificar_obstruccion(recibo.get("obstruccion_p_adica"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v5",
@@ -7031,7 +7035,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v17",
                    "auditoria-circuitos-fp/recibo-v18",
                    "auditoria-circuitos-fp/recibo-v19",
-                   "auditoria-circuitos-fp/recibo-v20"):
+                   "auditoria-circuitos-fp/recibo-v20",
+                   "auditoria-circuitos-fp/recibo-v21"):
         verificar_circuitos_binarios(
             recibo.get("circuitos_binarios"), fallos,
             es_v6=(esquema in ("auditoria-circuitos-fp/recibo-v6",
@@ -7047,8 +7052,9 @@ def verificar(recibo):
                                "auditoria-circuitos-fp/recibo-v16",
                                "auditoria-circuitos-fp/recibo-v17",
                                "auditoria-circuitos-fp/recibo-v18",
-                   "auditoria-circuitos-fp/recibo-v19",
-                   "auditoria-circuitos-fp/recibo-v20")))
+                               "auditoria-circuitos-fp/recibo-v19",
+                               "auditoria-circuitos-fp/recibo-v20",
+                               "auditoria-circuitos-fp/recibo-v21")))
     if esquema in ("auditoria-circuitos-fp/recibo-v7",
                    "auditoria-circuitos-fp/recibo-v8",
                    "auditoria-circuitos-fp/recibo-v9",
@@ -7062,7 +7068,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v17",
                    "auditoria-circuitos-fp/recibo-v18",
                    "auditoria-circuitos-fp/recibo-v19",
-                   "auditoria-circuitos-fp/recibo-v20"):
+                   "auditoria-circuitos-fp/recibo-v20",
+                   "auditoria-circuitos-fp/recibo-v21"):
         verificar_stickelberger(recibo.get("stickelberger"), fallos)
         verificar_eliminacion(recibo.get("eliminacion"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v8",
@@ -7077,7 +7084,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v17",
                    "auditoria-circuitos-fp/recibo-v18",
                    "auditoria-circuitos-fp/recibo-v19",
-                   "auditoria-circuitos-fp/recibo-v20"):
+                   "auditoria-circuitos-fp/recibo-v20",
+                   "auditoria-circuitos-fp/recibo-v21"):
         verificar_jacobson(recibo.get("jacobson"), fallos)
         verificar_equivalencia(recibo.get("equivalencia"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v9",
@@ -7091,7 +7099,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v17",
                    "auditoria-circuitos-fp/recibo-v18",
                    "auditoria-circuitos-fp/recibo-v19",
-                   "auditoria-circuitos-fp/recibo-v20"):
+                   "auditoria-circuitos-fp/recibo-v20",
+                   "auditoria-circuitos-fp/recibo-v21"):
         verificar_saturacion(recibo.get("saturacion"), fallos)
         verificar_hilbert(recibo.get("hilbert"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v10",
@@ -7104,7 +7113,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v17",
                    "auditoria-circuitos-fp/recibo-v18",
                    "auditoria-circuitos-fp/recibo-v19",
-                   "auditoria-circuitos-fp/recibo-v20"):
+                   "auditoria-circuitos-fp/recibo-v20",
+                   "auditoria-circuitos-fp/recibo-v21"):
         verificar_radical(recibo.get("radical"), fallos)
         verificar_sizigias(recibo.get("sizigias"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v11",
@@ -7116,7 +7126,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v17",
                    "auditoria-circuitos-fp/recibo-v18",
                    "auditoria-circuitos-fp/recibo-v19",
-                   "auditoria-circuitos-fp/recibo-v20"):
+                   "auditoria-circuitos-fp/recibo-v20",
+                   "auditoria-circuitos-fp/recibo-v21"):
         v11_verificar_primaria(recibo.get("primaria"), fallos)
         v11_verificar_resolucion(recibo.get("resolucion"), fallos)
         v11_verificar_poda_binaria(recibo.get("poda_binaria"), fallos)
@@ -7128,7 +7139,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v17",
                    "auditoria-circuitos-fp/recibo-v18",
                    "auditoria-circuitos-fp/recibo-v19",
-                   "auditoria-circuitos-fp/recibo-v20"):
+                   "auditoria-circuitos-fp/recibo-v20",
+                   "auditoria-circuitos-fp/recibo-v21"):
         v12_verificar_koszul(recibo.get("koszul"), fallos)
         v12_verificar_fibra_noether(recibo.get("fibra_noether"), fallos)
         v12_verificar_auditoria_binaria(recibo.get("auditoria_binaria"), fallos)
@@ -7139,7 +7151,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v17",
                    "auditoria-circuitos-fp/recibo-v18",
                    "auditoria-circuitos-fp/recibo-v19",
-                   "auditoria-circuitos-fp/recibo-v20"):
+                   "auditoria-circuitos-fp/recibo-v20",
+                   "auditoria-circuitos-fp/recibo-v21"):
         v13_verificar_discriminante(recibo.get("discriminante"), fallos)
         v13_verificar_blindaje_r1cs(recibo.get("blindaje_r1cs"), fallos)
         v13_verificar_composicion_r1cs(recibo.get("composicion_r1cs"), fallos)
@@ -7149,7 +7162,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v17",
                    "auditoria-circuitos-fp/recibo-v18",
                    "auditoria-circuitos-fp/recibo-v19",
-                   "auditoria-circuitos-fp/recibo-v20"):
+                   "auditoria-circuitos-fp/recibo-v20",
+                   "auditoria-circuitos-fp/recibo-v21"):
         v14_verificar_jacobiana(recibo.get("jacobiana"), fallos)
         v14_verificar_cadena_r1cs(recibo.get("cadena_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v15",
@@ -7157,35 +7171,44 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v17",
                    "auditoria-circuitos-fp/recibo-v18",
                    "auditoria-circuitos-fp/recibo-v19",
-                   "auditoria-circuitos-fp/recibo-v20"):
+                   "auditoria-circuitos-fp/recibo-v20",
+                   "auditoria-circuitos-fp/recibo-v21"):
         v15_verificar_cono_tangente(recibo.get("cono_tangente"), fallos)
         v15_verificar_dag_r1cs(recibo.get("dag_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v16",
                    "auditoria-circuitos-fp/recibo-v17",
                    "auditoria-circuitos-fp/recibo-v18",
                    "auditoria-circuitos-fp/recibo-v19",
-                   "auditoria-circuitos-fp/recibo-v20"):
+                   "auditoria-circuitos-fp/recibo-v20",
+                   "auditoria-circuitos-fp/recibo-v21"):
         v16_verificar_energia_red(recibo.get("energia_red"), fallos)
         v16_verificar_energia_r1cs(recibo.get("energia_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v17",
                    "auditoria-circuitos-fp/recibo-v18",
                    "auditoria-circuitos-fp/recibo-v19",
-                   "auditoria-circuitos-fp/recibo-v20"):
+                   "auditoria-circuitos-fp/recibo-v20",
+                   "auditoria-circuitos-fp/recibo-v21"):
         v17_verificar_thomson_malla(recibo.get("thomson_malla"), fallos)
         v17_verificar_flujo_malla(recibo.get("flujo_malla"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v18",
                    "auditoria-circuitos-fp/recibo-v19",
-                   "auditoria-circuitos-fp/recibo-v20"):
+                   "auditoria-circuitos-fp/recibo-v20",
+                   "auditoria-circuitos-fp/recibo-v21"):
         v18_verificar_kron_kennelly(recibo.get("kron_kennelly"), fallos)
         v18_verificar_estrella_triangulo(
             recibo.get("estrella_triangulo"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v19",
-                   "auditoria-circuitos-fp/recibo-v20"):
+                   "auditoria-circuitos-fp/recibo-v20",
+                   "auditoria-circuitos-fp/recibo-v21"):
         v19_verificar_simanzik_whitney(
             recibo.get("simanzik_whitney"), fallos)
-    if esquema == "auditoria-circuitos-fp/recibo-v20":
+    if esquema in ("auditoria-circuitos-fp/recibo-v20",
+                   "auditoria-circuitos-fp/recibo-v21"):
         v20_verificar_tutte_y_flujos(
             recibo.get("tutte_y_flujos_fp"), fallos)
+    if esquema == "auditoria-circuitos-fp/recibo-v21":
+        v21_verificar_tutte_coloracion(
+            recibo.get("tutte_coloracion"), fallos)
     return fallos
 
 
@@ -13848,6 +13871,525 @@ def v20_verificar_tutte_y_flujos(bloque, fallos):
         fallos.append("%s: faltan o sobran secciones" % etiqueta)
     v20_verificar_teoria(bloque.get("teoria"), fallos)
     v20_verificar_r1cs(bloque.get("r1cs"), fallos)
+
+# ---------------------------------------------------------------------------
+# v21: H_ZK_41 (cromatico planar) y H_ZK_42 (coloracion propia en R1CS).
+# ---------------------------------------------------------------------------
+
+V21_NOMBRES_COLORACION = ["one", "c0", "c1", "c2", "c3",
+                          "d01", "d02", "d03", "d12", "d13", "d23"]
+V21_NOMBRES_FORJABLE = ["one", "c0", "c1", "c2", "c3"]
+V21_ARISTAS_COLORACION = [(0, 1, "d01"), (0, 2, "d02"), (0, 3, "d03"),
+                          (1, 2, "d12"), (1, 3, "d13"), (2, 3, "d23")]
+V21_PRIMO_COLORACION = 5
+
+
+def v21_binomio(n, k):
+    if k < 0 or k > n:
+        return 0
+    resultado = 1
+    for j in range(k):
+        resultado = resultado * (n - j) // (j + 1)
+    return resultado
+
+
+def v21_cromatico(nodos, aristas):
+    polinomio = v20_tutte(nodos, aristas)
+    componentes = v20_componentes(nodos, aristas)
+    signo = (-1) ** (nodos - componentes)
+    resultado = {}
+    for (i, j), coeficiente in polinomio.items():
+        if j:
+            continue
+        for k in range(i + 1):
+            exponente = componentes + k
+            termino = signo * coeficiente * v21_binomio(i, k) * (-1) ** k
+            resultado[exponente] = resultado.get(exponente, 0) + termino
+    return {e: v for e, v in resultado.items() if v}
+
+
+def v21_flujos_polinomio(nodos, aristas):
+    polinomio = v20_tutte(nodos, aristas)
+    componentes = v20_componentes(nodos, aristas)
+    signo = (-1) ** (len(aristas) - nodos + componentes)
+    resultado = {}
+    for (i, j), coeficiente in polinomio.items():
+        if i:
+            continue
+        for k in range(j + 1):
+            termino = signo * coeficiente * v21_binomio(j, k) * (-1) ** k
+            resultado[k] = resultado.get(k, 0) + termino
+    return {e: v for e, v in resultado.items() if v}
+
+
+def v21_serializar_univariado(polinomio):
+    return [[exponente, coeficiente]
+            for exponente, coeficiente in sorted(polinomio.items())
+            if coeficiente]
+
+
+def v21_evaluar_univariado(polinomio, q):
+    total = 0
+    for exponente, coeficiente in polinomio.items():
+        total += coeficiente * q ** exponente
+    return total
+
+
+def v21_contar_coloraciones(nodos, aristas, q):
+    total = 0
+    for colores in itertools.product(range(q), repeat=nodos):
+        if all(colores[u] != colores[v] for u, v in aristas):
+            total += 1
+    return total
+
+
+def v21_numero_cromatico(polinomio):
+    for q in range(1, len(polinomio) + 2):
+        if v21_evaluar_univariado(polinomio, q) > 0:
+            return q
+    return None
+
+
+def v21_numero_cromatico_bruto(nodos, aristas):
+    for q in range(1, nodos + 2):
+        if v21_contar_coloraciones(nodos, aristas, q) > 0:
+            return q
+    return None
+
+
+def v21_informe_cromatico(nombre):
+    nodos, aristas, _ = V20_GRAFOS[nombre]
+    cromatico = v21_cromatico(nodos, aristas)
+    evaluaciones = {str(q): v21_evaluar_univariado(cromatico, q)
+                    for q in range(1, V21_PRIMO_COLORACION + 1)}
+    brutos = {str(q): v21_contar_coloraciones(nodos, aristas, q)
+              for q in range(1, V21_PRIMO_COLORACION + 1)}
+    return {
+        "nodos": nodos,
+        "aristas": [list(arista) for arista in aristas],
+        "componentes": v20_componentes(nodos, aristas),
+        "cromatico": v21_serializar_univariado(cromatico),
+        "evaluaciones": evaluaciones,
+        "conteos_brutos": brutos,
+        "identidad_conteo": all(evaluaciones[q] == brutos[q]
+                                for q in evaluaciones),
+        "numero_cromatico": v21_numero_cromatico(cromatico),
+        "numero_cromatico_bruto": v21_numero_cromatico_bruto(
+            nodos, aristas),
+    }
+
+
+def v21_informe_dualidad_cromatica(nombre):
+    nodos, aristas, rotacion = V20_GRAFOS[nombre]
+    dual = v20_dual(nodos, aristas, rotacion)
+    cromatico = v21_cromatico(nodos, aristas)
+    flujos_dual = v21_flujos_polinomio(dual["nodos"], dual["aristas"])
+    q_por_flujos = {e + 1: c for e, c in flujos_dual.items() if c}
+    evaluaciones = {}
+    for q in range(2, V21_PRIMO_COLORACION + 1):
+        evaluaciones[str(q)] = {
+            "P_G": v21_evaluar_univariado(cromatico, q),
+            "q_F_dual": v21_evaluar_univariado(q_por_flujos, q),
+        }
+    return {
+        "G": nombre,
+        "dual_nodos": dual["nodos"],
+        "dual_aristas": [list(arista) for arista in dual["aristas"]],
+        "dual_grados": sorted(v20_grados(dual["nodos"], dual["aristas"])),
+        "cromatico": v21_serializar_univariado(cromatico),
+        "flujos_dual": v21_serializar_univariado(flujos_dual),
+        "q_por_flujos_dual": v21_serializar_univariado(q_por_flujos),
+        "identidad": cromatico == q_por_flujos,
+        "evaluaciones": evaluaciones,
+    }
+
+
+def v21_teoria_esperada():
+    V20_MEMO_TUTTE.clear()
+    grafos = {}
+    for nombre in ("K4", "C3", "B3", "K13", "C4", "W", "Pata"):
+        grafos[nombre] = v21_informe_cromatico(nombre)
+    dualidad = {nombre: v21_informe_dualidad_cromatica(nombre)
+                for nombre in V20_PARES_DUALES}
+    return {
+        "metodo": "tutte_coloracion_dualidad_planar",
+        "p": V21_PRIMO_COLORACION,
+        "grafos": grafos,
+        "dualidad": dualidad,
+        "verificado": True,
+    }
+
+
+def v21_verificar_teoria(teoria, fallos):
+    etiqueta = "tutte_coloracion/teoria"
+    if not isinstance(teoria, dict):
+        fallos.append("%s: bloque ausente" % etiqueta)
+        return
+    esperado = v21_teoria_esperada()
+    if teoria != esperado:
+        for clave in sorted(set(esperado) | set(teoria)):
+            if teoria.get(clave) != esperado.get(clave):
+                fallos.append("%s: %s no recomputa" % (etiqueta, clave))
+    grafos = teoria.get("grafos")
+    if isinstance(grafos, dict):
+        if set(grafos) != {"K4", "C3", "B3", "K13", "C4", "W", "Pata"}:
+            fallos.append("%s: faltan o sobran grafos" % etiqueta)
+        k4 = grafos.get("K4")
+        if isinstance(k4, dict):
+            if k4.get("cromatico") != [[1, -6], [2, 11], [3, -6], [4, 1]]:
+                fallos.append("%s: P_K4 no es q(q-1)(q-2)(q-3)" % etiqueta)
+            if k4.get("evaluaciones", {}).get("5") != 120:
+                fallos.append("%s: P_K4(5) no es 120" % etiqueta)
+            if k4.get("numero_cromatico") != 4:
+                fallos.append("%s: chi(K4) no es 4" % etiqueta)
+            if k4.get("numero_cromatico_bruto") != 4:
+                fallos.append("%s: la fuerza bruta no da chi(K4) = 4"
+                              % etiqueta)
+        for nombre, informe in grafos.items():
+            if not isinstance(informe, dict):
+                fallos.append("%s/%s: informe invalido" % (etiqueta, nombre))
+            elif informe.get("identidad_conteo") is not True:
+                fallos.append("%s/%s: el cromatico no coincide con el "
+                              "conteo bruto" % (etiqueta, nombre))
+    dualidad = teoria.get("dualidad")
+    if isinstance(dualidad, dict):
+        if set(dualidad) != set(V20_PARES_DUALES):
+            fallos.append("%s: faltan o sobran pares duales" % etiqueta)
+        for nombre, informe in dualidad.items():
+            if not isinstance(informe, dict):
+                fallos.append("%s/%s: informe invalido" % (etiqueta, nombre))
+                continue
+            if informe.get("identidad") is not True:
+                fallos.append("%s/%s: la dualidad no se certifica"
+                              % (etiqueta, nombre))
+            for q, valores in informe.get("evaluaciones", {}).items():
+                if valores.get("P_G") != valores.get("q_F_dual"):
+                    fallos.append("%s/%s: la dualidad falla en q = %s"
+                                  % (etiqueta, nombre, q))
+
+
+def v21_cable_coloracion(nombre):
+    return V21_NOMBRES_COLORACION.index(nombre)
+
+
+def v21_testigo_coloracion(p):
+    colores = [0, 1, 2, 3]
+    deltas = [pow((colores[u] - colores[v]) % p, p - 2, p)
+              for u, v, _ in V21_ARISTAS_COLORACION]
+    return [1] + colores + deltas
+
+
+def v21_restricciones_esperadas(p, blindada):
+    if blindada:
+        restricciones = []
+        for u, v, delta in V21_ARISTAS_COLORACION:
+            restricciones.append({
+                "A": [[v21_cable_coloracion("c%d" % u), 1],
+                      [v21_cable_coloracion("c%d" % v), -1]],
+                "B": [[v21_cable_coloracion(delta), 1]],
+                "C": [[v21_cable_coloracion("one"), 1]],
+            })
+    else:
+        restricciones = [{
+            "A": [[v21_cable_coloracion("one"), 1]],
+            "B": [[v21_cable_coloracion("one"), 1]],
+            "C": [[v21_cable_coloracion("one"), 1]],
+        }]
+    return [v19_normalizar_restriccion(r, p) for r in restricciones]
+
+
+def v21_residuos_coloracion(cables, testigo, p, con_deltas):
+    colores = {vertice: testigo[cables["c%d" % vertice]] % p
+               for vertice in range(4)}
+    deltas = ({delta: testigo[cables[delta]] % p
+               for _, _, delta in V21_ARISTAS_COLORACION}
+              if con_deltas else {})
+    diferencias = {}
+    bezout = {}
+    for u, v, delta in V21_ARISTAS_COLORACION:
+        diferencia = (colores[u] - colores[v]) % p
+        diferencias[delta] = diferencia
+        if con_deltas:
+            bezout[delta] = (diferencia * deltas[delta] - 1) % p
+    monocromaticas = sum(1 for valor in diferencias.values() if valor == 0)
+    return {
+        "colores": [colores[vertice] for vertice in range(4)],
+        "deltas": ([deltas[delta] for _, _, delta in V21_ARISTAS_COLORACION]
+                   if con_deltas else None),
+        "diferencias": diferencias,
+        "bezout": bezout,
+        "bezout_valido": (all(valor == 0 for valor in bezout.values())
+                          if con_deltas else False),
+        "aristas_monocromaticas": monocromaticas,
+        "coloracion_propia": monocromaticas == 0,
+        "num_colores_distintos": len(set(colores.values())),
+    }
+
+
+def v21_polinomio_bezout_coloracion(delta, n_wires, p):
+    u, v, _ = next(arista for arista in V21_ARISTAS_COLORACION
+                   if arista[2] == delta)
+    return v11_restriccion_r1cs(
+        {"A": [[v21_cable_coloracion("c%d" % u), 1],
+                [v21_cable_coloracion("c%d" % v), -1]],
+         "B": [[v21_cable_coloracion(delta), 1]],
+         "C": [[v21_cable_coloracion("one"), 1]]}, n_wires, p)
+
+
+def v21_coloraciones_propias(p, k=4):
+    total = 1
+    for j in range(k):
+        total *= p - j
+    return total
+
+
+def v21_auditar_esperado(binario, simbolos, wtns, blindada):
+    p = binario["p"]
+    cables = {simbolo["nombre"]: simbolo["wire"] for simbolo in simbolos}
+    nombres = (list(V21_NOMBRES_COLORACION) if blindada
+               else list(V21_NOMBRES_FORJABLE))
+    con_deltas = blindada
+    n_wires = binario["n_wires"]
+    testigo = list(wtns["witness"])
+    residuos = v21_residuos_coloracion(cables, testigo, p, con_deltas)
+    generadores = [v11_restriccion_r1cs(r, n_wires, p)
+                   for r in binario["restricciones"]]
+    monicos = [v19_monico(g, p) for g in generadores if g]
+    sellos = {}
+    for _, _, delta in V21_ARISTAS_COLORACION:
+        if con_deltas:
+            bezout = v21_polinomio_bezout_coloracion(delta, n_wires, p)
+            en_generadores = v19_monico(bezout, p) in monicos
+            en_span = v19_en_span(bezout, generadores, p)
+        else:
+            en_generadores = False
+            en_span = False
+        sellos[delta] = {
+            "en_generadores": en_generadores,
+            "en_span": en_span,
+            "sellado": bool(en_generadores or en_span),
+        }
+    bezout_sellado = all(sello["sellado"] for sello in sellos.values())
+
+    testigo_forjado = None
+    residuos_forjado = None
+    wtns_forjado_hex = None
+    wtns_forjado_sha256 = None
+    forjado_reparsea = False
+    forjado_satisface = False
+    if bezout_sellado:
+        certificado = bool(
+            residuos["coloracion_propia"] and residuos["bezout_valido"])
+    else:
+        certificado = False
+        testigo_forjado = ([1, 1, 1, 1, 1] + [1] * 6)[:len(nombres)]
+        forjado_satisface = v20_satisfaccion(binario, testigo_forjado)
+        wtns_forjado = v20_wtns_bytes(
+            binario["field_size"], p, testigo_forjado)
+        wtns_forjado_hex = wtns_forjado.hex()
+        wtns_forjado_sha256 = hashlib.sha256(wtns_forjado).hexdigest()
+        reparseado = rb_parsear_wtns(wtns_forjado)
+        forjado_reparsea = reparseado["witness"] == testigo_forjado
+        residuos_forjado = v21_residuos_coloracion(
+            cables, testigo_forjado, p, con_deltas)
+
+    return {
+        "metodo": "auditoria_tutte_coloracion_r1cs",
+        "p": p,
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": nombres,
+        "cables": cables,
+        "aristas": [[u, v, delta]
+                    for u, v, delta in V21_ARISTAS_COLORACION],
+        "coloraciones_propias": {
+            "p": p,
+            "total": v21_coloraciones_propias(p),
+            "q_5": 120,
+        },
+        "witness_original": testigo,
+        "colores_originales": residuos["colores"],
+        "deltas_originales": residuos["deltas"],
+        "residuos": {
+            "diferencias": residuos["diferencias"],
+            "bezout": residuos["bezout"],
+            "bezout_valido": residuos["bezout_valido"],
+        },
+        "coloracion_propia": residuos["coloracion_propia"],
+        "aristas_monocromaticas": residuos["aristas_monocromaticas"],
+        "num_colores_distintos": residuos["num_colores_distintos"],
+        "sellos_bezout": sellos,
+        "bezout_sellado": bezout_sellado,
+        "certificado_bezout": certificado,
+        "testigo_forjado": testigo_forjado,
+        "residuos_forjado": (None if residuos_forjado is None else {
+            "colores": residuos_forjado["colores"],
+            "diferencias": residuos_forjado["diferencias"],
+            "bezout": residuos_forjado["bezout"],
+            "aristas_monocromaticas": residuos_forjado[
+                "aristas_monocromaticas"],
+            "coloracion_propia": residuos_forjado["coloracion_propia"],
+            "num_colores_distintos": residuos_forjado[
+                "num_colores_distintos"],
+        }),
+        "wtns_forjado_hex": wtns_forjado_hex,
+        "wtns_forjado_sha256": wtns_forjado_sha256,
+        "forjado_reparsea": forjado_reparsea,
+        "forjado_satisface_r1cs": forjado_satisface,
+        "hay_forja": bool(not bezout_sellado and forjado_satisface),
+        "num_aristas_muertas": (0 if residuos_forjado is None
+                                else residuos_forjado[
+                                    "aristas_monocromaticas"]),
+        "clasificacion": ("coloracion_propia_valida" if bezout_sellado
+                          else "vulnerable_coloracion_monocromatica"),
+        "rc": 0 if bezout_sellado else 2,
+        "verificado": True,
+    }
+
+
+def v21_verificar_r1cs(entradas, fallos):
+    etiqueta = "tutte_coloracion/r1cs"
+    if not isinstance(entradas, list) or len(entradas) != 2:
+        fallos.append("%s: faltan casos" % etiqueta)
+        return
+    nombres_vistos = set()
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            fallos.append("%s: caso no es objeto" % etiqueta)
+            continue
+        nombre = entrada.get("nombre")
+        if not isinstance(nombre, str) or nombre in nombres_vistos:
+            fallos.append("%s: nombre invalido o repetido" % etiqueta)
+            continue
+        nombres_vistos.add(nombre)
+        sub = "%s/%s" % (etiqueta, nombre)
+        blindada = entrada.get("blindada")
+        if not isinstance(blindada, bool):
+            fallos.append("%s: blindada invalida" % sub)
+            continue
+        esperado_nombre = ("tutte_coloracion_sellada_bn254" if blindada
+                           else "tutte_coloracion_forjable_bn254")
+        if nombre != esperado_nombre:
+            fallos.append("%s: la etiqueta de blindaje no coincide" % sub)
+        modulo = entrada.get("modulo")
+        if not isinstance(modulo, dict):
+            fallos.append("%s: falta el modulo" % sub)
+            continue
+        resultado = entrada.get("resultado")
+        if not isinstance(resultado, dict):
+            fallos.append("%s: falta el resultado" % sub)
+            continue
+        try:
+            binario = rb_parsear(bytes.fromhex(modulo["r1cs_hex"]))
+            simbolos = rb_parsear_sym(modulo.get("sym"))
+            wtns = rb_parsear_wtns(bytes.fromhex(modulo["wtns_hex"]))
+        except (KeyError, TypeError, ValueError):
+            fallos.append("%s: el modulo no reparsea" % sub)
+            continue
+        p = binario["p"]
+        if p != R1CS_PRIMO_BN254:
+            fallos.append("%s: el primo no es el de BN254" % sub)
+            continue
+        esperados_cables = (V21_NOMBRES_COLORACION if blindada
+                            else V21_NOMBRES_FORJABLE)
+        if binario["n_wires"] != len(esperados_cables):
+            fallos.append("%s: el numero de cables no coincide" % sub)
+        if binario["n_constraints"] != (6 if blindada else 1):
+            fallos.append("%s: numero de restricciones invalido" % sub)
+        esperados = [{"id": i, "wire": i, "componente": 0,
+                      "nombre": nombre_cable}
+                     for i, nombre_cable in enumerate(esperados_cables)]
+        if simbolos != esperados:
+            fallos.append("%s: el .sym no sigue el orden canonico" % sub)
+            continue
+        canalizadas = [v19_normalizar_restriccion(r, p)
+                       for r in binario["restricciones"]]
+        if canalizadas != v21_restricciones_esperadas(p, blindada):
+            fallos.append("%s: las restricciones no son canonicas" % sub)
+            continue
+        testigo = wtns["witness"]
+        if len(testigo) != len(esperados_cables):
+            fallos.append("%s: el testigo no tiene el numero de cables"
+                          % sub)
+            continue
+        if blindada:
+            if testigo != v21_testigo_coloracion(p):
+                fallos.append("%s: el testigo valido no recomputa" % sub)
+                continue
+        elif testigo != [1, 0, 1, 2, 3]:
+            fallos.append("%s: el testigo forjable no recomputa" % sub)
+            continue
+        if not v20_satisfaccion(binario, testigo):
+            fallos.append("%s: el testigo no satisface el .r1cs" % sub)
+            continue
+        esperado = v21_auditar_esperado(binario, simbolos, wtns, blindada)
+        if resultado != esperado:
+            fallos.append("%s: el resultado no recomputa" % sub)
+            continue
+        if resultado.get("coloraciones_propias", {}).get("q_5") != 120:
+            fallos.append("%s: P_K4(5) no es 120" % sub)
+        if blindada:
+            if resultado.get("clasificacion") != "coloracion_propia_valida":
+                fallos.append("%s: la clasificacion sellada no coincide"
+                              % sub)
+            if resultado.get("rc") != 0:
+                fallos.append("%s: el RC sellado no es 0" % sub)
+            if resultado.get("coloracion_propia") is not True:
+                fallos.append("%s: la coloracion sellada no es propia" % sub)
+            if resultado.get("aristas_monocromaticas") != 0:
+                fallos.append("%s: la coloracion sellada colapsa aristas"
+                              % sub)
+            if resultado.get("num_colores_distintos") != 4:
+                fallos.append("%s: la coloracion sellada no usa 4 colores"
+                              % sub)
+            if resultado.get("certificado_bezout") is not True:
+                fallos.append("%s: falta el certificado de coloracion" % sub)
+            if resultado.get("testigo_forjado") is not None:
+                fallos.append("%s: el modelo sellado sintetizo una forja"
+                              % sub)
+        else:
+            if resultado.get("clasificacion") != \
+                    "vulnerable_coloracion_monocromatica":
+                fallos.append("%s: la clasificacion forjable no coincide"
+                              % sub)
+            if resultado.get("rc") != 2:
+                fallos.append("%s: el RC forjable no es 2" % sub)
+            if resultado.get("hay_forja") is not True:
+                fallos.append("%s: no se declara la forja" % sub)
+            if resultado.get("forjado_satisface_r1cs") is not True:
+                fallos.append("%s: la forja no satisface el .r1cs" % sub)
+            if resultado.get("forjado_reparsea") is not True:
+                fallos.append("%s: el .wtns forjado no reparsea" % sub)
+            if resultado.get("num_aristas_muertas") != 6:
+                fallos.append("%s: la forja no colapsa las seis aristas"
+                              % sub)
+            residuos = resultado.get("residuos_forjado")
+            if not isinstance(residuos, dict):
+                fallos.append("%s: falta el testigo forjado" % sub)
+            else:
+                if residuos.get("colores") != [1, 1, 1, 1]:
+                    fallos.append("%s: la forja no es monocromatica" % sub)
+                if residuos.get("aristas_monocromaticas") != 6:
+                    fallos.append("%s: la forja no colorea mal K4" % sub)
+                if residuos.get("num_colores_distintos") != 1:
+                    fallos.append("%s: la forja usa mas de un color" % sub)
+        if entrada.get("verificado") is not True:
+            fallos.append("%s: falta la marca final" % sub)
+    if nombres_vistos != {"tutte_coloracion_sellada_bn254",
+                          "tutte_coloracion_forjable_bn254"}:
+        fallos.append("%s: faltan o sobran casos" % etiqueta)
+
+
+def v21_verificar_tutte_coloracion(bloque, fallos):
+    etiqueta = "tutte_coloracion"
+    if not isinstance(bloque, dict):
+        fallos.append("%s: bloque ausente" % etiqueta)
+        return
+    if set(bloque) != {"teoria", "r1cs"}:
+        fallos.append("%s: faltan o sobran secciones" % etiqueta)
+    v21_verificar_teoria(bloque.get("teoria"), fallos)
+    v21_verificar_r1cs(bloque.get("r1cs"), fallos)
+
 
 def main(argv):
     if len(argv) > 2:

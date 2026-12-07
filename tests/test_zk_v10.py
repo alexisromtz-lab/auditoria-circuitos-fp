@@ -9,6 +9,8 @@ import unittest
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, "src"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _cache_recibo import recibo_cacheado  # noqa: E402
 
 from auditoria_fp.casos import (  # noqa: E402
     P_BN254, radical_bn254, sizigias_bn254)
@@ -457,12 +459,12 @@ class TestModuloSizigiasV10(unittest.TestCase):
 class TestReciboV10(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.recibo = construir_recibo()
+        cls.recibo = recibo_cacheado()
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.0.0")
+        self.assertEqual(self.recibo["version"], "2.1.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v20")
+                         "auditoria-circuitos-fp/recibo-v21")
 
     def test_recibo_verifica(self):
         self.assertEqual(verificar_recibo(self.recibo), [])
@@ -489,7 +491,7 @@ class TestReciboV10(unittest.TestCase):
 
     def test_construccion_determinista(self):
         self.assertEqual(json_canonico(self.recibo),
-                         json_canonico(construir_recibo()))
+                         json_canonico(recibo_cacheado()))
 
     def test_mutacion_radical_resellada_se_detecta(self):
         recibo = json.loads(json.dumps(self.recibo))

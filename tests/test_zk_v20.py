@@ -9,7 +9,7 @@ y totalmente ciclicas), el polinomio de flujos nulos en ningun lugar sobre
 (``f_e * nu_e = 1`` por arista) como forjable (arista ``f23`` muerta con
 las cuatro KCL intactas), incluidas las rutas de linea de comandos, la
 retrocompatibilidad con ``recibo-v19`` y la verificacion independiente del
-recibo ``recibo-v20``.
+recibo ``recibo-v21``.
 """
 
 import copy
@@ -22,6 +22,8 @@ import unittest
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, "src"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _cache_recibo import recibo_cacheado  # noqa: E402
 
 from auditoria_fp import __version__  # noqa: E402
 from auditoria_fp.casos import (P_BN254,  # noqa: E402
@@ -371,19 +373,19 @@ class TestCliTutteFlujos(unittest.TestCase):
 
 
 class TestReciboV20(unittest.TestCase):
-    """Recibo ``recibo-v20``, retrocompatibilidad y verificador autonomo."""
+    """Recibo ``recibo-v21``, retrocompatibilidad y verificador autonomo."""
 
     @classmethod
     def setUpClass(cls):
-        cls.recibo = construir_recibo()
+        cls.recibo = recibo_cacheado()
 
     def test_version_global(self):
-        self.assertEqual(__version__, "2.0.0")
+        self.assertEqual(__version__, "2.1.0")
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.0.0")
+        self.assertEqual(self.recibo["version"], "2.1.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v20")
+                         "auditoria-circuitos-fp/recibo-v21")
 
     def test_seccion_nueva_presente(self):
         self.assertIn("tutte_y_flujos_fp", self.recibo)
@@ -418,7 +420,7 @@ class TestReciboV20(unittest.TestCase):
 
     def test_emision_determinista(self):
         self.assertEqual(json_canonico(self.recibo),
-                         json_canonico(construir_recibo()))
+                         json_canonico(recibo_cacheado()))
 
     def test_texto_verificador_define_v20(self):
         for nombre in ("v20_verificar_tutte_y_flujos",

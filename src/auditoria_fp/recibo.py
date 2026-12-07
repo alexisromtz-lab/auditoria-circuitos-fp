@@ -35,6 +35,7 @@ from .circuitos_binarios import (construir_auditoria_binaria,
                                  construir_flujo_malla_r1cs,
                                  construir_condensacion_estrella_triangulo,
                                  construir_condensacion_simanzik_whitney,
+                                 construir_tutte_coloracion,
                                  construir_tutte_flujos)
 from .colisiones import decidir
 from .hensel import certificado_unico, contar_raices
@@ -47,10 +48,10 @@ from .obstruccion_p_adica import certificado_obstruccion
 from .polinomios import normalizar as normalizar_polinomio
 from .kron_kennelly import auditar_kennelly_kron
 from .simanzik_whitney import auditar_simanzik_whitney
-from .tutte import auditar_tutte_flujos
+from .tutte import auditar_tutte_coloracion, auditar_tutte_flujos
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v20"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v21"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -283,6 +284,14 @@ def construir_tutte_y_flujos_fp():
     }
 
 
+def construir_tutte_y_coloracion():
+    """H_ZK_41 y H_ZK_42: cromatico planar y coloracion propia en R1CS."""
+    return {
+        "teoria": auditar_tutte_coloracion(),
+        "r1cs": construir_tutte_coloracion(),
+    }
+
+
 def construir_recibo():
     entradas = []
     for caso in casos():
@@ -335,6 +344,7 @@ def construir_recibo():
         "estrella_triangulo": construir_condensacion_estrella_triangulo(),
         "simanzik_whitney": construir_simanzik_whitney(),
         "tutte_y_flujos_fp": construir_tutte_y_flujos_fp(),
+        "tutte_coloracion": construir_tutte_y_coloracion(),
     }
     return sellar(recibo)
 
@@ -454,6 +464,8 @@ def verificar_recibo(recibo):
         fallos.append("simanzik_whitney no recomputa")
     if recibo.get("tutte_y_flujos_fp") != construir_tutte_y_flujos_fp():
         fallos.append("tutte_y_flujos_fp no recomputa")
+    if recibo.get("tutte_coloracion") != construir_tutte_y_coloracion():
+        fallos.append("tutte_coloracion no recomputa")
     return fallos
 
 

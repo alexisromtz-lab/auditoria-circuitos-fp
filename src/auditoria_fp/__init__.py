@@ -3,4 +3,4 @@
 Solo biblioteca estandar de Python. Aritmetica entera exacta, cero float.
 """
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"

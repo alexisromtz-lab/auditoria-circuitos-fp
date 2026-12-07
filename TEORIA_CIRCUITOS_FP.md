@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `2.0.0`.
+certifica y las fronteras que el código no cruza. La versión es `2.1.0`.
 
 ## 1. Circuito y testigo
 
@@ -2701,7 +2701,110 @@ python3 -B auditoria_fp.py --auditar-tutte-flujos-r1cs flujos.r1cs \
 Devuelve `RC 0` para un flujo sin ceros con Bézout sellado, `RC 2` para un
 flujo con arista muerta y `RC 1` si un artefacto es inválido.
 
-## 46. Recibo y verificación
+## 46. Polinomio cromático y dualidad planar coloración–flujo (H_ZK_41)
+
+El polinomio cromático de \(G=(V,E)\) con \(c(G)\) componentes conexas se
+obtiene del de Tutte por la especialización exacta
+
+\[
+P_G(q)=(-1)^{|V|-c(G)}\,q^{c(G)}\,T_G(1-q,0)\in\mathbb Z[q].
+\]
+
+Solo sobreviven los monomios \((i,0)\) de \(T_G\), porque \(0^j=0\) para
+\(j>0\), y la expansión \((1-q)^i=\sum_k\binom ik(-q)^k\) es exacta sobre
+`int`. Cada evaluación \(P_G(q)\) se contrasta con el conteo bruto de
+coloraciones propias \(f:V\to\{0,\dots,q-1\}\) con \(f(u)\ne f(v)\) por
+arista, y el número cromático se calcula por dos vías independientes: el
+menor \(q\ge1\) con \(P_G(q)>0\) y la fuerza bruta.
+
+| Grafo | \(P_G(q)\) | \(P(2)\) | \(P(3)\) | \(P(4)\) | \(P(5)\) | \(\chi(G)\) |
+|---|---|---|---|---|---|---|
+| \(K_4\) | \(q^4-6q^3+11q^2-6q\) | 0 | 0 | 24 | 120 | 4 |
+| \(C_3\) | \(q^3-3q^2+2q\) | 0 | 6 | 24 | 60 | 3 |
+| \(B_3\) | \(q^2-q\) | 2 | 6 | 12 | 20 | 2 |
+| \(K_{1,3}\) | \(q^4-3q^3+3q^2-q\) | 2 | 24 | 108 | 320 | 2 |
+| \(C_4\) | \(q^4-4q^3+6q^2-3q\) | 2 | 18 | 84 | 260 | 2 |
+| \(W\) | \(q^4-5q^3+8q^2-4q\) | 0 | 6 | 48 | 180 | 3 |
+| \(P\) | \(q^6-7q^5+19q^4-25q^3+16q^2-4q\) | 0 | 24 | 432 | 2880 | 3 |
+
+La dualidad planar de Tutte transporta coloraciones propias del grafo a
+flujos del dual. Con \(F_G(q)=(-1)^{|E|-|V|+c}T_G(0,1-q)\) se certifica
+coeficiente a coeficiente
+
+\[
+P_G(q)=q\cdot F_{G^*}(q),
+\]
+
+sobre los pares de duales planos construidos por sistemas de rotación:
+
+| Grafo | \(P_G(q)\) | \(q\cdot F_{G^*}(q)\) | Identidad |
+|---|---|---|---|
+| \(K_4\) | \(q^4-6q^3+11q^2-6q\) | \(q^4-6q^3+11q^2-6q\) | sí |
+| \(C_3\) | \(q^3-3q^2+2q\) | \(q^3-3q^2+2q\) | sí |
+| \(K_{1,3}\) | \(q^4-3q^3+3q^2-q\) | \(q^4-3q^3+3q^2-q\) | sí |
+| \(C_4\) | \(q^4-4q^3+6q^2-3q\) | \(q^4-4q^3+6q^2-3q\) | sí |
+| \(W\) | \(q^4-5q^3+8q^2-4q\) | \(q^4-5q^3+8q^2-4q\) | sí |
+
+En \(K_4\), con \(F_{K_4}(q)=(q-1)(q-2)(q-3)\), la identidad da
+\(P_{K_4}(5)=120=5\cdot F_{K_4}(5)=5\cdot24\). En \(C_3\) la identidad es
+\(q(q-1)(q-2)=q\cdot F_{B_3}(q)\), con \(B_3=C_3^*\) la banana de tres
+aristas paralelas; en \(K_{1,3}\) es \(q(q-1)^3=q\cdot F_{L_3}(q)\). La
+pata con puente tiene \(\chi=3\) y \(P_P(5)=2880\), aunque su polinomio de
+flujos sea idénticamente nulo: la dualidad planar solo se aplica a pares de
+un mismo embedding, y la pata no participa en ella.
+
+## 47. Coloración propia en R1CS binario (H_ZK_42)
+
+El módulo binario de coloración usa once cables,
+
+\[
+\texttt{one},c_0,c_1,c_2,c_3,d_{01},d_{02},d_{03},d_{12},d_{13},d_{23},
+\]
+
+sobre \(K_4\) en \(\mathbb F_p\) con \(p\) el primo de BN254. La variante
+sellada impone, por cada arista \((u,v)\), la restricción cuadrática de
+Bézout
+
+\[
+(c_u-c_v)\cdot d_{uv}=\texttt{one}.
+\]
+
+La coloración \((0,1,2,3)\) con \(d_{uv}=(c_u-c_v)^{-1}\) satisface las seis
+restricciones, certifica que ninguna arista es monocromática y clasifica
+`coloracion_propia_valida` con `RC 0`. Es una codificación de la
+desigualdad \(c_u\ne c_v\) sin comparaciones: la existencia del inverso
+forzado por Bézout equivale a \(c_u-c_v\ne0\). En \(q=5\) coloraciones hay
+\(P_{K_4}(5)=120\); sobre el cuerpo del circuito el conteo exacto es
+\(p(p-1)(p-2)(p-3)\), porque \(K_4\) exige cuatro colores distintos.
+
+La variante sub-restringida omite los testigos inversos y conserva solo una
+restricción trivial de dominio, \(\texttt{one}\cdot\texttt{one}=\texttt{one}\).
+Entonces el testigo monocromático \((1,1,1,1)\) satisface el `.r1cs` con
+cero fallos y colapsa las seis aristas. El auditor sintetiza ese testigo,
+lo serializa como `.wtns`, lo reparsea y comprueba los residuos: la
+variante forjable clasifica `vulnerable_coloracion_monocromatica` y
+devuelve `RC 2`.
+
+| Variante | Cables | Restricciones | Bézout | Monocromáticas | Forja | Clasificación | RC |
+|---|---|---|---|---|---|---|---|
+| `tutte_coloracion_sellada_bn254` | 11 | 6 | sí | 0 | no | `coloracion_propia_valida` | 0 |
+| `tutte_coloracion_forjable_bn254` | 5 | 1 | no | 0 | sí | `vulnerable_coloracion_monocromatica` | 2 |
+
+El auditor resuelve los cables por nombre en el `.sym` (11 o 5 según el
+modelo), reconstruye las diferencias de color por arista y decide, arista
+por arista, si el ideal R1CS contiene \((c_u-c_v)d_{uv}-1\) por coincidencia
+polinómica normalizada o envolvente lineal exacta. Igual que en H_ZK_40, es
+una comprobación suficiente y no una base de Gröbner de once variables.
+
+```sh
+python3 -B auditoria_fp.py --auditar-tutte-coloracion-r1cs color.r1cs \
+    --sym color.sym --wtns color.wtns [--json]
+```
+
+Devuelve `RC 0` para una coloración propia con Bézout sellado, `RC 2` para
+una coloración monocromática forjada y `RC 1` si un artefacto es inválido.
+
+## 48. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -2915,6 +3018,17 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
   dimensión de ciclos, y si falta Bézout sintetiza el flujo forjado
   \((3,-1,-2,1,2,0)\), comprueba que satisface el `.r1cs`, serializa su
   `.wtns` y lo reparsea.
+* el polinomio cromático `H_ZK_41`: recalcula
+  \(P_G(q)=(-1)^{|V|-c}q^cT_G(1-q,0)\) desde la recurrencia de Tutte,
+  contrasta cada evaluación con el conteo bruto de coloraciones propias,
+  calcula \(\chi(G)\) por dos vías, reconstruye los duales por sistemas de
+  rotación y verifica coeficiente a coeficiente
+  \(P_G(q)=q\,F_{G^*}(q)\) en los cinco pares planos.
+* la coloración propia en R1CS `H_ZK_42`: reparsea `.r1cs`, `.sym` y
+  `.wtns`, rehace las seis diferencias de color y los seis sellos de
+  Bézout, decide la pertenencia de cada \((c_u-c_v)d_{uv}-1\) al ideal, y
+  si falta Bézout sintetiza el testigo monocromático \((1,1,1,1)\),
+  comprueba que satisface el `.r1cs`, serializa su `.wtns` y lo reparsea.
 
 El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
 el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
@@ -2923,7 +3037,8 @@ el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
 esquema `v11` (`1.1.0`), el esquema `v12` (`1.2.0`), el esquema `v13`
 (`1.3.0`), el esquema `v14` (`1.4.0`), el esquema `v15` (`1.5.0`), el
 esquema `v16` (`1.6.0`), el esquema `v17` (`1.7.0`), el esquema `v18`
-(`1.8.0`), el esquema `v19` (`1.9.0`) y el esquema `v20` (`2.0.0`). En
+(`1.8.0`), el esquema `v19` (`1.9.0`), el esquema `v20` (`2.0.0`) y el
+esquema `v21` (`2.1.0`). En
 `v2` exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
 `nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`; en
 `v5`, además, `circuitos_binarios`; en `v6`, además, el certificado `cociente`
@@ -2943,7 +3058,7 @@ cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 47. Hipótesis revisadas
+## 49. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -3260,7 +3375,7 @@ las congruencias y la reparseación se comprueban directamente.
   de Gröbner de veinte variables, y no se prueba *soundness* del SNARK que
   envuelva el circuito.
 
-## 48. Fronteras
+## 50. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

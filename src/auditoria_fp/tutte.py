@@ -480,6 +480,242 @@ def _grados(nodos, aristas):
 
 
 # ---------------------------------------------------------------------------
+# H_ZK_41: polinomio cromatico y dualidad planar coloracion-flujo.
+# ---------------------------------------------------------------------------
+
+PRIMO_COLORACION = 5
+
+
+def _binomial(n, k):
+    if k < 0 or k > n:
+        return 0
+    resultado = 1
+    for j in range(k):
+        resultado = resultado * (n - j) // (j + 1)
+    return resultado
+
+
+def _cromatico(nodos, aristas):
+    """``P_G(q) = (-1)^{|V|-c} q^c T_G(1-q, 0)`` como ``{exponente: coef}``.
+
+    Solo sobreviven los monomios ``(i, 0)`` del polinomio de Tutte, porque
+    ``0^j = 0`` para ``j > 0``. La expansion ``(1-q)^i = sum_k C(i,k)``
+    ``(-q)^k`` es exacta sobre ``int``.
+    """
+    polinomio = _tutte(nodos, aristas)
+    componentes = _componentes(nodos, aristas)
+    signo = (-1) ** (nodos - componentes)
+    resultado = {}
+    for (i, j), coeficiente in polinomio.items():
+        if j:
+            continue
+        for k in range(i + 1):
+            exponente = componentes + k
+            termino = (signo * coeficiente * _binomial(i, k)
+                       * (-1) ** k)
+            resultado[exponente] = resultado.get(exponente, 0) + termino
+    return {e: v for e, v in resultado.items() if v}
+
+
+def _flujos_polinomio(nodos, aristas):
+    """``F_G(q) = (-1)^{|E|-|V|+c} T_G(0, 1-q)`` como ``{exponente: coef}``.
+
+    Solo sobreviven los monomios ``(0, j)``, porque ``x = 0``. La expansion
+    ``(1-q)^j = sum_k C(j,k) (-q)^k`` es exacta sobre ``int``.
+    """
+    polinomio = _tutte(nodos, aristas)
+    componentes = _componentes(nodos, aristas)
+    signo = (-1) ** (len(aristas) - nodos + componentes)
+    resultado = {}
+    for (i, j), coeficiente in polinomio.items():
+        if i:
+            continue
+        for k in range(j + 1):
+            termino = (signo * coeficiente * _binomial(j, k)
+                       * (-1) ** k)
+            resultado[k] = resultado.get(k, 0) + termino
+    return {e: v for e, v in resultado.items() if v}
+
+
+def _evaluar_univariado(polinomio, q):
+    total = 0
+    for exponente, coeficiente in polinomio.items():
+        total += coeficiente * q ** exponente
+    return total
+
+
+def _serializar_univariado(polinomio):
+    return [[exponente, coeficiente]
+            for exponente, coeficiente in sorted(polinomio.items())
+            if coeficiente]
+
+
+def _contar_coloraciones(nodos, aristas, q):
+    """Coloraciones propias con ``q`` colores por fuerza bruta."""
+    total = 0
+    for colores in product(range(q), repeat=nodos):
+        if all(colores[u] != colores[v] for u, v in aristas):
+            total += 1
+    return total
+
+
+def _numero_cromatico(polinomio):
+    """Minimo ``q >= 1`` con ``P_G(q) > 0``."""
+    for q in range(1, len(polinomio) + 2):
+        if _evaluar_univariado(polinomio, q) > 0:
+            return q
+    return None
+
+
+def _numero_cromatico_bruto(nodos, aristas):
+    for q in range(1, nodos + 2):
+        if _contar_coloraciones(nodos, aristas, q) > 0:
+            return q
+    return None
+
+
+def _desplazar_univariado(polinomio, desplazamiento):
+    return {exponente + desplazamiento: coeficiente
+            for exponente, coeficiente in polinomio.items()
+            if coeficiente}
+
+
+def _informe_cromatico(nombre):
+    grafo = GRAFOS[nombre]
+    nodos = grafo["nodos"]
+    aristas = grafo["aristas"]
+    cromatico = _cromatico(nodos, aristas)
+    evaluaciones = {str(q): _evaluar_univariado(cromatico, q)
+                    for q in range(1, PRIMO_COLORACION + 1)}
+    brutos = {str(q): _contar_coloraciones(nodos, aristas, q)
+              for q in range(1, PRIMO_COLORACION + 1)}
+    return {
+        "nodos": nodos,
+        "aristas": [list(arista) for arista in aristas],
+        "componentes": _componentes(nodos, aristas),
+        "cromatico": _serializar_univariado(cromatico),
+        "evaluaciones": evaluaciones,
+        "conteos_brutos": brutos,
+        "identidad_conteo": all(evaluaciones[q] == brutos[q]
+                                for q in evaluaciones),
+        "numero_cromatico": _numero_cromatico(cromatico),
+        "numero_cromatico_bruto": _numero_cromatico_bruto(
+            nodos, aristas),
+    }
+
+
+def _informe_dualidad_cromatica(nombre):
+    grafo = GRAFOS[nombre]
+    nodos = grafo["nodos"]
+    aristas = grafo["aristas"]
+    rotacion = grafo["rotacion"]
+    if rotacion is None:
+        raise ValueError("%s no tiene sistema de rotacion" % nombre)
+    dual = _dual(nodos, aristas, rotacion)
+    cromatico = _cromatico(nodos, aristas)
+    flujos_dual = _flujos_polinomio(dual["nodos"], dual["aristas"])
+    q_por_flujos = _desplazar_univariado(flujos_dual, 1)
+    evaluaciones = {}
+    for q in range(2, PRIMO_COLORACION + 1):
+        evaluaciones[str(q)] = {
+            "P_G": _evaluar_univariado(cromatico, q),
+            "q_F_dual": _evaluar_univariado(q_por_flujos, q),
+        }
+    return {
+        "G": nombre,
+        "dual_nodos": dual["nodos"],
+        "dual_aristas": [list(arista) for arista in dual["aristas"]],
+        "dual_grados": sorted(_grados(dual["nodos"], dual["aristas"])),
+        "cromatico": _serializar_univariado(cromatico),
+        "flujos_dual": _serializar_univariado(flujos_dual),
+        "q_por_flujos_dual": _serializar_univariado(q_por_flujos),
+        "identidad": cromatico == q_por_flujos,
+        "evaluaciones": evaluaciones,
+    }
+
+
+CROMATICOS_CANONICOS = {
+    "K4": {4: 1, 3: -6, 2: 11, 1: -6},
+    "C3": {3: 1, 2: -3, 1: 2},
+    "B3": {2: 1, 1: -1},
+    "K13": {4: 1, 3: -3, 2: 3, 1: -1},
+    "C4": {4: 1, 3: -4, 2: 6, 1: -3},
+}
+
+NUMEROS_CROMATICOS = {
+    "K4": 4, "C3": 3, "B3": 2, "K13": 2, "C4": 2, "W": 3, "Pata": 3,
+}
+
+
+def auditar_tutte_coloracion():
+    """Ejecuta H_ZK_41: cromatico por Tutte y dualidad planar de flujos."""
+    p = PRIMO_COLORACION
+    _MEMO_TUTTE.clear()
+    grafos = {}
+    for nombre in ("K4", "C3", "B3", "K13", "C4", "W", "Pata"):
+        grafos[nombre] = _informe_cromatico(nombre)
+    dualidad = {nombre: _informe_dualidad_cromatica(nombre)
+                for nombre in PARES_DUALES}
+    resultado = {
+        "metodo": "tutte_coloracion_dualidad_planar",
+        "p": p,
+        "grafos": grafos,
+        "dualidad": dualidad,
+        "verificado": True,
+    }
+    _comprobar_invariantes_coloracion(resultado)
+    return resultado
+
+
+def _comprobar_invariantes_coloracion(resultado):
+    if resultado["p"] != PRIMO_COLORACION:
+        raise AssertionError("el primo de coloracion no es 5")
+    grafos = resultado["grafos"]
+    for nombre, esperado in CROMATICOS_CANONICOS.items():
+        if grafos[nombre]["cromatico"] != _serializar_univariado(esperado):
+            raise AssertionError(
+                "el cromatico de %s no coincide con la forma cerrada" % nombre)
+    for nombre, chi in NUMEROS_CROMATICOS.items():
+        if grafos[nombre]["numero_cromatico"] != chi:
+            raise AssertionError(
+                "el numero cromatico de %s no es %d" % (nombre, chi))
+        if grafos[nombre]["numero_cromatico_bruto"] != chi:
+            raise AssertionError(
+                "la fuerza bruta no da chi = %d para %s" % (chi, nombre))
+    for nombre, informe in grafos.items():
+        if not informe["identidad_conteo"]:
+            raise AssertionError(
+                "el cromatico de %s no coincide con el conteo bruto" % nombre)
+    if grafos["K4"]["evaluaciones"]["5"] != 120:
+        raise AssertionError("P_K4(5) no es 120")
+    dualidad = resultado["dualidad"]
+    for nombre, informe in dualidad.items():
+        if not informe["identidad"]:
+            raise AssertionError(
+                "la dualidad cromatica falla para %s" % nombre)
+        for q, valores in informe["evaluaciones"].items():
+            if valores["P_G"] != valores["q_F_dual"]:
+                raise AssertionError(
+                    "la dualidad cromatica falla para %s en q = %s"
+                    % (nombre, q))
+    if dualidad["K4"]["dual_nodos"] != 4:
+        raise AssertionError("K4* no tiene 4 caras")
+    if dualidad["C3"]["dual_grados"] != [3, 3]:
+        raise AssertionError("C3* no es la banana de tres aristas")
+    if dualidad["C4"]["dual_grados"] != [4, 4]:
+        raise AssertionError("C4* no es la banana de cuatro aristas")
+    if dualidad["W"]["dual_nodos"] != 3:
+        raise AssertionError("W* no tiene 3 caras")
+
+
+def cromatico_polinomio(nombre):
+    """Polinomio cromatico serializado de un grafo canonico."""
+    grafo = GRAFOS[nombre]
+    return _serializar_univariado(
+        _cromatico(grafo["nodos"], grafo["aristas"]))
+
+
+# ---------------------------------------------------------------------------
 # Resultado H_ZK_39.
 # ---------------------------------------------------------------------------
 

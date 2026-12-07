@@ -713,6 +713,74 @@ def auditar_tutte_flujos_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
     return resultado["rc"]
 
 
+def auditar_tutte_coloracion_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
+                                  como_json=False):
+    """H_ZK_42: audita la coloracion propia de un R1CS binario."""
+    from .r1cs_binario import auditar_tutte_coloracion_r1cs as _auditar
+
+    try:
+        with open(ruta_r1cs, "rb") as f:
+            datos = f.read()
+        if ruta_sym is None:
+            raise ValueError("la auditoria de coloracion exige --sym")
+        with open(ruta_sym, "rb") as f:
+            sym_datos = f.read()
+        with open(ruta_wtns, "rb") as f:
+            wtns_datos = f.read()
+        resultado = _auditar(datos, sym_datos, wtns_datos)
+    except (OSError, ValueError, FormatoR1CSInvalido,
+            FormatoWtnsInvalido) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    resumen = {
+        "metodo": resultado["metodo"],
+        "p": resultado["p"],
+        "n_wires": resultado["n_wires"],
+        "n_constraints": resultado["n_constraints"],
+        "cables": resultado["cables"],
+        "aristas": resultado["aristas"],
+        "coloraciones_propias": resultado["coloraciones_propias"],
+        "colores_originales": resultado["colores_originales"],
+        "deltas_originales": resultado["deltas_originales"],
+        "residuos": resultado["residuos"],
+        "coloracion_propia": resultado["coloracion_propia"],
+        "aristas_monocromaticas": resultado["aristas_monocromaticas"],
+        "num_colores_distintos": resultado["num_colores_distintos"],
+        "sellos_bezout": resultado["sellos_bezout"],
+        "bezout_sellado": resultado["bezout_sellado"],
+        "certificado_bezout": resultado["certificado_bezout"],
+        "testigo_forjado": resultado["testigo_forjado"],
+        "residuos_forjado": resultado["residuos_forjado"],
+        "wtns_forjado_hex": resultado["wtns_forjado_hex"],
+        "hay_forja": resultado["hay_forja"],
+        "num_aristas_muertas": resultado["num_aristas_muertas"],
+        "clasificacion": resultado["clasificacion"],
+        "rc": resultado["rc"],
+    }
+    if como_json:
+        sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
+                                    ensure_ascii=False) + "\n")
+        return resultado["rc"]
+    _salida("auditoria Tutte/coloracion: %s (RC %d)"
+            % (resultado["clasificacion"], resultado["rc"]))
+    _salida("  colores: %s; monocromaticas %d; colores distintos %d"
+            % (resultado["colores_originales"],
+               resultado["aristas_monocromaticas"],
+               resultado["num_colores_distintos"]))
+    _salida("  Bezout por arista: %s; certificado: %s"
+            % (resultado["bezout_sellado"],
+               resultado["certificado_bezout"]))
+    if resultado["hay_forja"]:
+        residuos = resultado["residuos_forjado"]
+        _salida("  coloracion forjada: %s; monocromaticas %d; colores "
+                "distintos %d"
+                % (residuos["colores"],
+                   residuos["aristas_monocromaticas"],
+                   residuos["num_colores_distintos"]))
+        _salida("  .wtns forjado: %s" % resultado["wtns_forjado_hex"])
+    return resultado["rc"]
+
+
 def _parsear_referencia(texto):
     """Convierte ``mod:cable`` en ``(mod, cable)`` o devuelve el texto."""
     if isinstance(texto, str) and ":" in texto:
@@ -1806,6 +1874,9 @@ def main(argv):
     grupo.add_argument("--auditar-tutte-flujos-r1cs", metavar="R1CS",
                        help="audita los flujos sin ceros de un .r1cs sobre "
                             "K4 (H_ZK_40)")
+    grupo.add_argument("--auditar-tutte-coloracion-r1cs", metavar="R1CS",
+                       help="audita la coloracion propia de un .r1cs sobre "
+                            "K4 (H_ZK_42)")
     grupo.add_argument("--componer-dag-r1cs", metavar="LISTA",
                        help="compone un DAG de modulos .r1cs con abanico y "
                             "calcula el corte minimo de blindaje (H_ZK_30)")
@@ -1870,6 +1941,7 @@ def main(argv):
                 or args.auditar_estrella_triangulo_r1cs is not None
                 or args.auditar_simanzik_whitney_r1cs is not None
                 or args.auditar_tutte_flujos_r1cs is not None
+                or args.auditar_tutte_coloracion_r1cs is not None
                 or args.json)
     if not acciones:
         parser.error("se requiere una accion")
@@ -1957,6 +2029,13 @@ def main(argv):
                 "--auditar-tutte-flujos-r1cs requiere --sym y --wtns")
         return auditar_tutte_flujos_r1cs(
             args.auditar_tutte_flujos_r1cs, args.sym, args.wtns,
+            args.json)
+    if args.auditar_tutte_coloracion_r1cs is not None:
+        if args.sym is None or args.wtns is None:
+            parser.error(
+                "--auditar-tutte-coloracion-r1cs requiere --sym y --wtns")
+        return auditar_tutte_coloracion_r1cs(
+            args.auditar_tutte_coloracion_r1cs, args.sym, args.wtns,
             args.json)
     if args.exportar_fixtures:
         return exportar_fixtures(args.directorio)

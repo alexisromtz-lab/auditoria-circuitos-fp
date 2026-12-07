@@ -7,6 +7,8 @@ import unittest
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, "src"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _cache_recibo import recibo_cacheado  # noqa: E402
 
 from auditoria_fp.cli import _mutar_un_byte  # noqa: E402
 from auditoria_fp.recibo import (NOMBRE_RECIBO, NOMBRE_VERIFICADOR,  # noqa: E402
@@ -40,15 +42,15 @@ def _sin_float(obj):
 
 class TestRecibo(unittest.TestCase):
     def test_recibo_recomputa_y_no_usa_float(self):
-        recibo = construir_recibo()
+        recibo = recibo_cacheado()
         self.assertEqual(verificar_recibo(recibo), [])
         self.assertEqual(recibo["sha256"], sha256_canonico(recibo))
         self.assertTrue(_sin_float(recibo))
-        self.assertEqual(recibo["version"], "2.0.0")
-        self.assertEqual(recibo["esquema"], "auditoria-circuitos-fp/recibo-v20")
+        self.assertEqual(recibo["version"], "2.1.0")
+        self.assertEqual(recibo["esquema"], "auditoria-circuitos-fp/recibo-v21")
 
     def test_contenido_de_los_casos(self):
-        recibo = construir_recibo()
+        recibo = recibo_cacheado()
         casos = {caso["nombre"]: caso for caso in recibo["casos"]}
         vulnerable = casos["vulnerable_lineal"]["resultado"]
         self.assertEqual(vulnerable["nivel"], "colision")
@@ -65,7 +67,7 @@ class TestRecibo(unittest.TestCase):
         self.assertEqual(hensel["multiple"]["raices_mod_pk"], 101)
 
     def test_doble_emision_es_identica(self):
-        recibo = construir_recibo()
+        recibo = recibo_cacheado()
         self.assertEqual(json_canonico(recibo), json_canonico(construir_recibo()))
         with tempfile.TemporaryDirectory() as uno:
             with tempfile.TemporaryDirectory() as dos:
@@ -118,7 +120,7 @@ class TestRecibo(unittest.TestCase):
             self.assertIn("testigo_colision", salida)
 
     def test_secciones_algebra_y_hensel_multivariado(self):
-        recibo = construir_recibo()
+        recibo = recibo_cacheado()
         algebra = {entrada["nombre"]: entrada["resultado"]
                    for entrada in recibo["algebra"]}
         self.assertEqual(set(algebra), {
@@ -146,7 +148,7 @@ class TestRecibo(unittest.TestCase):
     def test_seccion_nullstellensatz(self):
         from auditoria_fp.nullstellensatz import (deserializar_sistema,
                                                   verificar_identidad)
-        recibo = construir_recibo()
+        recibo = recibo_cacheado()
         seccion = {entrada["nombre"]: entrada
                    for entrada in recibo["nullstellensatz"]}
         self.assertEqual(set(seccion), {
@@ -176,7 +178,7 @@ class TestRecibo(unittest.TestCase):
         self.assertIsNone(control["base_reducida"])
 
     def test_recibo_v1_sigue_siendo_aceptado(self):
-        actual = construir_recibo()
+        actual = recibo_cacheado()
         v1 = sellar({
             "esquema": "auditoria-circuitos-fp/recibo-v1",
             "version": "0.1.0",
@@ -196,7 +198,7 @@ class TestRecibo(unittest.TestCase):
             self.assertEqual(rc, 0, salida)
 
     def test_recibo_v2_sigue_siendo_aceptado(self):
-        actual = construir_recibo()
+        actual = recibo_cacheado()
         v2 = sellar({
             "esquema": "auditoria-circuitos-fp/recibo-v2",
             "version": "0.2.0",
@@ -218,10 +220,10 @@ class TestRecibo(unittest.TestCase):
             self.assertEqual(rc, 0, salida)
 
     def test_recibo_declara_esquema_v8(self):
-        recibo = construir_recibo()
+        recibo = recibo_cacheado()
         self.assertEqual(recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v20")
-        self.assertEqual(recibo["version"], "2.0.0")
+                         "auditoria-circuitos-fp/recibo-v21")
+        self.assertEqual(recibo["version"], "2.1.0")
         self.assertIn("implicacion", recibo)
         self.assertIn("obstruccion_p_adica", recibo)
         self.assertIn("circuitos_binarios", recibo)
@@ -242,7 +244,7 @@ class TestRecibo(unittest.TestCase):
             self.assertIn("cociente", entrada)
 
     def test_secciones_implicacion_y_obstruccion(self):
-        recibo = construir_recibo()
+        recibo = recibo_cacheado()
         implicacion = {entrada["nombre"]: entrada["resultado"]
                        for entrada in recibo["implicacion"]}
         self.assertEqual(set(implicacion), {
@@ -271,7 +273,7 @@ class TestRecibo(unittest.TestCase):
                          ["cantidad_ramas"], 1)
 
     def test_recibo_v3_sigue_siendo_aceptado(self):
-        actual = construir_recibo()
+        actual = recibo_cacheado()
         v3 = sellar({
             "esquema": "auditoria-circuitos-fp/recibo-v3",
             "version": "0.3.0",
@@ -294,7 +296,7 @@ class TestRecibo(unittest.TestCase):
             self.assertEqual(rc, 0, salida)
 
     def test_recibo_v4_sigue_siendo_aceptado(self):
-        actual = construir_recibo()
+        actual = recibo_cacheado()
         v4 = sellar({
             "esquema": "auditoria-circuitos-fp/recibo-v4",
             "version": "0.4.0",
@@ -319,7 +321,7 @@ class TestRecibo(unittest.TestCase):
             self.assertEqual(rc, 0, salida)
 
     def test_recibo_v5_sigue_siendo_aceptado(self):
-        actual = construir_recibo()
+        actual = recibo_cacheado()
         v5 = sellar({
             "esquema": "auditoria-circuitos-fp/recibo-v5",
             "version": "0.5.0",
@@ -347,7 +349,7 @@ class TestRecibo(unittest.TestCase):
             self.assertEqual(rc, 0, salida)
 
     def test_recibo_v6_sigue_siendo_aceptado(self):
-        actual = construir_recibo()
+        actual = recibo_cacheado()
         v6 = sellar({
             "esquema": "auditoria-circuitos-fp/recibo-v6",
             "version": "0.6.0",
@@ -375,7 +377,7 @@ class TestRecibo(unittest.TestCase):
             self.assertEqual(rc, 0, salida)
 
     def test_mutacion_wtns_resellada_es_detectada(self):
-        recibo = json.loads(json.dumps(construir_recibo()))
+        recibo = json.loads(json.dumps(recibo_cacheado()))
         entrada = recibo["circuitos_binarios"][0]
         original = entrada["wtns_hex"]
         indice = len(original) // 2
@@ -398,7 +400,7 @@ class TestRecibo(unittest.TestCase):
             self.assertEqual(rc, 1, salida)
 
     def test_mutacion_r1cs_resellada_es_detectada(self):
-        recibo = json.loads(json.dumps(construir_recibo()))
+        recibo = json.loads(json.dumps(recibo_cacheado()))
         entrada = recibo["circuitos_binarios"][0]
         original = entrada["r1cs_hex"]
         indice = len(original) // 2
@@ -421,7 +423,7 @@ class TestRecibo(unittest.TestCase):
             self.assertEqual(rc, 1, salida)
 
     def test_mutacion_cociente_resellada_es_detectada(self):
-        recibo = json.loads(json.dumps(construir_recibo()))
+        recibo = json.loads(json.dumps(recibo_cacheado()))
         entrada = recibo["circuitos_binarios"][1]
         entrada["cociente"]["chequeos"][0]["certificado"]["dimension"] = 7
         recibo = sellar(recibo)
@@ -430,7 +432,7 @@ class TestRecibo(unittest.TestCase):
                         fallos)
 
     def test_mutacion_colision_modular_resellada_es_detectada(self):
-        recibo = json.loads(json.dumps(construir_recibo()))
+        recibo = json.loads(json.dumps(recibo_cacheado()))
         entrada = next(e for e in recibo["circuitos_binarios"]
                        if e["nombre"] == "less_than3_vulnerable_bn254")
         entrada["colision_modular"]["declaracion_b"]["publico"][1] = 0
@@ -450,7 +452,7 @@ class TestRecibo(unittest.TestCase):
             self.assertEqual(rc, 1, salida)
 
     def test_mutacion_implicacion_resellada_es_detectada(self):
-        recibo = json.loads(json.dumps(construir_recibo()))
+        recibo = json.loads(json.dumps(recibo_cacheado()))
         entrada = next(e for e in recibo["implicacion"]
                        if e["nombre"] == "implicado_ideal_x2_yx")
         entrada["resultado"]["cofactores"][0] = []
@@ -472,7 +474,7 @@ class TestRecibo(unittest.TestCase):
             self.assertIn("combinacion", salida)
 
     def test_mutacion_obstruccion_resellada_es_detectada(self):
-        recibo = json.loads(json.dumps(construir_recibo()))
+        recibo = json.loads(json.dumps(recibo_cacheado()))
         entrada = next(e for e in recibo["obstruccion_p_adica"]
                        if e["nombre"] == "ramificacion_residuo")
         rama = entrada["resultado"]["nivel_p3"]["ramas"][0]
@@ -495,7 +497,7 @@ class TestRecibo(unittest.TestCase):
             self.assertIn("w no deriva", salida)
 
     def test_mutacion_nullstellensatz_resellada_es_detectada(self):
-        recibo = json.loads(json.dumps(construir_recibo()))
+        recibo = json.loads(json.dumps(recibo_cacheado()))
         entrada = next(e for e in recibo["nullstellensatz"]
                        if e["nombre"] == "unsat_lineal_x0_x1")
         entrada["resultado"]["cofactores"][0] = []
@@ -517,7 +519,7 @@ class TestRecibo(unittest.TestCase):
             self.assertIn("identidad", salida)
 
     def test_mutacion_algebraica_resellada_es_detectada(self):
-        recibo = json.loads(json.dumps(construir_recibo()))
+        recibo = json.loads(json.dumps(recibo_cacheado()))
         recibo["algebra"][0]["resultado"]["solucion_unica"] = [0, 0]
         recibo = sellar(recibo)
         fallos = verificar_recibo(recibo)
@@ -536,7 +538,7 @@ class TestRecibo(unittest.TestCase):
 
 
     def test_mutacion_r1cs_resellada_es_detectada(self):
-        recibo = json.loads(json.dumps(construir_recibo()))
+        recibo = json.loads(json.dumps(recibo_cacheado()))
         entrada = next(e for e in recibo["circuitos_binarios"]
                        if e["nombre"] == "num2bits3_vulnerable_bn254")
         bruto = bytearray(bytes.fromhex(entrada["r1cs_hex"]))
@@ -559,7 +561,7 @@ class TestRecibo(unittest.TestCase):
             self.assertIn("sha256 del .r1cs", salida)
 
     def test_mutacion_testigo_binario_resellada_es_detectada(self):
-        recibo = json.loads(json.dumps(construir_recibo()))
+        recibo = json.loads(json.dumps(recibo_cacheado()))
         entrada = next(e for e in recibo["circuitos_binarios"]
                        if e["nombre"] == "num2bits3_vulnerable_bn254")
         entrada["auditoria"]["testigo_b"][2] = 2
@@ -581,7 +583,7 @@ class TestRecibo(unittest.TestCase):
 
 
     def test_recibo_v7_es_aceptado_por_el_verificador_autonomo(self):
-        recibo = construir_recibo()
+        recibo = recibo_cacheado()
         with tempfile.TemporaryDirectory() as temporal:
             ruta_recibo = os.path.join(temporal, NOMBRE_RECIBO)
             with open(ruta_recibo, "w", encoding="utf-8", newline="\n") as f:
@@ -595,7 +597,7 @@ class TestRecibo(unittest.TestCase):
             self.assertIn("RC 0", salida)
 
     def test_mutacion_stickelberger_resellada_es_detectada(self):
-        recibo = json.loads(json.dumps(construir_recibo()))
+        recibo = json.loads(json.dumps(recibo_cacheado()))
         benigno = next(e for e in recibo["stickelberger"]
                        if e["nombre"] == "maleabilidad_benigna_bn254")
         benigno["resultado"]["salida_escalar"]["constante"] = 1
@@ -616,7 +618,7 @@ class TestRecibo(unittest.TestCase):
             self.assertIn("stickelberger", salida)
 
     def test_mutacion_eliminacion_resellada_es_detectada(self):
-        recibo = json.loads(json.dumps(construir_recibo()))
+        recibo = json.loads(json.dumps(recibo_cacheado()))
         compuesto = next(e for e in recibo["eliminacion"]
                          if e["nombre"] == "less_than3_compuesto_blindado_bn254")
         compuesto["tabla_salida"][0][2] = 1 - compuesto["tabla_salida"][0][2]

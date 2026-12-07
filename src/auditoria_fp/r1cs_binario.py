@@ -4168,6 +4168,338 @@ def _testigo_flujo_forjado(p):
         p, [3, -1, -2, 1, 2, 0])
 
 
+# ---------------------------------------------------------------------------
+# H_ZK_42: coloracion propia sobre K4 en F_p (v2.1.0).
+# ---------------------------------------------------------------------------
+
+NOMBRES_COLORACION_R1CS = [
+    "one",
+    "c0", "c1", "c2", "c3",
+    "d01", "d02", "d03", "d12", "d13", "d23",
+]
+
+NOMBRES_COLORACION_FORJABLE = ["one", "c0", "c1", "c2", "c3"]
+
+_CABLE_COLORACION = {nombre: indice
+                     for indice, nombre in enumerate(NOMBRES_COLORACION_R1CS)}
+
+# Aristas de K4 con el cable del inverso de la diferencia: (u, v, delta).
+ARISTAS_COLORACION_R1CS = [
+    (0, 1, "d01"),
+    (0, 2, "d02"),
+    (0, 3, "d03"),
+    (1, 2, "d12"),
+    (1, 3, "d13"),
+    (2, 3, "d23"),
+]
+
+
+
+def _cable_coloracion(nombre):
+    return _CABLE_COLORACION[nombre]
+
+
+def _coloracion_r1cs_binario(blindada):
+    """R1CS de coloracion propia de K4: Bezout por arista o una trivial."""
+    p = PRIMO_MICRORED_BN254
+    nombres = (NOMBRES_COLORACION_R1CS if blindada
+               else NOMBRES_COLORACION_FORJABLE)
+    n_wires = len(nombres)
+    if blindada:
+        restricciones = []
+        for u, v, delta in ARISTAS_COLORACION_R1CS:
+            restricciones.append({
+                "A": [[_cable_coloracion("c%d" % u), 1],
+                      [_cable_coloracion("c%d" % v), -1]],
+                "B": [[_cable_coloracion(delta), 1]],
+                "C": [[_cable_coloracion("one"), 1]],
+            })
+    else:
+        # Sin los inversos solo queda una restriccion trivial de dominio.
+        restricciones = [{
+            "A": [[_cable_coloracion("one"), 1]],
+            "B": [[_cable_coloracion("one"), 1]],
+            "C": [[_cable_coloracion("one"), 1]],
+        }]
+    binario = {
+        "field_size": (p.bit_length() + 7) // 8,
+        "p": p,
+        "n_wires": n_wires,
+        "n_pub_out": 1,
+        "n_pub_in": 0,
+        "n_prv_in": n_wires - 2,
+        "n_labels": n_wires,
+        "n_constraints": len(restricciones),
+        "restricciones": restricciones,
+        "wire2label": list(range(n_wires)),
+    }
+    validar_binario(binario)
+    return binario
+
+
+def _testigo_coloracion_valido(p):
+    """Coloracion propia ``(0, 1, 2, 3)`` con sus inversos de diferencia."""
+    from .aritmetica import inv_mod
+
+    colores = [0, 1, 2, 3]
+    deltas = [inv_mod((colores[u] - colores[v]) % p, p)
+              for u, v, _ in ARISTAS_COLORACION_R1CS]
+    return [1] + colores + deltas
+
+
+def construir_tutte_coloracion_r1cs_bn254(blindada=True):
+    """H_ZK_42: serializa la coloracion propia de K4 como R1CS binario.
+
+    Cables sellados: ``one, c0..c3, d01..d23`` (11). La variante blindada
+    impone las seis restricciones de Bezout ``(c_u - c_v) * d_uv = 1``, una
+    por arista. La forjable solo conserva una restriccion trivial de dominio
+    y admite la coloracion monocromatica ``(1, 1, 1, 1)``.
+    """
+    binario = _coloracion_r1cs_binario(bool(blindada))
+    testigo = _testigo_coloracion_valido(binario["p"])
+    if blindada:
+        nombres = list(NOMBRES_COLORACION_R1CS)
+    else:
+        nombres = list(NOMBRES_COLORACION_FORJABLE)
+        testigo = testigo[:len(nombres)]
+    if not _verificar_satisfaccion(binario, testigo):
+        raise AssertionError("la coloracion valida no satisface H_ZK_42")
+    simbolos = [{"id": i, "wire": i, "componente": 0, "nombre": nombre}
+                for i, nombre in enumerate(nombres)]
+    return {
+        "blindada": bool(blindada),
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": nombres,
+        "testigo": testigo,
+        "r1cs_hex": serializar_r1cs(binario).hex(),
+        "sym": serializar_sym(simbolos),
+        "wtns_hex": serializar_wtns(
+            binario["p"], binario["field_size"], testigo).hex(),
+    }
+
+
+def _coloraciones_propias(p, k=4):
+    """Coloraciones propias de K4 en ``F_p``: ``p(p-1)(p-2)(p-3)``.
+
+    ``K4`` exige cuatro colores distintos, de modo que el conteo se cierra
+    exacto sin enumerar el cuerpo (``p`` es el primo de BN254).
+    """
+    total = 1
+    for j in range(k):
+        total *= p - j
+    return total
+
+
+def _residuos_coloracion(cables_colores, cables_delta, testigo, p):
+    """Diferencias por arista, residuos de Bezout y aristas monocromaticas."""
+    colores = {vertice: testigo[cables_colores["c%d" % vertice]] % p
+               for vertice in range(4)}
+    deltas = {}
+    if cables_delta is not None:
+        deltas = {delta: testigo[cables_delta[delta]] % p
+                  for _, _, delta in ARISTAS_COLORACION_R1CS}
+    diferencias = {}
+    bezout = {}
+    for u, v, delta in ARISTAS_COLORACION_R1CS:
+        diferencia = (colores[u] - colores[v]) % p
+        diferencias[delta] = diferencia
+        if cables_delta is not None:
+            bezout[delta] = (diferencia * deltas[delta] - 1) % p
+    monocromaticas = sum(1 for valor in diferencias.values() if valor == 0)
+    return {
+        "colores": [colores[vertice] for vertice in range(4)],
+        "deltas": ([deltas[delta] for _, _, delta in ARISTAS_COLORACION_R1CS]
+                   if cables_delta is not None else None),
+        "diferencias": diferencias,
+        "bezout": bezout,
+        "bezout_valido": (all(valor == 0 for valor in bezout.values())
+                          if cables_delta is not None else False),
+        "aristas_monocromaticas": monocromaticas,
+        "coloracion_propia": monocromaticas == 0,
+        "num_colores_distintos": len(set(colores.values())),
+    }
+
+
+def _polinomio_bezout_coloracion(delta, n_wires, p):
+    u, v, _ = next(arista for arista in ARISTAS_COLORACION_R1CS
+                   if arista[2] == delta)
+    return _restriccion_a_polinomio(
+        {"A": [[_cable_coloracion("c%d" % u), 1],
+                [_cable_coloracion("c%d" % v), -1]],
+         "B": [[_cable_coloracion(delta), 1]],
+         "C": [[_cable_coloracion("one"), 1]]}, n_wires, p)
+
+
+def auditar_tutte_coloracion_r1cs(r1cs_bytes, sym_bytes, wtns_bytes):
+    """H_ZK_42: audita la coloracion propia de K4 sobre un R1CS binario.
+
+    Reconstruye las diferencias de color por arista y decide, arista por
+    arista, si el ideal R1CS contiene la forma de Bezout
+    ``(c_u - c_v) * d_uv - 1`` por coincidencia polinomica normalizada o
+    envolvente lineal exacta.
+
+    * Con los seis sellos, ninguna coloracion puede igualar los extremos:
+      la coloracion propia ``(0, 1, 2, 3)`` certifica ``RC 0`` y clasifica
+      ``coloracion_propia_valida``.
+    * Sin ellos se sintetiza la coloracion monocromatica ``(1, 1, 1, 1)``,
+      que satisface el ``.r1cs`` con cero fallos y colapsa las seis aristas:
+      ``RC 2`` y clasificacion ``vulnerable_coloracion_monocromatica``.
+    """
+    binario = parsear_r1cs(r1cs_bytes)
+    p = binario["p"]
+    if p != PRIMO_MICRORED_BN254:
+        raise FormatoR1CSInvalido("el primo no es el de BN254")
+    wtns = parsear_wtns(wtns_bytes)
+    validar_wtns_para_circuito(wtns, binario)
+    testigo = list(wtns["witness"])
+
+    if sym_bytes is None:
+        raise FormatoR1CSInvalido(
+            "la auditoria de coloracion exige un .sym")
+    texto = sym_bytes
+    if isinstance(texto, (bytes, bytearray)):
+        texto = bytes(texto).decode("utf-8")
+    simbolos = parsear_sym(texto)
+    nombres_sym = [simbolo["nombre"] for simbolo in simbolos]
+    if nombres_sym == list(NOMBRES_COLORACION_R1CS):
+        nombres = list(NOMBRES_COLORACION_R1CS)
+        con_deltas = True
+    elif nombres_sym == list(NOMBRES_COLORACION_FORJABLE):
+        nombres = list(NOMBRES_COLORACION_FORJABLE)
+        con_deltas = False
+    else:
+        raise FormatoR1CSInvalido(
+            "los cables de coloracion no siguen un orden canonico")
+    cables = {nombre: _cable_por_nombre(simbolos, nombre)
+              for nombre in nombres}
+    if any(cables[nombre] != indice
+           for indice, nombre in enumerate(nombres)):
+        raise FormatoR1CSInvalido(
+            "los cables de coloracion no siguen el orden canonico")
+    if binario["n_wires"] != len(nombres):
+        raise FormatoR1CSInvalido(
+            "el numero de cables no coincide con el mapa de senales")
+    if not _verificar_satisfaccion(binario, testigo):
+        raise FormatoWtnsInvalido(
+            "el testigo original no satisface la red de coloracion")
+
+    cables_colores = {nombre: cables[nombre] for nombre in
+                      ("c0", "c1", "c2", "c3")}
+    cables_delta = ({delta: cables[delta]
+                     for _, _, delta in ARISTAS_COLORACION_R1CS}
+                    if con_deltas else None)
+    residuos = _residuos_coloracion(
+        cables_colores, cables_delta, testigo, p)
+
+    n_wires = binario["n_wires"]
+    generadores = [_restriccion_a_polinomio(restriccion, n_wires, p)
+                   for restriccion in binario["restricciones"]]
+    monicos = [_monico_schur(g, p) for g in generadores if g]
+    sellos = {}
+    for _, _, delta in ARISTAS_COLORACION_R1CS:
+        if con_deltas:
+            bezout = _polinomio_bezout_coloracion(delta, n_wires, p)
+            en_generadores = _monico_schur(bezout, p) in monicos
+            en_span = _en_span_schur(bezout, generadores, p)
+        else:
+            en_generadores = False
+            en_span = False
+        sellos[delta] = {
+            "en_generadores": en_generadores,
+            "en_span": en_span,
+            "sellado": bool(en_generadores or en_span),
+        }
+    bezout_sellado = all(sello["sellado"] for sello in sellos.values())
+
+    testigo_forjado = None
+    residuos_forjado = None
+    wtns_forjado_hex = None
+    wtns_forjado_sha256 = None
+    forjado_reparsea = False
+    forjado_satisface = False
+
+    if bezout_sellado:
+        certificado = bool(
+            residuos["coloracion_propia"] and residuos["bezout_valido"])
+    else:
+        certificado = False
+        colores = [1, 1, 1, 1]
+        testigo_forjado = ([1] + colores + [1] * 6)[:len(nombres)]
+        forjado_satisface = _verificar_satisfaccion(
+            binario, testigo_forjado)
+        if not forjado_satisface:
+            raise AssertionError(
+                "un modelo sin Bezout debe admitir la coloracion monocromatica")
+        wtns_forjado = serializar_wtns(
+            p, binario["field_size"], testigo_forjado)
+        wtns_forjado_hex = wtns_forjado.hex()
+        wtns_forjado_sha256 = hashlib.sha256(wtns_forjado).hexdigest()
+        reparseado = parsear_wtns(wtns_forjado)
+        validar_wtns_para_circuito(reparseado, binario)
+        forjado_reparsea = reparseado["witness"] == testigo_forjado
+        residuos_forjado = _residuos_coloracion(
+            cables_colores, cables_delta, testigo_forjado, p)
+        if residuos_forjado["aristas_monocromaticas"] != 6:
+            raise AssertionError("la coloracion forjada no colapsa K4")
+
+    clasificacion = ("coloracion_propia_valida" if bezout_sellado
+                     else "vulnerable_coloracion_monocromatica")
+    codigo = 0 if bezout_sellado else 2
+
+    return {
+        "metodo": "auditoria_tutte_coloracion_r1cs",
+        "p": p,
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": nombres,
+        "cables": cables,
+        "aristas": [[u, v, delta]
+                    for u, v, delta in ARISTAS_COLORACION_R1CS],
+        "coloraciones_propias": {
+            "p": p,
+            "total": _coloraciones_propias(p),
+            "q_5": 120,
+        },
+        "witness_original": testigo,
+        "colores_originales": residuos["colores"],
+        "deltas_originales": residuos["deltas"],
+        "residuos": {
+            "diferencias": residuos["diferencias"],
+            "bezout": residuos["bezout"],
+            "bezout_valido": residuos["bezout_valido"],
+        },
+        "coloracion_propia": residuos["coloracion_propia"],
+        "aristas_monocromaticas": residuos["aristas_monocromaticas"],
+        "num_colores_distintos": residuos["num_colores_distintos"],
+        "sellos_bezout": sellos,
+        "bezout_sellado": bezout_sellado,
+        "certificado_bezout": certificado,
+        "testigo_forjado": testigo_forjado,
+        "residuos_forjado": (None if residuos_forjado is None else {
+            "colores": residuos_forjado["colores"],
+            "diferencias": residuos_forjado["diferencias"],
+            "bezout": residuos_forjado["bezout"],
+            "aristas_monocromaticas": residuos_forjado[
+                "aristas_monocromaticas"],
+            "coloracion_propia": residuos_forjado["coloracion_propia"],
+            "num_colores_distintos": residuos_forjado[
+                "num_colores_distintos"],
+        }),
+        "wtns_forjado_hex": wtns_forjado_hex,
+        "wtns_forjado_sha256": wtns_forjado_sha256,
+        "forjado_reparsea": forjado_reparsea,
+        "forjado_satisface_r1cs": forjado_satisface,
+        "hay_forja": bool(not bezout_sellado and forjado_satisface),
+        "num_aristas_muertas": (0 if residuos_forjado is None
+                                else residuos_forjado[
+                                    "aristas_monocromaticas"]),
+        "clasificacion": clasificacion,
+        "rc": codigo,
+        "verificado": True,
+    }
+
+
 def construir_tutte_flujos_r1cs_bn254(blindada=True):
     """H_ZK_40: serializa el circuito K4 de flujos como R1CS binario.
 

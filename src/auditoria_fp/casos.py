@@ -2175,6 +2175,58 @@ def simanzik_whitney_r1cs_bn254():
     ]
 
 
+def tutte_coloracion_r1cs_bn254():
+    """Fixtures de H_ZK_42: coloracion de K4 sellada y monocromatica.
+
+    Cables sellados: ``one, c0..c3, d01..d23`` (11). La coloracion propia
+    ``(0, 1, 2, 3)`` con ``d_uv = (c_u - c_v)^{-1}`` satisface las seis
+    restricciones de Bezout. Sin los inversos, la coloracion ``(1, 1, 1, 1)``
+    satisface la unica restriccion trivial y colapsa las seis aristas.
+    """
+    from .aritmetica import inv_mod
+
+    colores = [0, 1, 2, 3]
+    aristas = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+    deltas = [inv_mod((colores[u] - colores[v]) % P_BN254, P_BN254)
+              for u, v in aristas]
+    testigo = [1] + colores + deltas
+    testigo_forjado = [1, 1, 1, 1, 1]
+    testigo_forjable = [1] + colores
+    return [
+        {
+            "nombre": "tutte_coloracion_sellada_bn254",
+            "descripcion": ("coloracion propia de K4 con certificado de "
+                            "Bezout por arista"),
+            "blindada": True,
+            "testigo": testigo,
+            "colores_esperados": colores,
+            "clasificacion_esperada": "coloracion_propia_valida",
+            "rc_esperado": 0,
+            "n_wires_esperado": 11,
+            "n_constraints_esperado": 6,
+            "monocromaticas_esperadas": 0,
+            "forjas_esperadas": 0,
+        },
+        {
+            "nombre": "tutte_coloracion_forjable_bn254",
+            "descripcion": ("coloracion de K4 sin inversos: el testigo "
+                            "monocromatico (1,1,1,1) pasa el .r1cs"),
+            "blindada": False,
+            "testigo": testigo_forjable,
+            "testigo_forjado": testigo_forjado,
+            "colores_esperados": colores,
+            "colores_forjados": [1, 1, 1, 1],
+            "clasificacion_esperada": "vulnerable_coloracion_monocromatica",
+            "rc_esperado": 2,
+            "n_wires_esperado": 5,
+            "n_constraints_esperado": 1,
+            "monocromaticas_esperadas": 0,
+            "monocromaticas_forjadas_esperadas": 6,
+            "forjas_esperadas": 1,
+        },
+    ]
+
+
 def tutte_flujos_r1cs_bn254():
     """Fixtures de H_ZK_40: flujo K4 sellado y flujo forjable.
 

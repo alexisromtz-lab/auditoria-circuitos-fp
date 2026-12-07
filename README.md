@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `2.0.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `2.1.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -1329,6 +1329,82 @@ python3 -B auditoria_fp.py --auditar-tutte-flujos-r1cs flujos.r1cs \
 Devuelve `RC 0` para un flujo sin ceros con Bézout sellado, `RC 2` para un
 flujo con arista muerta y `RC 1` si un artefacto es inválido.
 
+## Polinomio cromático y dualidad planar `v2.1.0`: H_ZK_41
+
+El polinomio cromático se obtiene del de Tutte por la especialización
+exacta
+
+\[
+P_G(q)=(-1)^{|V|-c}\,q^c\,T_G(1-q,0)\in\mathbb Z[q],
+\]
+
+que solo conserva los monomios \((i,0)\) y expande \((1-q)^i\) con
+coeficientes binomiales enteros. Cada evaluación \(P_G(q)\) se contrasta
+con el conteo bruto de coloraciones propias en \(\{0,\dots,q-1\}^V\), y el
+número cromático \(\chi(G)\) se calcula por dos vías: el menor \(q\ge1\)
+con \(P_G(q)>0\) y la fuerza bruta.
+
+| Grafo | \(P_G(q)\) | \(P(2)\) | \(P(3)\) | \(P(4)\) | \(P(5)\) | \(\chi(G)\) |
+|---|---|---|---|---|---|---|
+| \(K_4\) | \(q^4-6q^3+11q^2-6q\) | 0 | 0 | 24 | 120 | 4 |
+| \(C_3\) | \(q^3-3q^2+2q\) | 0 | 6 | 24 | 60 | 3 |
+| \(B_3\) | \(q^2-q\) | 2 | 6 | 12 | 20 | 2 |
+| \(K_{1,3}\) | \(q^4-3q^3+3q^2-q\) | 2 | 24 | 108 | 320 | 2 |
+| \(C_4\) | \(q^4-4q^3+6q^2-3q\) | 2 | 18 | 84 | 260 | 2 |
+| \(W\) | \(q^4-5q^3+8q^2-4q\) | 0 | 6 | 48 | 180 | 3 |
+| \(P\) | \(q^6-7q^5+19q^4-25q^3+16q^2-4q\) | 0 | 24 | 432 | 2880 | 3 |
+
+La dualidad planar de Tutte transporta coloraciones propias a flujos del
+dual:
+
+\[
+P_G(q)=q\cdot F_{G^*}(q).
+\]
+
+Se certifica coeficiente a coeficiente sobre los pares construidos con
+sistemas de rotación:
+
+| Grafo | \(P_G(q)\) | \(q\cdot F_{G^*}(q)\) | Identidad |
+|---|---|---|---|
+| \(K_4\) | \(q^4-6q^3+11q^2-6q\) | \(q^4-6q^3+11q^2-6q\) | sí |
+| \(C_3\) | \(q^3-3q^2+2q\) | \(q^3-3q^2+2q\) | sí |
+| \(K_{1,3}\) | \(q^4-3q^3+3q^2-q\) | \(q^4-3q^3+3q^2-q\) | sí |
+| \(C_4\) | \(q^4-4q^3+6q^2-3q\) | \(q^4-4q^3+6q^2-3q\) | sí |
+| \(W\) | \(q^4-5q^3+8q^2-4q\) | \(q^4-5q^3+8q^2-4q\) | sí |
+
+En particular \(P_{K_4}(5)=120=5\cdot F_{K_4}(5)=5\cdot24\).
+
+## Coloración propia en R1CS `v2.1.0`: H_ZK_42
+
+`construir_tutte_coloracion_r1cs_bn254(blindada)` usa once cables
+`one, c0..c3, d01..d23` sobre \(K_4\) en \(\mathbb F_p\) de BN254. La
+variante sellada impone las seis restricciones cuadráticas de Bézout
+\((c_u-c_v)\cdot d_{uv}=\texttt{one}\), una por arista: 6 restricciones. La
+coloración \((0,1,2,3)\) con \(d_{uv}=(c_u-c_v)^{-1}\) es propia y clasifica
+`coloracion_propia_valida` con `RC 0`. En \(q=5\) hay \(P_{K_4}(5)=120\)
+coloraciones propias; sobre el cuerpo del circuito el conteo exacto es
+\(p(p-1)(p-2)(p-3)\).
+
+La variante sub-restringida omite los inversos y conserva una única
+restricción trivial de dominio. Entonces el testigo monocromático
+\((1,1,1,1)\) satisface el `.r1cs` con cero fallos y colapsa las seis
+aristas. El auditor sintetiza ese testigo, lo serializa y lo reparsea: la
+variante forjable clasifica `vulnerable_coloracion_monocromatica` y
+devuelve `RC 2`.
+
+| Variante | Cables | Restricciones | Bézout | Monocromáticas | Forja | Clasificación | RC |
+|---|---|---|---|---|---|---|---|
+| `tutte_coloracion_sellada_bn254` | 11 | 6 | sí | 0 | no | `coloracion_propia_valida` | 0 |
+| `tutte_coloracion_forjable_bn254` | 5 | 1 | no | 0 | sí | `vulnerable_coloracion_monocromatica` | 2 |
+
+```sh
+python3 -B auditoria_fp.py --auditar-tutte-coloracion-r1cs color.r1cs \
+    --sym color.sym --wtns color.wtns [--json]
+```
+
+Devuelve `RC 0` para una coloración propia con Bézout sellado, `RC 2` para
+una coloración monocromática forjada y `RC 1` si un artefacto es inválido.
+
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
 Sea \(w^*\) una solución de \(F\equiv0\pmod p\) con jacobiano \(J=\mathrm dF(w^*)\)
@@ -1424,7 +1500,9 @@ resonancia de Schur `H_ZK_37` y la red K4 de Schur en R1CS binario
 `H_ZK_38`, y el esquema `v20` (`2.0.0`) con el polinomio bivariado de
 Tutte, la dualidad de Whitney por sistemas de rotación y los flujos nulos
 en ningún lugar sobre \(\mathbb F_p\) `H_ZK_39` y la auditoría binaria de
-esos flujos en R1CS `H_ZK_40`.
+esos flujos en R1CS `H_ZK_40`, y el esquema `v21` (`2.1.0`) con el polinomio
+cromático, la dualidad planar coloración–flujo \(P_G(q)=q\,F_{G^*}(q)\)
+`H_ZK_41` y la coloración propia en R1CS `H_ZK_42`.
 
 ## Hensel univariado
 
@@ -1639,6 +1717,23 @@ Para \(F:\mathbb Z_p^k\to\mathbb Z_p^k\) con \(F(w^*)\equiv0\pmod p\):
   planaridad de una presentación arbitraria ni se cubren grafos no planos.
   La resonancia se lee como dimensión del núcleo; no se interpreta como
   ataque criptográfico al SNARK que envuelva la red.
+* El polinomio cromático `H_ZK_41` se obtiene por especialización del de
+  Tutte y se contrasta por fuerza bruta en \(q\le5\) sobre los siete grafos
+  canónicos; el número cromático se calcula por dos vías en ese mismo rango.
+  La dualidad \(P_G(q)=q\,F_{G^*}(q)\) se verifica coeficiente a coeficiente
+  solo en los cinco pares planos con sistema de rotación declarado; no se
+  decide la planaridad de una presentación arbitraria ni se cubren grafos no
+  planos, y la pata con puente queda fuera de la dualidad. El puente de
+  Wheatstone se certifica como autodual con el embedding declarado; no se
+  decide si otro embedding da un dual distinto.
+* La coloración propia en R1CS `H_ZK_42` decide la pertenencia de
+  \((c_u-c_v)d_{uv}-1\) por coincidencia polinómica normalizada o envolvente
+  lineal exacta, no con una base de Gröbner de once variables. La
+  codificación fuerza \(c_u\ne c_v\) en el cuerpo del circuito; sobre
+  \(\mathbb F_p\) de BN254 el conteo de coloraciones es exacto por la forma
+  cerrada \(p(p-1)(p-2)(p-3)\), no por enumeración. El `.wtns` forjado se
+  valida por forma, reparseo y satisfacción, no por procedencia Circom, y no
+  se prueba *soundness* del circuito.
 * La red K4 de Schur `H_ZK_38` decide la pertenencia de Bézout por
   coincidencia polinómica normalizada o envolvente lineal exacta, no con una
   base de Gröbner de veinte variables; es una comprobación suficiente y
@@ -1680,7 +1775,7 @@ src/auditoria_fp/energia_red.py     Tellegen-Joule, trifasico y colapso de tensi
 src/auditoria_fp/thomson_malla.py   Thomson, circulantes y silla-nodo de carga (H_ZK_33)
 src/auditoria_fp/kron_kennelly.py   Kennelly, Kron, condensacion y S_Delta (H_ZK_35)
 src/auditoria_fp/simanzik_whitney.py  Symanzik-Kirchhoff, dualidad y Schur (H_ZK_37)
-src/auditoria_fp/tutte.py           Tutte bivariado, Whitney y flujos F_p (H_ZK_39)
+src/auditoria_fp/tutte.py           Tutte, Whitney, flujos F_p y cromatico (H_ZK_39, H_ZK_41)
 src/auditoria_fp/r1cs_binario.py    parser/serializador .r1cs, cadenas y DAG (H_ZK_28, H_ZK_30)
 src/auditoria_fp/circuitos_binarios.py  gadgets BN254, colision y unicidad
 src/auditoria_fp/casos.py           circuitos canonicos, algebraicos y UNSAT
