@@ -3461,9 +3461,9 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
   canónicos, contrasta \([x^1y^0]T=[x^0y^1]T=\beta(G)\) con las tablas,
   enumera las \(2^{|E|}\) orientaciones acíclicas con fuente y sumidero
   únicos, agrega el conteo por pareja ordenada, comprueba
-  \(T(1,0)=\sum_v\text{fuentes}(v)=\sum_v\text{sumideros}(v)\) y
-  \(T(2,0)=\) total de bipolares, y certifica \(\beta=0\) si y solo si hay
-  puente.
+  \(\text{fuentes}(v)=\text{sumideros}(v)=T(1,0)\) en cada vértice, registra
+  la comparación entre el total de bipolares y \(T(2,0)\) (que solo coincide
+  en \(K_4\) y \(C_3\)) y certifica \(\beta=0\) si y solo si hay puente.
 * el circuito bipolar `H_ZK_54`: reparsea `.r1cs`, `.sym` y `.wtns`, rehace
   las catorce booleanas, las seis monotonías, los doce sellos y el ancla
   \(u_0=0\), decide la pertenencia de las cuatro compuertas al ideal,
