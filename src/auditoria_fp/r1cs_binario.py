@@ -4721,3 +4721,362 @@ def auditar_tutte_flujos_r1cs(r1cs_bytes, sym_bytes, wtns_bytes):
         "rc": codigo,
         "verificado": True,
     }
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_45: conectividad de todas las terminales sobre K4 en F_p (v2.2.0).
+#
+# Un subgrafo de aristas elegidas es conexo si y solo si admite un flujo que
+# inyecta 3 unidades en el vertice 0, extrae 1 en cada uno de los otros tres
+# y solo usa aristas elegidas. La variable ``s_e`` marca la eleccion y
+# ``f_e`` el flujo; sin el sello de activacion ``(1 - s_e) f_e = 0`` el
+# circuito olvida la eleccion y certifica un subgrafo vacio con un flujo
+# fantasma. El certificado conecta asi cada termino de ``R_G(p)``: un
+# subgrafo aporta a la fiabilidad exactamente cuando el flujo se sostiene.
+# ---------------------------------------------------------------------------
+
+NOMBRES_CONECTIVIDAD_R1CS = [
+    "one",
+    "s01", "s02", "s03", "s12", "s13", "s23",
+    "f01", "f02", "f03", "f12", "f13", "f23",
+]
+
+_CABLE_CONECTIVIDAD = {nombre: indice
+                       for indice, nombre in enumerate(
+                           NOMBRES_CONECTIVIDAD_R1CS)}
+
+# Arista orientada ``u < v``: (origen, destino, seleccion, flujo).
+ARISTAS_CONECTIVIDAD_R1CS = [
+    (0, 1, "s01", "f01"),
+    (0, 2, "s02", "f02"),
+    (0, 3, "s03", "f03"),
+    (1, 2, "s12", "f12"),
+    (1, 3, "s13", "f13"),
+    (2, 3, "s23", "f23"),
+]
+
+NODOS_CONECTIVIDAD_R1CS = 4
+
+# El vertice 0 inyecta 3 unidades y cada otro vertice extrae 1.
+SUMINISTRO_CONECTIVIDAD_R1CS = [3, -1, -1, -1]
+
+
+def _cable_conectividad(nombre):
+    return _CABLE_CONECTIVIDAD[nombre]
+
+
+def _terminos_balance_conectividad(nodos=NODOS_CONECTIVIDAD_R1CS):
+    """Filas ``salida - entrada - suministro = 0`` sobre el cable ``one``."""
+    filas = []
+    for vertice in range(nodos):
+        fila = [(_cable_conectividad("one"),
+                 -SUMINISTRO_CONECTIVIDAD_R1CS[vertice])]
+        for origen, destino, _, flujo in ARISTAS_CONECTIVIDAD_R1CS:
+            if vertice == origen:
+                fila.append((_cable_conectividad(flujo), 1))
+            elif vertice == destino:
+                fila.append((_cable_conectividad(flujo), -1))
+        filas.append(fila)
+    return filas
+
+
+def _conectividad_r1cs_binario(blindada):
+    """R1CS de conectividad de K4: ``s_e`` booleana, balance y activacion."""
+    p = PRIMO_MICRORED_BN254
+    n_wires = len(NOMBRES_CONECTIVIDAD_R1CS)
+    restricciones = []
+    for _, _, seleccion, _ in ARISTAS_CONECTIVIDAD_R1CS:
+        restricciones.append({
+            "A": [[_cable_conectividad(seleccion), 1]],
+            "B": [[_cable_conectividad(seleccion), 1],
+                  [_cable_conectividad("one"), -1]],
+            "C": [],
+        })
+    for fila in _terminos_balance_conectividad():
+        restricciones.append(_restriccion_lineal(fila, n_wires, p))
+    if blindada:
+        for _, _, seleccion, flujo in ARISTAS_CONECTIVIDAD_R1CS:
+            restricciones.append({
+                "A": [[_cable_conectividad("one"), 1],
+                      [_cable_conectividad(seleccion), -1]],
+                "B": [[_cable_conectividad(flujo), 1]],
+                "C": [],
+            })
+    binario = {
+        "field_size": (p.bit_length() + 7) // 8,
+        "p": p,
+        "n_wires": n_wires,
+        "n_pub_out": 1,
+        "n_pub_in": 0,
+        "n_prv_in": n_wires - 2,
+        "n_labels": n_wires,
+        "n_constraints": len(restricciones),
+        "restricciones": restricciones,
+        "wire2label": list(range(n_wires)),
+    }
+    validar_binario(binario)
+    return binario
+
+
+def _testigo_conectividad_valido():
+    """Estrella en el vertice 0: ``s = f = (1, 1, 1, 0, 0, 0)``."""
+    return [1] + [1, 1, 1, 0, 0, 0] + [1, 1, 1, 0, 0, 0]
+
+
+def _testigo_conectividad_forjado():
+    """Subgrafo vacio con flujo fantasma: ``s = 0`` y ``f`` inyectado."""
+    return [1] + [0, 0, 0, 0, 0, 0] + [1, 1, 1, 0, 0, 0]
+
+
+def construir_tutte_conectividad_r1cs_bn254(blindada=True):
+    """H_ZK_45: serializa la conectividad de K4 como R1CS binario.
+
+    Cables sellados: ``one, s01..s23, f01..f23`` (13). La variante blindada
+    impone las seis restricciones de activacion ``(1 - s_e) f_e = 0``; sin
+    ellas el circuito solo exige seleccion booleana y balance, de modo que
+    ``s = 0`` con el flujo de la estrella pasa por conexo sin elegir arista.
+    """
+    binario = _conectividad_r1cs_binario(bool(blindada))
+    testigo = _testigo_conectividad_valido()
+    if not _verificar_satisfaccion(binario, testigo):
+        raise AssertionError("el testigo conectado no satisface H_ZK_45")
+    simbolos = [{"id": i, "wire": i, "componente": 0, "nombre": nombre}
+                for i, nombre in enumerate(NOMBRES_CONECTIVIDAD_R1CS)]
+    return {
+        "blindada": bool(blindada),
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_CONECTIVIDAD_R1CS),
+        "testigo": testigo,
+        "r1cs_hex": serializar_r1cs(binario).hex(),
+        "sym": serializar_sym(simbolos),
+        "wtns_hex": serializar_wtns(
+            binario["p"], binario["field_size"], testigo).hex(),
+    }
+
+
+def _componentes_conectividad(nodos, aristas):
+    """Numero de componentes conexas de la seleccion ``aristas``."""
+    padre = list(range(nodos))
+
+    def raiz(x):
+        while padre[x] != x:
+            padre[x] = padre[padre[x]]
+            x = padre[x]
+        return x
+
+    for u, v in aristas:
+        ru, rv = raiz(u), raiz(v)
+        if ru != rv:
+            padre[ru] = rv
+    return len({raiz(i) for i in range(nodos)})
+
+
+def _residuos_conectividad(cables, testigo, p):
+    """Seleccion, flujos, balance, soporte y conectividad del testigo."""
+    seleccion = {}
+    flujos = {}
+    for _, _, nombre_s, nombre_f in ARISTAS_CONECTIVIDAD_R1CS:
+        seleccion[nombre_s] = testigo[cables[nombre_s]] % p
+        flujos[nombre_f] = testigo[cables[nombre_f]] % p
+    booleana = all(valor in (0, 1) for valor in seleccion.values())
+    elegidas = [(u, v) for u, v, nombre_s, _ in ARISTAS_CONECTIVIDAD_R1CS
+                if seleccion[nombre_s] == 1]
+    componentes = _componentes_conectividad(
+        NODOS_CONECTIVIDAD_R1CS, elegidas)
+    balance = []
+    for vertice in range(NODOS_CONECTIVIDAD_R1CS):
+        neto = 0
+        for origen, destino, _, nombre_f in ARISTAS_CONECTIVIDAD_R1CS:
+            if vertice == origen:
+                neto += flujos[nombre_f]
+            elif vertice == destino:
+                neto -= flujos[nombre_f]
+        balance.append((neto - SUMINISTRO_CONECTIVIDAD_R1CS[vertice]) % p)
+    soporte = [nombre_f for _, _, _, nombre_f in ARISTAS_CONECTIVIDAD_R1CS
+               if flujos[nombre_f] != 0]
+    fantasma = [nombre_f for _, _, nombre_s, nombre_f
+                in ARISTAS_CONECTIVIDAD_R1CS
+                if flujos[nombre_f] != 0 and seleccion[nombre_s] != 1]
+    return {
+        "seleccion": [seleccion[nombre_s] for _, _, nombre_s, _
+                      in ARISTAS_CONECTIVIDAD_R1CS],
+        "flujos": [flujos[nombre_f] for _, _, _, nombre_f
+                   in ARISTAS_CONECTIVIDAD_R1CS],
+        "booleana": booleana,
+        "balance": balance,
+        "balance_valido": all(valor == 0 for valor in balance),
+        "aristas_elegidas": [list(arista) for arista in elegidas],
+        "componentes": componentes,
+        "conectado": componentes == 1,
+        "soporte_flujo": soporte,
+        "aristas_fantasma": fantasma,
+        "soporte_elegido": not fantasma,
+    }
+
+
+def _polinomio_activacion_conectividad(seleccion, flujo, n_wires, p):
+    return _restriccion_a_polinomio(
+        {"A": [[_cable_conectividad("one"), 1],
+               [_cable_conectividad(seleccion), -1]],
+         "B": [[_cable_conectividad(flujo), 1]],
+         "C": []}, n_wires, p)
+
+
+def auditar_tutte_conectividad_r1cs(r1cs_bytes, sym_bytes, wtns_bytes):
+    """H_ZK_45: audita la conectividad de K4 sobre un R1CS binario.
+
+    Reconstruye la seleccion ``s_e`` y el flujo ``f_e`` y decide, arista por
+    arista, si el ideal R1CS contiene la forma de activacion
+    ``(1 - s_e) f_e`` por coincidencia polinomica normalizada o envolvente
+    lineal exacta.
+
+    * Con los seis sellos, el testigo de la estrella deja todo vertice
+      alcanzable desde el 0: ``RC 0`` y clasificacion
+      ``conectividad_certificada``.
+    * Sin ellos se sintetiza el subgrafo vacio ``s = 0`` con el flujo
+      fantasma ``f = (1, 1, 1, 0, 0, 0)``: satisface el ``.r1cs`` y deja
+      cuatro componentes, ``RC 2`` y clasificacion
+      ``vulnerable_conectividad_forjada``.
+    """
+    binario = parsear_r1cs(r1cs_bytes)
+    p = binario["p"]
+    if p != PRIMO_MICRORED_BN254:
+        raise FormatoR1CSInvalido("el primo no es el de BN254")
+    wtns = parsear_wtns(wtns_bytes)
+    validar_wtns_para_circuito(wtns, binario)
+    testigo = list(wtns["witness"])
+
+    if sym_bytes is None:
+        raise FormatoR1CSInvalido(
+            "la auditoria de conectividad exige un .sym")
+    texto = sym_bytes
+    if isinstance(texto, (bytes, bytearray)):
+        texto = bytes(texto).decode("utf-8")
+    simbolos = parsear_sym(texto)
+    nombres = [simbolo["nombre"] for simbolo in simbolos]
+    if nombres != list(NOMBRES_CONECTIVIDAD_R1CS):
+        raise FormatoR1CSInvalido(
+            "los cables de conectividad no siguen el orden canonico")
+    cables = {nombre: _cable_por_nombre(simbolos, nombre)
+              for nombre in NOMBRES_CONECTIVIDAD_R1CS}
+    if any(cables[nombre] != indice
+           for indice, nombre in enumerate(NOMBRES_CONECTIVIDAD_R1CS)):
+        raise FormatoR1CSInvalido(
+            "los cables de conectividad no siguen el orden canonico")
+    if binario["n_wires"] != len(NOMBRES_CONECTIVIDAD_R1CS):
+        raise FormatoR1CSInvalido(
+            "el numero de cables no coincide con el mapa de senales")
+    if not _verificar_satisfaccion(binario, testigo):
+        raise FormatoWtnsInvalido(
+            "el testigo original no satisface la red de conectividad")
+
+    residuos = _residuos_conectividad(cables, testigo, p)
+
+    n_wires = binario["n_wires"]
+    generadores = [_restriccion_a_polinomio(restriccion, n_wires, p)
+                   for restriccion in binario["restricciones"]]
+    monicos = [_monico_schur(g, p) for g in generadores if g]
+    sellos = {}
+    for _, _, seleccion, flujo in ARISTAS_CONECTIVIDAD_R1CS:
+        objetivo = _polinomio_activacion_conectividad(
+            seleccion, flujo, n_wires, p)
+        en_generadores = _monico_schur(objetivo, p) in monicos
+        en_span = _en_span_schur(objetivo, generadores, p)
+        sellos[flujo] = {
+            "en_generadores": en_generadores,
+            "en_span": en_span,
+            "sellado": bool(en_generadores or en_span),
+        }
+    activacion_sellada = all(sello["sellado"] for sello in sellos.values())
+
+    certificado = bool(
+        activacion_sellada
+        and residuos["booleana"]
+        and residuos["balance_valido"]
+        and residuos["soporte_elegido"]
+        and residuos["conectado"])
+
+    testigo_forjado = None
+    residuos_forjado = None
+    wtns_forjado_hex = None
+    wtns_forjado_sha256 = None
+    forjado_reparsea = False
+    forjado_satisface = False
+
+    if not activacion_sellada:
+        testigo_forjado = _testigo_conectividad_forjado()
+        forjado_satisface = _verificar_satisfaccion(
+            binario, testigo_forjado)
+        if not forjado_satisface:
+            raise AssertionError(
+                "un modelo sin activacion debe admitir la conectividad "
+                "fantasma")
+        wtns_forjado = serializar_wtns(
+            p, binario["field_size"], testigo_forjado)
+        wtns_forjado_hex = wtns_forjado.hex()
+        wtns_forjado_sha256 = hashlib.sha256(wtns_forjado).hexdigest()
+        reparseado = parsear_wtns(wtns_forjado)
+        validar_wtns_para_circuito(reparseado, binario)
+        forjado_reparsea = reparseado["witness"] == testigo_forjado
+        residuos_forjado = _residuos_conectividad(
+            cables, testigo_forjado, p)
+        if residuos_forjado["componentes"] != NODOS_CONECTIVIDAD_R1CS:
+            raise AssertionError(
+                "la forja no deja K4 totalmente desconectado")
+        if not residuos_forjado["aristas_fantasma"]:
+            raise AssertionError("la forja no usa flujo fantasma")
+
+    clasificacion = ("conectividad_certificada" if activacion_sellada
+                     else "vulnerable_conectividad_forjada")
+    codigo = 0 if activacion_sellada else 2
+
+    return {
+        "metodo": "auditoria_tutte_conectividad_r1cs",
+        "p": p,
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_CONECTIVIDAD_R1CS),
+        "cables": cables,
+        "aristas": [[u, v, seleccion, flujo]
+                    for u, v, seleccion, flujo
+                    in ARISTAS_CONECTIVIDAD_R1CS],
+        "nodos": NODOS_CONECTIVIDAD_R1CS,
+        "suministro": list(SUMINISTRO_CONECTIVIDAD_R1CS),
+        "witness_original": testigo,
+        "seleccion_original": residuos["seleccion"],
+        "flujos_originales": residuos["flujos"],
+        "booleana": residuos["booleana"],
+        "balance": residuos["balance"],
+        "balance_valido": residuos["balance_valido"],
+        "aristas_elegidas": residuos["aristas_elegidas"],
+        "componentes": residuos["componentes"],
+        "conectado": residuos["conectado"],
+        "soporte_flujo": residuos["soporte_flujo"],
+        "aristas_fantasma": residuos["aristas_fantasma"],
+        "soporte_elegido": residuos["soporte_elegido"],
+        "sellos_activacion": sellos,
+        "activacion_sellada": activacion_sellada,
+        "certificado_conectividad": certificado,
+        "testigo_forjado": testigo_forjado,
+        "residuos_forjado": (None if residuos_forjado is None else {
+            "seleccion": residuos_forjado["seleccion"],
+            "flujos": residuos_forjado["flujos"],
+            "componentes": residuos_forjado["componentes"],
+            "conectado": residuos_forjado["conectado"],
+            "aristas_elegidas": residuos_forjado["aristas_elegidas"],
+            "soporte_flujo": residuos_forjado["soporte_flujo"],
+            "aristas_fantasma": residuos_forjado["aristas_fantasma"],
+        }),
+        "wtns_forjado_hex": wtns_forjado_hex,
+        "wtns_forjado_sha256": wtns_forjado_sha256,
+        "forjado_reparsea": forjado_reparsea,
+        "forjado_satisface_r1cs": forjado_satisface,
+        "hay_forja": bool(not activacion_sellada and forjado_satisface),
+        "num_aristas_fantasma": (0 if residuos_forjado is None
+                                 else len(residuos_forjado[
+                                     "aristas_fantasma"])),
+        "clasificacion": clasificacion,
+        "rc": codigo,
+        "verificado": True,
+    }

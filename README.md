@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `2.1.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `2.2.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -1405,6 +1405,74 @@ python3 -B auditoria_fp.py --auditar-tutte-coloracion-r1cs color.r1cs \
 Devuelve `RC 0` para una coloración propia con Bézout sellado, `RC 2` para
 una coloración monocromática forjada y `RC 1` si un artefacto es inválido.
 
+## Fiabilidad de todas las terminales `v2.2.0`: H_ZK_44
+
+La probabilidad de que un grafo conexo con aristas independientes de
+probabilidad \(p\) quede completamente conexo es el polinomio de fiabilidad
+de todas las terminales
+
+\[
+R_G(p)=\sum_{\substack{A\subseteq E\\ A\ \text{conexo}}}p^{|A|}(1-p)^{|E|-|A|}
+      =p^{|V|-1}\sum_j t_j\,(1-p)^{|E|-|V|+1-j},
+\]
+
+donde \(t_j=\sum_i T_G[i,j]\) son las columnas del polinomio de Tutte. El
+auditor calcula \(R_G\) por dos vías independientes —fuerza bruta sobre los
+\(2^{|E|}\) subconjuntos y la identidad de Tutte— y exige que coincidan.
+Además comprueba \(R_G(1/2)=T_G(1,2)/2^{|E|}\), \(R_G(0)=0\), \(R_G(1)=1\)
+y monotonía estricta en \(p=1/4,1/2,3/4\).
+
+| Grafo | \(R_G(p)\) | \(R(1/4)\) | \(R(1/2)\) | \(R(3/4)\) | Monótona |
+|---|---|---|---|---|---|
+| \(K_4\) | \(16p^3-33p^4+24p^5-6p^6\) | 293/2048 | 19/32 | 1917/2048 | sí |
+| \(C_3\) | \(3p^2-2p^3\) | 5/32 | 1/2 | 27/32 | sí |
+| \(C_4\) | \(4p^3-3p^4\) | 13/256 | 5/16 | 189/256 | sí |
+| \(K_{1,3}\) | \(p^3\) | 1/64 | 1/8 | 27/64 | sí |
+| \(W\) | \(8p^3-11p^4+4p^5\) | 11/128 | 7/16 | 27/32 | sí |
+| \(P\) | \(9p^5-12p^6+4p^7\) | 25/4096 | 1/8 | 2187/4096 | sí |
+
+En \(K_4\), \(T_{K_4}(1,2)=38\) subgrafos conexos sobre \(2^6=64\), de modo
+que \(R_{K_4}(1/2)=19/32\): a probabilidad \(1/2\) por arista, algo más de la
+mitad de los estados deja las cuatro terminales comunicadas.
+
+## Conectividad de todas las terminales en R1CS `v2.2.0`: H_ZK_45
+
+El módulo de conectividad usa trece cables
+`one, s01..s23, f01..f23` sobre \(K_4\). Las variables \(s_e\) seleccionan
+aristas y los flujos \(f_e\) certifican que la selección une las cuatro
+terminales. El modelo sellado impone:
+
+* seis restricciones booleanas \(s_e(s_e-1)=0\);
+* cuatro balances \(\sum_{e\ni v}\pm f_e=\text{suministro}_v\), con
+  \((+3,-1,-1,-1)\): el vértice \(0\) inyecta tres unidades y cada otro
+  extrae una;
+* seis sellos de activación \((1-s_e)f_e=0\), que prohíben el flujo fantasma
+  por aristas no elegidas.
+
+El testigo de la estrella \(s=f=(1,1,1,0,0,0)\) satisface las 16
+restricciones y certifica `conectividad_certificada` con `RC 0`. Sin los
+sellos de activación quedan 10 restricciones: el subgrafo vacío \(s=0\) con
+el flujo fantasma \(f=(1,1,1,0,0,0)\) satisface el `.r1cs` y deja cuatro
+componentes, de modo que la variante forjable clasifica
+`vulnerable_conectividad_forjada` con `RC 2`.
+
+| Variante | Cables | Restricciones | Activación | Componentes | Forja | Clasificación | RC |
+|---|---|---|---|---|---|---|---|
+| `tutte_conectividad_sellada_bn254` | 13 | 16 | sí | 1 | no | `conectividad_certificada` | 0 |
+| `tutte_conectividad_forjable_bn254` | 13 | 10 | no | 1 | sí | `vulnerable_conectividad_forjada` | 2 |
+
+La columna de componentes mide el testigo original, que sigue siendo la
+estrella; el testigo forjado \(s=0\) deja cuatro componentes y el recibo
+guarda sus residuos en `residuos_forjado`.
+
+```sh
+python3 -B auditoria_fp.py --auditar-tutte-conectividad-r1cs con.r1cs \
+    --sym con.sym --wtns con.wtns [--json]
+```
+
+Devuelve `RC 0` para una conectividad con activación sellada, `RC 2` para un
+subgrafo vacío con flujo fantasma y `RC 1` si un artefacto es inválido.
+
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 
 Sea \(w^*\) una solución de \(F\equiv0\pmod p\) con jacobiano \(J=\mathrm dF(w^*)\)
@@ -1502,7 +1570,9 @@ Tutte, la dualidad de Whitney por sistemas de rotación y los flujos nulos
 en ningún lugar sobre \(\mathbb F_p\) `H_ZK_39` y la auditoría binaria de
 esos flujos en R1CS `H_ZK_40`, y el esquema `v21` (`2.1.0`) con el polinomio
 cromático, la dualidad planar coloración–flujo \(P_G(q)=q\,F_{G^*}(q)\)
-`H_ZK_41` y la coloración propia en R1CS `H_ZK_42`.
+`H_ZK_41` y la coloración propia en R1CS `H_ZK_42`, y el esquema `v22`
+(`2.2.0`) con la fiabilidad de todas las terminales \(R_G(p)\) `H_ZK_44` y
+la conectividad de todas las terminales en R1CS `H_ZK_45`.
 
 ## Hensel univariado
 

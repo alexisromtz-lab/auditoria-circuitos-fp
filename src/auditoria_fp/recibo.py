@@ -36,6 +36,7 @@ from .circuitos_binarios import (construir_auditoria_binaria,
                                  construir_condensacion_estrella_triangulo,
                                  construir_condensacion_simanzik_whitney,
                                  construir_tutte_coloracion,
+                                 construir_tutte_conectividad,
                                  construir_tutte_flujos)
 from .colisiones import decidir
 from .hensel import certificado_unico, contar_raices
@@ -48,10 +49,11 @@ from .obstruccion_p_adica import certificado_obstruccion
 from .polinomios import normalizar as normalizar_polinomio
 from .kron_kennelly import auditar_kennelly_kron
 from .simanzik_whitney import auditar_simanzik_whitney
-from .tutte import auditar_tutte_coloracion, auditar_tutte_flujos
+from .tutte import (auditar_tutte_coloracion,
+                    auditar_tutte_fiabilidad, auditar_tutte_flujos)
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v21"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v22"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -292,6 +294,11 @@ def construir_tutte_y_coloracion():
     }
 
 
+def construir_tutte_fiabilidad():
+    """H_ZK_44: polinomio de fiabilidad de todas las terminales."""
+    return auditar_tutte_fiabilidad()
+
+
 def construir_recibo():
     entradas = []
     for caso in casos():
@@ -345,6 +352,8 @@ def construir_recibo():
         "simanzik_whitney": construir_simanzik_whitney(),
         "tutte_y_flujos_fp": construir_tutte_y_flujos_fp(),
         "tutte_coloracion": construir_tutte_y_coloracion(),
+        "tutte_fiabilidad": construir_tutte_fiabilidad(),
+        "tutte_conectividad": construir_tutte_conectividad(),
     }
     return sellar(recibo)
 
@@ -466,6 +475,10 @@ def verificar_recibo(recibo):
         fallos.append("tutte_y_flujos_fp no recomputa")
     if recibo.get("tutte_coloracion") != construir_tutte_y_coloracion():
         fallos.append("tutte_coloracion no recomputa")
+    if recibo.get("tutte_fiabilidad") != construir_tutte_fiabilidad():
+        fallos.append("tutte_fiabilidad no recomputa")
+    if recibo.get("tutte_conectividad") != construir_tutte_conectividad():
+        fallos.append("tutte_conectividad no recomputa")
     return fallos
 
 

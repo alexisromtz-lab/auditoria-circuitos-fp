@@ -781,6 +781,76 @@ def auditar_tutte_coloracion_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
     return resultado["rc"]
 
 
+def auditar_tutte_conectividad_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
+                                    como_json=False):
+    """H_ZK_45: audita la conectividad de un R1CS binario sobre K4."""
+    from .r1cs_binario import auditar_tutte_conectividad_r1cs as _auditar
+
+    try:
+        with open(ruta_r1cs, "rb") as f:
+            datos = f.read()
+        if ruta_sym is None:
+            raise ValueError("la auditoria de conectividad exige --sym")
+        with open(ruta_sym, "rb") as f:
+            sym_datos = f.read()
+        with open(ruta_wtns, "rb") as f:
+            wtns_datos = f.read()
+        resultado = _auditar(datos, sym_datos, wtns_datos)
+    except (OSError, ValueError, FormatoR1CSInvalido,
+            FormatoWtnsInvalido) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    resumen = {
+        "metodo": resultado["metodo"],
+        "p": resultado["p"],
+        "n_wires": resultado["n_wires"],
+        "n_constraints": resultado["n_constraints"],
+        "cables": resultado["cables"],
+        "aristas": resultado["aristas"],
+        "nodos": resultado["nodos"],
+        "suministro": resultado["suministro"],
+        "seleccion_original": resultado["seleccion_original"],
+        "flujos_originales": resultado["flujos_originales"],
+        "balance": resultado["balance"],
+        "aristas_elegidas": resultado["aristas_elegidas"],
+        "componentes": resultado["componentes"],
+        "conectado": resultado["conectado"],
+        "soporte_flujo": resultado["soporte_flujo"],
+        "aristas_fantasma": resultado["aristas_fantasma"],
+        "sellos_activacion": resultado["sellos_activacion"],
+        "activacion_sellada": resultado["activacion_sellada"],
+        "certificado_conectividad": resultado["certificado_conectividad"],
+        "testigo_forjado": resultado["testigo_forjado"],
+        "residuos_forjado": resultado["residuos_forjado"],
+        "wtns_forjado_hex": resultado["wtns_forjado_hex"],
+        "hay_forja": resultado["hay_forja"],
+        "num_aristas_fantasma": resultado["num_aristas_fantasma"],
+        "clasificacion": resultado["clasificacion"],
+        "rc": resultado["rc"],
+    }
+    if como_json:
+        sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
+                                    ensure_ascii=False) + "\n")
+        return resultado["rc"]
+    _salida("auditoria Tutte/conectividad: %s (RC %d)"
+            % (resultado["clasificacion"], resultado["rc"]))
+    _salida("  seleccion: %s; flujos %s; componentes %d"
+            % (resultado["seleccion_original"], resultado["flujos_originales"],
+               resultado["componentes"]))
+    _salida("  activacion por arista: %s; certificado: %s"
+            % (resultado["activacion_sellada"],
+               resultado["certificado_conectividad"]))
+    if resultado["hay_forja"]:
+        residuos = resultado["residuos_forjado"]
+        _salida("  conectividad forjada: seleccion %s; flujos %s; "
+                "componentes %d; fantasma %d"
+                % (residuos["seleccion"], residuos["flujos"],
+                   residuos["componentes"],
+                   len(residuos["aristas_fantasma"])))
+        _salida("  .wtns forjado: %s" % resultado["wtns_forjado_hex"])
+    return resultado["rc"]
+
+
 def _parsear_referencia(texto):
     """Convierte ``mod:cable`` en ``(mod, cable)`` o devuelve el texto."""
     if isinstance(texto, str) and ":" in texto:
@@ -1877,6 +1947,9 @@ def main(argv):
     grupo.add_argument("--auditar-tutte-coloracion-r1cs", metavar="R1CS",
                        help="audita la coloracion propia de un .r1cs sobre "
                             "K4 (H_ZK_42)")
+    grupo.add_argument("--auditar-tutte-conectividad-r1cs", metavar="R1CS",
+                       help="audita la conectividad de un .r1cs sobre K4 y "
+                            "detecta flujo fantasma (H_ZK_45)")
     grupo.add_argument("--componer-dag-r1cs", metavar="LISTA",
                        help="compone un DAG de modulos .r1cs con abanico y "
                             "calcula el corte minimo de blindaje (H_ZK_30)")
@@ -1942,6 +2015,7 @@ def main(argv):
                 or args.auditar_simanzik_whitney_r1cs is not None
                 or args.auditar_tutte_flujos_r1cs is not None
                 or args.auditar_tutte_coloracion_r1cs is not None
+                or args.auditar_tutte_conectividad_r1cs is not None
                 or args.json)
     if not acciones:
         parser.error("se requiere una accion")
@@ -2036,6 +2110,13 @@ def main(argv):
                 "--auditar-tutte-coloracion-r1cs requiere --sym y --wtns")
         return auditar_tutte_coloracion_r1cs(
             args.auditar_tutte_coloracion_r1cs, args.sym, args.wtns,
+            args.json)
+    if args.auditar_tutte_conectividad_r1cs is not None:
+        if args.sym is None or args.wtns is None:
+            parser.error(
+                "--auditar-tutte-conectividad-r1cs requiere --sym y --wtns")
+        return auditar_tutte_conectividad_r1cs(
+            args.auditar_tutte_conectividad_r1cs, args.sym, args.wtns,
             args.json)
     if args.exportar_fixtures:
         return exportar_fixtures(args.directorio)

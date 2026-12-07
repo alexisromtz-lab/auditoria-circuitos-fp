@@ -716,6 +716,178 @@ def cromatico_polinomio(nombre):
 
 
 # ---------------------------------------------------------------------------
+# H_ZK_44: polinomio de fiabilidad de todas las terminales (v2.2.0).
+# ---------------------------------------------------------------------------
+
+PUNTOS_FIABILIDAD = (Fraction(1, 4), Fraction(1, 2), Fraction(3, 4))
+
+GRAFOS_FIABILIDAD = ("K4", "C3", "C4", "K13", "W", "Pata")
+
+
+def _fiabilidad(nodos, aristas):
+    """``R_G(p) = sum_{A conexo} p^{|A|} (1-p)^{|E|-|A|}`` sobre ``int``.
+
+    Recorre los ``2^{|E|}`` subconjuntos, retiene los conexos y expande
+    ``(1-p)^k = sum_j C(k,j) (-1)^j p^j`` con coeficientes binomiales
+    exactos. Devuelve ``{exponente: coeficiente}``.
+    """
+    total_aristas = len(aristas)
+    resultado = {}
+    for subconjunto in _subconjuntos(aristas):
+        if not _conexo(nodos, subconjunto):
+            continue
+        libres = total_aristas - len(subconjunto)
+        for j in range(libres + 1):
+            coeficiente = _binomial(libres, j) * (-1) ** j
+            exponente = len(subconjunto) + j
+            resultado[exponente] = resultado.get(exponente, 0) + coeficiente
+    return {exponente: coeficiente
+            for exponente, coeficiente in resultado.items() if coeficiente}
+
+
+def _fiabilidad_desde_tutte(polinomio, nodos, aristas):
+    """``p^{|V|-1} sum_j t_j (1-p)^{|E|-|V|+1-j}`` con ``t_j = sum_i T[i,j]``.
+
+    Es la especializacion ``T_G(1, 1/(1-p))`` multiplicada por
+    ``p^{|V|-1} (1-p)^{|E|-|V|+1}``, escrita como identidad polinomica
+    exacta para no dividir por ``1-p`` en ningun punto.
+    """
+    if _componentes(nodos, aristas) != 1:
+        raise ValueError("la fiabilidad exige un grafo conexo")
+    total_aristas = len(aristas)
+    por_j = {}
+    for (i, j), coeficiente in polinomio.items():
+        por_j[j] = por_j.get(j, 0) + coeficiente
+    resultado = {}
+    for j, coeficiente in por_j.items():
+        libres = total_aristas - nodos + 1 - j
+        if libres < 0:
+            raise AssertionError("monomio de Tutte fuera del ciclo espacio")
+        for k in range(libres + 1):
+            exponente = nodos - 1 + k
+            termino = coeficiente * _binomial(libres, k) * (-1) ** k
+            resultado[exponente] = resultado.get(exponente, 0) + termino
+    return {exponente: coeficiente
+            for exponente, coeficiente in resultado.items() if coeficiente}
+
+
+def _serializar_fraccion(valor):
+    valor = Fraction(valor)
+    return [valor.numerator, valor.denominator]
+
+
+def _informe_fiabilidad(nombre):
+    grafo = GRAFOS[nombre]
+    nodos = grafo["nodos"]
+    aristas = grafo["aristas"]
+    polinomio = _fiabilidad(nodos, aristas)
+    desde_tutte = _fiabilidad_desde_tutte(
+        _tutte(nodos, aristas), nodos, aristas)
+    evaluaciones = {}
+    for punto in PUNTOS_FIABILIDAD:
+        clave = "%d/%d" % (punto.numerator, punto.denominator)
+        evaluaciones[clave] = _serializar_fraccion(
+            _evaluar_univariado(polinomio, punto))
+    medio = PUNTOS_FIABILIDAD[1]
+    t_1_2 = int(_evaluar(_tutte(nodos, aristas), 1, 2))
+    dos_e = 1 << len(aristas)
+    valor_medio = _evaluar_univariado(polinomio, medio)
+    valores = [Fraction(_evaluar_univariado(polinomio, punto))
+               for punto in PUNTOS_FIABILIDAD]
+    return {
+        "nodos": nodos,
+        "aristas": [list(arista) for arista in aristas],
+        "componentes": _componentes(nodos, aristas),
+        "fiabilidad": _serializar_univariado(polinomio),
+        "evaluaciones": evaluaciones,
+        "R_0": _serializar_fraccion(_evaluar_univariado(polinomio, 0)),
+        "R_1": _serializar_fraccion(_evaluar_univariado(polinomio, 1)),
+        "identidad_tutte": polinomio == desde_tutte,
+        "identidad_medio": {
+            "T_1_2": t_1_2,
+            "dos_E": dos_e,
+            "valor": _serializar_fraccion(valor_medio),
+            "identidad": valor_medio == Fraction(t_1_2, dos_e),
+        },
+        "monotono": bool(0 < valores[0] < valores[1] < valores[2] < 1),
+    }
+
+
+FIABILIDADES_CANONICAS = {
+    "K4": {3: 16, 4: -33, 5: 24, 6: -6},
+    "C3": {2: 3, 3: -2},
+    "C4": {3: 4, 4: -3},
+    "K13": {3: 1},
+    "W": {3: 8, 4: -11, 5: 4},
+    "Pata": {5: 9, 6: -12, 7: 4},
+}
+
+FIABILIDAD_MEDIA_CANONICA = {
+    "K4": Fraction(19, 32),
+    "C3": Fraction(1, 2),
+    "K13": Fraction(1, 8),
+    "C4": Fraction(5, 16),
+    "W": Fraction(7, 16),
+    "Pata": Fraction(1, 8),
+}
+
+
+def auditar_tutte_fiabilidad():
+    """Ejecuta H_ZK_44: fiabilidad de todas las terminales desde Tutte."""
+    grafos = {nombre: _informe_fiabilidad(nombre)
+              for nombre in GRAFOS_FIABILIDAD}
+    resultado = {
+        "metodo": "tutte_fiabilidad_terminales",
+        "variable": "p",
+        "puntos": ["%d/%d" % (punto.numerator, punto.denominator)
+                   for punto in PUNTOS_FIABILIDAD],
+        "grafos": grafos,
+        "verificado": True,
+    }
+    _comprobar_invariantes_fiabilidad(resultado)
+    return resultado
+
+
+def _comprobar_invariantes_fiabilidad(resultado):
+    grafos = resultado["grafos"]
+    if set(grafos) != set(GRAFOS_FIABILIDAD):
+        raise AssertionError("faltan o sobran grafos de fiabilidad")
+    for nombre, esperado in FIABILIDADES_CANONICAS.items():
+        if grafos[nombre]["fiabilidad"] != _serializar_univariado(esperado):
+            raise AssertionError(
+                "la fiabilidad de %s no coincide con la forma cerrada"
+                % nombre)
+    for nombre, esperado in FIABILIDAD_MEDIA_CANONICA.items():
+        valor = grafos[nombre]["evaluaciones"]["1/2"]
+        if Fraction(valor[0], valor[1]) != esperado:
+            raise AssertionError(
+                "R_%s(1/2) no vale %s" % (nombre, esperado))
+    for nombre, informe in grafos.items():
+        if not informe["identidad_tutte"]:
+            raise AssertionError(
+                "la fiabilidad de %s no coincide con Tutte" % nombre)
+        if not informe["identidad_medio"]["identidad"]:
+            raise AssertionError(
+                "R_%s(1/2) no coincide con T(1,2)/2^|E|" % nombre)
+        if informe["R_0"] != [0, 1]:
+            raise AssertionError("R_%s(0) no es 0" % nombre)
+        if informe["R_1"] != [1, 1]:
+            raise AssertionError("R_%s(1) no es 1" % nombre)
+        if not informe["monotono"]:
+            raise AssertionError(
+                "la fiabilidad de %s no es estrictamente monotona" % nombre)
+    if grafos["K4"]["identidad_medio"]["T_1_2"] != 38:
+        raise AssertionError("K4 no tiene 38 subgrafos conexos")
+
+
+def fiabilidad_polinomio(nombre):
+    """Polinomio de fiabilidad serializado de un grafo canonico."""
+    grafo = GRAFOS[nombre]
+    return _serializar_univariado(
+        _fiabilidad(grafo["nodos"], grafo["aristas"]))
+
+
+# ---------------------------------------------------------------------------
 # Resultado H_ZK_39.
 # ---------------------------------------------------------------------------
 

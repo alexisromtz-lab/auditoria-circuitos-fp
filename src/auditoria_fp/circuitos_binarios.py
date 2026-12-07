@@ -2725,3 +2725,103 @@ NOMBRES_TUTTE_COLORACION = {
     "tutte_coloracion_sellada_bn254",
     "tutte_coloracion_forjable_bn254",
 }
+
+
+def construir_tutte_conectividad():
+    """Casos sellado y fantasma de H_ZK_45 sobre BN254."""
+    from .r1cs_binario import (auditar_tutte_conectividad_r1cs,
+                               construir_tutte_conectividad_r1cs_bn254)
+
+    entradas = []
+    for blindada in (True, False):
+        modulo = construir_tutte_conectividad_r1cs_bn254(blindada)
+        resultado = auditar_tutte_conectividad_r1cs(
+            bytes.fromhex(modulo["r1cs_hex"]),
+            modulo["sym"].encode("utf-8"),
+            bytes.fromhex(modulo["wtns_hex"]))
+        if not resultado["booleana"]:
+            raise AssertionError("la seleccion original no es booleana")
+        if not resultado["balance_valido"]:
+            raise AssertionError("el flujo original no conserva el balance")
+        if not resultado["soporte_elegido"]:
+            raise AssertionError("el flujo original usa aristas no elegidas")
+        if not resultado["conectado"]:
+            raise AssertionError("la seleccion original no es conexa")
+        if blindada:
+            if resultado["clasificacion"] != "conectividad_certificada":
+                raise AssertionError(
+                    "el modelo sellado no certifica conectividad")
+            if resultado["rc"] != 0 or resultado["hay_forja"]:
+                raise AssertionError("el modelo sellado admite una forja")
+            if not resultado["activacion_sellada"]:
+                raise AssertionError(
+                    "el modelo sellado no contiene la activacion")
+            if not resultado["certificado_conectividad"]:
+                raise AssertionError("falta el certificado de conectividad")
+            if resultado["n_constraints"] != 16:
+                raise AssertionError(
+                    "el modelo sellado no tiene 16 restricciones")
+            if resultado["n_wires"] != 13:
+                raise AssertionError("el modelo sellado no tiene 13 cables")
+            if resultado["testigo_forjado"] is not None:
+                raise AssertionError(
+                    "el modelo sellado sintetizo un testigo forjado")
+        else:
+            if resultado["clasificacion"] != \
+                    "vulnerable_conectividad_forjada":
+                raise AssertionError(
+                    "el modelo sin activacion no es conectividad-forjable")
+            if resultado["rc"] != 2:
+                raise AssertionError("el modelo forjable no da RC 2")
+            if resultado["activacion_sellada"]:
+                raise AssertionError(
+                    "el modelo sin activacion contiene los sellos")
+            if resultado["n_constraints"] != 10:
+                raise AssertionError(
+                    "el modelo forjable no tiene 10 restricciones")
+            if resultado["n_wires"] != 13:
+                raise AssertionError("el modelo forjable no tiene 13 cables")
+            if not resultado["hay_forja"]:
+                raise AssertionError("falta la forja de conectividad")
+            if not resultado["forjado_satisface_r1cs"]:
+                raise AssertionError(
+                    "la conectividad forjada no satisface el .r1cs")
+            if not resultado["forjado_reparsea"]:
+                raise AssertionError("el .wtns forjado no reparsea")
+            if resultado["num_aristas_fantasma"] != 3:
+                raise AssertionError("la forja no usa tres aristas fantasma")
+            residuos = resultado["residuos_forjado"]
+            if not isinstance(residuos, dict):
+                raise AssertionError("falta el testigo forjado")
+            if any(residuos["seleccion"]):
+                raise AssertionError("la forja elige alguna arista")
+            if residuos["componentes"] != 4:
+                raise AssertionError("la forja no desconecta K4")
+            if residuos["conectado"]:
+                raise AssertionError("la forja se declara conexa")
+        entradas.append({
+            "nombre": ("tutte_conectividad_sellada_bn254" if blindada
+                       else "tutte_conectividad_forjable_bn254"),
+            "descripcion": (
+                "conectividad de K4 con activacion (1 - s_e) f_e = 0 por "
+                "arista"
+                if blindada
+                else "conectividad de K4 sin activacion: el subgrafo vacio "
+                     "con flujo fantasma satisface el .r1cs y deja cuatro "
+                     "componentes"),
+            "blindada": blindada,
+            "modulo": {
+                "r1cs_hex": modulo["r1cs_hex"],
+                "sym": modulo["sym"],
+                "wtns_hex": modulo["wtns_hex"],
+            },
+            "resultado": resultado,
+            "verificado": True,
+        })
+    return entradas
+
+
+NOMBRES_TUTTE_CONECTIVIDAD = {
+    "tutte_conectividad_sellada_bn254",
+    "tutte_conectividad_forjable_bn254",
+}

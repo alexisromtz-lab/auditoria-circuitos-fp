@@ -2804,7 +2804,131 @@ python3 -B auditoria_fp.py --auditar-tutte-coloracion-r1cs color.r1cs \
 Devuelve `RC 0` para una coloración propia con Bézout sellado, `RC 2` para
 una coloración monocromática forjada y `RC 1` si un artefacto es inválido.
 
-## 48. Recibo y verificación
+## 48. Fiabilidad de todas las terminales (H_ZK_44)
+
+Para un grafo conexo \(G=(V,E)\) con \(|V|=n\), \(|E|=m\), la fiabilidad de
+todas las terminales es la probabilidad de que, fallando cada arista de
+forma independiente con probabilidad \(1-p\), el grafo aleatorio que queda
+siga siendo conexo:
+
+\[
+R_G(p)=\sum_{\substack{A\subseteq E\\ A\ \text{conexo}}}
+        p^{|A|}(1-p)^{m-|A|}.
+\]
+
+Es una especialización exacta del polinomio de Tutte. Escribiendo
+\(t_j=\sum_i T_G[i,j]\) (la suma de la columna \(j\)), y usando
+\(T_G(x,y)=\sum_{i,j}T_G[i,j]x^iy^j\), se tiene
+
+\[
+R_G(p)=p^{\,n-1}(1-p)^{\,m-n+1}\,T_G\!\left(1,\frac1{1-p}\right)
+      =p^{\,n-1}\sum_j t_j\,(1-p)^{\,m-n+1-j}.
+\]
+
+La segunda forma evita dividir por \(1-p\): solo expande potencias de
+\((1-p)\) con coeficientes binomiales enteros. El auditor calcula \(R_G\)
+por dos vías independientes —enumeración de los \(2^m\) subconjuntos y la
+identidad de Tutte— y exige igualdad polinómica exacta; después comprueba
+\(R_G(0)=0\), \(R_G(1)=1\), monotonía estricta y la identidad de punto medio
+\(R_G(1/2)=T_G(1,2)/2^m\).
+
+| Grafo | \(R_G(p)\) | \(R(1/4)\) | \(R(1/2)\) | \(R(3/4)\) | Monótona |
+|---|---|---|---|---|---|
+| \(K_4\) | \(16p^3-33p^4+24p^5-6p^6\) | 293/2048 | 19/32 | 1917/2048 | sí |
+| \(C_3\) | \(3p^2-2p^3\) | 5/32 | 1/2 | 27/32 | sí |
+| \(C_4\) | \(4p^3-3p^4\) | 13/256 | 5/16 | 189/256 | sí |
+| \(K_{1,3}\) | \(p^3\) | 1/64 | 1/8 | 27/64 | sí |
+| \(W\) | \(8p^3-11p^4+4p^5\) | 11/128 | 7/16 | 27/32 | sí |
+| \(P\) | \(9p^5-12p^6+4p^7\) | 25/4096 | 1/8 | 2187/4096 | sí |
+
+En \(K_4\), \(T_{K_4}(1,2)=38\): hay 38 subgrafos conexos entre los
+\(2^6=64\) posibles, así que \(R_{K_4}(1/2)=38/64=19/32\). El mismo número
+\(38\) es la evaluación de Tutte y también la suma de los coeficientes
+columna; la igualdad \(R_G(1/2)=T_G(1,2)/2^m\) es la lectura probabilística
+de que, a \(p=1/2\), cada subconjunto de aristas es equiprobable.
+
+Los coeficientes de \(R_G\) son no negativos en la base
+\(p^{|A|}(1-p)^{m-|A|}\) por construcción, aunque al desarrollarlos en
+potencias de \(p\) aparezcan signos alternos. Esta es la razón de no
+comparar coeficientes en la base monomial sino evaluar en puntos exactos
+\(1/4,1/2,3/4\) y comprobar la forma cerrada. La fiabilidad es, en el
+matroide gráfico de \(G\), la función generatriz de los conjuntos
+generadores (subgrafos conexos) ponderados por tamaño.
+
+## 49. Conectividad de todas las terminales en R1CS binario (H_ZK_45)
+
+El certificado de conectividad de \(K_4\) usa trece cables,
+
+\[
+\texttt{one},s_{01},s_{02},s_{03},s_{12},s_{13},s_{23},
+f_{01},f_{02},f_{03},f_{12},f_{13},f_{23},
+\]
+
+donde \(s_e\) selecciona la arista \(e\) y \(f_e\) es un flujo orientado.
+Sea \(B\) la matriz de incidencia de \(K_4\) con orientación \(u<v\). El
+modelo sellado impone
+
+\[
+s_e(s_e-1)=0,\qquad Bf=\begin{pmatrix}3\\-1\\-1\\-1\end{pmatrix},
+\qquad (1-s_e)f_e=0.
+\]
+
+La clave es el vector de suministro \(b=(3,-1,-1,-1)\). Su propiedad
+separante es que **ningún subconjunto propio de vértices suma cero**:
+
+* si el subconjunto contiene al vértice \(0\), la suma es \(3-k\) con
+  \(k\in\{0,1,2,3\}\), que solo se anula en \(k=3\);
+* si no lo contiene, la suma es \(-k<0\).
+
+Por tanto, si \(Bf=b\) con \(f\) soportado en un conjunto de aristas \(A\),
+cada componente conexa de \((V,A)\) debe tener suma de suministro cero; la
+única posibilidad es que haya una sola componente. Recíprocamente, si
+\((V,A)\) es conexo, la matriz de incidencia restringida tiene rango
+\(n-1\), el sistema \(Bf=b\) es compatible y, por total unimodularidad de
+la incidencia, admite solución entera; reducida módulo \(p\) da el testigo
+en \(\mathbb F_p\). Así
+
+\[
+\exists f:\ \operatorname{soporte}(f)\subseteq A,\ Bf=b
+\quad\Longleftrightarrow\quad (V,A)\ \text{conexo}.
+\]
+
+Los sellos \((1-s_e)f_e=0\) añaden \(\operatorname{soporte}(f)\subseteq
+\operatorname{soporte}(s)\): si \(s_e=0\) entonces \(f_e=0\). Con \(s_e\)
+booleana, el circuito certifica exactamente que el subgrafo elegido por
+\(s\) es conexo. Es la contrapartida «testigo» de cada monomio de
+\(R_G(p)\): un subconjunto conexo \(A\) aporta \(p^{|A|}(1-p)^{m-|A|}\) y
+el circuito exhibe un flujo que lo atestigua.
+
+Sin los sellos de activación quedan diez restricciones: solo \(s\)
+booleana y \(Bf=b\). Entonces el flujo puede usar aristas no elegidas
+(flujo fantasma). El testigo \(s=0\), \(f=(1,1,1,0,0,0)\) satisface el
+`.r1cs` y deja cuatro componentes; el auditor lo sintetiza, lo serializa
+como `.wtns`, lo reparsea y clasifica `vulnerable_conectividad_forjada`
+con `RC 2`. En el modelo sellado, el mismo testigo es rechazado porque
+\(f_{01}=1\) con \(s_{01}=0\) viola \((1-s_{01})f_{01}=0\).
+
+| Variante | Cables | Restricciones | Activación | Componentes | Forja | Clasificación | RC |
+|---|---|---|---|---|---|---|---|
+| `tutte_conectividad_sellada_bn254` | 13 | 16 | sí | 1 | no | `conectividad_certificada` | 0 |
+| `tutte_conectividad_forjable_bn254` | 13 | 10 | no | 1 | sí | `vulnerable_conectividad_forjada` | 2 |
+
+El testigo de la estrella \(s=f=(1,1,1,0,0,0)\) inyecta tres unidades en el
+vértice \(0\) y extrae una en cada hoja; las tres aristas elegidas forman
+un árbol generador. La dimensión del espacio de ciclos de \(K_4\) es
+\(m-n+1=3\): los cuatro balances tienen rango \(n-1=3\), así que de las seis
+variables de flujo quedan \(6-3=3\) grados de libertad de circulación, los
+mismos que la holgura entre aristas y árbol generador.
+
+```sh
+python3 -B auditoria_fp.py --auditar-tutte-conectividad-r1cs con.r1cs \
+    --sym con.sym --wtns con.wtns [--json]
+```
+
+Devuelve `RC 0` para una conectividad con activación sellada, `RC 2` para un
+subgrafo vacío con flujo fantasma y `RC 1` si un artefacto es inválido.
+
+## 50. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -3029,6 +3153,19 @@ recomputa el hash y vuelve a comprobar, sin importar el paquete:
   Bézout, decide la pertenencia de cada \((c_u-c_v)d_{uv}-1\) al ideal, y
   si falta Bézout sintetiza el testigo monocromático \((1,1,1,1)\),
   comprueba que satisface el `.r1cs`, serializa su `.wtns` y lo reparsea.
+* la fiabilidad de todas las terminales `H_ZK_44`: recalcula \(R_G(p)\) por
+  fuerza bruta sobre los \(2^{|E|}\) subconjuntos conexos y por la identidad
+  \(R_G(p)=p^{|V|-1}\sum_jt_j(1-p)^{|E|-|V|+1-j}\) desde las columnas de
+  Tutte, exige igualdad polinómica, comprueba \(R_G(0)=0\), \(R_G(1)=1\),
+  la monotonía en \(1/4,1/2,3/4\) y la identidad de punto medio
+  \(R_G(1/2)=T_G(1,2)/2^{|E|}\).
+* la conectividad en R1CS `H_ZK_45`: reparsea `.r1cs`, `.sym` y `.wtns`,
+  rehace los seis sellos booleanos, los cuatro balances con suministro
+  \((3,-1,-1,-1)\) y los seis sellos de activación \((1-s_e)f_e=0\), decide
+  la pertenencia de cada activación al ideal, y si falta sintetiza el
+  subgrafo vacío \(s=0\) con flujo fantasma \((1,1,1,0,0,0)\), comprueba
+  que satisface el `.r1cs`, serializa su `.wtns`, lo reparsea y mide las
+  cuatro componentes.
 
 El verificador acepta el esquema `v1` (`0.1.0`), el esquema `v2` (`0.2.0`),
 el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
@@ -3037,8 +3174,8 @@ el esquema `v3` (`0.3.0`), el esquema `v4` (`0.4.0`), el esquema `v5`
 esquema `v11` (`1.1.0`), el esquema `v12` (`1.2.0`), el esquema `v13`
 (`1.3.0`), el esquema `v14` (`1.4.0`), el esquema `v15` (`1.5.0`), el
 esquema `v16` (`1.6.0`), el esquema `v17` (`1.7.0`), el esquema `v18`
-(`1.8.0`), el esquema `v19` (`1.9.0`), el esquema `v20` (`2.0.0`) y el
-esquema `v21` (`2.1.0`). En
+(`1.8.0`), el esquema `v19` (`1.9.0`), el esquema `v20` (`2.0.0`), el
+esquema `v21` (`2.1.0`) y el esquema `v22` (`2.2.0`). En
 `v2` exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
 `nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`; en
 `v5`, además, `circuitos_binarios`; en `v6`, además, el certificado `cociente`
@@ -3052,13 +3189,15 @@ y el `.wtns` dentro de cada entrada binaria; en `v7`, además, las secciones
 además, `cono_tangente` y `dag_r1cs`; en `v16`, además, `energia_red` y
 `energia_r1cs`; en `v17`, además, `thomson_malla` y `flujo_malla`; en
 `v18`, además, `kron_kennelly` y `estrella_triangulo`; en `v19`, además,
-`simanzik_whitney`; en `v20`, además, `tutte_y_flujos_fp`.
+`simanzik_whitney`; en `v20`, además, `tutte_y_flujos_fp`; en `v21`,
+además, `tutte_coloracion`; en `v22`, además, `tutte_fiabilidad` y
+`tutte_conectividad`.
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 49. Hipótesis revisadas
+## 51. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -3375,11 +3514,13 @@ las congruencias y la reparseación se comprueban directamente.
   de Gröbner de veinte variables, y no se prueba *soundness* del SNARK que
   envuelva el circuito.
 
-## 50. Fronteras
+## 52. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.
-No se formaliza en Lean 4. No se usan probabilidades, `float`, reloj ni red.
+No se formaliza en Lean 4. No se usan `float`, reloj ni red; la fiabilidad
+\(R_G(p)\) se calcula como polinomio exacto sobre \(\mathbb Q\), no por
+muestreo ni simulación.
 Cuando el método no decide, el recibo lo dice con `no_decidido` y explica
 qué evidencia falta.
 

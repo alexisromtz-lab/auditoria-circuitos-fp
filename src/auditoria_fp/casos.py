@@ -2280,3 +2280,57 @@ def tutte_flujos_r1cs_bn254():
             "forjas_esperadas": 1,
         },
     ]
+
+
+def tutte_conectividad_r1cs_bn254():
+    """Fixtures de H_ZK_45: conectividad de K4 sellada y fantasma.
+
+    Cables: ``one, s01..s23, f01..f23`` (13). La estrella en el vertice 0
+    elige ``(1, 1, 1, 0, 0, 0)`` y lleva el mismo flujo: tres unidades salen
+    del 0 y una entra en cada otro vertice, de modo que el subgrafo es
+    conexo. Sin las seis restricciones ``(1 - s_e) f_e = 0`` el subgrafo
+    vacio ``s = 0`` con el flujo fantasma ``(1, 1, 1, 0, 0, 0)`` satisface
+    el ``.r1cs`` y deja cuatro componentes.
+    """
+    seleccion = [1, 1, 1, 0, 0, 0]
+    testigo = [1] + seleccion + seleccion
+    testigo_forjado = [1] + [0] * 6 + seleccion
+    return [
+        {
+            "nombre": "tutte_conectividad_sellada_bn254",
+            "descripcion": ("conectividad de K4 con activacion "
+                            "(1 - s_e) f_e = 0 por arista"),
+            "blindada": True,
+            "testigo": testigo,
+            "seleccion_esperada": seleccion,
+            "flujos_esperados": seleccion,
+            "clasificacion_esperada": "conectividad_certificada",
+            "rc_esperado": 0,
+            "n_wires_esperado": 13,
+            "n_constraints_esperado": 16,
+            "componentes_esperadas": 1,
+            "aristas_fantasma_esperadas": 0,
+            "forjas_esperadas": 0,
+        },
+        {
+            "nombre": "tutte_conectividad_forjable_bn254",
+            "descripcion": ("conectividad de K4 sin activacion: el subgrafo "
+                            "vacio con flujo fantasma pasa el .r1cs y deja "
+                            "cuatro componentes"),
+            "blindada": False,
+            "testigo": testigo,
+            "testigo_forjado": testigo_forjado,
+            "seleccion_esperada": seleccion,
+            "flujos_esperados": seleccion,
+            "seleccion_forjada": [0, 0, 0, 0, 0, 0],
+            "flujos_forjados": seleccion,
+            "clasificacion_esperada": "vulnerable_conectividad_forjada",
+            "rc_esperado": 2,
+            "n_wires_esperado": 13,
+            "n_constraints_esperado": 10,
+            "componentes_esperadas": 1,
+            "componentes_forjadas_esperadas": 4,
+            "aristas_fantasma_esperadas": 3,
+            "forjas_esperadas": 1,
+        },
+    ]
