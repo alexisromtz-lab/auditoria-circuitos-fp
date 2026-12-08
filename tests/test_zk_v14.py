@@ -6,7 +6,7 @@ clasificacion liso/singular, la construccion de ``Sing(I)`` mediante
 menores y la composicion de cadenas homogeneas de ``k >= 2`` modulos
 ``.r1cs`` con propagacion exacta del blindaje. Incluyen las rutas de linea
 de comandos, el rechazo de una frontera inconsistente y la verificacion
-independiente del recibo ``recibo-v29``.
+independiente del recibo ``recibo-v210``.
 """
 
 import json
@@ -662,16 +662,16 @@ class TestCLICadena(unittest.TestCase):
 
 
 class TestReciboV14(unittest.TestCase):
-    """Recibo ``recibo-v29`` y su verificador autonomo."""
+    """Recibo ``recibo-v210`` y su verificador autonomo."""
 
     @classmethod
     def setUpClass(cls):
         cls.recibo = recibo_cacheado()
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.9.0")
+        self.assertEqual(self.recibo["version"], "2.10.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v29")
+                         "auditoria-circuitos-fp/recibo-v210")
 
     def test_recibo_verifica(self):
         self.assertEqual(verificar_recibo(self.recibo), [])

@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `2.9.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `2.10.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -2054,6 +2054,8 @@ y seis vulnerables, con la familia nueva `ciclos_f2` y la falla
 | `tutte_ciclos_f2_subrestringido_bn254` | `ciclos_f2` | `grado_libertad_continuo_fp` | `subrestringido_continuo` | 9 | 1 | 2 |
 | `tutte_biciclos_f2_blindado_bn254` | `biciclos_f2` | `ninguna` | `maleable_discreto` | 13 | 0 | 0 |
 | `tutte_biciclos_f2_subrestringido_bn254` | `biciclos_f2` | `omision_ortogonalidad_biciclo` | `subrestringido_continuo` | 12 | 1 | 2 |
+| `tutte_aciclico_k4_blindado_bn254` | `aciclico_k4` | `ninguna` | `maleable_discreto` | 6 | 0 | 0 |
+| `tutte_aciclico_k4_con_ciclo_bn254` | `aciclico_k4` | `omision_aciclicidad_dirigida` | `maleable_discreto` | 6 | 0 | 2 |
 
 ## Biciclos sobre \(\mathbb F_2\) `v2.9.0`: H_ZK_65
 
@@ -2142,10 +2144,11 @@ La identidad que el kit verifica fixture a fixture es
 \]
 
 El campo `redundancia_restricciones` se publica en `reporte.json`,
-`reporte.sarif`, `lote.json` y `lote.sarif`. El kit pasa a catorce
-fixtures, siete certificados y siete vulnerables, con la familia nueva
-`biciclos_f2`, la falla `omision_ortogonalidad_biciclo` y los dos casos
-`biciclos_k4_blindado` y `biciclos_k4_sin_paridad_impar`.
+`reporte.sarif`, `lote.json` y `lote.sarif`. El kit pasa a dieciséis
+fixtures, ocho certificados y ocho vulnerables, con las familias
+`biciclos_f2` y `aciclico_k4`, las fallas
+`omision_ortogonalidad_biciclo` y `omision_aciclicidad_dirigida`, y
+los dos casos `aciclico_k4_blindado` y `aciclico_k4_con_ciclo`.
 
 | Fixture | Familia | Restricciones | Rango | Redundancia \(m-r\) | Identidad | RC |
 |---|---|---|---|---|---|---|
@@ -2163,6 +2166,83 @@ fixtures, siete certificados y siete vulnerables, con la familia nueva
 | `tutte_ciclos_f2_subrestringido_bn254` | `ciclos_f2` | 11 | 9 | 2 | sí | 2 |
 | `tutte_biciclos_f2_blindado_bn254` | `biciclos_f2` | 20 | 13 | 7 | sí | 0 |
 | `tutte_biciclos_f2_subrestringido_bn254` | `biciclos_f2` | 18 | 12 | 6 | sí | 2 |
+| `tutte_aciclico_k4_blindado_bn254` | `aciclico_k4` | 10 | 6 | 4 | sí | 0 |
+| `tutte_aciclico_k4_con_ciclo_bn254` | `aciclico_k4` | 9 | 6 | 3 | sí | 2 |
+
+## Orientaciones acíclicas y dualidad de Stanley `v2.10.0`: H_ZK_68
+
+Una orientación de \(G\) es acíclica si no contiene ciclos dirigidos, y
+totalmente cíclica si cada arista pertenece a algún ciclo dirigido. El
+polinomio de Tutte las cuenta en las dos evaluaciones extremas:
+
+\[
+T_G(2,0)=\#\{\text{orientaciones acíclicas}\},\qquad
+T_G(0,2)=\#\{\text{orientaciones totalmente cíclicas}\}.
+\]
+
+El auditor contrasta las dos vías —la evaluación del polinomio y la
+enumeración explícita de las \(2^{|E|}\) orientaciones— en los seis grafos
+canónicos. La identidad de Stanley enlaza las orientaciones acíclicas con
+el polinomio cromático:
+
+\[
+T_G(2,0)=(-1)^{|V|}P_G(-1).
+\]
+
+Para un grafo plano con dual \(G^*\), la reciprocidad de Tutte da
+
+\[
+T_G(2,0)=T_{G^*}(0,2),\qquad T_G(0,2)=T_{G^*}(2,0),
+\]
+
+que el auditor comprueba también sobre las orientaciones enumeradas.
+
+| Grafo | Acíclicas \(T_G(2,0)\) | Totalmente cíclicas \(T_G(0,2)\) | Dual acíclicas | Dual totalmente cíclicas | Stanley | Reciprocidad |
+|---|---|---|---|---|---|---|
+| \(K_4\) | 24 | 24 | 24 | 24 | sí | sí |
+| \(C_3\) | 6 | 2 | 2 | 6 | sí | sí |
+| \(C_4\) | 14 | 2 | 2 | 14 | sí | sí |
+| \(K_{1,3}\) | 8 | 0 | 0 | 8 | sí | sí |
+| \(W\) | 18 | 6 | 6 | 18 | sí | sí |
+| \(P\) | 72 | 0 | 0 | 72 | sí | sí |
+
+En \(K_4\) las dos evaluaciones valen \(24\): las orientaciones acíclicas
+y las totalmente cíclicas se dualizan sin pérdida. En la pata y en
+\(K_{1,3}\) no hay orientaciones totalmente cíclicas porque ninguna arista
+puede pertenecer a un ciclo; en \(C_3\) y \(C_4\) solo las dos
+orientaciones cíclicas puras lo son.
+
+## Orientaciones acíclicas de \(K_4\) en R1CS `v2.10.0`: H_ZK_69
+
+El circuito usa \(7\) cables: `one` y seis indicadores \(d_e\) de arista.
+Las seis restricciones booleanas \(d_e(d_e-1)=0\) fijan los bits, y cada
+una de las cuatro compuertas \(u_j(u_j-1)=0\) impone que el triángulo
+correspondiente tenga suma par. Los cuatro triángulos son
+\(\{e_0,e_1,e_3\}\), \(\{e_0,e_2,e_4\}\), \(\{e_1,e_2,e_5\}\) y
+\(\{e_3,e_4,e_5\}\). La variante blindada tiene \(10\) restricciones y
+exactamente \(24\) modelos, que son las orientaciones acíclicas de
+\(K_4\). La jacobiana tiene rango \(6\), el régimen es `maleable_discreto`
+(`dof 0`) y la redundancia es \(4\).
+
+La variante con ciclo omite la compuerta del cuarto triángulo y queda con
+\(9\) restricciones y \(28\) modelos binarios: los \(24\) acíclicos más
+cuatro orientaciones con el ciclo \(0\to1\to2\to3\to0\). El testigo forjado
+\(d=(1,1,1,1,0,1)\) satisface el R1CS, pero no es acíclico. El rango sigue
+siendo \(6\), el `dof` es \(0\), la redundancia cae a \(3\) y el auditor
+devuelve `RC 2` con la clasificación `vulnerable_aciclico_k4_con_ciclo`.
+
+| Caso | Cables | Restricciones | Modelos | Booleanas completas | Compuerta T3 | Rango jacobiano | Grados de libertad | Redundancia | Forja | RC | Clasificación |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `tutte_aciclico_k4_blindado_bn254` | 7 | 10 | 24 | sí | sí | 6 | 0 | 4 | no | 0 | `aciclico_k4_certificado` |
+| `tutte_aciclico_k4_con_ciclo_bn254` | 7 | 9 | 28 | sí | no | 6 | 0 | 3 | sí | 2 | `vulnerable_aciclico_k4_con_ciclo` |
+
+```sh
+python3 -B auditoria_fp.py --auditar-tutte-aciclico-r1cs aciclico.r1cs \
+    --sym aciclico.sym --wtns aciclico.wtns [--json]
+```
+
+La guardia documental de `v2.10.0` contrasta estas dos tablas y la de
+redundancia con el recibo y con el kit exportado, celda por celda.
 
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 

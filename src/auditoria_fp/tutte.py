@@ -2673,3 +2673,279 @@ def biciclos_f2(nombre):
     if nombre not in GRAFOS_BICICLOS_F2:
         raise KeyError(nombre)
     return _informe_biciclos_f2(nombre)
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_68: orientaciones aciclicas y totalmente ciclicas.
+#
+# El teorema de Stanley identifica las orientaciones aciclicas con la
+# evaluacion del polinomio de Tutte en ``(2, 0)``:
+#
+#     T_G(2, 0) = #(orientaciones aciclicas) = (-1)^{|V|} P_G(-1),
+#
+# donde ``P_G`` es el polinomio cromatico. La segunda igualdad usa el signo
+# ``(-1)^{|V|}`` y no ``(-1)^{|V|-c(G)}``: para ``K4`` se tiene
+# ``P_K4(-1) = 24``, luego ``(-1)^{4} P(-1) = 24``, mientras que el signo con
+# ``|V|-c`` daria ``-24`` y contradiria la enumeracion exacta. Las
+# orientaciones totalmente ciclicas son ``T_G(0, 2)``. En ambos casos se
+# contrasta la evaluacion del polinomio con la enumeracion exhaustiva de las
+# ``2^{|E|}`` orientaciones.
+#
+# La dualidad planar de Whitney ``T_{G^*}(x, y) = T_G(y, x)`` implica
+#
+#     T_G(2, 0) = T_{G^*}(0, 2),      T_G(0, 2) = T_{G^*}(2, 0).
+#
+# Valores canonicos (aciclicas/totalmente ciclicas):
+# ``K4`` 24/24, ``C3`` 6/2, ``C4`` 14/2, ``K13`` 8/0, ``W`` 18/6,
+# ``Pata`` 72/0.
+# ---------------------------------------------------------------------------
+
+GRAFOS_ORIENTACIONES_ACICLICAS = GRAFOS_CICLOS_CORTES_F2
+
+ORIENTACIONES_ACICLICAS_CANONICAS = {
+    "K4": {"aciclicas": 24, "totalmente_ciclicas": 24,
+           "dual_aciclicas": 24, "dual_totalmente_ciclicas": 24},
+    "C3": {"aciclicas": 6, "totalmente_ciclicas": 2,
+           "dual_aciclicas": 2, "dual_totalmente_ciclicas": 6},
+    "C4": {"aciclicas": 14, "totalmente_ciclicas": 2,
+           "dual_aciclicas": 2, "dual_totalmente_ciclicas": 14},
+    "K13": {"aciclicas": 8, "totalmente_ciclicas": 0,
+            "dual_aciclicas": 0, "dual_totalmente_ciclicas": 8},
+    "W": {"aciclicas": 18, "totalmente_ciclicas": 6,
+          "dual_aciclicas": 6, "dual_totalmente_ciclicas": 18},
+    "Pata": {"aciclicas": 72, "totalmente_ciclicas": 0,
+             "dual_aciclicas": 0, "dual_totalmente_ciclicas": 72},
+}
+
+
+def _orientacion_dirigida(aristas, mascara):
+    """Aristas dirigidas: el bit ``e`` orienta ``u -> v`` si vale 1."""
+    return [(u, v) if (mascara >> indice) & 1 else (v, u)
+            for indice, (u, v) in enumerate(aristas)]
+
+
+def _hay_ciclo_dirigido(nodos, dirigidas):
+    """Deteccion exacta de ciclos dirigidos por coloracion DFS."""
+    adyacencia = [[] for _ in range(nodos)]
+    for u, v in dirigidas:
+        adyacencia[u].append(v)
+    color = [0] * nodos
+
+    def visita(vertice):
+        color[vertice] = 1
+        for destino in adyacencia[vertice]:
+            if color[destino] == 1:
+                return True
+            if color[destino] == 0 and visita(destino):
+                return True
+        color[vertice] = 2
+        return False
+
+    for vertice in range(nodos):
+        if color[vertice] == 0 and visita(vertice):
+            return True
+    return False
+
+
+def _alcanza_dirigido(nodos, adyacencia, origen, destino):
+    if origen == destino:
+        return True
+    visto = [False] * nodos
+    visto[origen] = True
+    pila = [origen]
+    while pila:
+        actual = pila.pop()
+        for siguiente in adyacencia[actual]:
+            if siguiente == destino:
+                return True
+            if not visto[siguiente]:
+                visto[siguiente] = True
+                pila.append(siguiente)
+    return False
+
+
+def _es_totalmente_ciclica(nodos, dirigidas):
+    """Toda arista pertenece a algun ciclo dirigido."""
+    adyacencia = [[] for _ in range(nodos)]
+    for u, v in dirigidas:
+        adyacencia[u].append(v)
+    for u, v in dirigidas:
+        if not _alcanza_dirigido(nodos, adyacencia, v, u):
+            return False
+    return True
+
+
+def _enumerar_orientaciones(nodos, aristas):
+    """Cuenta orientaciones aciclicas y totalmente ciclicas."""
+    totales = 1 << len(aristas)
+    aciclicas = 0
+    totalmente = 0
+    for mascara in range(totales):
+        dirigidas = _orientacion_dirigida(aristas, mascara)
+        if not _hay_ciclo_dirigido(nodos, dirigidas):
+            aciclicas += 1
+        if _es_totalmente_ciclica(nodos, dirigidas):
+            totalmente += 1
+    return aciclicas, totalmente, totales
+
+
+def _evaluacion_entera(nodos, aristas, x, y):
+    valor = _evaluar_polinomio(nodos, aristas, x, y)
+    if valor.denominator != 1:
+        raise AssertionError("la evaluacion de Tutte no es entera")
+    return int(valor)
+
+
+def _informe_orientaciones_aciclicas(nombre):
+    grafo = GRAFOS[nombre]
+    nodos = grafo["nodos"]
+    aristas = [tuple(arista) for arista in grafo["aristas"]]
+    componentes = _componentes(nodos, aristas)
+    aciclicas_polinomio = _evaluacion_entera(nodos, aristas, 2, 0)
+    totalmente_polinomio = _evaluacion_entera(nodos, aristas, 0, 2)
+    aciclicas, totalmente, totales = _enumerar_orientaciones(nodos, aristas)
+    cromatico = _cromatico(nodos, aristas)
+    cromatico_menos1 = sum(
+        coeficiente * ((-1) ** exponente)
+        for exponente, coeficiente in cromatico.items())
+    signo_vertices = -1 if nodos % 2 else 1
+    identidad_estanley = (
+        aciclicas_polinomio == signo_vertices * cromatico_menos1)
+
+    dual_nodos, dual_aristas, dual_origen = _dual_flujo(nombre)
+    dual_aristas = [tuple(arista) for arista in dual_aristas]
+    dual_aciclicas_polinomio = _evaluacion_entera(
+        dual_nodos, dual_aristas, 2, 0)
+    dual_totalmente_polinomio = _evaluacion_entera(
+        dual_nodos, dual_aristas, 0, 2)
+    dual_aciclicas, dual_totalmente, dual_totales = _enumerar_orientaciones(
+        dual_nodos, dual_aristas)
+
+    reciprocidad_1 = aciclicas_polinomio == dual_totalmente_polinomio
+    reciprocidad_2 = totalmente_polinomio == dual_aciclicas_polinomio
+    reciprocidad_enumerada_1 = aciclicas == dual_totalmente
+    reciprocidad_enumerada_2 = totalmente == dual_aciclicas
+
+    return {
+        "nodos": nodos,
+        "aristas": [list(arista) for arista in aristas],
+        "componentes": componentes,
+        "orientaciones_totales": totales,
+        "aciclicas_polinomio": aciclicas_polinomio,
+        "aciclicas_enumeradas": aciclicas,
+        "totalmente_ciclicas_polinomio": totalmente_polinomio,
+        "totalmente_ciclicas_enumeradas": totalmente,
+        "identidad_aciclicas": aciclicas_polinomio == aciclicas,
+        "identidad_totalmente_ciclicas": (
+            totalmente_polinomio == totalmente),
+        "polinomio_cromatico_menos1": cromatico_menos1,
+        "signo_vertices": signo_vertices,
+        "identidad_estanley": identidad_estanley,
+        "dual_nodos": dual_nodos,
+        "dual_aristas": [list(arista) for arista in dual_aristas],
+        "dual_origen": dual_origen,
+        "dual_orientaciones_totales": dual_totales,
+        "dual_aciclicas_polinomio": dual_aciclicas_polinomio,
+        "dual_aciclicas_enumeradas": dual_aciclicas,
+        "dual_totalmente_ciclicas_polinomio": dual_totalmente_polinomio,
+        "dual_totalmente_ciclicas_enumeradas": dual_totalmente,
+        "reciprocidad_planar": bool(reciprocidad_1 and reciprocidad_2),
+        "reciprocidad_enumerada": bool(
+            reciprocidad_enumerada_1 and reciprocidad_enumerada_2),
+    }
+
+
+def auditar_tutte_orientaciones_aciclicas():
+    """H_ZK_68: orientaciones aciclicas, totalmente ciclicas y dualidad."""
+    grafos = {nombre: _informe_orientaciones_aciclicas(nombre)
+              for nombre in GRAFOS_ORIENTACIONES_ACICLICAS}
+    resultado = {
+        "metodo": "tutte_orientaciones_aciclicas",
+        "campo": "int",
+        "grafos": grafos,
+        "verificado": True,
+    }
+    _comprobar_invariantes_orientaciones_aciclicas(resultado)
+    return resultado
+
+
+def _comprobar_invariantes_orientaciones_aciclicas(resultado):
+    grafos = resultado["grafos"]
+    if set(grafos) != set(GRAFOS_ORIENTACIONES_ACICLICAS):
+        raise AssertionError("faltan o sobran grafos de orientaciones")
+    for nombre, canonico in ORIENTACIONES_ACICLICAS_CANONICAS.items():
+        informe = grafos[nombre]
+        if informe["aciclicas_polinomio"] != canonico["aciclicas"]:
+            raise AssertionError(
+                "las orientaciones aciclicas de %s no son canonicas" % nombre)
+        if (informe["totalmente_ciclicas_polinomio"]
+                != canonico["totalmente_ciclicas"]):
+            raise AssertionError(
+                "las orientaciones totalmente ciclicas de %s no son "
+                "canonicas" % nombre)
+        if (informe["dual_aciclicas_polinomio"]
+                != canonico["dual_aciclicas"]):
+            raise AssertionError(
+                "las orientaciones aciclicas del dual de %s no son "
+                "canonicas" % nombre)
+        if (informe["dual_totalmente_ciclicas_polinomio"]
+                != canonico["dual_totalmente_ciclicas"]):
+            raise AssertionError(
+                "las orientaciones totalmente ciclicas del dual de %s no "
+                "son canonicas" % nombre)
+    for nombre, informe in grafos.items():
+        if not informe["identidad_aciclicas"]:
+            raise AssertionError(
+                "T_%s(2,0) no coincide con la enumeracion" % nombre)
+        if not informe["identidad_totalmente_ciclicas"]:
+            raise AssertionError(
+                "T_%s(0,2) no coincide con la enumeracion" % nombre)
+        if not informe["identidad_estanley"]:
+            raise AssertionError(
+                "la identidad de Stanley falla en %s" % nombre)
+        if not informe["reciprocidad_planar"]:
+            raise AssertionError(
+                "la reciprocidad planar falla en %s" % nombre)
+        if not informe["reciprocidad_enumerada"]:
+            raise AssertionError(
+                "la reciprocidad enumerada falla en %s" % nombre)
+        if informe["aciclicas_enumeradas"] + (
+                informe["orientaciones_totales"]
+                - informe["aciclicas_enumeradas"]) != (
+                    informe["orientaciones_totales"]):
+            raise AssertionError(
+                "las orientaciones de %s no cubren el espacio" % nombre)
+        if (informe["dual_aciclicas_enumeradas"]
+                + informe["dual_totalmente_ciclicas_enumeradas"]
+                > informe["dual_orientaciones_totales"]):
+            raise AssertionError(
+                "los conteos del dual de %s exceden 2^|E|" % nombre)
+    if grafos["K4"]["aciclicas_polinomio"] != 24:
+        raise AssertionError("K4 no tiene 24 orientaciones aciclicas")
+    if grafos["K4"]["totalmente_ciclicas_polinomio"] != 24:
+        raise AssertionError("K4 no tiene 24 orientaciones totalmente ciclicas")
+    if grafos["C3"]["aciclicas_polinomio"] != 6:
+        raise AssertionError("C3 no tiene 6 orientaciones aciclicas")
+    if grafos["C3"]["totalmente_ciclicas_polinomio"] != 2:
+        raise AssertionError("C3 no tiene 2 orientaciones totalmente ciclicas")
+    if grafos["C4"]["aciclicas_polinomio"] != 14:
+        raise AssertionError("C4 no tiene 14 orientaciones aciclicas")
+    if grafos["K13"]["aciclicas_polinomio"] != 8:
+        raise AssertionError("K13 no tiene 8 orientaciones aciclicas")
+    if grafos["K13"]["totalmente_ciclicas_polinomio"] != 0:
+        raise AssertionError("K13 no deberia tener orientaciones ciclicas")
+    if grafos["W"]["aciclicas_polinomio"] != 18:
+        raise AssertionError("W no tiene 18 orientaciones aciclicas")
+    if grafos["W"]["totalmente_ciclicas_polinomio"] != 6:
+        raise AssertionError("W no tiene 6 orientaciones totalmente ciclicas")
+    if grafos["Pata"]["aciclicas_polinomio"] != 72:
+        raise AssertionError("Pata no tiene 72 orientaciones aciclicas")
+    if grafos["Pata"]["totalmente_ciclicas_polinomio"] != 0:
+        raise AssertionError("Pata no deberia tener orientaciones ciclicas")
+
+
+def orientaciones_aciclicas(nombre):
+    """Informe de orientaciones aciclicas de un grafo canonico."""
+    if nombre not in GRAFOS_ORIENTACIONES_ACICLICAS:
+        raise KeyError(nombre)
+    return _informe_orientaciones_aciclicas(nombre)

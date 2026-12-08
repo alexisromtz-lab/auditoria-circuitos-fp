@@ -3556,3 +3556,107 @@ NOMBRES_TUTTE_BICICLOS_F2 = {
     "tutte_biciclos_f2_blindado_bn254",
     "tutte_biciclos_f2_subrestringido_bn254",
 }
+
+
+def construir_tutte_aciclico_k4_r1cs():
+    """Casos blindado y con ciclo de H_ZK_69 sobre BN254."""
+    from .r1cs_binario import (auditar_tutte_aciclico_k4_r1cs,
+                               construir_tutte_aciclico_k4_r1cs_bn254)
+
+    entradas = []
+    for blindada in (True, False):
+        modulo = construir_tutte_aciclico_k4_r1cs_bn254(blindada)
+        resultado = auditar_tutte_aciclico_k4_r1cs(
+            bytes.fromhex(modulo["r1cs_hex"]),
+            modulo["sym"].encode("utf-8"),
+            bytes.fromhex(modulo["wtns_hex"]))
+        if resultado["n_wires"] != 7:
+            raise AssertionError(
+                "las orientaciones aciclicas no tienen 7 cables")
+        if resultado["rango_jacobiano_fp"] != 6:
+            raise AssertionError(
+                "el rango jacobiano de orientaciones aciclicas no es 6")
+        if resultado["grados_libertad_locales"] != 0:
+            raise AssertionError(
+                "las orientaciones aciclicas no son rigidas")
+        if blindada:
+            if resultado["clasificacion"] != "aciclico_k4_certificado":
+                raise AssertionError(
+                    "las orientaciones aciclicas blindadas no certifican")
+            if resultado["rc"] != 0:
+                raise AssertionError(
+                    "las orientaciones aciclicas blindadas no dan RC 0")
+            if not resultado["booleanas_completas"]:
+                raise AssertionError(
+                    "faltan booleanas en orientaciones aciclicas")
+            if not resultado["compuerta_t3"]:
+                raise AssertionError(
+                    "falta la compuerta del cuarto triangulo")
+            if not resultado["aciclico"]:
+                raise AssertionError(
+                    "el testigo blindado no es una orientacion aciclica")
+            if resultado["n_constraints"] != 10:
+                raise AssertionError(
+                    "las orientaciones aciclicas blindadas no tienen 10 "
+                    "restricciones")
+            if resultado["n_modelos"] != 24:
+                raise AssertionError(
+                    "las orientaciones aciclicas blindadas no admiten 24 "
+                    "modelos")
+            if resultado["hay_forja"]:
+                raise AssertionError(
+                    "las orientaciones aciclicas blindadas admiten forja")
+        else:
+            if resultado["clasificacion"] != (
+                    "vulnerable_aciclico_k4_con_ciclo"):
+                raise AssertionError(
+                    "las orientaciones con ciclo no se clasifican")
+            if resultado["rc"] != 2:
+                raise AssertionError(
+                    "las orientaciones con ciclo no dan RC 2")
+            if not resultado["booleanas_completas"]:
+                raise AssertionError(
+                    "las orientaciones con ciclo pierden booleanas")
+            if resultado["compuerta_t3"]:
+                raise AssertionError(
+                    "las orientaciones con ciclo conservan el cuarto "
+                    "triangulo")
+            if resultado["n_constraints"] != 9:
+                raise AssertionError(
+                    "las orientaciones con ciclo no tienen 9 restricciones")
+            if resultado["n_modelos_binarios"] != 28:
+                raise AssertionError(
+                    "las orientaciones con ciclo no admiten 28 modelos")
+            if resultado["aciclico"]:
+                raise AssertionError(
+                    "el testigo forjado no deberia ser aciclico")
+            if not resultado["hay_forja"]:
+                raise AssertionError(
+                    "falta el testigo forjado con ciclo")
+        entradas.append({
+            "nombre": ("tutte_aciclico_k4_blindado_bn254" if blindada
+                       else "tutte_aciclico_k4_con_ciclo_bn254"),
+            "descripcion": (
+                "orientaciones aciclicas de K4 en R1CS: seis booleanas y "
+                "cuatro compuertas de triangulo; 24 modelos, jacobiana de "
+                "rango 6 y redundancia 4"
+                if blindada
+                else "orientaciones de K4 sin la compuerta del cuarto "
+                     "triangulo: 28 modelos, cuatro ciclos admitidos, "
+                     "jacobiana de rango 6 y redundancia 3"),
+            "blindada": blindada,
+            "modulo": {
+                "r1cs_hex": modulo["r1cs_hex"],
+                "sym": modulo["sym"],
+                "wtns_hex": modulo["wtns_hex"],
+            },
+            "resultado": resultado,
+            "verificado": True,
+        })
+    return entradas
+
+
+NOMBRES_TUTTE_ACICLICO_K4_R1CS = {
+    "tutte_aciclico_k4_blindado_bn254",
+    "tutte_aciclico_k4_con_ciclo_bn254",
+}

@@ -8141,3 +8141,400 @@ def auditar_tutte_biciclos_f2_r1cs(r1cs_bytes, sym_bytes, wtns_bytes):
         "rc": codigo,
         "verificado": True,
     }
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_69: orientaciones aciclicas de K4 en R1CS binario.
+#
+# Stanley identifica las orientaciones aciclicas de un grafo con la
+# evaluacion ``T_G(2, 0)``. Para ``K4`` hay 24 orientaciones aciclicas: la
+# eleccion de las seis aristas es un bit ``d_e`` (``d_e = 1`` orienta
+# ``u -> v``) y la aciclicidad equivale a que ninguno de los cuatro
+# triangulos sea dirigido. Cada triangulo ``{a, b, c}`` se sella con la
+# compuerta lineal ``u_j = d_a - d_b + d_c`` y la restriccion
+#
+#     u_j (u_j - 1) = 0,
+#
+# que sobre bits equivale a ``0 <= u_j <= 1``: las seis orientaciones
+# transitivas de cada triangulo dan ``u_j = 0`` o ``1`` y las dos ciclicas
+# dan ``u_j = -1`` o ``2``.
+#
+# Cables: ``one`` y los seis indicadores ``d_e`` (7). La variante blindada
+# impone las seis booleanas ``d_e (d_e - 1) = 0`` y las cuatro compuertas
+# de triangulo: 10 restricciones, 24 modelos (exactamente las orientaciones
+# aciclicas), jacobiana de rango 6, ``dof = 0`` y redundancia 4. La variante
+# sub-restringida omite la compuerta del cuarto triangulo: 9 restricciones,
+# 28 modelos (los 24 aciclicos mas 4 orientaciones con un unico triangulo
+# dirigido), rango 6, ``dof = 0`` y redundancia 3. El testigo forjado
+# ``d = (1,1,1,1,0,1)`` satisface las 9 restricciones y no es aciclico.
+#
+# Las cuatro compuertas son combinaciones lineales de las seis booleanas,
+# de modo que el rango jacobiano no crece con ellas y la redundancia
+# publicada es exactamente ``m - r`` (10 - 6 = 4 y 9 - 6 = 3).
+# ---------------------------------------------------------------------------
+
+NOMBRES_TUTTE_ACICLICO_K4_R1CS = (
+    ["one"] + ["d%d" % indice for indice in range(6)]
+)
+
+_CABLE_TUTTE_ACICLICO_K4 = {
+    nombre: indice
+    for indice, nombre in enumerate(NOMBRES_TUTTE_ACICLICO_K4_R1CS)
+}
+
+ARISTAS_TUTTE_ACICLICO_K4_R1CS = [
+    (0, 1, 0),
+    (0, 2, 1),
+    (0, 3, 2),
+    (1, 2, 3),
+    (1, 3, 4),
+    (2, 3, 5),
+]
+
+NODOS_TUTTE_ACICLICO_K4_R1CS = 4
+
+# Coeficientes ``(a, b, c)`` de cada triangulo sobre las seis aristas.
+COMPUERTAS_ACICLICAS_K4 = (
+    (1, -1, 0, 1, 0, 0),
+    (1, 0, -1, 0, 1, 0),
+    (0, 1, -1, 0, 0, 1),
+    (0, 0, 0, 1, -1, 1),
+)
+
+TRIANGULOS_ACICLICOS_K4 = ((0, 1, 3), (0, 2, 4), (1, 2, 5), (3, 4, 5))
+
+MODELOS_ACICLICO_K4_BLINDADO = 24
+MODELOS_ACICLICO_K4_SUBRESTRINGIDO = 28
+
+# Orientacion transitiva ``0 -> 1 -> 2 -> 3`` con todos los bits a 1.
+ACICLICO_K4_CANONICO = (1, 1, 1, 1, 1, 1)
+# Ciclo ``0 -> 1 -> 2 -> 3 -> 0``: falla solo la compuerta del triangulo 3.
+ACICLICO_K4_FORJADO = (1, 1, 1, 1, 0, 1)
+
+
+def _cable_aciclico_k4(nombre):
+    return _CABLE_TUTTE_ACICLICO_K4[nombre]
+
+
+def _terminos_compuerta_aciclico_k4(coeficientes):
+    return [(_cable_aciclico_k4("d%d" % indice), coeficiente)
+            for indice, coeficiente in enumerate(coeficientes)
+            if coeficiente]
+
+
+def _cuadratica_booleana_aciclico_k4(terminos):
+    """Restriccion ``u (u - 1) = 0`` para la forma lineal ``u``."""
+    return {
+        "A": list(terminos),
+        "B": list(terminos) + [(_cable_aciclico_k4("one"), -1)],
+        "C": [],
+    }
+
+
+def _booleana_aciclico_k4(cable):
+    return _cuadratica_booleana_aciclico_k4([(cable, 1)])
+
+
+def _aciclico_k4_r1cs_binario(blindada):
+    p = PRIMO_MICRORED_BN254
+    n_wires = len(NOMBRES_TUTTE_ACICLICO_K4_R1CS)
+    restricciones = []
+    for indice in range(6):
+        restricciones.append(
+            _booleana_aciclico_k4(_cable_aciclico_k4("d%d" % indice)))
+    for compuerta, coeficientes in enumerate(COMPUERTAS_ACICLICAS_K4):
+        if not blindada and compuerta == 3:
+            continue
+        restricciones.append(_cuadratica_booleana_aciclico_k4(
+            _terminos_compuerta_aciclico_k4(coeficientes)))
+    binario = {
+        "field_size": (p.bit_length() + 7) // 8,
+        "p": p,
+        "n_wires": n_wires,
+        "n_pub_out": 1,
+        "n_pub_in": 0,
+        "n_prv_in": n_wires - 2,
+        "n_labels": n_wires,
+        "n_constraints": len(restricciones),
+        "restricciones": restricciones,
+        "wire2label": list(range(n_wires)),
+    }
+    validar_binario(binario)
+    return binario
+
+
+def _valores_compuertas_aciclico_k4(indicadores):
+    return [sum(coeficiente * valor
+                for coeficiente, valor in zip(coeficientes, indicadores))
+            for coeficientes in COMPUERTAS_ACICLICAS_K4]
+
+
+def _orientacion_aciclica_k4(indicadores):
+    """``d_e = 1`` orienta ``u -> v``; detecta ciclos dirigidos por DFS."""
+    adyacencia = [[] for _ in range(NODOS_TUTTE_ACICLICO_K4_R1CS)]
+    for indice, (origen, destino, _) in enumerate(
+            ARISTAS_TUTTE_ACICLICO_K4_R1CS):
+        if indicadores[indice]:
+            adyacencia[origen].append(destino)
+        else:
+            adyacencia[destino].append(origen)
+    color = [0] * NODOS_TUTTE_ACICLICO_K4_R1CS
+
+    def visita(vertice):
+        color[vertice] = 1
+        for siguiente in adyacencia[vertice]:
+            if color[siguiente] == 1:
+                return True
+            if color[siguiente] == 0 and visita(siguiente):
+                return True
+        color[vertice] = 2
+        return False
+
+    for vertice in range(NODOS_TUTTE_ACICLICO_K4_R1CS):
+        if color[vertice] == 0 and visita(vertice):
+            return False
+    return True
+
+
+def _orientacion_dirigida_k4(indicadores):
+    return [[origen, destino, indice,
+             1 if indicadores[indice] else 0]
+            for origen, destino, indice in ARISTAS_TUTTE_ACICLICO_K4_R1CS]
+
+
+def _residuos_aciclico_k4(cables, testigo, p):
+    indicadores = [testigo[cables["d%d" % indice]] % p
+                   for indice in range(6)]
+    valores = _valores_compuertas_aciclico_k4(indicadores)
+    booleanos = all(valor in (0, 1) for valor in indicadores + valores)
+    compuertas = []
+    for compuerta, coeficientes in enumerate(COMPUERTAS_ACICLICAS_K4):
+        valor = valores[compuerta]
+        compuertas.append({
+            "compuerta": compuerta,
+            "triangulo": list(TRIANGULOS_ACICLICOS_K4[compuerta]),
+            "coeficientes": list(coeficientes),
+            "u": valor,
+            "valido": (valor * (valor - 1)) % p == 0,
+            "en_rango": valor in (0, 1),
+        })
+    return {
+        "d": indicadores,
+        "u": valores,
+        "booleanos": booleanos,
+        "compuertas": compuertas,
+        "compuertas_validas": all(entrada["valido"]
+                                  for entrada in compuertas),
+        "aciclico": _orientacion_aciclica_k4(indicadores),
+        "orientacion": _orientacion_dirigida_k4(indicadores),
+        "d_no_binarios": ["d%d" % indice
+                          for indice, valor in enumerate(indicadores)
+                          if valor not in (0, 1)],
+    }
+
+
+def _modelos_aciclico_k4(binario):
+    """Enumera las orientaciones binarias que satisfacen el R1CS."""
+    from itertools import product
+
+    p = binario["p"]
+    n_wires = binario["n_wires"]
+    generadores = [_restriccion_a_polinomio(restriccion, n_wires, p)
+                   for restriccion in binario["restricciones"]]
+    modelos = []
+    for indicadores in product((0, 1), repeat=6):
+        testigo = [1] + list(indicadores)
+        if all(_evaluar_polinomio(generador, testigo, p) == 0
+               for generador in generadores):
+            valores = _valores_compuertas_aciclico_k4(indicadores)
+            modelos.append({
+                "d": list(indicadores),
+                "u": valores,
+                "testigo": testigo,
+                "aciclico": _orientacion_aciclica_k4(indicadores),
+            })
+    return modelos
+
+
+def construir_tutte_aciclico_k4_r1cs_bn254(blindada=True):
+    """H_ZK_69: serializa las orientaciones aciclicas de K4 como R1CS."""
+    binario = _aciclico_k4_r1cs_binario(bool(blindada))
+    indicadores = (ACICLICO_K4_CANONICO if blindada
+                   else ACICLICO_K4_FORJADO)
+    testigo = [1] + list(indicadores)
+    if not _verificar_satisfaccion(binario, testigo):
+        raise AssertionError(
+            "el testigo de orientaciones aciclicas no satisface H_ZK_69")
+    simbolos = [{"id": i, "wire": i, "componente": 0, "nombre": nombre}
+                for i, nombre in enumerate(NOMBRES_TUTTE_ACICLICO_K4_R1CS)]
+    return {
+        "blindada": bool(blindada),
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_TUTTE_ACICLICO_K4_R1CS),
+        "testigo": testigo,
+        "r1cs_hex": serializar_r1cs(binario).hex(),
+        "sym": serializar_sym(simbolos),
+        "wtns_hex": serializar_wtns(
+            binario["p"], binario["field_size"], testigo).hex(),
+    }
+
+
+def auditar_tutte_aciclico_k4_r1cs(r1cs_bytes, sym_bytes, wtns_bytes):
+    """H_ZK_69: audita las orientaciones aciclicas de K4 en R1CS."""
+    binario = parsear_r1cs(r1cs_bytes)
+    p = binario["p"]
+    if p != PRIMO_MICRORED_BN254:
+        raise FormatoR1CSInvalido("el primo no es el de BN254")
+    wtns = parsear_wtns(wtns_bytes)
+    validar_wtns_para_circuito(wtns, binario)
+    testigo = list(wtns["witness"])
+
+    if sym_bytes is None:
+        raise FormatoR1CSInvalido(
+            "la auditoria de orientaciones aciclicas exige un .sym")
+    texto = sym_bytes
+    if isinstance(texto, (bytes, bytearray)):
+        texto = bytes(texto).decode("utf-8")
+    simbolos = parsear_sym(texto)
+    nombres = [simbolo["nombre"] for simbolo in simbolos]
+    if nombres != list(NOMBRES_TUTTE_ACICLICO_K4_R1CS):
+        raise FormatoR1CSInvalido(
+            "los cables de orientaciones aciclicas no siguen el orden "
+            "canonico")
+    cables = {nombre: _cable_por_nombre(simbolos, nombre)
+              for nombre in NOMBRES_TUTTE_ACICLICO_K4_R1CS}
+    if any(cables[nombre] != indice
+           for indice, nombre in enumerate(NOMBRES_TUTTE_ACICLICO_K4_R1CS)):
+        raise FormatoR1CSInvalido(
+            "los cables de orientaciones aciclicas no siguen el orden "
+            "canonico")
+    if binario["n_wires"] != len(NOMBRES_TUTTE_ACICLICO_K4_R1CS):
+        raise FormatoR1CSInvalido(
+            "el numero de cables no coincide con el mapa de senales")
+    if not _verificar_satisfaccion(binario, testigo):
+        raise FormatoWtnsInvalido(
+            "el testigo original no satisface la red de orientaciones "
+            "aciclicas")
+
+    residuos = _residuos_aciclico_k4(cables, testigo, p)
+
+    n_wires = binario["n_wires"]
+    generadores = [_restriccion_a_polinomio(restriccion, n_wires, p)
+                   for restriccion in binario["restricciones"]]
+    monicos = [_monico_schur(g, p) for g in generadores if g]
+
+    booleanas = {}
+    for nombre in NOMBRES_TUTTE_ACICLICO_K4_R1CS[1:]:
+        cable = cables[nombre]
+        objetivo = _restriccion_a_polinomio(
+            _booleana_aciclico_k4(cable), n_wires, p)
+        en_generadores = _monico_schur(objetivo, p) in monicos
+        en_span = _en_span_schur(objetivo, generadores, p)
+        booleanas[nombre] = {
+            "en_generadores": en_generadores,
+            "en_span": en_span,
+            "sellada": bool(en_generadores or en_span),
+        }
+    completas = all(entrada["sellada"] for entrada in booleanas.values())
+
+    objetivo_t3 = _restriccion_a_polinomio(
+        _cuadratica_booleana_aciclico_k4(
+            _terminos_compuerta_aciclico_k4(COMPUERTAS_ACICLICAS_K4[3])),
+        n_wires, p)
+    compuerta_t3 = bool(
+        _monico_schur(objetivo_t3, p) in monicos
+        or _en_span_schur(objetivo_t3, generadores, p))
+
+    certificado = bool(
+        completas
+        and compuerta_t3
+        and residuos["booleanos"]
+        and residuos["compuertas_validas"]
+        and residuos["aciclico"])
+
+    modelos = _modelos_aciclico_k4(binario)
+    if certificado and len(modelos) != MODELOS_ACICLICO_K4_BLINDADO:
+        certificado = False
+    esperados = MODELOS_ACICLICO_K4_BLINDADO if compuerta_t3 else None
+    exactos = (len(modelos) == MODELOS_ACICLICO_K4_BLINDADO
+               if compuerta_t3 else None)
+
+    testigo_forjado = None
+    residuos_forjado = None
+    wtns_forjado_hex = None
+    wtns_forjado_sha256 = None
+    forjado_reparsea = False
+    forjado_satisface = False
+
+    if not certificado:
+        testigo_forjado = [1] + list(ACICLICO_K4_FORJADO)
+        forjado_satisface = _verificar_satisfaccion(
+            binario, testigo_forjado)
+        if forjado_satisface:
+            wtns_forjado = serializar_wtns(
+                p, binario["field_size"], testigo_forjado)
+            wtns_forjado_hex = wtns_forjado.hex()
+            wtns_forjado_sha256 = hashlib.sha256(wtns_forjado).hexdigest()
+            reparseado = parsear_wtns(wtns_forjado)
+            validar_wtns_para_circuito(reparseado, binario)
+            forjado_reparsea = reparseado["witness"] == testigo_forjado
+            residuos_forjado = _residuos_aciclico_k4(
+                cables, testigo_forjado, p)
+
+    perfil = perfil_jacobiano_fp(r1cs_bytes, wtns_bytes)
+
+    clasificacion = ("aciclico_k4_certificado" if certificado
+                     else "vulnerable_aciclico_k4_con_ciclo")
+    codigo = 0 if certificado else 2
+
+    return {
+        "metodo": "auditoria_tutte_aciclico_k4_r1cs",
+        "p": p,
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_TUTTE_ACICLICO_K4_R1CS),
+        "cables": cables,
+        "aristas": [[u, v, indice]
+                    for u, v, indice in ARISTAS_TUTTE_ACICLICO_K4_R1CS],
+        "nodos": NODOS_TUTTE_ACICLICO_K4_R1CS,
+        "witness_original": testigo,
+        "d_originales": residuos["d"],
+        "u_originales": residuos["u"],
+        "booleanos": residuos["booleanos"],
+        "compuertas": residuos["compuertas"],
+        "compuertas_validas": residuos["compuertas_validas"],
+        "compuerta_t3": compuerta_t3,
+        "aciclico": residuos["aciclico"],
+        "orientacion": residuos["orientacion"],
+        "d_no_binarios": residuos["d_no_binarios"],
+        "booleanas": booleanas,
+        "booleanas_completas": completas,
+        "certificado_aciclico": certificado,
+        "modelos": modelos,
+        "n_modelos": len(modelos) if certificado else None,
+        "n_modelos_binarios": len(modelos),
+        "n_modelos_esperados": esperados,
+        "modelos_exactos": exactos,
+        "continuo": not certificado,
+        "testigo_forjado": testigo_forjado,
+        "residuos_forjado": (None if residuos_forjado is None else {
+            "d": residuos_forjado["d"],
+            "u": residuos_forjado["u"],
+            "booleanos": residuos_forjado["booleanos"],
+            "compuertas_validas": residuos_forjado["compuertas_validas"],
+            "aciclico": residuos_forjado["aciclico"],
+            "orientacion": residuos_forjado["orientacion"],
+            "d_no_binarios": residuos_forjado["d_no_binarios"],
+        }),
+        "wtns_forjado_hex": wtns_forjado_hex,
+        "wtns_forjado_sha256": wtns_forjado_sha256,
+        "forjado_reparsea": forjado_reparsea,
+        "forjado_satisface_r1cs": forjado_satisface,
+        "hay_forja": bool(not certificado and forjado_satisface),
+        "rango_jacobiano_fp": perfil["rango_jacobiano_fp"],
+        "grados_libertad_locales": perfil["grados_libertad_locales"],
+        "clasificacion": clasificacion,
+        "rc": codigo,
+        "verificado": True,
+    }

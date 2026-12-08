@@ -3,7 +3,7 @@
 El kit es un directorio autocontenido y determinista:
 
 * ``verificar_kit.py``: verificador autonomo sin dependencias del paquete;
-* ``fixtures/``: los treinta ficheros ``.r1cs``/``.sym``/``.wtns`` de
+* ``fixtures/``: los cuarenta y ocho ficheros ``.r1cs``/``.sym``/``.wtns`` de
   los casos sellado (RC 0) y forjable (RC 2) de H_ZK_48, H_ZK_51, H_ZK_54,
   H_ZK_57 y H_ZK_60;
 * ``reporte.json``: clasificacion y digests de cada fixture;
@@ -23,12 +23,14 @@ import subprocess
 import sys
 
 from . import __version__
-from .r1cs_binario import (NOMBRES_TUTTE_BICICLOS_F2_R1CS,
+from .r1cs_binario import (NOMBRES_TUTTE_ACICLICO_K4_R1CS,
+                           NOMBRES_TUTTE_BICICLOS_F2_R1CS,
                            NOMBRES_TUTTE_BIPOLAR_R1CS,
                            NOMBRES_TUTTE_CALIBRE_R1CS,
                            NOMBRES_TUTTE_CICLOS_F2_R1CS,
                            NOMBRES_TUTTE_DAG_ACICLICO_R1CS,
                            NOMBRES_TUTTE_FLUJO_V4_R1CS,
+                           auditar_tutte_aciclico_k4_r1cs,
                            auditar_tutte_biciclos_f2_r1cs,
                            auditar_tutte_bipolar_r1cs,
                            auditar_tutte_calibre_r1cs,
@@ -36,6 +38,7 @@ from .r1cs_binario import (NOMBRES_TUTTE_BICICLOS_F2_R1CS,
                            auditar_tutte_dag_aciclico_r1cs,
                            auditar_tutte_flujo_sin_ceros_r1cs,
                            auditar_tutte_flujo_v4_r1cs,
+                           construir_tutte_aciclico_k4_r1cs_bn254,
                            construir_tutte_biciclos_f2_r1cs_bn254,
                            construir_tutte_bipolar_r1cs_bn254,
                            construir_tutte_calibre_maleabilidad_r1cs_bn254,
@@ -46,8 +49,8 @@ from .r1cs_binario import (NOMBRES_TUTTE_BICICLOS_F2_R1CS,
                            parsear_r1cs, parsear_sym,
                            perfil_jacobiano_fp)
 
-ESQUEMA_KIT = "auditoria-circuitos-fp/kit-v29"
-ESQUEMA_LOTE = "auditoria-circuitos-fp/lote-v29"
+ESQUEMA_KIT = "auditoria-circuitos-fp/kit-v210"
+ESQUEMA_LOTE = "auditoria-circuitos-fp/lote-v210"
 NOMBRE_VERIFICADOR_KIT = "verificar_kit.py"
 NOMBRE_REPORTE = "reporte.json"
 NOMBRE_SARIF = "reporte.sarif"
@@ -71,6 +74,8 @@ FIXTURES_KIT = (
     ("tutte_ciclos_f2_subrestringido_bn254", "ciclos_f2", False),
     ("tutte_biciclos_f2_blindado_bn254", "biciclos_f2", True),
     ("tutte_biciclos_f2_subrestringido_bn254", "biciclos_f2", False),
+    ("tutte_aciclico_k4_blindado_bn254", "aciclico_k4", True),
+    ("tutte_aciclico_k4_con_ciclo_bn254", "aciclico_k4", False),
 )
 
 REGIMENES_GRADOS_LIBERTAD = ("rigido_unico", "maleable_discreto",
@@ -86,6 +91,7 @@ FAMILIAS_FALLA_KIT = tuple(
         "flujo_v4": "omision_nowhere_zero",
         "ciclos_f2": "grado_libertad_continuo_fp",
         "biciclos_f2": "omision_ortogonalidad_biciclo",
+        "aciclico_k4": "omision_aciclicidad_dirigida",
     }[familia]
     for _, familia, blindada in FIXTURES_KIT)
 
@@ -580,6 +586,8 @@ def _familia_falla_de(familia, resultado):
         return "grado_libertad_continuo_fp"
     if familia == "biciclos_f2":
         return "omision_ortogonalidad_biciclo"
+    if familia == "aciclico_k4":
+        return "omision_aciclicidad_dirigida"
     return "desconocida"
 
 
@@ -612,6 +620,8 @@ def _construir_fixture(indice, nombre, familia, blindada):
         modulo = construir_tutte_ciclos_f2_r1cs_bn254(blindada)
     elif familia == "biciclos_f2":
         modulo = construir_tutte_biciclos_f2_r1cs_bn254(blindada)
+    elif familia == "aciclico_k4":
+        modulo = construir_tutte_aciclico_k4_r1cs_bn254(blindada)
     else:
         modulo = construir_tutte_flujo_sin_ceros_r1cs_bn254(blindada)
     r1cs = bytes.fromhex(modulo["r1cs_hex"])
@@ -629,6 +639,8 @@ def _construir_fixture(indice, nombre, familia, blindada):
         resultado = auditar_tutte_ciclos_f2_r1cs(r1cs, sym, wtns)
     elif familia == "biciclos_f2":
         resultado = auditar_tutte_biciclos_f2_r1cs(r1cs, sym, wtns)
+    elif familia == "aciclico_k4":
+        resultado = auditar_tutte_aciclico_k4_r1cs(r1cs, sym, wtns)
     else:
         resultado = auditar_tutte_flujo_sin_ceros_r1cs(r1cs, sym, wtns)
     archivos = {
@@ -740,6 +752,19 @@ def _construir_fixture(indice, nombre, familia, blindada):
             "en_biciclos": resultado["en_biciclos"],
             "certificado_biciclos_f2":
                 resultado["certificado_biciclos_f2"],
+            "n_modelos": resultado["n_modelos"],
+            "n_modelos_binarios": resultado["n_modelos_binarios"],
+            "n_modelos_esperados": resultado["n_modelos_esperados"],
+            "continuo": resultado["continuo"],
+        })
+    elif familia == "aciclico_k4":
+        reporte.update({
+            "d": resultado["d_originales"],
+            "u": resultado["u_originales"],
+            "compuertas": resultado["compuertas"],
+            "compuerta_t3": resultado["compuerta_t3"],
+            "aciclico": resultado["aciclico"],
+            "certificado_aciclico": resultado["certificado_aciclico"],
             "n_modelos": resultado["n_modelos"],
             "n_modelos_binarios": resultado["n_modelos_binarios"],
             "n_modelos_esperados": resultado["n_modelos_esperados"],
@@ -884,6 +909,8 @@ def _familia_de(sym_datos):
         return "ciclos_f2"
     if nombres == list(NOMBRES_TUTTE_BICICLOS_F2_R1CS):
         return "biciclos_f2"
+    if nombres == list(NOMBRES_TUTTE_ACICLICO_K4_R1CS):
+        return "aciclico_k4"
     return "flujo"
 
 
@@ -926,6 +953,8 @@ def _auditar_fichero(directorio, tallo):
             resultado = auditar_tutte_ciclos_f2_r1cs(r1cs, sym, wtns)
         elif familia == "biciclos_f2":
             resultado = auditar_tutte_biciclos_f2_r1cs(r1cs, sym, wtns)
+        elif familia == "aciclico_k4":
+            resultado = auditar_tutte_aciclico_k4_r1cs(r1cs, sym, wtns)
         else:
             resultado = auditar_tutte_flujo_sin_ceros_r1cs(r1cs, sym, wtns)
     except Exception:  # noqa: BLE001 - una entrada rota no detiene el lote
@@ -956,7 +985,7 @@ def _auditar_fichero(directorio, tallo):
 def _clave_natural(tallo):
     """Orden numerico para ``fixture_0``..``fixture_11``.
 
-    Los lotes del kit exportan doce fixtures; el orden lexicografico
+    Los lotes del kit exportan dieciseis fixtures; el orden lexicografico
     colocaria ``fixture_10`` entre ``fixture_1`` y ``fixture_2``. La
     clave separa los tramos de digitos para conservar el orden del
     indice, que es el que publican ``reporte.json`` y ``SHA256SUMS``.
@@ -1051,6 +1080,11 @@ def _sarif(fixtures):
                        % (entrada["n_modelos_binarios"],
                           entrada["compuerta_t1"],
                           entrada["en_biciclos"]))
+        elif entrada["familia"] == "aciclico_k4":
+            detalle = ("%d modelo(s) binarios, aciclico %s, compuerta T3 %s"
+                       % (entrada["n_modelos_binarios"],
+                          entrada["aciclico"],
+                          entrada["compuerta_t3"]))
         else:
             detalle = ("%d aristas con flujo cero"
                        % entrada["num_flujos_cero"])

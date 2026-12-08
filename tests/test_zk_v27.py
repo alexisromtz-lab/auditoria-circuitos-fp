@@ -62,6 +62,8 @@ PERFILES_KIT = {
     "tutte_ciclos_f2_subrestringido_bn254": (11, 11, 13),
     "tutte_biciclos_f2_blindado_bn254": (14, 20, 28),
     "tutte_biciclos_f2_subrestringido_bn254": (14, 18, 24),
+    "tutte_aciclico_k4_blindado_bn254": (7, 10, 12),
+    "tutte_aciclico_k4_con_ciclo_bn254": (7, 9, 9),
 }
 RANGOS_KIT = {
     "tutte_flujo_sin_ceros_sellada_bn254": (28, 0),
@@ -78,6 +80,8 @@ RANGOS_KIT = {
     "tutte_ciclos_f2_subrestringido_bn254": (9, 1),
     "tutte_biciclos_f2_blindado_bn254": (13, 0),
     "tutte_biciclos_f2_subrestringido_bn254": (12, 1),
+    "tutte_aciclico_k4_blindado_bn254": (6, 0),
+    "tutte_aciclico_k4_con_ciclo_bn254": (6, 0),
 }
 
 
@@ -438,11 +442,11 @@ class TestKitV27(unittest.TestCase):
 
     def test_exportacion(self):
         self.assertEqual(self.exportacion["esquema"], ESQUEMA_KIT)
-        self.assertEqual(self.exportacion["version"], "2.9.0")
-        self.assertEqual(ESQUEMA_KIT, "auditoria-circuitos-fp/kit-v29")
-        self.assertEqual(ESQUEMA_LOTE, "auditoria-circuitos-fp/lote-v29")
-        self.assertEqual(len(self.exportacion["fixtures"]), 14)
-        self.assertEqual(len(FIXTURES_KIT), 14)
+        self.assertEqual(self.exportacion["version"], "2.10.0")
+        self.assertEqual(ESQUEMA_KIT, "auditoria-circuitos-fp/kit-v210")
+        self.assertEqual(ESQUEMA_LOTE, "auditoria-circuitos-fp/lote-v210")
+        self.assertEqual(len(self.exportacion["fixtures"]), 16)
+        self.assertEqual(len(FIXTURES_KIT), 16)
         self.assertEqual(
             [fixture["familia_falla"]
              for fixture in self.exportacion["fixtures"]],
@@ -460,7 +464,7 @@ class TestKitV27(unittest.TestCase):
                          proceso.stdout + proceso.stderr)
 
     def test_ficheros_del_kit(self):
-        for indice in range(14):
+        for indice in range(16):
             for extension in ("r1cs", "sym", "wtns"):
                 ruta = "fixtures/fixture_%d.%s" % (indice, extension)
                 self.assertTrue(
@@ -468,21 +472,21 @@ class TestKitV27(unittest.TestCase):
         with open(os.path.join(self.kit, "SHA256SUMS"),
                   encoding="utf-8") as f:
             lineas = [linea for linea in f.read().splitlines() if linea]
-        self.assertEqual(len(lineas), 46)
+        self.assertEqual(len(lineas), 52)
 
     def test_reporte_json(self):
         with open(os.path.join(self.kit, "reporte.json"),
                   encoding="utf-8") as f:
             reporte = json.load(f)
-        self.assertEqual(reporte["version"], "2.9.0")
+        self.assertEqual(reporte["version"], "2.10.0")
         self.assertEqual([entrada["rc"] for entrada in reporte["fixtures"]],
-                         [0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2])
+                         [0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2])
         self.assertEqual(
             [entrada["familia"] for entrada in reporte["fixtures"]],
             ["flujo", "flujo", "dag", "dag", "bipolar", "bipolar",
              "calibre", "calibre", "flujo_v4", "flujo_v4",
              "ciclos_f2", "ciclos_f2", "biciclos_f2",
-             "biciclos_f2"])
+             "biciclos_f2", "aciclico_k4", "aciclico_k4"])
         for entrada in reporte["fixtures"]:
             perfil = entrada["perfil_estructural"]
             self.assertEqual(
@@ -503,7 +507,7 @@ class TestKitV27(unittest.TestCase):
                   encoding="utf-8") as f:
             sarif = json.load(f)
         resultados = sarif["runs"][0]["results"]
-        self.assertEqual(len(resultados), 14)
+        self.assertEqual(len(resultados), 16)
         for resultado in resultados:
             propiedades = resultado["properties"]
             self.assertIn("rango_jacobiano_fp", propiedades)
@@ -520,10 +524,10 @@ class TestKitV27(unittest.TestCase):
                   encoding="utf-8") as f:
             lote = json.load(f)
         self.assertEqual(lote["esquema"], ESQUEMA_LOTE)
-        self.assertEqual(lote["version"], "2.9.0")
+        self.assertEqual(lote["version"], "2.10.0")
         self.assertEqual(lote["rc"], 2)
-        self.assertEqual(lote["totales"], {"total": 14, "certificados": 7,
-                                           "vulnerables": 7, "invalidos": 0})
+        self.assertEqual(lote["totales"], {"total": 16, "certificados": 8,
+                                           "vulnerables": 8, "invalidos": 0})
         self.assertEqual(
             [entrada["familia_falla"] for entrada in lote["fixtures"]],
             list(FAMILIAS_FALLA_KIT))
@@ -557,19 +561,19 @@ class TestKitV27(unittest.TestCase):
 
 
 class TestReciboV27(unittest.TestCase):
-    """Recibo ``recibo-v29``, retrocompatibilidad y verificador autonomo."""
+    """Recibo ``recibo-v210``, retrocompatibilidad y verificador autonomo."""
 
     @classmethod
     def setUpClass(cls):
         cls.recibo = recibo_cacheado()
 
     def test_version_global(self):
-        self.assertEqual(__version__, "2.9.0")
+        self.assertEqual(__version__, "2.10.0")
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.9.0")
+        self.assertEqual(self.recibo["version"], "2.10.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v29")
+                         "auditoria-circuitos-fp/recibo-v210")
 
     def test_secciones_nuevas(self):
         self.assertEqual(set(self.recibo["tutte_flujo_nowhere_zero"]),
