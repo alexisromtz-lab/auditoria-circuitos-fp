@@ -41522,7 +41522,7 @@
       "salida": 1
     }
   ],
-  "esquema": "auditoria-circuitos-fp/recibo-v211",
+  "esquema": "auditoria-circuitos-fp/recibo-v212",
   "estrella_triangulo": [
     {
       "blindada": true,
@@ -41963,6 +41963,61 @@
       "verificado": true
     }
   ],
+  "exponente_simetria": {
+    "campo": "int",
+    "cumplen": 4,
+    "es_ley": false,
+    "metodo": "exponente_simetria_platonica",
+    "solidos": [
+      {
+        "cociente": 3,
+        "cumple": false,
+        "estructura": "Z/4 + Z/4",
+        "exponente": 4,
+        "orden": 16,
+        "rotaciones": 12,
+        "solido": "Tetraedro"
+      },
+      {
+        "cociente": 1,
+        "cumple": true,
+        "estructura": "Z/2 + Z/8 + Z/24",
+        "exponente": 24,
+        "orden": 384,
+        "rotaciones": 24,
+        "solido": "Cubo"
+      },
+      {
+        "cociente": 1,
+        "cumple": true,
+        "estructura": "Z/2 + Z/8 + Z/24",
+        "exponente": 24,
+        "orden": 384,
+        "rotaciones": 24,
+        "solido": "Octaedro"
+      },
+      {
+        "cociente": 1,
+        "cumple": true,
+        "estructura": "Z/2 + Z/12 + Z/60 + Z/60 + Z/60",
+        "exponente": 60,
+        "orden": 5184000,
+        "rotaciones": 60,
+        "solido": "Dodecaedro"
+      },
+      {
+        "cociente": 1,
+        "cumple": true,
+        "estructura": "Z/2 + Z/12 + Z/60 + Z/60 + Z/60",
+        "exponente": 60,
+        "orden": 5184000,
+        "rotaciones": 60,
+        "solido": "Icosaedro"
+      }
+    ],
+    "total": 5,
+    "verificado": true
+  },
   "fibra_noether": [
     {
       "descripcion": "Num2Bits(3) sin booleanos; U = (b0, b1), u0 = (2, 2): fibra cero-dimensional con la misma multiplicidad global",
@@ -76504,7 +76559,7 @@
       "salida": 1
     }
   ],
-  "sha256": "1dea48751c8172eebcee98b3f4d19a797cd82808817389928997708701c80b37",
+  "sha256": "5c51570f1f374af8244ed363d6dbe0d275a4c46cd1988eb7654d082608a8242f",
   "simanzik_whitney": {
     "r1cs": [
       {
@@ -85745,6 +85800,2766 @@
       ],
       "thomson_kvl_identico": true,
       "verificado": true
+    },
+    "verificado": true
+  },
+  "torsion_calibre": {
+    "campo": "int",
+    "grafos": {
+      "C3": {
+        "arboles": 3,
+        "aristas": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "componentes": 1,
+        "criterio_global": true,
+        "estructura": "Z/3",
+        "factores_invariantes": [
+          1,
+          3
+        ],
+        "identidad_global": true,
+        "laplaciano": [
+          [
+            2,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            2,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            2
+          ]
+        ],
+        "modulares": [
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 2,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": true,
+            "divide_arboles": true,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 1,
+            "grados_libertad": 2,
+            "identidad": true,
+            "p": 3,
+            "valoracion_orden": 1
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 5,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 7,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 11,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 13,
+            "valoracion_orden": 0
+          }
+        ],
+        "nodos": 3,
+        "refinamiento_global": true
+      },
+      "C4": {
+        "arboles": 4,
+        "aristas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "componentes": 1,
+        "criterio_global": true,
+        "estructura": "Z/4",
+        "factores_invariantes": [
+          1,
+          1,
+          4
+        ],
+        "identidad_global": true,
+        "laplaciano": [
+          [
+            2,
+            -1,
+            0,
+            -1
+          ],
+          [
+            -1,
+            2,
+            -1,
+            0
+          ],
+          [
+            0,
+            -1,
+            2,
+            -1
+          ],
+          [
+            -1,
+            0,
+            -1,
+            2
+          ]
+        ],
+        "modulares": [
+          {
+            "calibre": 1,
+            "detecta_torsion": true,
+            "divide_arboles": true,
+            "factor_igual_a_valoracion": false,
+            "factores_torsionados": 1,
+            "grados_libertad": 2,
+            "identidad": true,
+            "p": 2,
+            "valoracion_orden": 2
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 3,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 5,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 7,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 11,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 13,
+            "valoracion_orden": 0
+          }
+        ],
+        "nodos": 4,
+        "refinamiento_global": true
+      },
+      "Cubo": {
+        "arboles": 384,
+        "aristas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            7,
+            4
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            7
+          ]
+        ],
+        "componentes": 1,
+        "criterio_global": true,
+        "estructura": "Z/2 + Z/8 + Z/24",
+        "factores_invariantes": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          8,
+          24
+        ],
+        "identidad_global": true,
+        "laplaciano": [
+          [
+            3,
+            -1,
+            0,
+            -1,
+            -1,
+            0,
+            0,
+            0
+          ],
+          [
+            -1,
+            3,
+            -1,
+            0,
+            0,
+            -1,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            3,
+            -1,
+            0,
+            0,
+            -1,
+            0
+          ],
+          [
+            -1,
+            0,
+            -1,
+            3,
+            0,
+            0,
+            0,
+            -1
+          ],
+          [
+            -1,
+            0,
+            0,
+            0,
+            3,
+            -1,
+            0,
+            -1
+          ],
+          [
+            0,
+            -1,
+            0,
+            0,
+            -1,
+            3,
+            -1,
+            0
+          ],
+          [
+            0,
+            0,
+            -1,
+            0,
+            0,
+            -1,
+            3,
+            -1
+          ],
+          [
+            0,
+            0,
+            0,
+            -1,
+            -1,
+            0,
+            -1,
+            3
+          ]
+        ],
+        "modulares": [
+          {
+            "calibre": 1,
+            "detecta_torsion": true,
+            "divide_arboles": true,
+            "factor_igual_a_valoracion": false,
+            "factores_torsionados": 3,
+            "grados_libertad": 4,
+            "identidad": true,
+            "p": 2,
+            "valoracion_orden": 7
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": true,
+            "divide_arboles": true,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 1,
+            "grados_libertad": 2,
+            "identidad": true,
+            "p": 3,
+            "valoracion_orden": 1
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 5,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 7,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 11,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 13,
+            "valoracion_orden": 0
+          }
+        ],
+        "nodos": 8,
+        "refinamiento_global": true
+      },
+      "Dodecaedro": {
+        "arboles": 5184000,
+        "aristas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            3,
+            8
+          ],
+          [
+            4,
+            9
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            5,
+            14
+          ],
+          [
+            6,
+            10
+          ],
+          [
+            6,
+            11
+          ],
+          [
+            7,
+            11
+          ],
+          [
+            7,
+            12
+          ],
+          [
+            8,
+            12
+          ],
+          [
+            8,
+            13
+          ],
+          [
+            9,
+            13
+          ],
+          [
+            9,
+            14
+          ],
+          [
+            10,
+            15
+          ],
+          [
+            11,
+            16
+          ],
+          [
+            12,
+            17
+          ],
+          [
+            13,
+            18
+          ],
+          [
+            14,
+            19
+          ],
+          [
+            15,
+            16
+          ],
+          [
+            16,
+            17
+          ],
+          [
+            17,
+            18
+          ],
+          [
+            18,
+            19
+          ],
+          [
+            19,
+            15
+          ]
+        ],
+        "componentes": 1,
+        "criterio_global": true,
+        "estructura": "Z/2 + Z/12 + Z/60 + Z/60 + Z/60",
+        "factores_invariantes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          12,
+          60,
+          60,
+          60
+        ],
+        "identidad_global": true,
+        "laplaciano": [
+          [
+            3,
+            -1,
+            0,
+            0,
+            -1,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            -1,
+            3,
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            3,
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            -1,
+            3,
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            -1,
+            0,
+            0,
+            -1,
+            3,
+            0,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            -1,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            -1,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            -1,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            -1,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            -1,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            -1,
+            -1,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -1,
+            -1,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -1,
+            -1,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -1,
+            -1,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            -1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            3,
+            -1,
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            3,
+            -1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            3,
+            -1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            3,
+            -1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -1,
+            -1,
+            0,
+            0,
+            -1,
+            3
+          ]
+        ],
+        "modulares": [
+          {
+            "calibre": 1,
+            "detecta_torsion": true,
+            "divide_arboles": true,
+            "factor_igual_a_valoracion": false,
+            "factores_torsionados": 5,
+            "grados_libertad": 6,
+            "identidad": true,
+            "p": 2,
+            "valoracion_orden": 9
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": true,
+            "divide_arboles": true,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 4,
+            "grados_libertad": 5,
+            "identidad": true,
+            "p": 3,
+            "valoracion_orden": 4
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": true,
+            "divide_arboles": true,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 3,
+            "grados_libertad": 4,
+            "identidad": true,
+            "p": 5,
+            "valoracion_orden": 3
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 7,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 11,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 13,
+            "valoracion_orden": 0
+          }
+        ],
+        "nodos": 20,
+        "refinamiento_global": true
+      },
+      "Icosaedro": {
+        "arboles": 5184000,
+        "aristas": [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            1,
+            8
+          ],
+          [
+            1,
+            9
+          ],
+          [
+            1,
+            10
+          ],
+          [
+            1,
+            11
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            8,
+            9
+          ],
+          [
+            9,
+            10
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            11,
+            7
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            8
+          ],
+          [
+            3,
+            8
+          ],
+          [
+            3,
+            9
+          ],
+          [
+            4,
+            9
+          ],
+          [
+            4,
+            10
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            5,
+            11
+          ],
+          [
+            6,
+            11
+          ],
+          [
+            6,
+            7
+          ]
+        ],
+        "componentes": 1,
+        "criterio_global": true,
+        "estructura": "Z/2 + Z/12 + Z/60 + Z/60 + Z/60",
+        "factores_invariantes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          12,
+          60,
+          60,
+          60
+        ],
+        "identidad_global": true,
+        "laplaciano": [
+          [
+            5,
+            0,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            0,
+            5,
+            -1,
+            0,
+            0,
+            -1,
+            -1,
+            -1,
+            0,
+            0,
+            0
+          ],
+          [
+            -1,
+            0,
+            -1,
+            5,
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            -1,
+            0,
+            0
+          ],
+          [
+            -1,
+            0,
+            0,
+            -1,
+            5,
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            -1,
+            0
+          ],
+          [
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            5,
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            0,
+            -1,
+            0,
+            0,
+            -1,
+            5,
+            -1,
+            0,
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            -1,
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            5,
+            -1,
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            -1,
+            -1,
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            5,
+            -1,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            0,
+            -1,
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            5,
+            -1,
+            0
+          ],
+          [
+            0,
+            -1,
+            0,
+            0,
+            -1,
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            5,
+            -1
+          ],
+          [
+            0,
+            -1,
+            0,
+            0,
+            0,
+            -1,
+            -1,
+            -1,
+            0,
+            0,
+            -1,
+            5
+          ]
+        ],
+        "modulares": [
+          {
+            "calibre": 1,
+            "detecta_torsion": true,
+            "divide_arboles": true,
+            "factor_igual_a_valoracion": false,
+            "factores_torsionados": 5,
+            "grados_libertad": 6,
+            "identidad": true,
+            "p": 2,
+            "valoracion_orden": 9
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": true,
+            "divide_arboles": true,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 4,
+            "grados_libertad": 5,
+            "identidad": true,
+            "p": 3,
+            "valoracion_orden": 4
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": true,
+            "divide_arboles": true,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 3,
+            "grados_libertad": 4,
+            "identidad": true,
+            "p": 5,
+            "valoracion_orden": 3
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 7,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 11,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 13,
+            "valoracion_orden": 0
+          }
+        ],
+        "nodos": 12,
+        "refinamiento_global": true
+      },
+      "K13": {
+        "arboles": 1,
+        "aristas": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        "componentes": 1,
+        "criterio_global": true,
+        "estructura": "trivial",
+        "factores_invariantes": [
+          1,
+          1,
+          1
+        ],
+        "identidad_global": true,
+        "laplaciano": [
+          [
+            3,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            1,
+            0,
+            0
+          ],
+          [
+            -1,
+            0,
+            1,
+            0
+          ],
+          [
+            -1,
+            0,
+            0,
+            1
+          ]
+        ],
+        "modulares": [
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 2,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 3,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 5,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 7,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 11,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 13,
+            "valoracion_orden": 0
+          }
+        ],
+        "nodos": 4,
+        "refinamiento_global": true
+      },
+      "K4": {
+        "arboles": 16,
+        "aristas": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "componentes": 1,
+        "criterio_global": true,
+        "estructura": "Z/4 + Z/4",
+        "factores_invariantes": [
+          1,
+          4,
+          4
+        ],
+        "identidad_global": true,
+        "laplaciano": [
+          [
+            3,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            3,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            3,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            3
+          ]
+        ],
+        "modulares": [
+          {
+            "calibre": 1,
+            "detecta_torsion": true,
+            "divide_arboles": true,
+            "factor_igual_a_valoracion": false,
+            "factores_torsionados": 2,
+            "grados_libertad": 3,
+            "identidad": true,
+            "p": 2,
+            "valoracion_orden": 4
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 3,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 5,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 7,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 11,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 13,
+            "valoracion_orden": 0
+          }
+        ],
+        "nodos": 4,
+        "refinamiento_global": true
+      },
+      "Octaedro": {
+        "arboles": 384,
+        "aristas": [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            5,
+            2
+          ]
+        ],
+        "componentes": 1,
+        "criterio_global": true,
+        "estructura": "Z/2 + Z/8 + Z/24",
+        "factores_invariantes": [
+          1,
+          1,
+          2,
+          8,
+          24
+        ],
+        "identidad_global": true,
+        "laplaciano": [
+          [
+            4,
+            0,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            0,
+            4,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            4,
+            0,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            0,
+            4,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1,
+            4,
+            0
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1,
+            0,
+            4
+          ]
+        ],
+        "modulares": [
+          {
+            "calibre": 1,
+            "detecta_torsion": true,
+            "divide_arboles": true,
+            "factor_igual_a_valoracion": false,
+            "factores_torsionados": 3,
+            "grados_libertad": 4,
+            "identidad": true,
+            "p": 2,
+            "valoracion_orden": 7
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": true,
+            "divide_arboles": true,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 1,
+            "grados_libertad": 2,
+            "identidad": true,
+            "p": 3,
+            "valoracion_orden": 1
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 5,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 7,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 11,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 13,
+            "valoracion_orden": 0
+          }
+        ],
+        "nodos": 6,
+        "refinamiento_global": true
+      },
+      "Pata": {
+        "arboles": 9,
+        "aristas": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "componentes": 1,
+        "criterio_global": true,
+        "estructura": "Z/3 + Z/3",
+        "factores_invariantes": [
+          1,
+          1,
+          1,
+          3,
+          3
+        ],
+        "identidad_global": true,
+        "laplaciano": [
+          [
+            2,
+            -1,
+            -1,
+            0,
+            0,
+            0
+          ],
+          [
+            -1,
+            2,
+            -1,
+            0,
+            0,
+            0
+          ],
+          [
+            -1,
+            -1,
+            3,
+            -1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            -1,
+            3,
+            -1,
+            -1
+          ],
+          [
+            0,
+            0,
+            0,
+            -1,
+            2,
+            -1
+          ],
+          [
+            0,
+            0,
+            0,
+            -1,
+            -1,
+            2
+          ]
+        ],
+        "modulares": [
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 2,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": true,
+            "divide_arboles": true,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 2,
+            "grados_libertad": 3,
+            "identidad": true,
+            "p": 3,
+            "valoracion_orden": 2
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 5,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 7,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 11,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 13,
+            "valoracion_orden": 0
+          }
+        ],
+        "nodos": 6,
+        "refinamiento_global": true
+      },
+      "Tetraedro": {
+        "arboles": 16,
+        "aristas": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "componentes": 1,
+        "criterio_global": true,
+        "estructura": "Z/4 + Z/4",
+        "factores_invariantes": [
+          1,
+          4,
+          4
+        ],
+        "identidad_global": true,
+        "laplaciano": [
+          [
+            3,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            3,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            3,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            3
+          ]
+        ],
+        "modulares": [
+          {
+            "calibre": 1,
+            "detecta_torsion": true,
+            "divide_arboles": true,
+            "factor_igual_a_valoracion": false,
+            "factores_torsionados": 2,
+            "grados_libertad": 3,
+            "identidad": true,
+            "p": 2,
+            "valoracion_orden": 4
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 3,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 5,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 7,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 11,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 13,
+            "valoracion_orden": 0
+          }
+        ],
+        "nodos": 4,
+        "refinamiento_global": true
+      },
+      "W": {
+        "arboles": 8,
+        "aristas": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "componentes": 1,
+        "criterio_global": true,
+        "estructura": "Z/8",
+        "factores_invariantes": [
+          1,
+          1,
+          8
+        ],
+        "identidad_global": true,
+        "laplaciano": [
+          [
+            2,
+            -1,
+            -1,
+            0
+          ],
+          [
+            -1,
+            3,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            3,
+            -1
+          ],
+          [
+            0,
+            -1,
+            -1,
+            2
+          ]
+        ],
+        "modulares": [
+          {
+            "calibre": 1,
+            "detecta_torsion": true,
+            "divide_arboles": true,
+            "factor_igual_a_valoracion": false,
+            "factores_torsionados": 1,
+            "grados_libertad": 2,
+            "identidad": true,
+            "p": 2,
+            "valoracion_orden": 3
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 3,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 5,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 7,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 11,
+            "valoracion_orden": 0
+          },
+          {
+            "calibre": 1,
+            "detecta_torsion": false,
+            "divide_arboles": false,
+            "factor_igual_a_valoracion": true,
+            "factores_torsionados": 0,
+            "grados_libertad": 1,
+            "identidad": true,
+            "p": 13,
+            "valoracion_orden": 0
+          }
+        ],
+        "nodos": 4,
+        "refinamiento_global": true
+      }
+    },
+    "metodo": "torsion_calibre_unificada",
+    "primos": [
+      2,
+      3,
+      5,
+      7,
+      11,
+      13
+    ],
+    "verificado": true
+  },
+  "torsion_dual": {
+    "campo": "int",
+    "contraejemplo": {
+      "derecha": "C9",
+      "grupo_c9": {
+        "estructura": "Z/9",
+        "exponente": 9,
+        "factores_invariantes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          9
+        ],
+        "factores_no_triviales": [
+          9
+        ],
+        "nodos": 9,
+        "orden": 9
+      },
+      "grupo_igual": false,
+      "grupo_pata": {
+        "estructura": "Z/3 + Z/3",
+        "exponente": 3,
+        "factores_invariantes": [
+          1,
+          1,
+          1,
+          3,
+          3
+        ],
+        "factores_no_triviales": [
+          3,
+          3
+        ],
+        "nodos": 6,
+        "orden": 9
+      },
+      "izquierda": "Pata",
+      "orden_igual": true
+    },
+    "metodo": "torsion_dual_platonica",
+    "pares": [
+      {
+        "arboles_derecha": 16,
+        "arboles_izquierda": 16,
+        "autodual": true,
+        "derecha": "Tetraedro",
+        "exponente_derecha": 4,
+        "exponente_igual": true,
+        "exponente_izquierda": 4,
+        "grupo_derecha": "Z/4 + Z/4",
+        "grupo_igual": true,
+        "grupo_izquierda": "Z/4 + Z/4",
+        "izquierda": "Tetraedro",
+        "orden_igual": true
+      },
+      {
+        "arboles_derecha": 384,
+        "arboles_izquierda": 384,
+        "autodual": false,
+        "derecha": "Octaedro",
+        "exponente_derecha": 24,
+        "exponente_igual": true,
+        "exponente_izquierda": 24,
+        "grupo_derecha": "Z/2 + Z/8 + Z/24",
+        "grupo_igual": true,
+        "grupo_izquierda": "Z/2 + Z/8 + Z/24",
+        "izquierda": "Cubo",
+        "orden_igual": true
+      },
+      {
+        "arboles_derecha": 5184000,
+        "arboles_izquierda": 5184000,
+        "autodual": false,
+        "derecha": "Icosaedro",
+        "exponente_derecha": 60,
+        "exponente_igual": true,
+        "exponente_izquierda": 60,
+        "grupo_derecha": "Z/2 + Z/12 + Z/60 + Z/60 + Z/60",
+        "grupo_igual": true,
+        "grupo_izquierda": "Z/2 + Z/12 + Z/60 + Z/60 + Z/60",
+        "izquierda": "Dodecaedro",
+        "orden_igual": true
+      }
+    ],
+    "verificado": true
+  },
+  "torsion_obstruccion": {
+    "campo": "int",
+    "discrepancias_total": 23,
+    "grafos": {
+      "C3": {
+        "cabecera": "C3",
+        "discrepancias": 0,
+        "estructura": "Z/3",
+        "exacto_implica_ley": true,
+        "factores_invariantes": [
+          1,
+          3
+        ],
+        "ley_implica_exacto": true,
+        "leyes": 1,
+        "leyes_validas": true,
+        "libre_cuadrados": true,
+        "nodos": 3,
+        "objetivos": 12
+      },
+      "C4": {
+        "cabecera": "C4",
+        "discrepancias": 2,
+        "estructura": "Z/4",
+        "exacto_implica_ley": true,
+        "factores_invariantes": [
+          1,
+          1,
+          4
+        ],
+        "ley_implica_exacto": false,
+        "leyes": 1,
+        "leyes_validas": true,
+        "libre_cuadrados": false,
+        "nodos": 4,
+        "objetivos": 18
+      },
+      "Cubo": {
+        "cabecera": "Cubo",
+        "discrepancias": 4,
+        "estructura": "Z/2 + Z/8 + Z/24",
+        "exacto_implica_ley": true,
+        "factores_invariantes": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          8,
+          24
+        ],
+        "ley_implica_exacto": false,
+        "leyes": 4,
+        "leyes_validas": true,
+        "libre_cuadrados": false,
+        "nodos": 8,
+        "objetivos": 42
+      },
+      "Dodecaedro": {
+        "cabecera": "Dodecaedro",
+        "discrepancias": 1,
+        "estructura": "Z/2 + Z/12 + Z/60 + Z/60 + Z/60",
+        "exacto_implica_ley": true,
+        "factores_invariantes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          12,
+          60,
+          60,
+          60
+        ],
+        "ley_implica_exacto": false,
+        "leyes": 12,
+        "leyes_validas": true,
+        "libre_cuadrados": false,
+        "nodos": 20,
+        "objetivos": 114
+      },
+      "Icosaedro": {
+        "cabecera": "Icosaedro",
+        "discrepancias": 1,
+        "estructura": "Z/2 + Z/12 + Z/60 + Z/60 + Z/60",
+        "exacto_implica_ley": true,
+        "factores_invariantes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          12,
+          60,
+          60,
+          60
+        ],
+        "ley_implica_exacto": false,
+        "leyes": 12,
+        "leyes_validas": true,
+        "libre_cuadrados": false,
+        "nodos": 12,
+        "objetivos": 66
+      },
+      "K13": {
+        "cabecera": "K13",
+        "discrepancias": 0,
+        "estructura": "trivial",
+        "exacto_implica_ley": true,
+        "factores_invariantes": [
+          1,
+          1,
+          1
+        ],
+        "ley_implica_exacto": true,
+        "leyes": 0,
+        "leyes_validas": true,
+        "libre_cuadrados": true,
+        "nodos": 4,
+        "objetivos": 18
+      },
+      "K4": {
+        "cabecera": "K4",
+        "discrepancias": 4,
+        "estructura": "Z/4 + Z/4",
+        "exacto_implica_ley": true,
+        "factores_invariantes": [
+          1,
+          4,
+          4
+        ],
+        "ley_implica_exacto": false,
+        "leyes": 2,
+        "leyes_validas": true,
+        "libre_cuadrados": false,
+        "nodos": 4,
+        "objetivos": 18
+      },
+      "Octaedro": {
+        "cabecera": "Octaedro",
+        "discrepancias": 4,
+        "estructura": "Z/2 + Z/8 + Z/24",
+        "exacto_implica_ley": true,
+        "factores_invariantes": [
+          1,
+          1,
+          2,
+          8,
+          24
+        ],
+        "ley_implica_exacto": false,
+        "leyes": 4,
+        "leyes_validas": true,
+        "libre_cuadrados": false,
+        "nodos": 6,
+        "objetivos": 30
+      },
+      "Pata": {
+        "cabecera": "Pata",
+        "discrepancias": 0,
+        "estructura": "Z/3 + Z/3",
+        "exacto_implica_ley": true,
+        "factores_invariantes": [
+          1,
+          1,
+          1,
+          3,
+          3
+        ],
+        "ley_implica_exacto": true,
+        "leyes": 2,
+        "leyes_validas": true,
+        "libre_cuadrados": true,
+        "nodos": 6,
+        "objetivos": 30
+      },
+      "Tetraedro": {
+        "cabecera": "Tetraedro",
+        "discrepancias": 4,
+        "estructura": "Z/4 + Z/4",
+        "exacto_implica_ley": true,
+        "factores_invariantes": [
+          1,
+          4,
+          4
+        ],
+        "ley_implica_exacto": false,
+        "leyes": 2,
+        "leyes_validas": true,
+        "libre_cuadrados": false,
+        "nodos": 4,
+        "objetivos": 18
+      },
+      "W": {
+        "cabecera": "W",
+        "discrepancias": 3,
+        "estructura": "Z/8",
+        "exacto_implica_ley": true,
+        "factores_invariantes": [
+          1,
+          1,
+          8
+        ],
+        "ley_implica_exacto": false,
+        "leyes": 1,
+        "leyes_validas": true,
+        "libre_cuadrados": false,
+        "nodos": 4,
+        "objetivos": 18
+      }
+    },
+    "leyes_total": 41,
+    "libres_de_cuadrados": 3,
+    "metodo": "obstruccion_conservacion_modular",
+    "multiplos": 6,
+    "objetivos_total": 384,
+    "primos": [
+      2,
+      3,
+      5,
+      7,
+      11,
+      13
+    ],
+    "testigo": {
+      "doble": [
+        0,
+        4,
+        -4
+      ],
+      "doble_solubles": true,
+      "factores_invariantes": [
+        1,
+        4,
+        4
+      ],
+      "grafo": "K4",
+      "imagen": [
+        0,
+        2,
+        0
+      ],
+      "imagen_doble": [
+        0,
+        4,
+        0
+      ],
+      "leyes": [
+        {
+          "fila": [
+            1,
+            1,
+            0
+          ],
+          "primo": 2
+        },
+        {
+          "fila": [
+            0,
+            1,
+            1
+          ],
+          "primo": 2
+        }
+      ],
+      "leyes_satisfechas": true,
+      "objetivo": [
+        0,
+        2,
+        -2
+      ]
     },
     "verificado": true
   },
@@ -103405,5 +106220,5 @@
       "verificado": true
     }
   },
-  "version": "2.11.0"
+  "version": "2.12.0"
 }

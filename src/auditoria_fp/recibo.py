@@ -58,6 +58,10 @@ from .nullstellensatz import (MAX_PASOS_GROEBNER,
 from .obstruccion_p_adica import certificado_obstruccion
 from .polinomios import normalizar as normalizar_polinomio
 from .kron_kennelly import auditar_kennelly_kron
+from .torsion_platonicos import (auditar_exponente_simetria,
+                                 auditar_obstruccion,
+                                 auditar_torsion_calibre,
+                                 auditar_torsion_dual)
 from .simanzik_whitney import auditar_simanzik_whitney
 from .tutte import (auditar_tutte_beta_bipolar,
                     auditar_tutte_biciclos_f2,
@@ -74,7 +78,7 @@ from .tutte import (auditar_tutte_beta_bipolar,
                     auditar_tutte_potts_fk)
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v211"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v212"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -415,6 +419,26 @@ def construir_tutte_platonicos():
     return auditar_tutte_platonicos()
 
 
+def construir_torsion_calibre():
+    """H_ZK_74: la identidad calibre--torsion en once graficas."""
+    return auditar_torsion_calibre()
+
+
+def construir_torsion_dual():
+    """H_ZK_75: el grupo critico completo de los pares duales."""
+    return auditar_torsion_dual()
+
+
+def construir_exponente_simetria():
+    """H_ZK_76: exponente del grupo critico frente a las rotaciones."""
+    return auditar_exponente_simetria()
+
+
+def construir_torsion_obstruccion():
+    """H_ZK_77: leyes de conservacion mod p y preimagen entera."""
+    return auditar_obstruccion()
+
+
 def construir_recibo():
     entradas = []
     for caso in casos():
@@ -491,6 +515,10 @@ def construir_recibo():
         "tutte_jacobiano_grafica": construir_tutte_jacobiano_grafica(),
         "laplaciano_k4_r1cs": construir_laplaciano_k4_r1cs_seccion(),
         "tutte_platonicos": construir_tutte_platonicos(),
+        "torsion_calibre": construir_torsion_calibre(),
+        "torsion_dual": construir_torsion_dual(),
+        "exponente_simetria": construir_exponente_simetria(),
+        "torsion_obstruccion": construir_torsion_obstruccion(),
     }
     return sellar(recibo)
 
@@ -671,6 +699,15 @@ def verificar_recibo(recibo):
         fallos.append("laplaciano_k4_r1cs no recomputa")
     if (recibo.get("tutte_platonicos") != construir_tutte_platonicos()):
         fallos.append("tutte_platonicos no recomputa")
+    if (recibo.get("torsion_calibre") != construir_torsion_calibre()):
+        fallos.append("torsion_calibre no recomputa")
+    if recibo.get("torsion_dual") != construir_torsion_dual():
+        fallos.append("torsion_dual no recomputa")
+    if recibo.get("exponente_simetria") != construir_exponente_simetria():
+        fallos.append("exponente_simetria no recomputa")
+    if (recibo.get("torsion_obstruccion")
+            != construir_torsion_obstruccion()):
+        fallos.append("torsion_obstruccion no recomputa")
     return fallos
 
 

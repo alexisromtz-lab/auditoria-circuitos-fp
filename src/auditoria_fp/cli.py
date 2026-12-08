@@ -25,6 +25,9 @@ from .circuitos_binarios import (NOMBRES_ELIMINACION, NOMBRES_EQUIVALENCIA,
                                  gadget_is_zero,
                                  leer_witness, resumen_inspeccion)
 from .colisiones import decidir
+from .torsion_platonicos import (auditar_exponente_simetria,
+                                 auditar_obstruccion, auditar_torsion_calibre,
+                                 auditar_torsion_dual)
 from .recibo import (NOMBRE_RECIBO, NOMBRE_VERIFICADOR, construir_recibo,
                      escribir_artefactos, json_canonico, leer_recibo,
                      sellar, verificar_recibo)
@@ -2621,6 +2624,68 @@ def self_test(directorio):
     return 0
 
 
+def auditar_torsion(nombre, como_json):
+    """H_ZK_74..H_ZK_77 sobre una grafica o sobre el corpus completo.
+
+    Con ``nombre == "*"`` recorre las once graficas canonicas y resume los
+    cuatro bloques del recibo; en otro caso detalla una sola grafica.
+    """
+    try:
+        calibre = auditar_torsion_calibre()
+        dual = auditar_torsion_dual()
+        exponente = auditar_exponente_simetria()
+        obstruccion = auditar_obstruccion()
+    except AssertionError as fallo:
+        print("FALLA: %s" % fallo)
+        return 1
+    grafos = calibre["grafos"]
+    if nombre != "*" and nombre not in grafos:
+        print("grafica desconocida %r; disponibles: %s"
+              % (nombre, ", ".join(sorted(grafos))))
+        return 1
+    if como_json:
+        bloque = {
+            "metodo": "torsion_auditoria",
+            "campo": "int",
+            "calibre": calibre,
+            "dual": dual,
+            "exponente": exponente,
+            "obstruccion": obstruccion,
+        }
+        print(json.dumps(bloque, ensure_ascii=False, sort_keys=True))
+        return 0
+    seleccion = sorted(grafos) if nombre == "*" else [nombre]
+    for etiqueta in seleccion:
+        grupo = grafos[etiqueta]
+        leyes = obstruccion["grafos"][etiqueta]
+        print("%s: %s, tau=%d, leyes=%d, objetivos=%d, "
+              "discrepancias=%d"
+              % (etiqueta, grupo["estructura"], grupo["arboles"],
+                 leyes["leyes"], leyes["objetivos"],
+                 leyes["discrepancias"]))
+        for fila in grupo["modulares"]:
+            print("  p=%d: grados=%d calibre=%d torsion=%d v_p(tau)=%d %s"
+                  % (fila["p"], fila["grados_libertad"], fila["calibre"],
+                     fila["factores_torsionados"],
+                     fila["valoracion_orden"],
+                     "torsion" if fila["detecta_torsion"] else "libre"))
+    if nombre == "*":
+        print("leyes totales=%d, objetivos=%d, discrepancias=%d, "
+              "libres de cuadrados=%d"
+              % (obstruccion["leyes_total"],
+                 obstruccion["objetivos_total"],
+                 obstruccion["discrepancias_total"],
+                 obstruccion["libres_de_cuadrados"]))
+        print("exponente frente a rotaciones: %d/%d"
+              % (exponente["cumplen"], exponente["total"]))
+        for par in dual["pares"]:
+            print("dual %s/%s: tau=%d, grupo %s vs %s, igual=%s"
+                  % (par["izquierda"], par["derecha"],
+                     par["arboles_izquierda"], par["grupo_izquierda"],
+                     par["grupo_derecha"], par["grupo_igual"]))
+    return 0
+
+
 def main(argv):
     parser = argparse.ArgumentParser(
         prog="auditoria_fp.py",
@@ -2708,6 +2773,11 @@ def main(argv):
                        help="audita el laplaciano de K4 de un .r1cs y detecta "
                             "el falso positivo modular por torsion entera "
                             "invisible (H_ZK_72)")
+    grupo.add_argument("--auditar-torsion", metavar="GRAFICA", nargs="?",
+                       const="*",
+                       help="audita el grupo critico y las leyes mod p de "
+                            "una grafica; sin valor recorre el corpus "
+                            "(H_ZK_74..H_ZK_77)")
     grupo.add_argument("--auditar-lote-r1cs", metavar="CARPETA",
                        help="audita un lote de tripletas .r1cs/.sym/.wtns y "
                             "emite JSON y SARIF (H_ZK_52)")
@@ -2796,6 +2866,7 @@ def main(argv):
                 or args.auditar_tutte_biciclos_r1cs is not None
                 or args.auditar_tutte_aciclico_r1cs is not None
                 or args.auditar_laplaciano_r1cs is not None
+                or args.auditar_torsion is not None
                 or args.auditar_lote_r1cs is not None
                 or args.exportar_kit_auditoria
                 or args.verificar_kit_auditoria
@@ -2965,6 +3036,8 @@ def main(argv):
                 "--auditar-laplaciano-r1cs requiere --sym y --wtns")
         return auditar_laplaciano_r1cs(
             args.auditar_laplaciano_r1cs, args.sym, args.wtns, args.json)
+    if args.auditar_torsion is not None:
+        return auditar_torsion(args.auditar_torsion, args.json)
     if args.auditar_lote_r1cs is not None:
         return auditar_lote_r1cs(
             args.auditar_lote_r1cs, args.salida_dir, args.json)

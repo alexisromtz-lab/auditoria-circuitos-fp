@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `2.11.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `2.12.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -2353,6 +2353,158 @@ queda fuera de presupuesto y así se publica.
 
 La guardia documental de `v2.11.0` contrasta estas tres tablas y la de
 redundancia con el recibo y con el kit exportado, celda por celda.
+
+## Unificación calibre–torsión `v2.12.0`: H_ZK_74
+
+Los grados de libertad modulares del laplaciano (`H_ZK_64`) y la torsión del
+grupo crítico (`H_ZK_71`) son la misma cuenta. Para \(G\) conexa, con \(\tilde L\)
+el laplaciano reducido y \(\tilde L\sim_{\mathbb Z}\mathrm{diag}(d_i)\), una
+matriz unimodular sobre \(\mathbb Z\) sigue siendo invertible sobre \(\mathbb F_p\),
+así que \(\operatorname{rango}_p\tilde L=(n-1)-k_p\) con
+\(k_p=\#\{i:p\mid d_i\}\), y como la fila que falta es menos la suma de las
+demás,
+
+\[
+\dim_{\mathbb F_p}\ker L=c(G)+k_p .
+\]
+
+De ahí el criterio \(\dim_{\mathbb F_p}\ker L>c(G)\iff p\mid\tau(G)\): el
+`subrestringido_continuo` no depende del primo elegido, sino de que el primo
+divida el número de árboles. Y como \(v_p(\tau)=\sum_i v_p(d_i)\), se cumple
+\(k_p\le v_p(\tau)\), con igualdad solo si ningún factor p-torsionado aporta
+dos potencias: el salto cuenta factores cíclicos, no el exponente p-ádico.
+
+| Gráfico | \(n\) | \(\tau(G)\) | \(K(G)\) | \(p{=}2\) | \(p{=}3\) | \(p{=}5\) | \(p{=}7\) | Calibre | Criterio |
+|---|---|---|---|---|---|---|---|---|---|
+| \(K_4\) | 4 | 16 | \(\mathbb Z/4+\mathbb Z/4\) | 3 | 1 | 1 | 1 | 1 | sí |
+| \(C_3\) | 3 | 3 | \(\mathbb Z/3\) | 1 | 2 | 1 | 1 | 1 | sí |
+| \(C_4\) | 4 | 4 | \(\mathbb Z/4\) | 2 | 1 | 1 | 1 | 1 | sí |
+| \(K_{1,3}\) | 4 | 1 | trivial | 1 | 1 | 1 | 1 | 1 | sí |
+| \(W\) | 4 | 8 | \(\mathbb Z/8\) | 2 | 1 | 1 | 1 | 1 | sí |
+| Pata | 6 | 9 | \(\mathbb Z/3+\mathbb Z/3\) | 1 | 3 | 1 | 1 | 1 | sí |
+| Tetraedro | 4 | 16 | \(\mathbb Z/4+\mathbb Z/4\) | 3 | 1 | 1 | 1 | 1 | sí |
+| Cubo | 8 | 384 | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) | 4 | 2 | 1 | 1 | 1 | sí |
+| Octaedro | 6 | 384 | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) | 4 | 2 | 1 | 1 | 1 | sí |
+| Dodecaedro | 20 | 5184000 | \(\mathbb Z/2+\mathbb Z/12+\mathbb Z/60+\mathbb Z/60+\mathbb Z/60\) | 6 | 5 | 4 | 1 | 1 | sí |
+| Icosaedro | 12 | 5184000 | \(\mathbb Z/2+\mathbb Z/12+\mathbb Z/60+\mathbb Z/60+\mathbb Z/60\) | 6 | 5 | 4 | 1 | 1 | sí |
+
+| Gráfico | \(p\) | \(k_p\) | \(v_p(\tau)\) | ¿Iguales? |
+|---|---|---|---|---|
+| \(K_4\) | 2 | 2 | 4 | no |
+| \(C_3\) | 3 | 1 | 1 | sí |
+| \(C_4\) | 2 | 1 | 2 | no |
+| \(W\) | 2 | 1 | 3 | no |
+| Pata | 3 | 2 | 2 | sí |
+| Tetraedro | 2 | 2 | 4 | no |
+| Cubo | 2 | 3 | 7 | no |
+| Cubo | 3 | 1 | 1 | sí |
+| Octaedro | 2 | 3 | 7 | no |
+| Octaedro | 3 | 1 | 1 | sí |
+| Dodecaedro | 2 | 5 | 9 | no |
+| Dodecaedro | 3 | 4 | 4 | sí |
+| Dodecaedro | 5 | 3 | 3 | sí |
+| Icosaedro | 2 | 5 | 9 | no |
+| Icosaedro | 3 | 4 | 4 | sí |
+| Icosaedro | 5 | 3 | 3 | sí |
+
+El tetraedro repite la fila de \(K_4\) porque su gráfica *es* \(K_4\): el
+jacobiano no distingue el sólido de su 1-esqueleto, y se publica así.
+
+## Torsión de los duales platónicos `v2.12.0`: H_ZK_75
+
+Whitney da \(T_G(x,y)=T_{G^*}(y,x)\) y por tanto \(T_G(1,1)=T_{G^*}(1,1)\): los
+duales comparten el **orden** del grupo crítico. El auditor calcula la SNF de
+los dos lados y descarta los factores triviales, que difieren solo porque los
+grafos no tienen el mismo número de vértices.
+
+| Par | \(\tau\) | \(K(G)\) | \(K(G^*)\) | Exponente | ¿Iguales? |
+|---|---|---|---|---|---|
+| Tetraedro / Tetraedro | 16 | \(\mathbb Z/4+\mathbb Z/4\) | \(\mathbb Z/4+\mathbb Z/4\) | 4 | sí (autodual) |
+| Cubo / Octaedro | 384 | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) | 24 | sí |
+| Dodecaedro / Icosaedro | 5184000 | \(\mathbb Z/2+\mathbb Z/12+\mathbb Z/60+\mathbb Z/60+\mathbb Z/60\) | \(\mathbb Z/2+\mathbb Z/12+\mathbb Z/60+\mathbb Z/60+\mathbb Z/60\) | 60 | sí |
+
+El contenido real está en los dos pares propios. Y el orden no determina el
+grupo: la pata y el ciclo \(C_9\) tienen ambos \(\tau=9\) y grupos
+\(\mathbb Z/3+\mathbb Z/3\) y \(\mathbb Z/9\), no isomorfos. El auditor no
+confunde «mismo número de árboles» con «mismo retículo de sandpile».
+
+## Exponente del jacobiano y rotaciones `v2.12.0`: H_ZK_76
+
+El exponente del grupo crítico es el mínimo común múltiplo de sus factores no
+triviales. En los sólidos platónicos toma los valores \(4\), \(24\) y \(60\), y los
+dos últimos son los órdenes de las rotaciones propias: \(24\) para el cubo y el
+octaedro, \(60=|A_5|\) para el dodecaedro y el icosaedro.
+
+| Sólido | \(K(G)\) | Exponente | Rotaciones | ¿Iguales? |
+|---|---|---|---|---|
+| Tetraedro | \(\mathbb Z/4+\mathbb Z/4\) | 4 | 12 | no |
+| Cubo | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) | 24 | 24 | sí |
+| Octaedro | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) | 24 | 24 | sí |
+| Dodecaedro | \(\mathbb Z/2+\mathbb Z/12+\mathbb Z/60+\mathbb Z/60+\mathbb Z/60\) | 60 | 60 | sí |
+| Icosaedro | \(\mathbb Z/2+\mathbb Z/12+\mathbb Z/60+\mathbb Z/60+\mathbb Z/60\) | 60 | 60 | sí |
+
+La conjetura se cumple en \(4/5\) sólidos y se refuta en el tetraedro, con
+cociente \(12/4=3\). Se publica como coincidencia medida en cuatro casos y
+fallo declarado en el quinto, no como ley.
+
+## Leyes de conservación mod p `v2.12.0`: H_ZK_77
+
+Si \(U\tilde L V=\mathrm{diag}(d_1,\dots,d_{n-1})\) es la forma normal de
+Smith del laplaciano reducido, cada fila \(i\) con \(p\mid d_i\) anula
+\(\tilde L\) módulo \(p\): es una ley de conservación que todo objetivo
+alcanzable \(b=\tilde Lx\) satisface. Son \(\sum_p k_p\) leyes —el mismo
+contador de `H_ZK_74`— y el núcleo modular de `H_ZK_64`: el calibre y la
+obstrucción son el mismo objeto, leído sobre la configuración o sobre el
+objetivo. Las leyes deciden la existencia de preimagen entera exactamente
+cuando el grupo crítico es libre de cuadrados; con \(p^2\mid d_i\) no ven la
+mitad de un generador de orden \(p^2\).
+
+| Gráfico | \(K(G)\) | Leyes | Objetivos | Discrepancias | ¿Decide? |
+|---|---|---|---|---|---|
+| \(K_4\) | \(\mathbb Z/4+\mathbb Z/4\) | 2 | 18 | 4 | no |
+| \(C_3\) | \(\mathbb Z/3\) | 1 | 12 | 0 | sí |
+| \(C_4\) | \(\mathbb Z/4\) | 1 | 18 | 2 | no |
+| \(K_{1,3}\) | trivial | 0 | 18 | 0 | sí |
+| \(W\) | \(\mathbb Z/8\) | 1 | 18 | 3 | no |
+| Pata | \(\mathbb Z/3+\mathbb Z/3\) | 2 | 30 | 0 | sí |
+| Tetraedro | \(\mathbb Z/4+\mathbb Z/4\) | 2 | 18 | 4 | no |
+| Cubo | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) | 4 | 42 | 4 | no |
+| Octaedro | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) | 4 | 30 | 4 | no |
+| Dodecaedro | \(\mathbb Z/2+\mathbb Z/12+\mathbb Z/60+\mathbb Z/60+\mathbb Z/60\) | 12 | 114 | 1 | no |
+| Icosaedro | \(\mathbb Z/2+\mathbb Z/12+\mathbb Z/60+\mathbb Z/60+\mathbb Z/60\) | 12 | 66 | 1 | no |
+
+El corpus recorre los objetivos \(c\,e_i\) en coordenadas de Smith con
+\(1\le c\le6\): \(384\) objetivos, \(41\) leyes y \(23\) discrepancias. Las tres
+gráficas libres de cuadrados (\(C_3\), \(K_{1,3}\), la pata) coinciden en
+todas; las ocho con torsión \(p^2\) fallan siempre, y el testigo mínimo está
+en \(K_4\):
+
+| Objetivo | Imagen \(Ub\) | ¿\(4\mid\,\)? | \(\varphi_1\cdot b\bmod2\) | \(\varphi_2\cdot b\bmod2\) | ¿Preimagen? |
+|---|---|---|---|---|---|
+| (0, 2, -2) | (0, 2, 0) | no | 0 | 0 | no |
+| (0, 4, -4) | (0, 4, 0) | sí | 0 | 0 | sí |
+
+\(b=(0,2,-2)\) y su doble satisfacen las dos leyes, pero solo el doble tiene
+preimagen: \(b\) vive en la saturación p-ádica del retículo y no en él. El
+certificado modular no distingue \(\tilde L\mathbb Z^{n-1}\) de su
+saturación, y el cociente es la torsión \(p^2\) que `H_ZK_74` ya separaba
+con \(k_p\) frente a \(v_p(\tau)\). Se publica la ceguera, no una decisión
+de satisfacibilidad.
+
+El corte `v2.12.0` engancha el bloque como capa `opt-in`: el recibo incorpora
+cuatro secciones (`torsion_calibre`, `torsion_dual`, `exponente_simetria` y
+`torsion_obstruccion`), el verificador autónomo las recomputa desde cero con
+su propia forma normal de Smith —sin importar el paquete— y la CLI las expone
+con `--auditar-torsion [GRÁFICA] [--json]`:
+
+```sh
+python3 -B auditoria_fp.py --auditar-torsion K4
+python3 -B auditoria_fp.py --auditar-torsion --json
+```
+
+El kit B2B sigue con sus `18` fixtures `kit-v211`: estas secciones son teoría
+de gráficas sin artefacto `.r1cs`, de modo que no añaden fixtures ni cambian
+el esquema del kit.
 
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 

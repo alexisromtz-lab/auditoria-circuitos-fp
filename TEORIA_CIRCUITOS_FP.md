@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `2.11.0`.
+certifica y las fronteras que el código no cruza. La versión es `2.12.0`.
 
 ## 1. Circuito y testigo
 
@@ -3772,7 +3772,215 @@ Kirchhoff en aritmética entera (Bareiss) y la igualdad entre duales como
 segunda vía: la enumeración de \(2^{30}\) orientaciones queda fuera de
 presupuesto y así se publica como frontera.
 
-## 76. Recibo y verificación
+## 76. Unificación calibre–torsión (H_ZK_74)
+
+La tricotomía de regímenes (sección 66) medía \(\dim_{\mathbb F_p}\ker L\)
+como grados de libertad del laplaciano; la sección 73 medía la torsión
+\(K(G)\) del mismo retículo. Las dos lecturas son la misma cuenta. Sea \(G\)
+conexa con \(n\) vértices, \(L\) el laplaciano completo y \(\tilde L\) el
+reducido. La forma normal de Smith da una equivalencia unimodular
+\(\tilde L\sim_{\mathbb Z}\mathrm{diag}(d_1,\dots,d_{n-1})\), y una matriz
+unimodular sobre \(\mathbb Z\) sigue siendo invertible sobre \(\mathbb F_p\);
+por tanto
+
+\[
+\operatorname{rango}_p\tilde L=\#\{i:p\nmid d_i\}=(n-1)-k_p,
+\qquad k_p=\#\{i:p\mid d_i\}.
+\]
+
+La fila que falta en \(L\) es menos la suma de las demás, así que
+\(\operatorname{rango}_p L=\operatorname{rango}_p\tilde L\) y
+
+\[
+\dim_{\mathbb F_p}\ker L=c(G)+k_p.
+\]
+
+**Corolario 1 (criterio de detección).** El salto de grados de libertad es
+positivo si y solo si \(p\) divide el número de árboles:
+\(\dim_{\mathbb F_p}\ker L>c(G)\iff p\mid\tau(G)\). La torsión invisible de
+`H_ZK_71` se delata, pues, como calibre extra, y el régimen
+`subrestringido_continuo` de `H_ZK_64` queda caracterizado aritméticamente:
+no es un accidente del primo elegido, sino que el primo divide \(\tau\).
+
+**Corolario 2 (refinamiento).** Como \(v_p(\tau)=\sum_i v_p(d_i)\),
+\(k_p\le v_p(\tau)\), y la desigualdad es estricta en cuanto algún factor
+p-torsionado aporta más de una potencia de \(p\). El salto cuenta
+**factores cíclicos**, no el exponente p-ádico del orden; en el cubo,
+\(k_2=3\) frente a \(v_2(384)=7\).
+
+| Gráfico | \(n\) | \(\tau(G)\) | \(K(G)\) | \(p{=}2\) | \(p{=}3\) | \(p{=}5\) | \(p{=}7\) | Calibre | Criterio |
+|---|---|---|---|---|---|---|---|---|---|
+| \(K_4\) | 4 | 16 | \(\mathbb Z/4+\mathbb Z/4\) | 3 | 1 | 1 | 1 | 1 | sí |
+| \(C_3\) | 3 | 3 | \(\mathbb Z/3\) | 1 | 2 | 1 | 1 | 1 | sí |
+| \(C_4\) | 4 | 4 | \(\mathbb Z/4\) | 2 | 1 | 1 | 1 | 1 | sí |
+| \(K_{1,3}\) | 4 | 1 | trivial | 1 | 1 | 1 | 1 | 1 | sí |
+| \(W\) | 4 | 8 | \(\mathbb Z/8\) | 2 | 1 | 1 | 1 | 1 | sí |
+| Pata | 6 | 9 | \(\mathbb Z/3+\mathbb Z/3\) | 1 | 3 | 1 | 1 | 1 | sí |
+| Tetraedro | 4 | 16 | \(\mathbb Z/4+\mathbb Z/4\) | 3 | 1 | 1 | 1 | 1 | sí |
+| Cubo | 8 | 384 | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) | 4 | 2 | 1 | 1 | 1 | sí |
+| Octaedro | 6 | 384 | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) | 4 | 2 | 1 | 1 | 1 | sí |
+| Dodecaedro | 20 | 5184000 | \(\mathbb Z/2+\mathbb Z/12+\mathbb Z/60+\mathbb Z/60+\mathbb Z/60\) | 6 | 5 | 4 | 1 | 1 | sí |
+| Icosaedro | 12 | 5184000 | \(\mathbb Z/2+\mathbb Z/12+\mathbb Z/60+\mathbb Z/60+\mathbb Z/60\) | 6 | 5 | 4 | 1 | 1 | sí |
+
+Las once gráficas y los seis primos dan \(66\) identidades verificadas. El
+tetraedro repite la fila de \(K_4\) porque su gráfica *es* \(K_4\): el
+jacobiano no distingue el sólido de su 1-esqueleto, y esa coincidencia se
+publica en lugar de ocultarse.
+
+La segunda tabla separa los dos números que suelen confundirse. Donde \(p\)
+no divide a \(\tau\) ambas columnas son \(0\) y la fila no se escribe.
+
+| Gráfico | \(p\) | \(k_p\) | \(v_p(\tau)\) | ¿Iguales? |
+|---|---|---|---|---|
+| \(K_4\) | 2 | 2 | 4 | no |
+| \(C_3\) | 3 | 1 | 1 | sí |
+| \(C_4\) | 2 | 1 | 2 | no |
+| \(W\) | 2 | 1 | 3 | no |
+| Pata | 3 | 2 | 2 | sí |
+| Tetraedro | 2 | 2 | 4 | no |
+| Cubo | 2 | 3 | 7 | no |
+| Cubo | 3 | 1 | 1 | sí |
+| Octaedro | 2 | 3 | 7 | no |
+| Octaedro | 3 | 1 | 1 | sí |
+| Dodecaedro | 2 | 5 | 9 | no |
+| Dodecaedro | 3 | 4 | 4 | sí |
+| Dodecaedro | 5 | 3 | 3 | sí |
+| Icosaedro | 2 | 5 | 9 | no |
+| Icosaedro | 3 | 4 | 4 | sí |
+| Icosaedro | 5 | 3 | 3 | sí |
+
+La igualdad se rompe siempre por el mismo motivo: un primo con exponente
+\(\ge2\) en algún factor (\(8=2^3\), \(12=2^2\cdot3\), \(60=2^2\cdot3\cdot5\)).
+El salto de nulidad es, por tanto, un contador de **rango** de la torsión
+p-primaria, no de su tamaño: el auditor publica los dos y no los identifica.
+
+## 77. Torsión de los duales platónicos (H_ZK_75)
+
+Whitney da \(T_G(x,y)=T_{G^*}(y,x)\), de donde
+\(T_G(1,1)=T_{G^*}(1,1)\): los duales comparten el **orden** del grupo
+crítico. La pregunta siguiente es si comparten el grupo. El auditor calcula
+la forma normal de Smith de los dos lados y descarta los factores triviales,
+que difieren solo porque los dos grafos no tienen el mismo número de
+vértices.
+
+| Par | \(\tau\) | \(K(G)\) | \(K(G^*)\) | Exponente | ¿Iguales? |
+|---|---|---|---|---|---|
+| Tetraedro / Tetraedro | 16 | \(\mathbb Z/4+\mathbb Z/4\) | \(\mathbb Z/4+\mathbb Z/4\) | 4 | sí (autodual) |
+| Cubo / Octaedro | 384 | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) | 24 | sí |
+| Dodecaedro / Icosaedro | 5184000 | \(\mathbb Z/2+\mathbb Z/12+\mathbb Z/60+\mathbb Z/60+\mathbb Z/60\) | \(\mathbb Z/2+\mathbb Z/12+\mathbb Z/60+\mathbb Z/60+\mathbb Z/60\) | 60 | sí |
+
+El contenido real está en los dos pares propios: el par autodual es la misma
+gráfica y su igualdad es trivial. En los dos pares propios coinciden los
+cinco factores no triviales, no solo el producto.
+
+El orden **no** determina el grupo, y el auditor exhibe el contraejemplo
+mínimo de su propio corpus: la pata y el ciclo de nueve vértices tienen
+\(\tau=9\) y grupos \(\mathbb Z/3+\mathbb Z/3\) y \(\mathbb Z/9\), que no son
+isomorfos. Así, la dualidad plana preserva más estructura que la que publica
+Whitney en \((1,1)\), y el auditor no confunde «mismo número de árboles» con
+«mismo retículo de sandpile».
+
+## 78. Exponente del jacobiano y grupo de rotaciones (H_ZK_76)
+
+El exponente de un grupo abeliano finito es el mínimo común múltiplo de sus
+factores invariantes no triviales. En los sólidos platónicos toma tres
+valores: \(4\), \(24\) y \(60\). Los dos últimos son exactamente los órdenes de
+los grupos de rotaciones propias: \(24\) para el cubo y el octaedro,
+\(60=|A_5|\) para el dodecaedro y el icosaedro.
+
+| Sólido | \(K(G)\) | Exponente | Rotaciones | ¿Iguales? |
+|---|---|---|---|---|
+| Tetraedro | \(\mathbb Z/4+\mathbb Z/4\) | 4 | 12 | no |
+| Cubo | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) | 24 | 24 | sí |
+| Octaedro | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) | 24 | 24 | sí |
+| Dodecaedro | \(\mathbb Z/2+\mathbb Z/12+\mathbb Z/60+\mathbb Z/60+\mathbb Z/60\) | 60 | 60 | sí |
+| Icosaedro | \(\mathbb Z/2+\mathbb Z/12+\mathbb Z/60+\mathbb Z/60+\mathbb Z/60\) | 60 | 60 | sí |
+
+La conjetura «el exponente del jacobiano es el orden del grupo de
+rotaciones» se cumple en \(4/5\) sólidos y **se refuta** en el tetraedro, donde
+el exponente es \(4\) y las rotaciones son \(12\); el cociente
+\(12/4=3\) es el orden de \(A_4/V_4\). No se publica como ley ni se busca
+el mecanismo que la salvaría: se publica como coincidencia medida en cuatro
+casos y fallo declarado en el quinto. Es el tipo de resultado que el método
+admite explícitamente, porque el recibo distingue lo certificado de lo
+sugerente.
+
+## 79. Dualidad calibre–obstrucción: las leyes mod p (H_ZK_77)
+
+La sección 76 leyó la torsión como grados de libertad del laplaciano; esta
+sección la leyó como **leyes de conservación** sobre el objetivo. Sea
+\(U\tilde L V=\mathrm{diag}(d_1,\dots,d_{n-1})\) la forma normal de Smith,
+con \(U\) y \(V\) unimodulares. De \(U\tilde L=D\,V^{-1}\) se sigue, fila a
+fila, \(U_i\tilde L=d_i(V^{-1})_i\); si \(p\mid d_i\), entonces
+\(\varphi_i=U_i\bmod p\) es un funcional no nulo que anula \(\tilde L\)
+sobre \(\mathbb F_p\). Todo objetivo alcanzable \(b=\tilde Lx\) cumple por
+tanto
+
+\[
+\varphi_i\cdot b\equiv0\pmod p,
+\]
+
+y un objetivo que viola una ley **no tiene preimagen entera**. El auditor
+publica esas leyes como restricciones lineales mod \(p\), no como una
+condición suficiente.
+
+El número de leyes es \(\sum_p k_p\), el mismo contador de factores
+cíclicos de `H_ZK_74`: \(K_4\) tiene \(k_2=2\) y dos leyes, el dodecaedro
+\(5+4+3=12\). Son además los mismos vectores del núcleo modular que la
+tricotomía de `H_ZK_64` contaba como grados de libertad, leídos sobre el
+objetivo en vez de sobre la configuración: **el calibre y la obstrucción son
+el mismo núcleo**.
+
+La exactitud del certificado tiene respuesta cerrada. El criterio de Smith
+decide \(b\in\tilde L\mathbb Z^{n-1}\) por \(d_i\mid(Ub)_i\), mientras que
+las leyes solo ven \((Ub)_i\bmod p\). Entonces:
+
+* si todos los \(d_i\) son libres de cuadrados, \(d_i\mid m\) equivale a
+  \(p\mid m\) para todo \(p\mid d_i\), y las leyes deciden exactamente;
+* si \(p^2\mid d_i\), el objetivo \(b=p\,U^{-1}e_i\) satisface todas las
+  leyes y no tiene preimagen, porque \((Ub)_i=p\) no es múltiplo de
+  \(d_i\).
+
+| Gráfico | \(K(G)\) | Leyes | Objetivos | Discrepancias | ¿Decide? |
+|---|---|---|---|---|---|
+| \(K_4\) | \(\mathbb Z/4+\mathbb Z/4\) | 2 | 18 | 4 | no |
+| \(C_3\) | \(\mathbb Z/3\) | 1 | 12 | 0 | sí |
+| \(C_4\) | \(\mathbb Z/4\) | 1 | 18 | 2 | no |
+| \(K_{1,3}\) | trivial | 0 | 18 | 0 | sí |
+| \(W\) | \(\mathbb Z/8\) | 1 | 18 | 3 | no |
+| Pata | \(\mathbb Z/3+\mathbb Z/3\) | 2 | 30 | 0 | sí |
+| Tetraedro | \(\mathbb Z/4+\mathbb Z/4\) | 2 | 18 | 4 | no |
+| Cubo | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) | 4 | 42 | 4 | no |
+| Octaedro | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) | 4 | 30 | 4 | no |
+| Dodecaedro | \(\mathbb Z/2+\mathbb Z/12+\mathbb Z/60+\mathbb Z/60+\mathbb Z/60\) | 12 | 114 | 1 | no |
+| Icosaedro | \(\mathbb Z/2+\mathbb Z/12+\mathbb Z/60+\mathbb Z/60+\mathbb Z/60\) | 12 | 66 | 1 | no |
+
+El corpus recorre, en coordenadas de Smith, los objetivos \(c\,e_i\) con
+\(1\le c\le6\): \(384\) objetivos, \(41\) leyes y \(23\) discrepancias. Las
+tres gráficas con grupo libre de cuadrados —\(C_3\), \(K_{1,3}\) y la
+pata— coinciden en todas; las ocho restantes fallan, y fallan exactamente
+por la potencia cuadrada. La columna de discrepancias mide, por tanto, la
+ceguera del certificado, y su causa es la misma que separaba \(k_p\) de
+\(v_p(\tau)\) en la sección 76: las \(v_p(\tau)-k_p\) potencias sobrantes que
+ninguna ley ve.
+
+El testigo mínimo está en \(K_4\), con \(d=(1,4,4)\) y leyes
+\(\varphi_1=(1,1,0)\), \(\varphi_2=(0,1,1)\) sobre \(\mathbb F_2\):
+
+| Objetivo | Imagen \(Ub\) | ¿\(4\mid\,\)? | \(\varphi_1\cdot b\bmod2\) | \(\varphi_2\cdot b\bmod2\) | ¿Preimagen? |
+|---|---|---|---|---|---|
+| (0, 2, -2) | (0, 2, 0) | no | 0 | 0 | no |
+| (0, 4, -4) | (0, 4, 0) | sí | 0 | 0 | sí |
+
+El objetivo \(b=(0,2,-2)\) y su doble \(2b\) satisfacen las dos leyes, pero
+solo el doble tiene preimagen: \(b\) está en la **saturación** p-ádica del
+retículo y no en el retículo. Esa es la interpretación exacta de la frontera
+de `H_ZK_74`: el certificado modular no distingue \(\tilde L\mathbb Z^{n-1}\)
+de su saturación en \(p\), y el cociente entre ambas es la torsión \(p^2\) de
+\(K(G)\). Ninguna ley mod \(p\) puede, por construcción, detectar la mitad de
+un generador de orden \(p^2\).
+
+## 80. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -4081,12 +4289,22 @@ además, `tutte_coloracion`; en `v22`, además, `tutte_fiabilidad` y
 `tutte_flujo_sin_ceros_r1cs`; en `v24`, además, `tutte_potts_fk` y
 `tutte_dag_aciclico_r1cs`; en `v25`, además, `tutte_beta_bipolar` y
 `tutte_bipolar_r1cs`.
+En `v2.12.0` (esquema `recibo-v212`) se añaden, como capa `opt-in`, las
+cuatro secciones de la torsión: `torsion_calibre` (sección 76),
+`torsion_dual` (77), `exponente_simetria` (78) y `torsion_obstruccion` (79).
+El verificador autónomo las **recomputa** con su propia forma normal de Smith
+—`v211_smith` devuelve factores y matriz unimodular— y su propio rango
+modular, sin importar el paquete; no se limita a comprobar los números
+declarados. La CLI las expone con `--auditar-torsion [GRÁFICA] [--json]`, que
+recorre el corpus o detalla una gráfica. El kit B2B no cambia: `18` fixtures
+`kit-v211`, porque este bloque no produce artefacto `.r1cs`.
+
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 77. Hipótesis revisadas
+## 81. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -4403,7 +4621,7 @@ las congruencias y la reparseación se comprueban directamente.
   de Gröbner de veinte variables, y no se prueba *soundness* del SNARK que
   envuelva el circuito.
 
-## 78. Fronteras
+## 82. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.
@@ -4569,3 +4787,40 @@ Gröbner de trece variables. La forja exhibida mata una arista y conserva
 las cuatro KCL, pero no se prueba *soundness* del circuito ni se cubren
 topologías con puentes, donde todo flujo sería nulo. El `.wtns` forjado se
 valida por reparseo y satisfacción, no por procedencia Circom.
+
+La identidad `H_ZK_74` se publica para gráficas **conexas** con el calibre
+contado como \(c(G)\). Con \(c>1\) la reducción correcta es por componente
+—cada una aporta su propia torsión— y el auditor rechaza en lugar de
+extrapolar la fórmula. Los primos medidos son seis (hasta \(13\)); la
+identidad es válida para todo primo, pero el recibo solo publica lo que
+calcula, así que no se afirma nada sobre primos mayores sin nueva medición.
+El corolario \(k_p\le v_p(\tau)\) es una desigualdad de números enteros, no
+una afirmación sobre la estructura del grupo p-primario completo: no se
+distingue \(\mathbb Z/4+\mathbb Z/4\) de \(\mathbb Z/2+\mathbb Z/8\), ambos con
+\(k_2=2\) y \(v_2(4\cdot4)=4\).
+
+La igualdad de grupos críticos entre duales `H_ZK_75` se mide en dos pares
+propios y un par autodual trivial. No se certifica para presentaciones planas
+arbitrarias: la dualidad de Whitney garantiza el orden de \((1,1)\), y la
+coincidencia del retículo completo se publica como hallazgo de esta clase, no
+como teorema sobre todos los pares planos. El contraejemplo pata/\(C_9\) solo
+muestra que el orden no determina el grupo; no clasifica todas las gráficas
+con \(\tau=9\).
+
+El exponente frente a las rotaciones `H_ZK_76` es una coincidencia medida en
+\(4/5\) sólidos, refutada en el tetraedro. No hay demostración ni mecanismo
+propuesto, y el cociente \(3\) se publica como dato, no como explicación. Los
+órdenes de rotación son constantes declaradas \((12,24,24,60,60)\), no se
+recalculan desde los generadores del grupo de simetría.
+
+La dualidad calibre–obstrucción `H_ZK_77` se mide en las once gráficas
+conexas del corpus y seis primos. Que toda ley sea necesaria para un objetivo
+alcanzable es inmediato; la equivalencia con el criterio de Smith solo se
+publica cuando todos los factores invariantes son libres de cuadrados. En
+los otros ocho casos el auditor informa la discrepancia en lugar de venderla
+como decisión. La familia de objetivos es la declarada —coordenadas de Smith
+\(c\,e_i\) con \(1\le c\le6\)—, no todo \(\mathbb Z^{n-1}\): la ceguera está
+demostrada para \(p^2\mid d_i\) con el testigo \(b=p\,U^{-1}e_i\), pero el
+recuento de discrepancias es el de esa familia y no un teorema de densidad.
+No se decide satisfacibilidad de un R1CS real con este certificado ni se
+afirma que las leyes agoten las obstrucciones no lineales del circuito.
