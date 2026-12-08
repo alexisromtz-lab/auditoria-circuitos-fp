@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `2.10.0`.
+certifica y las fronteras que el código no cruza. La versión es `2.11.0`.
 
 ## 1. Circuito y testigo
 
@@ -3494,6 +3494,8 @@ certificados y seis vulnerables, con la familia `ciclos_f2` y la falla
 | `tutte_biciclos_f2_subrestringido_bn254` | `biciclos_f2` | `omision_ortogonalidad_biciclo` | `subrestringido_continuo` | 12 | 1 | 2 |
 | `tutte_aciclico_k4_blindado_bn254` | `aciclico_k4` | `ninguna` | `maleable_discreto` | 6 | 0 | 0 |
 | `tutte_aciclico_k4_con_ciclo_bn254` | `aciclico_k4` | `omision_aciclicidad_dirigida` | `maleable_discreto` | 6 | 0 | 2 |
+| `laplaciano_k4_blindado_bn254` | `laplaciano` | `ninguna` | `rigido_unico` | 4 | 0 | 0 |
+| `laplaciano_k4_sin_calibre_bn254` | `laplaciano` | `falso_positivo_modular` | `subrestringido_continuo` | 3 | 1 | 2 |
 
 ## 67. Biciclos sobre \(\mathbb F_2\) (H_ZK_65)
 
@@ -3588,6 +3590,8 @@ los dos casos `aciclico_k4_blindado` y `aciclico_k4_con_ciclo`.
 | `tutte_biciclos_f2_subrestringido_bn254` | `biciclos_f2` | 18 | 12 | 6 | sí | 2 |
 | `tutte_aciclico_k4_blindado_bn254` | `aciclico_k4` | 10 | 6 | 4 | sí | 0 |
 | `tutte_aciclico_k4_con_ciclo_bn254` | `aciclico_k4` | 9 | 6 | 3 | sí | 2 |
+| `laplaciano_k4_blindado_bn254` | `laplaciano` | 5 | 4 | 1 | sí | 0 |
+| `laplaciano_k4_sin_calibre_bn254` | `laplaciano` | 4 | 3 | 1 | sí | 2 |
 
 ## 70. Orientaciones acíclicas y dualidad de Stanley (H_ZK_68)
 
@@ -3658,17 +3662,117 @@ devuelve `RC 2` con la clasificación `vulnerable_aciclico_k4_con_ciclo`.
 
 ## 72. Familia de falla y guardia documental (H_ZK_70)
 
-El kit crece a dieciséis fixtures, ocho certificados y ocho vulnerables.
-La familia `aciclico_k4` aporta la falla nueva
+El kit crece a dieciocho fixtures, nueve certificados y nueve vulnerables.
+La familia `aciclico_k4` aporta la falla
 `omision_aciclicidad_dirigida`: el fixture blindado certifica las
 orientaciones acíclicas y el fixture con ciclo omite la compuerta del
 cuarto triángulo, admite cuatro orientaciones cíclicas y devuelve `RC 2`.
-La ley de redundancia \(m-r\) se comprueba en los dieciséis fixtures y la
-guardia documental contrasta las tablas de orientaciones, del R1CS de
-\(K_4\) y de redundancia con el recibo y con el kit exportado, celda por
-celda.
+La familia `laplaciano` aporta la falla `falso_positivo_modular`. La ley
+de redundancia \(m-r\) se comprueba en los dieciocho fixtures y la guardia
+documental contrasta las tablas de orientaciones, del R1CS de \(K_4\), del
+laplaciano, de los sólidos platónicos y de redundancia con el recibo y
+con el kit exportado, celda por celda.
 
-## 73. Recibo y verificación
+## 73. Jacobiano de la gráfica y torsión invisible (H_ZK_71)
+
+El laplaciano \(L=D-A\) de una gráfica conexa tiene núcleo de dimensión
+\(\dim\ker L=c(G)\), un grado de libertad de calibre. Al suprimir una fila
+y una columna, el laplaciano reducido \(\tilde L\) es de rango completo y
+define el **jacobiano** (grupo crítico o de sandpile)
+
+\[
+K(G)=\mathbb Z^{n-1}\big/\tilde L\,\mathbb Z^{n-1}.
+\]
+
+Su orden es el número de árboles abarcadores (teorema de Kirchhoff) y la
+evaluación extrema del polinomio de Tutte:
+
+\[
+|K(G)|=\tau(G)=T_G(1,1).
+\]
+
+El auditor calcula la forma normal de Smith de \(\tilde L\) con
+operaciones enteras de fila y columna, el determinante de \(\tilde L\) por
+el algoritmo fraccion-libre de Bareiss y \(T_G(1,1)\) por
+contracción–deleción; las cuatro vías (SNF, Bareiss, Tutte y enumeración
+de subconjuntos) coinciden en los \(6/6\) grafos.
+
+| Grafo | \(n\) | \(m\) | SNF | \(K(G)\) | \(\tau(G)\) | Nulidad \(p{=}2\) | Nulidad \(p{=}3\) | Nulidad \(p{=}5\) | Colapso |
+|---|---|---|---|---|---|---|---|---|---|
+| \(K_4\) | 4 | 6 | \([1,4,4]\) | \(\mathbb Z/4+\mathbb Z/4\) | 16 | 3 | 1 | 1 | sí |
+| \(C_3\) | 3 | 3 | \([1,3]\) | \(\mathbb Z/3\) | 3 | 1 | 2 | 1 | sí |
+| \(C_4\) | 4 | 4 | \([1,1,4]\) | \(\mathbb Z/4\) | 4 | 2 | 1 | 1 | sí |
+| \(K_{1,3}\) | 4 | 3 | \([1,1,1]\) | trivial | 1 | 1 | 1 | 1 | no |
+| \(W\) | 4 | 5 | \([1,1,8]\) | \(\mathbb Z/8\) | 8 | 2 | 1 | 1 | sí |
+| \(P\) | 6 | 7 | \([1,1,1,3,3]\) | \(\mathbb Z/3+\mathbb Z/3\) | 9 | 1 | 3 | 1 | sí |
+
+La torsión es invisible sobre un cuerpo: en \(\mathbb F_p\) el conúcleo de
+\(L\) es un espacio vectorial y \(K(G)\) se anula. Además el propio
+laplaciano degenera cuando \(p\) divide los grados, y entonces
+\(\dim\ker L=n-\operatorname{rango}_p(L)\) salta por encima de \(c(G)\):
+\(K_4\) en \(p=2\) pasa de nulidad \(1\) a \(3\), \(C_3\) en \(p=3\) a
+\(2\) y la pata en \(p=3\) a \(3\). Ese colapso modular es la razón
+estructural de que un certificado sobre \(\mathbb F_p\) no pruebe la
+existencia de un flujo entero. La decisión de solubilidad entera de
+\(Lx=b\) se toma con \(U\) la matriz unimodular de filas de la SNF: hay
+solución entera si y solo si cada \(d_i\) divide la coordenada
+correspondiente de \(Ub\). Así se certifica que \(e_0-e_1\) no tiene
+preimagen entera y que \(Le_0\) sí la tiene.
+
+## 74. Laplaciano de \(K_4\) en R1CS (H_ZK_72)
+
+El circuito usa \(5\) cables: `one` y los cuatro potenciales
+\(x_0,\dots,x_3\). Cada vértice impone la conservación \((Lx)_i=b_i\) como
+el producto \(((Lx)_i-b_i)\cdot1=0\), y la variante blindada añade el
+calibre \(x_0=0\). Sobre \(\mathbb F_p\) el núcleo del laplaciano es la
+recta de las constantes, así que sin calibre la fibra es una familia afín
+de `dof 1`; el calibre la corta y deja un solo modelo con `dof 0`.
+
+| Caso | Cables | Restricciones | Inyección \(b\) | Calibre | Rango jacobiano | Grados de libertad | Preimagen entera | Modelos | Forja | RC | Clasificación |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `laplaciano_k4_blindado_bn254` | 5 | 5 | \(Le_0=(3,-1,-1,-1)\) | sí | 4 | 0 | sí | 1 | no | 0 | `laplaciano_k4_certificado` |
+| `laplaciano_k4_sin_calibre_bn254` | 5 | 4 | \(e_0-e_1=(1,-1,0,0)\) | no | 3 | 1 | no | — | sí | 2 | `vulnerable_falso_positivo_modular` |
+
+La imagen entera \(L\mathbb Z^4\) es un subretículo de índice
+\([\Lambda_0:L\mathbb Z^4]=|K(K_4)|=16\) dentro del hiperplano
+\(\sum b_i=0\), con \(K(K_4)=\mathbb Z/4+\mathbb Z/4\). La inyección
+\(b=e_0-e_1\) está en la imagen modular y fuera de la entera: el testigo
+\(x=(1/4,-1/4,0,0)\) satisface las cuatro filas y no existe ningún flujo
+entero detrás. Es un falso positivo modular, y ningún cuerpo puede
+detectarlo porque la torsión no sobrevive a \(\mathbb Z\to\mathbb F_p\).
+El fixture blindado inyecta \(b=Le_0\), que sí es entero, con flujo
+\((0,-1,-1,-1)\), mod \(p\) reducido en el testigo, y certificado `RC 0`.
+
+## 75. Geometría sagrada: los cinco sólidos platónicos (H_ZK_73)
+
+Los cinco sólidos platónicos son las gráficas \(3\)-conexas planas con
+caras regulares idénticas, y su combinatoria cumple \(V-E+F=2\). Sus
+duales son el propio tetraedro (autodual), el cubo con el octaedro y el
+dodecaedro con el icosaedro. La dualidad plana de Whitney da
+\(T_G(1,1)=T_{G^*}(1,1)\), de modo que cada pareja dual comparte su número
+de árboles abarcadores; para los tres sólidos con \(|E|\le12\) el auditor
+enumera además las \(2^{|E|}\) orientaciones y contrasta
+\(T_G(2,0)=T_{G^*}(0,2)\) y \(T_G(0,2)=T_{G^*}(2,0)\).
+
+| Sólido | \(V\) | \(E\) | \(F\) | Euler | \(\tau(G)\) | \(T_G(2,0)\) | \(T_G(0,2)\) | Dual | Reciprocidad |
+|---|---|---|---|---|---|---|---|---|---|
+| Tetraedro | 4 | 6 | 4 | 2 | 16 | 24 | 24 | Tetraedro | sí |
+| Cubo | 8 | 12 | 6 | 2 | 384 | 1862 | 426 | Octaedro | sí |
+| Octaedro | 6 | 12 | 8 | 2 | 384 | 426 | 1862 | Cubo | sí |
+| Dodecaedro | 20 | 30 | 12 | 2 | 5184000 | — | — | Icosaedro | — |
+| Icosaedro | 12 | 30 | 20 | 2 | 5184000 | — | — | Dodecaedro | — |
+
+El tetraedro es autodual y su polinomio de Tutte es simétrico en
+\(x\leftrightarrow y\); su número de orientaciones acíclicas es
+\(24=4!\), el orden de su grupo de simetrías. El cubo y el octaedro
+intercambian \(1862\) y \(426\) al dualizar, y el dodecaedro y el
+icosaedro comparten \(5\,184\,000\) árboles abarcadores. Para los dos
+sólidos de \(30\) aristas el auditor usa el teorema de la matriz-árbol de
+Kirchhoff en aritmética entera (Bareiss) y la igualdad entre duales como
+segunda vía: la enumeración de \(2^{30}\) orientaciones queda fuera de
+presupuesto y así se publica como frontera.
+
+## 76. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -3982,7 +4086,7 @@ cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 74. Hipótesis revisadas
+## 77. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -4299,7 +4403,7 @@ las congruencias y la reparseación se comprueban directamente.
   de Gröbner de veinte variables, y no se prueba *soundness* del SNARK que
   envuelva el circuito.
 
-## 75. Fronteras
+## 78. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

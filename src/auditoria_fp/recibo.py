@@ -43,6 +43,7 @@ from .circuitos_binarios import (construir_auditoria_binaria,
                                  construir_tutte_flujo_sin_ceros,
                                  construir_tutte_flujo_v4,
                                  construir_tutte_biciclos_f2,
+                                 construir_laplaciano_k4_r1cs,
                                  construir_tutte_aciclico_k4_r1cs
                                  as _construir_tutte_aciclico_k4_r1cs,
                                  construir_tutte_ciclos_f2,
@@ -60,7 +61,9 @@ from .kron_kennelly import auditar_kennelly_kron
 from .simanzik_whitney import auditar_simanzik_whitney
 from .tutte import (auditar_tutte_beta_bipolar,
                     auditar_tutte_biciclos_f2,
+                    auditar_tutte_jacobiano_grafica,
                     auditar_tutte_orientaciones_aciclicas,
+                    auditar_tutte_platonicos,
                     auditar_tutte_ciclos_cortes_f2,
                     auditar_tutte_coloracion,
                     auditar_tutte_fiabilidad,
@@ -71,7 +74,7 @@ from .tutte import (auditar_tutte_beta_bipolar,
                     auditar_tutte_potts_fk)
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v210"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v211"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -397,6 +400,21 @@ def construir_tutte_aciclico_k4_r1cs():
     return _construir_tutte_aciclico_k4_r1cs()
 
 
+def construir_tutte_jacobiano_grafica():
+    """H_ZK_71: jacobiano de la grafica, SNF y colapso modular."""
+    return auditar_tutte_jacobiano_grafica()
+
+
+def construir_laplaciano_k4_r1cs_seccion():
+    """H_ZK_72: laplaciano de K4 en R1CS y torsion invisible."""
+    return construir_laplaciano_k4_r1cs()
+
+
+def construir_tutte_platonicos():
+    """H_ZK_73: los cinco solidos platonicos y sus duales."""
+    return auditar_tutte_platonicos()
+
+
 def construir_recibo():
     entradas = []
     for caso in casos():
@@ -470,6 +488,9 @@ def construir_recibo():
         "tutte_orientaciones_aciclicas":
             construir_tutte_orientaciones_aciclicas(),
         "tutte_aciclico_k4_r1cs": construir_tutte_aciclico_k4_r1cs(),
+        "tutte_jacobiano_grafica": construir_tutte_jacobiano_grafica(),
+        "laplaciano_k4_r1cs": construir_laplaciano_k4_r1cs_seccion(),
+        "tutte_platonicos": construir_tutte_platonicos(),
     }
     return sellar(recibo)
 
@@ -642,6 +663,14 @@ def verificar_recibo(recibo):
     if (recibo.get("tutte_aciclico_k4_r1cs")
             != construir_tutte_aciclico_k4_r1cs()):
         fallos.append("tutte_aciclico_k4_r1cs no recomputa")
+    if (recibo.get("tutte_jacobiano_grafica")
+            != construir_tutte_jacobiano_grafica()):
+        fallos.append("tutte_jacobiano_grafica no recomputa")
+    if (recibo.get("laplaciano_k4_r1cs")
+            != construir_laplaciano_k4_r1cs_seccion()):
+        fallos.append("laplaciano_k4_r1cs no recomputa")
+    if (recibo.get("tutte_platonicos") != construir_tutte_platonicos()):
+        fallos.append("tutte_platonicos no recomputa")
     return fallos
 
 

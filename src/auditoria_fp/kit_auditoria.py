@@ -3,9 +3,9 @@
 El kit es un directorio autocontenido y determinista:
 
 * ``verificar_kit.py``: verificador autonomo sin dependencias del paquete;
-* ``fixtures/``: los cuarenta y ocho ficheros ``.r1cs``/``.sym``/``.wtns`` de
-  los casos sellado (RC 0) y forjable (RC 2) de H_ZK_48, H_ZK_51, H_ZK_54,
-  H_ZK_57 y H_ZK_60;
+* ``fixtures/``: los cincuenta y cuatro ficheros ``.r1cs``/``.sym``/``.wtns``
+  de los casos sellado (RC 0) y forjable (RC 2) de H_ZK_48, H_ZK_51, H_ZK_54,
+  H_ZK_57, H_ZK_60, H_ZK_66, H_ZK_69 y H_ZK_72;
 * ``reporte.json``: clasificacion y digests de cada fixture;
 * ``reporte.sarif``: SARIF v2.1.0 con un resultado por fixture;
 * ``lote.json`` y ``lote.sarif``: resumen consolidado del lote H_ZK_52;
@@ -23,13 +23,15 @@ import subprocess
 import sys
 
 from . import __version__
-from .r1cs_binario import (NOMBRES_TUTTE_ACICLICO_K4_R1CS,
+from .r1cs_binario import (NOMBRES_LAPLACIANO_K4_R1CS,
+                           NOMBRES_TUTTE_ACICLICO_K4_R1CS,
                            NOMBRES_TUTTE_BICICLOS_F2_R1CS,
                            NOMBRES_TUTTE_BIPOLAR_R1CS,
                            NOMBRES_TUTTE_CALIBRE_R1CS,
                            NOMBRES_TUTTE_CICLOS_F2_R1CS,
                            NOMBRES_TUTTE_DAG_ACICLICO_R1CS,
                            NOMBRES_TUTTE_FLUJO_V4_R1CS,
+                           auditar_laplaciano_k4_r1cs,
                            auditar_tutte_aciclico_k4_r1cs,
                            auditar_tutte_biciclos_f2_r1cs,
                            auditar_tutte_bipolar_r1cs,
@@ -38,6 +40,7 @@ from .r1cs_binario import (NOMBRES_TUTTE_ACICLICO_K4_R1CS,
                            auditar_tutte_dag_aciclico_r1cs,
                            auditar_tutte_flujo_sin_ceros_r1cs,
                            auditar_tutte_flujo_v4_r1cs,
+                           construir_laplaciano_k4_r1cs_bn254,
                            construir_tutte_aciclico_k4_r1cs_bn254,
                            construir_tutte_biciclos_f2_r1cs_bn254,
                            construir_tutte_bipolar_r1cs_bn254,
@@ -49,8 +52,8 @@ from .r1cs_binario import (NOMBRES_TUTTE_ACICLICO_K4_R1CS,
                            parsear_r1cs, parsear_sym,
                            perfil_jacobiano_fp)
 
-ESQUEMA_KIT = "auditoria-circuitos-fp/kit-v210"
-ESQUEMA_LOTE = "auditoria-circuitos-fp/lote-v210"
+ESQUEMA_KIT = "auditoria-circuitos-fp/kit-v211"
+ESQUEMA_LOTE = "auditoria-circuitos-fp/lote-v211"
 NOMBRE_VERIFICADOR_KIT = "verificar_kit.py"
 NOMBRE_REPORTE = "reporte.json"
 NOMBRE_SARIF = "reporte.sarif"
@@ -76,6 +79,8 @@ FIXTURES_KIT = (
     ("tutte_biciclos_f2_subrestringido_bn254", "biciclos_f2", False),
     ("tutte_aciclico_k4_blindado_bn254", "aciclico_k4", True),
     ("tutte_aciclico_k4_con_ciclo_bn254", "aciclico_k4", False),
+    ("laplaciano_k4_blindado_bn254", "laplaciano", True),
+    ("laplaciano_k4_sin_calibre_bn254", "laplaciano", False),
 )
 
 REGIMENES_GRADOS_LIBERTAD = ("rigido_unico", "maleable_discreto",
@@ -92,6 +97,7 @@ FAMILIAS_FALLA_KIT = tuple(
         "ciclos_f2": "grado_libertad_continuo_fp",
         "biciclos_f2": "omision_ortogonalidad_biciclo",
         "aciclico_k4": "omision_aciclicidad_dirigida",
+        "laplaciano": "falso_positivo_modular",
     }[familia]
     for _, familia, blindada in FIXTURES_KIT)
 
@@ -588,6 +594,8 @@ def _familia_falla_de(familia, resultado):
         return "omision_ortogonalidad_biciclo"
     if familia == "aciclico_k4":
         return "omision_aciclicidad_dirigida"
+    if familia == "laplaciano":
+        return "falso_positivo_modular"
     return "desconocida"
 
 
@@ -622,6 +630,8 @@ def _construir_fixture(indice, nombre, familia, blindada):
         modulo = construir_tutte_biciclos_f2_r1cs_bn254(blindada)
     elif familia == "aciclico_k4":
         modulo = construir_tutte_aciclico_k4_r1cs_bn254(blindada)
+    elif familia == "laplaciano":
+        modulo = construir_laplaciano_k4_r1cs_bn254(blindada)
     else:
         modulo = construir_tutte_flujo_sin_ceros_r1cs_bn254(blindada)
     r1cs = bytes.fromhex(modulo["r1cs_hex"])
@@ -641,6 +651,8 @@ def _construir_fixture(indice, nombre, familia, blindada):
         resultado = auditar_tutte_biciclos_f2_r1cs(r1cs, sym, wtns)
     elif familia == "aciclico_k4":
         resultado = auditar_tutte_aciclico_k4_r1cs(r1cs, sym, wtns)
+    elif familia == "laplaciano":
+        resultado = auditar_laplaciano_k4_r1cs(r1cs, sym, wtns)
     else:
         resultado = auditar_tutte_flujo_sin_ceros_r1cs(r1cs, sym, wtns)
     archivos = {
@@ -767,6 +779,28 @@ def _construir_fixture(indice, nombre, familia, blindada):
             "certificado_aciclico": resultado["certificado_aciclico"],
             "n_modelos": resultado["n_modelos"],
             "n_modelos_binarios": resultado["n_modelos_binarios"],
+            "n_modelos_esperados": resultado["n_modelos_esperados"],
+            "continuo": resultado["continuo"],
+        })
+    elif familia == "laplaciano":
+        reporte.update({
+            "inyeccion": resultado["inyeccion"],
+            "inyeccion_entera": resultado["inyeccion_entera"],
+            "calibre": resultado["calibre"],
+            "calibre_valido": resultado["calibre_valido"],
+            "potenciales": resultado["potenciales"],
+            "residuos": resultado["residuos"],
+            "conservacion": resultado["conservacion"],
+            "factorizacion_jacobiano":
+                resultado["factores_invariantes"],
+            "orden_jacobiano": resultado["orden_jacobiano"],
+            "torsion": resultado["torsion"],
+            "preimagen_entera": resultado["preimagen_entera"],
+            "falso_positivo_modular":
+                resultado["falso_positivo_modular"],
+            "certificado_laplaciano":
+                resultado["certificado_laplaciano"],
+            "n_modelos": resultado["n_modelos"],
             "n_modelos_esperados": resultado["n_modelos_esperados"],
             "continuo": resultado["continuo"],
         })
@@ -911,6 +945,8 @@ def _familia_de(sym_datos):
         return "biciclos_f2"
     if nombres == list(NOMBRES_TUTTE_ACICLICO_K4_R1CS):
         return "aciclico_k4"
+    if nombres == list(NOMBRES_LAPLACIANO_K4_R1CS):
+        return "laplaciano"
     return "flujo"
 
 
@@ -955,6 +991,8 @@ def _auditar_fichero(directorio, tallo):
             resultado = auditar_tutte_biciclos_f2_r1cs(r1cs, sym, wtns)
         elif familia == "aciclico_k4":
             resultado = auditar_tutte_aciclico_k4_r1cs(r1cs, sym, wtns)
+        elif familia == "laplaciano":
+            resultado = auditar_laplaciano_k4_r1cs(r1cs, sym, wtns)
         else:
             resultado = auditar_tutte_flujo_sin_ceros_r1cs(r1cs, sym, wtns)
     except Exception:  # noqa: BLE001 - una entrada rota no detiene el lote
@@ -1085,6 +1123,11 @@ def _sarif(fixtures):
                        % (entrada["n_modelos_binarios"],
                           entrada["aciclico"],
                           entrada["compuerta_t3"]))
+        elif entrada["familia"] == "laplaciano":
+            detalle = ("calibre %s, preimagen entera %s, torsion %s"
+                       % (entrada["calibre"],
+                          entrada["preimagen_entera"],
+                          entrada["torsion"]))
         else:
             detalle = ("%d aristas con flujo cero"
                        % entrada["num_flujos_cero"])

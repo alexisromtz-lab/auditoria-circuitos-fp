@@ -1440,6 +1440,80 @@ def auditar_tutte_aciclico_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
     return resultado["rc"]
 
 
+def auditar_laplaciano_r1cs(ruta_r1cs, ruta_sym, ruta_wtns,
+                            como_json=False):
+    """H_ZK_72: audita el laplaciano de K4 en un R1CS."""
+    from .r1cs_binario import auditar_laplaciano_k4_r1cs as _auditar
+
+    try:
+        with open(ruta_r1cs, "rb") as f:
+            datos = f.read()
+        if ruta_sym is None:
+            raise ValueError("la auditoria del laplaciano exige --sym")
+        with open(ruta_sym, "rb") as f:
+            sym_datos = f.read()
+        with open(ruta_wtns, "rb") as f:
+            wtns_datos = f.read()
+        resultado = _auditar(datos, sym_datos, wtns_datos)
+    except (OSError, ValueError, FormatoR1CSInvalido,
+            FormatoWtnsInvalido) as error:
+        _salida("RC 1: %s" % error)
+        return 1
+    resumen = {
+        "metodo": resultado["metodo"],
+        "p": resultado["p"],
+        "n_wires": resultado["n_wires"],
+        "n_constraints": resultado["n_constraints"],
+        "laplaciano": resultado["laplaciano"],
+        "nodos": resultado["nodos"],
+        "inyeccion": resultado["inyeccion"],
+        "inyeccion_entera": resultado["inyeccion_entera"],
+        "filas": resultado["filas"],
+        "calibre": resultado["calibre"],
+        "calibre_valido": resultado["calibre_valido"],
+        "potenciales": resultado["potenciales"],
+        "residuos": resultado["residuos"],
+        "conservacion": resultado["conservacion"],
+        "flujo_total": resultado["flujo_total"],
+        "factores_invariantes": resultado["factores_invariantes"],
+        "orden_jacobiano": resultado["orden_jacobiano"],
+        "torsion": resultado["torsion"],
+        "preimagen_entera": resultado["preimagen_entera"],
+        "falso_positivo_modular": resultado["falso_positivo_modular"],
+        "rango_jacobiano_fp": resultado["rango_jacobiano_fp"],
+        "grados_libertad_locales": resultado["grados_libertad_locales"],
+        "n_modelos": resultado["n_modelos"],
+        "n_modelos_esperados": resultado["n_modelos_esperados"],
+        "continuo": resultado["continuo"],
+        "hay_forja": resultado["hay_forja"],
+        "certificado_laplaciano": resultado["certificado_laplaciano"],
+        "clasificacion": resultado["clasificacion"],
+        "rc": resultado["rc"],
+    }
+    if como_json:
+        sys.stdout.write(json.dumps(resumen, indent=2, sort_keys=True,
+                                    ensure_ascii=False) + "\n")
+        return resultado["rc"]
+    _salida("auditoria Tutte/laplaciano de K4: %s (RC %d)"
+            % (resultado["clasificacion"], resultado["rc"]))
+    _salida("  calibre: %s (%s); inyeccion: %s"
+            % (resultado["calibre"], resultado["calibre_valido"],
+               resultado["inyeccion_entera"]))
+    _salida("  conservacion: %s; residuos: %s"
+            % (resultado["conservacion"], resultado["residuos"]))
+    _salida("  jacobiano: SNF %s (orden %d, %s); preimagen entera: %s"
+            % (resultado["factores_invariantes"],
+               resultado["orden_jacobiano"], resultado["torsion"],
+               resultado["preimagen_entera"]))
+    _salida("  jacobiano F_p: rango %d; grados de libertad %d"
+            % (resultado["rango_jacobiano_fp"],
+               resultado["grados_libertad_locales"]))
+    if resultado["falso_positivo_modular"]:
+        _salida("  falso positivo modular: el testigo existe en F_p y no "
+                "en Z")
+    return resultado["rc"]
+
+
 def auditar_lote_r1cs(directorio, salida_dir=None, como_json=False):
     """H_ZK_52: audita un lote de tripletas .r1cs/.sym/.wtns."""
     from .kit_auditoria import auditar_lote_r1cs as _auditar_lote
@@ -2630,6 +2704,10 @@ def main(argv):
                        help="audita las orientaciones aciclicas de K4 de un "
                             ".r1cs y detecta la compuerta de triangulo "
                             "omitida (H_ZK_69)")
+    grupo.add_argument("--auditar-laplaciano-r1cs", metavar="R1CS",
+                       help="audita el laplaciano de K4 de un .r1cs y detecta "
+                            "el falso positivo modular por torsion entera "
+                            "invisible (H_ZK_72)")
     grupo.add_argument("--auditar-lote-r1cs", metavar="CARPETA",
                        help="audita un lote de tripletas .r1cs/.sym/.wtns y "
                             "emite JSON y SARIF (H_ZK_52)")
@@ -2717,6 +2795,7 @@ def main(argv):
                 or args.auditar_tutte_ciclos_r1cs is not None
                 or args.auditar_tutte_biciclos_r1cs is not None
                 or args.auditar_tutte_aciclico_r1cs is not None
+                or args.auditar_laplaciano_r1cs is not None
                 or args.auditar_lote_r1cs is not None
                 or args.exportar_kit_auditoria
                 or args.verificar_kit_auditoria
@@ -2880,6 +2959,12 @@ def main(argv):
         return auditar_tutte_aciclico_r1cs(
             args.auditar_tutte_aciclico_r1cs, args.sym, args.wtns,
             args.json)
+    if args.auditar_laplaciano_r1cs is not None:
+        if args.sym is None or args.wtns is None:
+            parser.error(
+                "--auditar-laplaciano-r1cs requiere --sym y --wtns")
+        return auditar_laplaciano_r1cs(
+            args.auditar_laplaciano_r1cs, args.sym, args.wtns, args.json)
     if args.auditar_lote_r1cs is not None:
         return auditar_lote_r1cs(
             args.auditar_lote_r1cs, args.salida_dir, args.json)

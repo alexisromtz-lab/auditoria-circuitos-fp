@@ -3660,3 +3660,96 @@ NOMBRES_TUTTE_ACICLICO_K4_R1CS = {
     "tutte_aciclico_k4_blindado_bn254",
     "tutte_aciclico_k4_con_ciclo_bn254",
 }
+
+
+def construir_laplaciano_k4_r1cs():
+    """Casos blindado y sin calibre de H_ZK_72 sobre BN254."""
+    from .r1cs_binario import (auditar_laplaciano_k4_r1cs,
+                               construir_laplaciano_k4_r1cs_bn254)
+
+    entradas = []
+    for blindada in (True, False):
+        modulo = construir_laplaciano_k4_r1cs_bn254(blindada)
+        resultado = auditar_laplaciano_k4_r1cs(
+            bytes.fromhex(modulo["r1cs_hex"]),
+            modulo["sym"].encode("utf-8"),
+            bytes.fromhex(modulo["wtns_hex"]))
+        if resultado["n_wires"] != 5:
+            raise AssertionError("el laplaciano no tiene 5 cables")
+        if resultado["orden_jacobiano"] != 16:
+            raise AssertionError("el jacobiano de K4 no tiene orden 16")
+        if resultado["factores_invariantes"] != [1, 4, 4]:
+            raise AssertionError("la SNF del laplaciano de K4 no es canonica")
+        if resultado["torsion"] != "Z/4 + Z/4":
+            raise AssertionError("la torsion del laplaciano no es canonica")
+        if not resultado["conservacion"]:
+            raise AssertionError("el testigo del laplaciano no conserva")
+        if blindada:
+            if resultado["clasificacion"] != "laplaciano_k4_certificado":
+                raise AssertionError("el laplaciano blindado no certifica")
+            if resultado["rc"] != 0:
+                raise AssertionError("el laplaciano blindado no da RC 0")
+            if not resultado["calibre"] or not resultado["calibre_valido"]:
+                raise AssertionError("el laplaciano blindado pierde el calibre")
+            if resultado["n_constraints"] != 5:
+                raise AssertionError(
+                    "el laplaciano blindado no tiene 5 restricciones")
+            if resultado["grados_libertad_locales"] != 0:
+                raise AssertionError("el laplaciano blindado no es rigido")
+            if resultado["n_modelos"] != 1:
+                raise AssertionError("el laplaciano blindado no tiene un solo"
+                                     " modelo")
+            if not resultado["preimagen_entera"]:
+                raise AssertionError("el flujo blindado deberia ser entero")
+            if resultado["falso_positivo_modular"]:
+                raise AssertionError("el laplaciano blindado no puede ser un"
+                                     " falso positivo")
+        else:
+            if resultado["clasificacion"] != (
+                    "vulnerable_falso_positivo_modular"):
+                raise AssertionError("el laplaciano sin calibre no se "
+                                     "clasifica")
+            if resultado["rc"] != 2:
+                raise AssertionError("el laplaciano sin calibre no da RC 2")
+            if resultado["calibre"]:
+                raise AssertionError("el laplaciano sin calibre conserva el "
+                                     "calibre")
+            if resultado["n_constraints"] != 4:
+                raise AssertionError(
+                    "el laplaciano sin calibre no tiene 4 restricciones")
+            if resultado["grados_libertad_locales"] != 1:
+                raise AssertionError(
+                    "el laplaciano sin calibre no tiene dof 1")
+            if resultado["preimagen_entera"]:
+                raise AssertionError(
+                    "la inyeccion forjada no deberia ser entera")
+            if not resultado["falso_positivo_modular"]:
+                raise AssertionError("falta el falso positivo modular")
+        entradas.append({
+            "nombre": ("laplaciano_k4_blindado_bn254" if blindada
+                       else "laplaciano_k4_sin_calibre_bn254"),
+            "descripcion": (
+                "laplaciano de K4 con calibre: cinco cables, cinco "
+                "restricciones, rango 4, dof 0, un solo modelo y flujo "
+                "entero (Z/4 + Z/4 de torsion)"
+                if blindada
+                else "laplaciano de K4 sin calibre y con la inyeccion "
+                     "e0 - e1: cuatro restricciones, rango 3, dof 1 y un "
+                     "testigo modular (1/4, -1/4, 0, 0) sin preimagen "
+                     "entera (falso positivo modular)"),
+            "blindada": blindada,
+            "modulo": {
+                "r1cs_hex": modulo["r1cs_hex"],
+                "sym": modulo["sym"],
+                "wtns_hex": modulo["wtns_hex"],
+            },
+            "resultado": resultado,
+            "verificado": True,
+        })
+    return entradas
+
+
+NOMBRES_LAPLACIANO_K4_R1CS = {
+    "laplaciano_k4_blindado_bn254",
+    "laplaciano_k4_sin_calibre_bn254",
+}

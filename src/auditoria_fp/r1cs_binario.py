@@ -8538,3 +8538,322 @@ def auditar_tutte_aciclico_k4_r1cs(r1cs_bytes, sym_bytes, wtns_bytes):
         "rc": codigo,
         "verificado": True,
     }
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_72: el laplaciano de K4 en R1CS, el calibre como grado de libertad y
+# la torsion entera invisible sobre F_p.
+#
+# Cables: ``one`` y cuatro potenciales ``x0..x3`` (5). La fila del vertice
+# ``i`` impone la conservacion ``(L x)_i = b_i`` como producto
+# ``((L x)_i - b_i) * 1 = 0``; la variante blindada anade ademas el calibre
+# ``x0 = 0``. Sobre ``F_p`` el nucleo del laplaciano es la recta de las
+# constantes, de modo que la fibra sin calibre es una familia afin de
+# ``dof = 1``; el calibre la corta y deja un unico modelo con ``dof = 0``.
+#
+# La imagen entera ``L Z^4`` es un subreticulo de indice ``|K(K4)| = 16``
+# dentro del hiperplano ``sum b = 0``, con ``K(K4) = Z/4 + Z/4``. La inyeccion
+# ``b = e0 - e1`` vive en la imagen modular y no en la entera: sobre ``F_p``
+# el testigo ``x = (1/4, -1/4, 0, 0)`` satisface las cuatro filas y no existe
+# ningun flujo entero detras. Es un falso positivo modular, y ningun cuerpo
+# puede detectarlo: la torsion no sobrevive a ``Z -> F_p``.
+# ---------------------------------------------------------------------------
+
+NOMBRES_LAPLACIANO_K4_R1CS = ("one", "x0", "x1", "x2", "x3")
+
+_CABLE_LAPLACIANO_K4 = {
+    nombre: indice
+    for indice, nombre in enumerate(NOMBRES_LAPLACIANO_K4_R1CS)
+}
+
+NODOS_LAPLACIANO_K4_R1CS = 4
+
+LAPLACIANO_K4 = (
+    (3, -1, -1, -1),
+    (-1, 3, -1, -1),
+    (-1, -1, 3, -1),
+    (-1, -1, -1, 3),
+)
+
+# ``b = L e0``: inyeccion con preimagen entera ``x = (1,0,0,0)``.
+INYECCION_BLINDADA = (3, -1, -1, -1)
+# ``b = e0 - e1``: en la imagen modular y fuera de la entera.
+INYECCION_FORJADA = (1, -1, 0, 0)
+
+# Con el calibre ``x0 = 0`` el flujo entero es ``e0 - 1 = (0,-1,-1,-1)``.
+TESTIGO_BLINDADO = (0, -1, -1, -1)
+
+ORDEN_JACOBIANO_K4 = 16
+TORSION_LAPLACIANO_K4 = "Z/4 + Z/4"
+MODELOS_LAPLACIANO_BLINDADO = 1
+
+
+def _cable_laplaciano_k4(nombre):
+    return _CABLE_LAPLACIANO_K4[nombre]
+
+
+def _restriccion_conservacion(indice, inyeccion):
+    terminos = [(_cable_laplaciano_k4("x%d" % columna), coeficiente)
+                for columna, coeficiente
+                in enumerate(LAPLACIANO_K4[indice]) if coeficiente]
+    if inyeccion[indice]:
+        terminos.append((_cable_laplaciano_k4("one"), -inyeccion[indice]))
+    return {
+        "A": terminos,
+        "B": [(_cable_laplaciano_k4("one"), 1)],
+        "C": [],
+    }
+
+
+def _restriccion_calibre():
+    return {
+        "A": [(_cable_laplaciano_k4("x0"), 1)],
+        "B": [(_cable_laplaciano_k4("one"), 1)],
+        "C": [],
+    }
+
+
+def _laplaciano_k4_r1cs_binario(blindada):
+    p = PRIMO_MICRORED_BN254
+    inyeccion = INYECCION_BLINDADA if blindada else INYECCION_FORJADA
+    restricciones = [_restriccion_conservacion(indice, inyeccion)
+                     for indice in range(NODOS_LAPLACIANO_K4_R1CS)]
+    if blindada:
+        restricciones.append(_restriccion_calibre())
+    n_wires = len(NOMBRES_LAPLACIANO_K4_R1CS)
+    binario = {
+        "field_size": (p.bit_length() + 7) // 8,
+        "p": p,
+        "n_wires": n_wires,
+        "n_pub_out": 1,
+        "n_pub_in": 0,
+        "n_prv_in": n_wires - 2,
+        "n_labels": n_wires,
+        "n_constraints": len(restricciones),
+        "restricciones": restricciones,
+        "wire2label": list(range(n_wires)),
+    }
+    validar_binario(binario)
+    return binario
+
+
+def _testigo_laplaciano_k4(blindada, p):
+    if blindada:
+        return [1] + [valor % p for valor in TESTIGO_BLINDADO]
+    inverso = pow(4, p - 2, p)
+    return [1, inverso, (-inverso) % p, 0, 0]
+
+
+def _representante_entero(valor, p):
+    """Representante con signo en ``(-p/2, p/2]`` de una clase de ``F_p``."""
+    reducido = valor % p
+    return reducido - p if reducido > p // 2 else reducido
+
+
+def _fila_laplaciana(valores, cables, p):
+    """Indice de la fila del laplaciano que reproduce ``valores``, si la hay."""
+    for indice in range(NODOS_LAPLACIANO_K4_R1CS):
+        if all(valores[cables["x%d" % columna]] % p
+               == LAPLACIANO_K4[indice][columna] % p
+               for columna in range(NODOS_LAPLACIANO_K4_R1CS)):
+            return indice
+    return None
+
+
+def _detalle_laplaciano_k4(binario, cables, p):
+    """Recupera la inyeccion y el calibre de la red, invariante a escala."""
+    n_wires = binario["n_wires"]
+    inyeccion = [None, None, None, None]
+    calibre = False
+    filas = []
+    for restriccion in binario["restricciones"]:
+        ancla = 0
+        for cable, coeficiente in restriccion["B"]:
+            if cable == cables["one"]:
+                ancla = (ancla + coeficiente) % p
+        if ancla == 0:
+            raise FormatoR1CSInvalido(
+                "cada fila laplaciana debe anclarse con el cable constante")
+        inverso = pow(ancla, p - 2, p)
+        valores = [0] * n_wires
+        for cable, coeficiente in restriccion["A"]:
+            valores[cable] = (valores[cable] + coeficiente * inverso) % p
+        for cable, coeficiente in restriccion["B"]:
+            if cable != cables["one"] and (coeficiente * inverso) % p:
+                raise FormatoR1CSInvalido(
+                    "la fila laplaciana no puede depender de B salvo en el "
+                    "cable constante")
+        for cable, coeficiente in restriccion["C"]:
+            if coeficiente % p:
+                raise FormatoR1CSInvalido(
+                    "la fila laplaciana no puede tener termino C")
+        indice = _fila_laplaciana(valores, cables, p)
+        if indice is not None:
+            if inyeccion[indice] is not None:
+                raise FormatoR1CSInvalido(
+                    "la fila del vertice %d aparece dos veces" % indice)
+            inyeccion[indice] = (-valores[cables["one"]]) % p
+            filas.append({"tipo": "conservacion", "vertice": indice})
+        elif (valores[cables["x0"]] % p == 1
+              and all(valores[cables["x%d" % columna]] == 0
+                      for columna in (1, 2, 3))
+              and valores[cables["one"]] % p == 0):
+            calibre = True
+            filas.append({"tipo": "calibre", "vertice": 0})
+        else:
+            raise FormatoR1CSInvalido(
+                "fila ajena al laplaciano de K4 en el circuito auditado")
+    if any(valor is None for valor in inyeccion):
+        raise FormatoR1CSInvalido(
+            "faltan filas de conservacion en el laplaciano de K4")
+    entera = [_representante_entero(valor, p) for valor in inyeccion]
+    return {
+        "inyeccion": inyeccion,
+        "inyeccion_entera": entera,
+        "calibre": calibre,
+        "filas": filas,
+    }
+
+
+def _residuos_laplaciano_k4(testigo, cables, inyeccion, p):
+    potenciales = [testigo[cables["x%d" % columna]] % p
+                   for columna in range(NODOS_LAPLACIANO_K4_R1CS)]
+    residuos = [0] * NODOS_LAPLACIANO_K4_R1CS
+    for fila in range(NODOS_LAPLACIANO_K4_R1CS):
+        acumulado = 0
+        for columna in range(NODOS_LAPLACIANO_K4_R1CS):
+            acumulado += LAPLACIANO_K4[fila][columna] * potenciales[columna]
+        residuos[fila] = (acumulado - inyeccion[fila]) % p
+    return {
+        "potenciales": potenciales,
+        "residuos": residuos,
+        "conservacion": all(valor == 0 for valor in residuos),
+        "flujo_total": sum(inyeccion) % p,
+    }
+
+
+def construir_laplaciano_k4_r1cs_bn254(blindada=True):
+    """H_ZK_72: serializa el laplaciano de K4 como R1CS sobre BN254."""
+    binario = _laplaciano_k4_r1cs_binario(bool(blindada))
+    testigo = _testigo_laplaciano_k4(bool(blindada), binario["p"])
+    if not _verificar_satisfaccion(binario, testigo):
+        raise AssertionError(
+            "el testigo del laplaciano no satisface H_ZK_72")
+    simbolos = [{"id": i, "wire": i, "componente": 0, "nombre": nombre}
+                for i, nombre in enumerate(NOMBRES_LAPLACIANO_K4_R1CS)]
+    return {
+        "blindada": bool(blindada),
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_LAPLACIANO_K4_R1CS),
+        "testigo": testigo,
+        "r1cs_hex": serializar_r1cs(binario).hex(),
+        "sym": serializar_sym(simbolos),
+        "wtns_hex": serializar_wtns(
+            binario["p"], binario["field_size"], testigo).hex(),
+    }
+
+
+def auditar_laplaciano_k4_r1cs(r1cs_bytes, sym_bytes, wtns_bytes):
+    """H_ZK_72: audita el laplaciano de K4 y la torsion invisible."""
+    from .tutte import (_forma_normal_smith, _hay_preimagen_entera,
+                        _laplaciano_reducido)
+
+    binario = parsear_r1cs(r1cs_bytes)
+    p = binario["p"]
+    if p != PRIMO_MICRORED_BN254:
+        raise FormatoR1CSInvalido("el primo no es el de BN254")
+    wtns = parsear_wtns(wtns_bytes)
+    validar_wtns_para_circuito(wtns, binario)
+    testigo = list(wtns["witness"])
+
+    if sym_bytes is None:
+        raise FormatoR1CSInvalido(
+            "la auditoria del laplaciano exige un .sym")
+    texto = sym_bytes
+    if isinstance(texto, (bytes, bytearray)):
+        texto = bytes(texto).decode("utf-8")
+    simbolos = parsear_sym(texto)
+    nombres = [simbolo["nombre"] for simbolo in simbolos]
+    if nombres != list(NOMBRES_LAPLACIANO_K4_R1CS):
+        raise FormatoR1CSInvalido(
+            "los cables del laplaciano no siguen el orden canonico")
+    if binario["n_wires"] != len(NOMBRES_LAPLACIANO_K4_R1CS):
+        raise FormatoR1CSInvalido(
+            "el numero de cables no coincide con el mapa de senales")
+    cables = {nombre: _cable_por_nombre(simbolos, nombre)
+              for nombre in NOMBRES_LAPLACIANO_K4_R1CS}
+    if any(cables[nombre] != indice
+           for indice, nombre in enumerate(NOMBRES_LAPLACIANO_K4_R1CS)):
+        raise FormatoR1CSInvalido(
+            "los cables del laplaciano no siguen el orden canonico")
+    if not _verificar_satisfaccion(binario, testigo):
+        raise FormatoWtnsInvalido(
+            "el testigo original no satisface el laplaciano de K4")
+
+    detalle = _detalle_laplaciano_k4(binario, cables, p)
+    residuos = _residuos_laplaciano_k4(
+        testigo, cables, detalle["inyeccion"], p)
+    calibre_valido = None
+    if detalle["calibre"]:
+        calibre_valido = residuos["potenciales"][0] % p == 0
+
+    aristas = [(u, v) for u in range(NODOS_LAPLACIANO_K4_R1CS)
+               for v in range(u + 1, NODOS_LAPLACIANO_K4_R1CS)]
+    factores = _forma_normal_smith(
+        _laplaciano_reducido(NODOS_LAPLACIANO_K4_R1CS, aristas))
+    orden = 1
+    for factor in factores:
+        orden *= factor
+    preimagen = _hay_preimagen_entera(
+        [list(fila) for fila in LAPLACIANO_K4], detalle["inyeccion_entera"])
+
+    perfil = perfil_jacobiano_fp(r1cs_bytes, wtns_bytes)
+    rango = perfil["rango_jacobiano_fp"]
+    dof = perfil["grados_libertad_locales"]
+
+    certificado = bool(
+        residuos["conservacion"]
+        and detalle["calibre"]
+        and calibre_valido
+        and preimagen
+        and dof == 0)
+    falso_positivo = bool(residuos["conservacion"] and not preimagen)
+
+    return {
+        "metodo": "auditoria_laplaciano_k4_r1cs",
+        "p": p,
+        "n_wires": binario["n_wires"],
+        "n_constraints": binario["n_constraints"],
+        "nombres": list(NOMBRES_LAPLACIANO_K4_R1CS),
+        "cables": cables,
+        "nodos": NODOS_LAPLACIANO_K4_R1CS,
+        "laplaciano": [list(fila) for fila in LAPLACIANO_K4],
+        "witness_original": testigo,
+        "inyeccion": detalle["inyeccion"],
+        "inyeccion_entera": detalle["inyeccion_entera"],
+        "filas": detalle["filas"],
+        "calibre": detalle["calibre"],
+        "calibre_valido": calibre_valido,
+        "potenciales": residuos["potenciales"],
+        "residuos": residuos["residuos"],
+        "conservacion": residuos["conservacion"],
+        "flujo_total": residuos["flujo_total"],
+        "factores_invariantes": factores,
+        "orden_jacobiano": orden,
+        "torsion": TORSION_LAPLACIANO_K4,
+        "preimagen_entera": bool(preimagen),
+        "falso_positivo_modular": falso_positivo,
+        "rango_jacobiano_fp": rango,
+        "grados_libertad_locales": dof,
+        "n_modelos": MODELOS_LAPLACIANO_BLINDADO if certificado else None,
+        "n_modelos_esperados": (MODELOS_LAPLACIANO_BLINDADO
+                                if detalle["calibre"] else None),
+        "continuo": bool(dof >= 1),
+        "hay_forja": falso_positivo,
+        "certificado_laplaciano": certificado,
+        "clasificacion": ("laplaciano_k4_certificado" if certificado
+                          else "vulnerable_falso_positivo_modular"),
+        "rc": 0 if certificado else 2,
+        "verificado": True,
+    }

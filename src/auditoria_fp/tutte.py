@@ -2949,3 +2949,655 @@ def orientaciones_aciclicas(nombre):
     if nombre not in GRAFOS_ORIENTACIONES_ACICLICAS:
         raise KeyError(nombre)
     return _informe_orientaciones_aciclicas(nombre)
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_71: jacobiano de la grafica, forma normal de Smith y colapso modular.
+# ---------------------------------------------------------------------------
+#
+# El jacobiano (grupo critico o grupo de sandpile) de una grafica conexa es
+#
+#     K(G) = Z^{n-1} / L~ Z^{n-1},
+#
+# con ``L~`` el laplaciano reducido. Su orden es el numero de arboles
+# abarcadores ``tau(G) = T_G(1, 1)`` (teorema de Kirchhoff), y su estructura
+# se lee en la forma normal de Smith de ``L~``. Todo se calcula con ``int``:
+# el determinante por el algoritmo fraccion-libre de Bareiss y la SNF por
+# operaciones enteras de fila y columna.
+#
+# Sobre un cuerpo ``F_p`` no hay torsion: el conucleo de ``L`` es un espacio
+# vectorial y la parte de torsion de ``K(G)`` se anula. El laplaciano puede
+# ademas degenerar: ``dim ker L = n - rango_p(L)`` salta por encima del
+# numero de componentes ``c(G)`` cuando ``p`` divide los grados. Ese salto es
+# el "colapso modular" y explica por que un certificado sobre ``F_p`` no
+# prueba la existencia de un flujo entero.
+
+GRAFOS_JACOBIANO = GRAFOS_CICLOS_CORTES_F2
+
+PRIMOS_MODULARES = (2, 3, 5, 7)
+
+JACOBIANO_CANONICOS = {
+    "K4": {"factores": [1, 4, 4], "orden": 16,
+           "estructura": "Z/4 + Z/4",
+           "modulares": {2: 3, 3: 1, 5: 1, 7: 1}},
+    "C3": {"factores": [1, 3], "orden": 3,
+           "estructura": "Z/3",
+           "modulares": {2: 1, 3: 2, 5: 1, 7: 1}},
+    "C4": {"factores": [1, 1, 4], "orden": 4,
+           "estructura": "Z/4",
+           "modulares": {2: 2, 3: 1, 5: 1, 7: 1}},
+    "K13": {"factores": [1, 1, 1], "orden": 1,
+            "estructura": "trivial",
+            "modulares": {2: 1, 3: 1, 5: 1, 7: 1}},
+    "W": {"factores": [1, 1, 8], "orden": 8,
+          "estructura": "Z/8",
+          "modulares": {2: 2, 3: 1, 5: 1, 7: 1}},
+    "Pata": {"factores": [1, 1, 1, 3, 3], "orden": 9,
+             "estructura": "Z/3 + Z/3",
+             "modulares": {2: 1, 3: 3, 5: 1, 7: 1}},
+}
+
+
+def _laplaciano_entero(nodos, aristas):
+    """Laplaciano ``L = D - A`` exacto en ``int``."""
+    matriz = [[0] * nodos for _ in range(nodos)]
+    for u, v in aristas:
+        if u == v:
+            matriz[u][u] += 2
+            continue
+        matriz[u][u] += 1
+        matriz[v][v] += 1
+        matriz[u][v] -= 1
+        matriz[v][u] -= 1
+    return matriz
+
+
+def _laplaciano_reducido(nodos, aristas):
+    """Laplaciano con la ultima fila y la ultima columna suprimidas."""
+    completo = _laplaciano_entero(nodos, aristas)
+    return [fila[:-1] for fila in completo[:-1]]
+
+
+def _determinante_bareiss(matriz):
+    """Determinante exacto por el algoritmo fraccion-libre de Bareiss."""
+    A = [list(map(int, fila)) for fila in matriz]
+    n = len(A)
+    if n == 0:
+        return 1
+    if any(len(fila) != n for fila in A):
+        raise AssertionError("el determinante exige una matriz cuadrada")
+    signo = 1
+    previo = 1
+    for k in range(n - 1):
+        if A[k][k] == 0:
+            cambio = False
+            for i in range(k + 1, n):
+                if A[i][k]:
+                    A[k], A[i] = A[i], A[k]
+                    signo = -signo
+                    cambio = True
+                    break
+            if not cambio:
+                return 0
+        for i in range(k + 1, n):
+            for j in range(k + 1, n):
+                A[i][j] = (A[i][j] * A[k][k] - A[i][k] * A[k][j]) // previo
+        previo = A[k][k]
+        for i in range(k + 1, n):
+            A[i][k] = 0
+    return signo * A[n - 1][n - 1]
+
+
+def _smith_con_transformacion(matriz):
+    """SNF exacta: ``(factores, U)`` con ``U A V = diag(factores)``.
+
+    Solo se usan operaciones enteras de fila y columna; ``U`` es la matriz
+    unimodular de filas, necesaria para decidir la solubilidad entera de
+    ``A x = b``. Los factores salen no negativos y con ``d_i | d_{i+1}``.
+    """
+    A = [list(map(int, fila)) for fila in matriz]
+    filas = len(A)
+    columnas = len(A[0]) if A else 0
+    U = [[1 if i == j else 0 for j in range(filas)] for i in range(filas)]
+
+    def sumar_fila(destino, origen, factor):
+        for j in range(columnas):
+            A[destino][j] += factor * A[origen][j]
+        for j in range(filas):
+            U[destino][j] += factor * U[origen][j]
+
+    def intercambiar_filas(i, j):
+        A[i], A[j] = A[j], A[i]
+        U[i], U[j] = U[j], U[i]
+
+    def sumar_columna(destino, origen, factor):
+        for i in range(filas):
+            A[i][destino] += factor * A[i][origen]
+
+    def intercambiar_columnas(i, j):
+        for fila in A:
+            fila[i], fila[j] = fila[j], fila[i]
+
+    factores = []
+    diagonal = 0
+    while diagonal < min(filas, columnas):
+        mejor = None
+        for i in range(diagonal, filas):
+            for j in range(diagonal, columnas):
+                if A[i][j] and (mejor is None
+                                or abs(A[i][j])
+                                < abs(A[mejor[0]][mejor[1]])):
+                    mejor = (i, j)
+        if mejor is None:
+            break
+        if mejor[0] != diagonal:
+            intercambiar_filas(diagonal, mejor[0])
+        if mejor[1] != diagonal:
+            intercambiar_columnas(diagonal, mejor[1])
+        while True:
+            reducido = False
+            for i in range(diagonal + 1, filas):
+                if A[i][diagonal]:
+                    sumar_fila(i, diagonal, -(A[i][diagonal]
+                                              // A[diagonal][diagonal]))
+                    if A[i][diagonal]:
+                        intercambiar_filas(diagonal, i)
+                        reducido = True
+                        break
+            if reducido:
+                continue
+            for j in range(diagonal + 1, columnas):
+                if A[diagonal][j]:
+                    sumar_columna(j, diagonal, -(A[diagonal][j]
+                                                 // A[diagonal][diagonal]))
+                    if A[diagonal][j]:
+                        intercambiar_columnas(diagonal, j)
+                        reducido = True
+                        break
+            if reducido:
+                continue
+            desalineado = None
+            for i in range(diagonal + 1, filas):
+                for j in range(diagonal + 1, columnas):
+                    if A[i][j] % A[diagonal][diagonal]:
+                        desalineado = j
+                        break
+                if desalineado is not None:
+                    break
+            if desalineado is None:
+                break
+            sumar_columna(diagonal, desalineado, 1)
+        factores.append(abs(A[diagonal][diagonal]))
+        diagonal += 1
+    return factores, U
+
+
+def _forma_normal_smith(matriz):
+    """Factores invariantes de la forma normal de Smith de ``matriz``."""
+    return _smith_con_transformacion(matriz)[0]
+
+
+def _hay_preimagen_entera(matriz, vector):
+    """Decide si ``A x = b`` tiene solucion entera usando la SNF."""
+    factores, U = _smith_con_transformacion(matriz)
+    transformado = [sum(U[i][j] * vector[j] for j in range(len(vector)))
+                    for i in range(len(U))]
+    for indice, factor in enumerate(factores):
+        if factor == 0:
+            if transformado[indice] != 0:
+                return False
+            continue
+        if transformado[indice] % factor:
+            return False
+    for indice in range(len(factores), len(transformado)):
+        if transformado[indice] != 0:
+            return False
+    return True
+
+
+def _rango_modular(matriz, p):
+    """Rango exacto sobre ``F_p`` por eliminacion de Gauss entera."""
+    A = [[valor % p for valor in fila] for fila in matriz]
+    filas = len(A)
+    columnas = len(A[0]) if A else 0
+    rango = 0
+    for columna in range(columnas):
+        pivote = None
+        for i in range(rango, filas):
+            if A[i][columna]:
+                pivote = i
+                break
+        if pivote is None:
+            continue
+        A[rango], A[pivote] = A[pivote], A[rango]
+        inverso = pow(A[rango][columna], p - 2, p)
+        A[rango] = [(valor * inverso) % p for valor in A[rango]]
+        for i in range(filas):
+            if i != rango and A[i][columna]:
+                factor = A[i][columna]
+                A[i] = [(a - factor * b) % p
+                        for a, b in zip(A[i], A[rango])]
+        rango += 1
+    return rango
+
+
+def _estructura_abeliana(factores):
+    """Escribe ``[1, 4, 4]`` como ``Z/4 + Z/4``."""
+    partes = ["Z/%d" % factor for factor in factores if factor > 1]
+    return " + ".join(partes) if partes else "trivial"
+
+
+def _factorizar_entero(numero):
+    """Factorizacion por primos de un entero no negativo."""
+    factores = {}
+    resto = abs(numero)
+    divisor = 2
+    while divisor * divisor <= resto:
+        while resto % divisor == 0:
+            factores[divisor] = factores.get(divisor, 0) + 1
+            resto //= divisor
+        divisor += 1
+    if resto > 1:
+        factores[resto] = factores.get(resto, 0) + 1
+    return factores
+
+
+def _informe_jacobiano(nombre):
+    grafo = GRAFOS[nombre]
+    nodos = grafo["nodos"]
+    aristas = [tuple(arista) for arista in grafo["aristas"]]
+    componentes = _componentes(nodos, aristas)
+    laplaciano = _laplaciano_entero(nodos, aristas)
+    reducido = [fila[:-1] for fila in laplaciano[:-1]]
+    factores = _forma_normal_smith(reducido)
+    orden = 1
+    for factor in factores:
+        orden *= factor
+    kirchhoff = _determinante_bareiss(reducido)
+    tutte = int(_evaluar_polinomio(nodos, aristas, 1, 1))
+    enumerados = _contar_arboles(nodos, aristas)
+    modulares = []
+    for p in PRIMOS_MODULARES:
+        rango = _rango_modular(laplaciano, p)
+        modulares.append({
+            "p": p,
+            "rango": rango,
+            "grados_libertad": nodos - rango,
+            "colapso": bool(nodos - rango > componentes),
+        })
+    return {
+        "nodos": nodos,
+        "aristas": [list(arista) for arista in aristas],
+        "componentes": componentes,
+        "laplaciano": [list(fila) for fila in laplaciano],
+        "traza": sum(laplaciano[i][i] for i in range(nodos)),
+        "factores_invariantes": factores,
+        "orden_jacobiano": orden,
+        "estructura": _estructura_abeliana(factores),
+        "arboles_kirchhoff": kirchhoff,
+        "arboles_tutte": tutte,
+        "arboles_enumerados": enumerados,
+        "triple_identidad": bool(orden == kirchhoff == tutte == enumerados),
+        "rango_racional": nodos - componentes,
+        "grados_libertad_racionales": componentes,
+        "modulares": modulares,
+        "primos_criticos": sorted(_factorizar_entero(orden)),
+        "torsion_nula": bool(orden == 1),
+        "colapso_modular": any(entrada["colapso"] for entrada in modulares),
+    }
+
+
+def auditar_tutte_jacobiano_grafica():
+    """H_ZK_71: jacobiano, SNF, Kirchhoff y colapso modular."""
+    grafos = {nombre: _informe_jacobiano(nombre)
+              for nombre in GRAFOS_JACOBIANO}
+    resultado = {
+        "metodo": "tutte_jacobiano_grafica",
+        "campo": "int",
+        "primos_modulares": list(PRIMOS_MODULARES),
+        "grafos": grafos,
+        "verificado": True,
+    }
+    _comprobar_invariantes_jacobiano(resultado)
+    return resultado
+
+
+def _comprobar_invariantes_jacobiano(resultado):
+    grafos = resultado["grafos"]
+    if set(grafos) != set(GRAFOS_JACOBIANO):
+        raise AssertionError("faltan o sobran grafos del jacobiano")
+    for nombre, canonico in JACOBIANO_CANONICOS.items():
+        informe = grafos[nombre]
+        if informe["factores_invariantes"] != canonico["factores"]:
+            raise AssertionError(
+                "los factores invariantes de %s no son canonicos" % nombre)
+        if informe["orden_jacobiano"] != canonico["orden"]:
+            raise AssertionError(
+                "el orden del jacobiano de %s no es canonico" % nombre)
+        if informe["estructura"] != canonico["estructura"]:
+            raise AssertionError(
+                "la estructura de %s no es canonica" % nombre)
+        for entrada in informe["modulares"]:
+            esperado = canonico["modulares"][entrada["p"]]
+            if entrada["grados_libertad"] != esperado:
+                raise AssertionError(
+                    "los grados de libertad modulares de %s en p=%d no son "
+                    "canonicos" % (nombre, entrada["p"]))
+    for nombre, informe in grafos.items():
+        if not informe["triple_identidad"]:
+            raise AssertionError(
+                "SNF, Kirchhoff, Tutte y enumeracion no coinciden en %s"
+                % nombre)
+        if informe["traza"] != 2 * len(informe["aristas"]):
+            raise AssertionError(
+                "la traza del laplaciano de %s no vale 2|E|" % nombre)
+        if sum(sum(fila) for fila in informe["laplaciano"]) != 0:
+            raise AssertionError(
+                "las filas del laplaciano de %s no suman cero" % nombre)
+        if not all(informe["laplaciano"][i][i] >= 0
+                   for i in range(informe["nodos"])):
+            raise AssertionError(
+                "la diagonal del laplaciano de %s es negativa" % nombre)
+        if (informe["rango_racional"] + informe["grados_libertad_racionales"]
+                != informe["nodos"]):
+            raise AssertionError(
+                "rango y grados de libertad no suman |V| en %s" % nombre)
+        if len(informe["factores_invariantes"]) != (
+                informe["rango_racional"]):
+            raise AssertionError(
+                "el numero de factores de %s no es el rango" % nombre)
+        for anterior, siguiente in zip(informe["factores_invariantes"],
+                                      informe["factores_invariantes"][1:]):
+            if siguiente % anterior:
+                raise AssertionError(
+                    "los factores de %s no se dividen en cadena" % nombre)
+        for entrada in informe["modulares"]:
+            if entrada["grados_libertad"] < (
+                    informe["grados_libertad_racionales"]):
+                raise AssertionError(
+                    "la nulidad modular de %s no domina a c(G)" % nombre)
+            if entrada["colapso"] != (entrada["grados_libertad"]
+                                      > informe["grados_libertad_racionales"]):
+                raise AssertionError(
+                    "la marca de colapso de %s no coincide" % nombre)
+    if grafos["K4"]["orden_jacobiano"] != 16:
+        raise AssertionError("el jacobiano de K4 no tiene orden 16")
+    if grafos["C3"]["orden_jacobiano"] != 3:
+        raise AssertionError("el jacobiano de C3 no tiene orden 3")
+    if grafos["Pata"]["orden_jacobiano"] != 9:
+        raise AssertionError("el jacobiano de Pata no tiene orden 9")
+    if not grafos["K13"]["torsion_nula"]:
+        raise AssertionError("K13 deberia tener jacobiano trivial")
+    if not grafos["K4"]["colapso_modular"]:
+        raise AssertionError("K4 deberia colapsar en algun primo")
+    if grafos["K13"]["colapso_modular"]:
+        raise AssertionError("K13 no deberia colapsar en ningun primo")
+    if _hay_preimagen_entera(
+            grafos["K4"]["laplaciano"], [1, -1, 0, 0]):
+        raise AssertionError("K4 no deberia admitir preimagen entera de e0-e1")
+    if not _hay_preimagen_entera(
+            grafos["K4"]["laplaciano"], [3, -1, -1, -1]):
+        raise AssertionError("K4 deberia admitir preimagen entera de L e0")
+
+
+def jacobiano_grafica(nombre):
+    """Informe del jacobiano de un grafo canonico."""
+    if nombre not in GRAFOS_JACOBIANO:
+        raise KeyError(nombre)
+    return _informe_jacobiano(nombre)
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_73: geometria sagrada de los cinco solidos platonicos y sus duales.
+# ---------------------------------------------------------------------------
+#
+# Los cinco solidos platonicos son las unicas graficas 3-conexas planas con
+# caras regulares identicas, y su combinatoria cumple ``V - E + F = 2``. Sus
+# duales son el propio tetraedro (autodual), el cubo<->octaedro y el
+# dodecaedro<->icosaedro. La dualidad plana de Whitney da ``T_G(1,1) =
+# T_{G*}(1,1)``, de modo que cada pareja dual comparte su numero de arboles
+# abarcadores, y la reciprocidad ``T_G(2,0) = T_{G*}(0,2)`` cuando el
+# tamano permite enumerar las ``2^{|E|}`` orientaciones.
+
+ARISTAS_TETRAEDRO = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+
+ARISTAS_CUBO = [(0, 1), (1, 2), (2, 3), (3, 0),
+                (4, 5), (5, 6), (6, 7), (7, 4),
+                (0, 4), (1, 5), (2, 6), (3, 7)]
+
+ARISTAS_OCTAEDRO = [(0, 2), (0, 3), (0, 4), (0, 5),
+                    (1, 2), (1, 3), (1, 4), (1, 5),
+                    (2, 4), (4, 3), (3, 5), (5, 2)]
+
+ARISTAS_DODECAEDRO = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 0),
+                      (0, 5), (1, 6), (2, 7), (3, 8), (4, 9),
+                      (5, 10), (5, 14), (6, 10), (6, 11),
+                      (7, 11), (7, 12), (8, 12), (8, 13),
+                      (9, 13), (9, 14),
+                      (10, 15), (11, 16), (12, 17), (13, 18), (14, 19),
+                      (15, 16), (16, 17), (17, 18), (18, 19), (19, 15)]
+
+ARISTAS_ICOSAEDRO = [(0, 2), (0, 3), (0, 4), (0, 5), (0, 6),
+                     (1, 7), (1, 8), (1, 9), (1, 10), (1, 11),
+                     (2, 3), (3, 4), (4, 5), (5, 6), (6, 2),
+                     (7, 8), (8, 9), (9, 10), (10, 11), (11, 7),
+                     (2, 7), (2, 8), (3, 8), (3, 9), (4, 9),
+                     (4, 10), (5, 10), (5, 11), (6, 11), (6, 7)]
+
+GRAFOS_PLATONICOS = {
+    "Tetraedro": {"nodos": 4, "aristas": ARISTAS_TETRAEDRO, "caras": 4},
+    "Cubo": {"nodos": 8, "aristas": ARISTAS_CUBO, "caras": 6},
+    "Octaedro": {"nodos": 6, "aristas": ARISTAS_OCTAEDRO, "caras": 8},
+    "Dodecaedro": {"nodos": 20, "aristas": ARISTAS_DODECAEDRO,
+                   "caras": 12},
+    "Icosaedro": {"nodos": 12, "aristas": ARISTAS_ICOSAEDRO, "caras": 20},
+}
+
+DUALES_PLATONICOS = (("Tetraedro", "Tetraedro"),
+                     ("Cubo", "Octaedro"),
+                     ("Dodecaedro", "Icosaedro"))
+
+PLATONICOS_CANONICOS = {
+    "Tetraedro": {"aristas": 6, "arboles": 16, "aciclicas": 24,
+                  "totalmente_ciclicas": 24, "autodual": True},
+    "Cubo": {"aristas": 12, "arboles": 384, "aciclicas": 1862,
+             "totalmente_ciclicas": 426, "autodual": False},
+    "Octaedro": {"aristas": 12, "arboles": 384, "aciclicas": 426,
+                 "totalmente_ciclicas": 1862, "autodual": False},
+    "Dodecaedro": {"aristas": 30, "arboles": 5184000, "aciclicas": None,
+                   "totalmente_ciclicas": None, "autodual": False},
+    "Icosaedro": {"aristas": 30, "arboles": 5184000, "aciclicas": None,
+                  "totalmente_ciclicas": None, "autodual": False},
+}
+
+LIMITE_ENUMERACION_PLATONICA = 12
+
+
+def _informe_platonico(nombre):
+    grafo = GRAFOS_PLATONICOS[nombre]
+    nodos = grafo["nodos"]
+    aristas = [tuple(arista) for arista in grafo["aristas"]]
+    caras = grafo["caras"]
+    reducido = _laplaciano_reducido(nodos, aristas)
+    arboles = _determinante_bareiss(reducido)
+    verificable = len(aristas) <= LIMITE_ENUMERACION_PLATONICA
+    informe = {
+        "nodos": nodos,
+        "aristas": [list(arista) for arista in aristas],
+        "n_aristas": len(aristas),
+        "caras": caras,
+        "euler": nodos - len(aristas) + caras,
+        "componentes": _componentes(nodos, aristas),
+        "arboles_kirchhoff": arboles,
+        "enumeracion_completa": verificable,
+        "tutte_uno_uno": None,
+        "aciclicas_polinomio": None,
+        "aciclicas_enumeradas": None,
+        "totalmente_ciclicas_polinomio": None,
+        "totalmente_ciclicas_enumeradas": None,
+        "cromatico_menos1": None,
+        "identidad_estanley": None,
+        "identidad_aciclicas": None,
+        "identidad_totalmente_ciclicas": None,
+        "autodual": None,
+        "polinomio": None,
+    }
+    if verificable:
+        polinomio = _tutte(nodos, aristas)
+        aciclicas, totalmente, _ = _enumerar_orientaciones(nodos, aristas)
+        cromatico = _cromatico(nodos, aristas)
+        cromatico_menos1 = sum(coeficiente * ((-1) ** exponente)
+                               for exponente, coeficiente in cromatico.items())
+        signo = -1 if nodos % 2 else 1
+        aciclicas_polinomio = int(_evaluar(polinomio, 2, 0))
+        totalmente_polinomio = int(_evaluar(polinomio, 0, 2))
+        informe.update({
+            "tutte_uno_uno": int(_evaluar(polinomio, 1, 1)),
+            "aciclicas_polinomio": aciclicas_polinomio,
+            "aciclicas_enumeradas": aciclicas,
+            "totalmente_ciclicas_polinomio": totalmente_polinomio,
+            "totalmente_ciclicas_enumeradas": totalmente,
+            "cromatico_menos1": cromatico_menos1,
+            "identidad_estanley": bool(
+                aciclicas_polinomio == signo * cromatico_menos1),
+            "identidad_aciclicas": bool(aciclicas_polinomio == aciclicas),
+            "identidad_totalmente_ciclicas": bool(
+                totalmente_polinomio == totalmente),
+            "autodual": bool(
+                polinomio == {(j, i): coeficiente
+                              for (i, j), coeficiente
+                              in polinomio.items()}),
+            "polinomio": _serializar(polinomio),
+        })
+    return informe
+
+
+def auditar_tutte_platonicos():
+    """H_ZK_73: los cinco solidos platonicos, duales y arboles."""
+    grafos = {nombre: _informe_platonico(nombre)
+              for nombre in GRAFOS_PLATONICOS}
+    pares = []
+    for izquierda, derecha in DUALES_PLATONICOS:
+        informe_izquierda = grafos[izquierda]
+        informe_derecha = grafos[derecha]
+        arboles_iguales = (informe_izquierda["arboles_kirchhoff"]
+                           == informe_derecha["arboles_kirchhoff"])
+        reciprocidad = None
+        reciprocidad_enumerada = None
+        if (informe_izquierda["enumeracion_completa"]
+                and informe_derecha["enumeracion_completa"]):
+            reciprocidad = bool(
+                informe_izquierda["aciclicas_polinomio"]
+                == informe_derecha["totalmente_ciclicas_polinomio"]
+                and informe_izquierda["totalmente_ciclicas_polinomio"]
+                == informe_derecha["aciclicas_polinomio"])
+            reciprocidad_enumerada = bool(
+                informe_izquierda["aciclicas_enumeradas"]
+                == informe_derecha["totalmente_ciclicas_enumeradas"]
+                and informe_izquierda["totalmente_ciclicas_enumeradas"]
+                == informe_derecha["aciclicas_enumeradas"])
+        pares.append({
+            "izquierda": izquierda,
+            "derecha": derecha,
+            "autodual": bool(izquierda == derecha),
+            "arboles_iguales": bool(arboles_iguales),
+            "arboles": informe_izquierda["arboles_kirchhoff"],
+            "reciprocidad": reciprocidad,
+            "reciprocidad_enumerada": reciprocidad_enumerada,
+        })
+    resultado = {
+        "metodo": "tutte_platonicos",
+        "campo": "int",
+        "grafos": grafos,
+        "pares_duales": pares,
+        "verificado": True,
+    }
+    _comprobar_invariantes_platonicos(resultado)
+    return resultado
+
+
+def _comprobar_invariantes_platonicos(resultado):
+    grafos = resultado["grafos"]
+    if set(grafos) != set(GRAFOS_PLATONICOS):
+        raise AssertionError("faltan o sobran solidos platonicos")
+    for nombre, canonico in PLATONICOS_CANONICOS.items():
+        informe = grafos[nombre]
+        if informe["n_aristas"] != canonico["aristas"]:
+            raise AssertionError(
+                "el numero de aristas de %s no es canonico" % nombre)
+        if informe["arboles_kirchhoff"] != canonico["arboles"]:
+            raise AssertionError(
+                "el numero de arboles de %s no es canonico" % nombre)
+        if canonico["aciclicas"] is None:
+            if informe["enumeracion_completa"]:
+                raise AssertionError(
+                    "%s deberia quedar fuera de la enumeracion" % nombre)
+            continue
+        if not informe["enumeracion_completa"]:
+            raise AssertionError(
+                "%s deberia entrar en la enumeracion" % nombre)
+        if informe["aciclicas_polinomio"] != canonico["aciclicas"]:
+            raise AssertionError(
+                "las orientaciones aciclicas de %s no son canonicas"
+                % nombre)
+        if (informe["totalmente_ciclicas_polinomio"]
+                != canonico["totalmente_ciclicas"]):
+            raise AssertionError(
+                "las orientaciones totalmente ciclicas de %s no son "
+                "canonicas" % nombre)
+        if canonico["autodual"] and not informe["autodual"]:
+            raise AssertionError("el polinomio de %s deberia ser simetrico"
+                                 % nombre)
+    for nombre, informe in grafos.items():
+        if informe["euler"] != 2:
+            raise AssertionError(
+                "la caracteristica de Euler de %s no vale 2" % nombre)
+        if informe["componentes"] != 1:
+            raise AssertionError("%s no es conexo" % nombre)
+        if informe["autodual"] is True and nombre != "Tetraedro":
+            raise AssertionError(
+                "solo el tetraedro deberia ser autodual, no %s" % nombre)
+        if informe["enumeracion_completa"]:
+            if informe["tutte_uno_uno"] != informe["arboles_kirchhoff"]:
+                raise AssertionError(
+                    "T(1,1) de %s no coincide con Kirchhoff" % nombre)
+            if not informe["identidad_estanley"]:
+                raise AssertionError(
+                    "la identidad de Stanley falla en %s" % nombre)
+            if not informe["identidad_aciclicas"]:
+                raise AssertionError(
+                    "T(2,0) de %s no coincide con la enumeracion" % nombre)
+            if not informe["identidad_totalmente_ciclicas"]:
+                raise AssertionError(
+                    "T(0,2) de %s no coincide con la enumeracion" % nombre)
+            if not informe["polinomio"]:
+                raise AssertionError("%s no publica su polinomio" % nombre)
+    for par in resultado["pares_duales"]:
+        if not par["arboles_iguales"]:
+            raise AssertionError(
+                "la pareja %s/%s no comparte arboles"
+                % (par["izquierda"], par["derecha"]))
+        if par["reciprocidad"] is not None and not par["reciprocidad"]:
+            raise AssertionError(
+                "la reciprocidad plana falla en %s/%s"
+                % (par["izquierda"], par["derecha"]))
+        if (par["reciprocidad_enumerada"] is not None
+                and not par["reciprocidad_enumerada"]):
+            raise AssertionError(
+                "la reciprocidad enumerada falla en %s/%s"
+                % (par["izquierda"], par["derecha"]))
+    if grafos["Tetraedro"]["aciclicas_polinomio"] != 24:
+        raise AssertionError("el tetraedro no tiene 24 orientaciones aciclicas")
+    if grafos["Cubo"]["arboles_kirchhoff"] != 384:
+        raise AssertionError("el cubo no tiene 384 arboles")
+    if grafos["Dodecaedro"]["arboles_kirchhoff"] != 5184000:
+        raise AssertionError("el dodecaedro no tiene 5184000 arboles")
+    if not grafos["Tetraedro"]["autodual"]:
+        raise AssertionError("el tetraedro deberia ser autodual")
+
+
+def platonico(nombre):
+    """Informe de un solido platonico canonico."""
+    if nombre not in GRAFOS_PLATONICOS:
+        raise KeyError(nombre)
+    return _informe_platonico(nombre)

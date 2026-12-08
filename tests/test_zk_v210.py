@@ -1,4 +1,4 @@
-"""Pruebas de H_ZK_68, H_ZK_69 y H_ZK_70 (version 2.10.0).
+"""Pruebas de H_ZK_68, H_ZK_69 y H_ZK_70 (version 2.11.0).
 
 Cubren las orientaciones aciclicas y totalmente ciclicas ``T_G(2,0)`` y
 ``T_G(0,2)`` por enumeracion explicita de las ``2^|E|`` orientaciones, la
@@ -67,6 +67,8 @@ PERFILES_KIT = {
     "tutte_biciclos_f2_subrestringido_bn254": (14, 18, 24),
     "tutte_aciclico_k4_blindado_bn254": (7, 10, 12),
     "tutte_aciclico_k4_con_ciclo_bn254": (7, 9, 9),
+    "laplaciano_k4_blindado_bn254": (5, 5, 13),
+    "laplaciano_k4_sin_calibre_bn254": (5, 4, 12),
 }
 RANGOS_KIT = {
     "tutte_flujo_sin_ceros_sellada_bn254": (28, 0),
@@ -85,6 +87,8 @@ RANGOS_KIT = {
     "tutte_biciclos_f2_subrestringido_bn254": (12, 1),
     "tutte_aciclico_k4_blindado_bn254": (6, 0),
     "tutte_aciclico_k4_con_ciclo_bn254": (6, 0),
+    "laplaciano_k4_blindado_bn254": (4, 0),
+    "laplaciano_k4_sin_calibre_bn254": (3, 1),
 }
 REGIMENES_KIT = {
     "tutte_flujo_sin_ceros_sellada_bn254": "maleable_discreto",
@@ -103,6 +107,8 @@ REGIMENES_KIT = {
     "tutte_biciclos_f2_subrestringido_bn254": "subrestringido_continuo",
     "tutte_aciclico_k4_blindado_bn254": "maleable_discreto",
     "tutte_aciclico_k4_con_ciclo_bn254": "maleable_discreto",
+    "laplaciano_k4_blindado_bn254": "rigido_unico",
+    "laplaciano_k4_sin_calibre_bn254": "subrestringido_continuo",
 }
 REDUNDANCIAS_KIT = {
     "tutte_flujo_sin_ceros_sellada_bn254": 10,
@@ -121,6 +127,8 @@ REDUNDANCIAS_KIT = {
     "tutte_biciclos_f2_subrestringido_bn254": 6,
     "tutte_aciclico_k4_blindado_bn254": 4,
     "tutte_aciclico_k4_con_ciclo_bn254": 3,
+    "laplaciano_k4_blindado_bn254": 1,
+    "laplaciano_k4_sin_calibre_bn254": 1,
 }
 
 
@@ -477,11 +485,11 @@ class TestKitV210(unittest.TestCase):
 
     def test_exportacion(self):
         self.assertEqual(self.exportacion["esquema"], ESQUEMA_KIT)
-        self.assertEqual(self.exportacion["version"], "2.10.0")
-        self.assertEqual(ESQUEMA_KIT, "auditoria-circuitos-fp/kit-v210")
-        self.assertEqual(ESQUEMA_LOTE, "auditoria-circuitos-fp/lote-v210")
-        self.assertEqual(len(self.exportacion["fixtures"]), 16)
-        self.assertEqual(len(FIXTURES_KIT), 16)
+        self.assertEqual(self.exportacion["version"], "2.11.0")
+        self.assertEqual(ESQUEMA_KIT, "auditoria-circuitos-fp/kit-v211")
+        self.assertEqual(ESQUEMA_LOTE, "auditoria-circuitos-fp/lote-v211")
+        self.assertEqual(len(self.exportacion["fixtures"]), 18)
+        self.assertEqual(len(FIXTURES_KIT), 18)
         self.assertEqual(
             [fixture["familia_falla"]
              for fixture in self.exportacion["fixtures"]],
@@ -499,7 +507,7 @@ class TestKitV210(unittest.TestCase):
                          proceso.stdout + proceso.stderr)
 
     def test_ficheros_del_kit(self):
-        for indice in range(16):
+        for indice in range(18):
             for extension in ("r1cs", "sym", "wtns"):
                 ruta = "fixtures/fixture_%d.%s" % (indice, extension)
                 self.assertTrue(
@@ -507,21 +515,22 @@ class TestKitV210(unittest.TestCase):
         with open(os.path.join(self.kit, "SHA256SUMS"),
                   encoding="utf-8") as f:
             lineas = [linea for linea in f.read().splitlines() if linea]
-        self.assertEqual(len(lineas), 52)
+        self.assertEqual(len(lineas), 58)
 
     def test_reporte_json(self):
         with open(os.path.join(self.kit, "reporte.json"),
                   encoding="utf-8") as f:
             reporte = json.load(f)
-        self.assertEqual(reporte["version"], "2.10.0")
+        self.assertEqual(reporte["version"], "2.11.0")
         self.assertEqual([entrada["rc"] for entrada in reporte["fixtures"]],
-                         [0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2])
+                         [0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2])
         self.assertEqual(
             [entrada["familia"] for entrada in reporte["fixtures"]],
             ["flujo", "flujo", "dag", "dag", "bipolar", "bipolar",
              "calibre", "calibre", "flujo_v4", "flujo_v4",
              "ciclos_f2", "ciclos_f2", "biciclos_f2",
-             "biciclos_f2", "aciclico_k4", "aciclico_k4"])
+             "biciclos_f2", "aciclico_k4", "aciclico_k4",
+             "laplaciano", "laplaciano"])
         for entrada in reporte["fixtures"]:
             nombre = entrada["nombre"]
             perfil = entrada["perfil_estructural"]
@@ -557,7 +566,7 @@ class TestKitV210(unittest.TestCase):
                   encoding="utf-8") as f:
             sarif = json.load(f)
         resultados = sarif["runs"][0]["results"]
-        self.assertEqual(len(resultados), 16)
+        self.assertEqual(len(resultados), 18)
         for resultado in resultados:
             propiedades = resultado["properties"]
             self.assertIn("redundancia_restricciones", propiedades)
@@ -590,7 +599,8 @@ class TestKitV210(unittest.TestCase):
         self.assertEqual(vistos, set(REGIMENES_GRADOS_LIBERTAD))
         rigidos = [entrada["nombre"] for entrada in reporte["fixtures"]
                    if entrada["regimen_grados_libertad"] == "rigido_unico"]
-        self.assertEqual(rigidos, ["tutte_calibre_sellada_bn254"])
+        self.assertEqual(rigidos, ["tutte_calibre_sellada_bn254",
+                                   "laplaciano_k4_blindado_bn254"])
 
     def test_lote_json_y_sarif(self):
         salida = os.path.join(self.base, "json")
@@ -599,10 +609,10 @@ class TestKitV210(unittest.TestCase):
                   encoding="utf-8") as f:
             lote = json.load(f)
         self.assertEqual(lote["esquema"], ESQUEMA_LOTE)
-        self.assertEqual(lote["version"], "2.10.0")
+        self.assertEqual(lote["version"], "2.11.0")
         self.assertEqual(lote["rc"], 2)
-        self.assertEqual(lote["totales"], {"total": 16, "certificados": 8,
-                                           "vulnerables": 8, "invalidos": 0})
+        self.assertEqual(lote["totales"], {"total": 18, "certificados": 9,
+                                           "vulnerables": 9, "invalidos": 0})
         self.assertEqual(
             [entrada["familia_falla"] for entrada in lote["fixtures"]],
             list(FAMILIAS_FALLA_KIT))
@@ -621,7 +631,7 @@ class TestKitV210(unittest.TestCase):
                   encoding="utf-8") as f:
             sarif = json.load(f)
         resultados = sarif["runs"][0]["results"]
-        self.assertEqual(len(resultados), 16)
+        self.assertEqual(len(resultados), 18)
         for resultado in resultados:
             self.assertIn("redundancia_restricciones",
                           resultado["properties"])
@@ -650,19 +660,19 @@ class TestKitV210(unittest.TestCase):
 
 
 class TestReciboV210(unittest.TestCase):
-    """Recibo ``recibo-v210``, retrocompatibilidad y verificador autonomo."""
+    """Recibo ``recibo-v211``, retrocompatibilidad y verificador autonomo."""
 
     @classmethod
     def setUpClass(cls):
         cls.recibo = recibo_cacheado()
 
     def test_version_global(self):
-        self.assertEqual(__version__, "2.10.0")
+        self.assertEqual(__version__, "2.11.0")
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.10.0")
+        self.assertEqual(self.recibo["version"], "2.11.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v210")
+                         "auditoria-circuitos-fp/recibo-v211")
 
     def test_secciones_nuevas(self):
         self.assertEqual(set(self.recibo["tutte_orientaciones_aciclicas"]),
