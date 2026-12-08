@@ -4325,7 +4325,11 @@ esquema `v11` (`1.1.0`), el esquema `v12` (`1.2.0`), el esquema `v13`
 esquema `v16` (`1.6.0`), el esquema `v17` (`1.7.0`), el esquema `v18`
 (`1.8.0`), el esquema `v19` (`1.9.0`), el esquema `v20` (`2.0.0`), el
 esquema `v21` (`2.1.0`), el esquema `v22` (`2.2.0`), el esquema `v23`
-(`2.3.0`), el esquema `v24` (`2.4.0`) y el esquema `v25` (`2.5.0`). En
+(`2.3.0`), el esquema `v24` (`2.4.0`) y el esquema `v25` (`2.5.0`); el
+patrón continúa sin excepción hasta el esquema `v213` (`2.13.0`), que exige
+todas las secciones de los esquemas anteriores más las suyas:
+`torsion_calibre`, `torsion_dual`, `exponente_simetria`,
+`torsion_obstruccion`, `dualidad_planar` y `torsion_desconexa`. En
 `v2` exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
 `nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`; en
 `v5`, además, `circuitos_binarios`; en `v6`, además, el certificado `cociente`
