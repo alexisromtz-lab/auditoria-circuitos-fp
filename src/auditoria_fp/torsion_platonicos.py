@@ -620,3 +620,303 @@ def _comprobar_obstruccion(resultado):
             testigo["objetivo"]):
         raise AssertionError("el testigo no deberia tener preimagen entera")
 
+
+
+# H_ZK_78: dualidad planar de Cori--Rossin y componentes desconexas.
+
+
+#: Lados de los prismas: ``n`` es el ciclo de cada tapa y ``4`` es el cubo.
+PRISMAS = (3, 4, 5)
+
+#: Grafos desconexos de la formula aditiva: cada entrada es una lista de
+#: ``(nodos, aristas)`` con vertices numerados localmente.
+UNIONES = (
+    ("K4+C6", ((4, ((0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3))),
+               (6, tuple((i, (i + 1) % 6) for i in range(6))))),
+    ("Cubo+K3", ((8, ((0, 1), (1, 2), (2, 3), (3, 0), (4, 5), (5, 6),
+                      (6, 7), (7, 4), (0, 4), (1, 5), (2, 6), (3, 7))),
+                 (3, ((0, 1), (1, 2), (2, 0))))),
+    ("Pata+C4", ((6, ((0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (4, 5),
+                      (2, 3))),
+                 (4, ((0, 1), (1, 2), (2, 3), (3, 0))))),
+)
+
+
+def _prisma(lados):
+    """Prisma sobre un ciclo de ``lados``: vertices, aristas y rotaciones.
+
+    La rotacion ``(i+1, n+i, i-1)`` en la tapa superior y su reflejo
+    ``(n+i-1, i, n+i+1)`` en la inferior definen el embobinado plano del
+    prisma; ``_caras`` comprueba que el resultado tiene caracteristica de
+    Euler dos.
+    """
+    if lados < 3:
+        raise ValueError("un prisma exige al menos tres lados")
+    nodos = 2 * lados
+    aristas = [(i, (i + 1) % lados) for i in range(lados)]
+    aristas += [(lados + i, lados + (i + 1) % lados) for i in range(lados)]
+    aristas += [(i, lados + i) for i in range(lados)]
+    rotacion = {}
+    for i in range(lados):
+        rotacion[i] = [(i + 1) % lados, lados + i, (i - 1) % lados]
+        rotacion[lados + i] = [lados + (i - 1) % lados, i,
+                               lados + (i + 1) % lados]
+    return nodos, aristas, rotacion
+
+
+def _caras(nodos, aristas, rotacion):
+    """Caras de un embedding plano descrito por el orden ciclico de vecinos.
+
+    Recorre los dardos ``(u, v)`` tomando en ``v`` el vecino siguiente a
+    ``u``. Si la rotacion no es un embedding plano, la caracteristica de
+    Euler no vale dos y ``auditar_dualidad_planar`` lo rechaza.
+    """
+    vecinos = {u: [] for u in range(nodos)}
+    for u, v in aristas:
+        vecinos[u].append(v)
+        vecinos[v].append(u)
+    posicion = {}
+    for u in range(nodos):
+        orden = rotacion[u]
+        if sorted(orden) != sorted(vecinos[u]):
+            raise ValueError("la rotacion del vertice %d no lista sus "
+                             "vecinos" % u)
+        for indice, vecino in enumerate(orden):
+            posicion[(u, vecino)] = indice
+    visitadas = set()
+    caras = []
+    for u in range(nodos):
+        for v in vecinos[u]:
+            if (u, v) in visitadas:
+                continue
+            cara = []
+            a, b = u, v
+            while (a, b) not in visitadas:
+                visitadas.add((a, b))
+                cara.append(a)
+                orden = rotacion[b]
+                siguiente = orden[(posicion[(b, a)] + 1) % len(orden)]
+                a, b = b, siguiente
+            caras.append(cara)
+    return caras
+
+
+def _dual_planar(nodos, aristas, rotacion):
+    """Grafo dual: un vertice por cara y una arista por arista primal."""
+    caras = _caras(nodos, aristas, rotacion)
+    lado = {}
+    for indice, cara in enumerate(caras):
+        for a, b in zip(cara, cara[1:] + cara[:1]):
+            lado[(a, b)] = indice
+    duales = set()
+    for u, v in aristas:
+        izquierda, derecha = lado[(u, v)], lado[(v, u)]
+        if izquierda != derecha:
+            duales.add((min(izquierda, derecha), max(izquierda, derecha)))
+    return len(caras), sorted(duales), caras
+
+
+def _resumen_critico(nodos, aristas):
+    """Factores, estructura, orden y exponente del grupo critico."""
+    _, factores, orden = _laplaciano_y_factores(nodos, aristas)
+    return {
+        "factores_invariantes": list(factores),
+        "factores_no_triviales": [factor for factor in factores
+                                  if factor > 1],
+        "estructura": _estructura_abeliana(factores),
+        "orden": orden,
+        "exponente": _exponente(factores),
+    }
+
+
+def _par_planar(nombre, nodos, aristas, rotacion):
+    """Fila de Cori--Rossin: dual trazado desde la rotacion y sus grupos."""
+    caras = _caras(nodos, aristas, rotacion)
+    euler = nodos - len(aristas) + len(caras)
+    dual_nodos, dual_aristas, _ = _dual_planar(nodos, aristas, rotacion)
+    primal = _resumen_critico(nodos, aristas)
+    dual = _resumen_critico(dual_nodos, dual_aristas)
+    return {
+        "nombre": nombre,
+        "nodos": nodos,
+        "aristas": [list(arista) for arista in aristas],
+        "caras": len(caras),
+        "euler": euler,
+        "dual_nodos": dual_nodos,
+        "dual_aristas": [list(arista) for arista in dual_aristas],
+        "grupo": primal["factores_invariantes"],
+        "grupo_dual": dual["factores_invariantes"],
+        "estructura": primal["estructura"],
+        "estructura_dual": dual["estructura"],
+        "grupo_igual": bool(primal["factores_no_triviales"]
+                            == dual["factores_no_triviales"]),
+        "orden": primal["orden"],
+        "orden_dual": dual["orden"],
+        "orden_igual": bool(primal["orden"] == dual["orden"]),
+        "exponente": primal["exponente"],
+        "exponente_dual": dual["exponente"],
+        "exponente_igual": bool(primal["exponente"] == dual["exponente"]),
+    }
+
+
+def auditar_dualidad_planar():
+    """H_ZK_78: ``K(G) = K(G*)`` en prismas y bipiramides.
+
+    El dual no se declara a mano: se traza desde un sistema de rotacion y se
+    comprueba ``V - E + F = 2`` antes de comparar los grupos. El prisma de
+    cuatro lados es el cubo y sirve de control contra la tabla de ``H_ZK_75``.
+    """
+    pares = []
+    for lados in PRISMAS:
+        nodos, aristas, rotacion = _prisma(lados)
+        pares.append(_par_planar("Prisma%d" % lados, nodos, aristas,
+                                 rotacion))
+    control = next(par for par in pares if par["nombre"] == "Prisma4")
+    octaedro = GRAFOS_PLATONICOS["Octaedro"]
+    grupo_octaedro = _resumen_critico(
+        octaedro["nodos"], [tuple(arista) for arista in octaedro["aristas"]])
+    for par in pares:
+        grados = {}
+        for u, v in par["dual_aristas"]:
+            grados[u] = grados.get(u, 0) + 1
+            grados[v] = grados.get(v, 0) + 1
+        perfil = sorted(grados.values(), reverse=True)
+        lados = len(par["aristas"]) // 3
+        par["perfil_dual"] = perfil
+        par["perfil_bipiramide"] = bool(
+            perfil == sorted([lados] * 2 + [4] * lados,
+                             reverse=True))
+    resultado = {
+        "metodo": "cori_rossin_planar",
+        "campo": "int",
+        "pares": pares,
+        "control": {
+            "cubo_orden": control["orden"],
+            "dual_igual_octaedro": bool(
+                control["estructura_dual"] == grupo_octaedro["estructura"]),
+            "octaedro_estructura": grupo_octaedro["estructura"],
+        },
+        "verificado": True,
+    }
+    _comprobar_dualidad_planar(resultado)
+    return resultado
+
+
+def _comprobar_dualidad_planar(resultado):
+    pares = resultado["pares"]
+    if len(pares) != len(PRISMAS):
+        raise AssertionError("faltan pares de prismas")
+    for par in pares:
+        if par["euler"] != 2:
+            raise AssertionError(
+                "%s no es un embedding plano" % par["nombre"])
+        if not par["orden_igual"]:
+            raise AssertionError(
+                "%s no conserva el numero de arboles" % par["nombre"])
+        if not par["grupo_igual"]:
+            raise AssertionError(
+                "%s no conserva el grupo critico" % par["nombre"])
+        if not par["exponente_igual"]:
+            raise AssertionError(
+                "%s no conserva el exponente" % par["nombre"])
+        if par["dual_nodos"] != par["caras"]:
+            raise AssertionError(
+                "%s no tiene un vertice dual por cara" % par["nombre"])
+        if not par["perfil_bipiramide"]:
+            raise AssertionError(
+                "el dual de %s no tiene perfil de bipiramide" % par["nombre"])
+    control = resultado["control"]
+    if control["cubo_orden"] != 384:
+        raise AssertionError("el prisma de cuatro lados deberia ser el cubo")
+    if not control["dual_igual_octaedro"]:
+        raise AssertionError(
+            "el dual trazado del cubo no reproduce el octaedro")
+
+
+def _union_componentes(componentes):
+    """Numeracion global de una union disjunta de componentes."""
+    nodos = 0
+    aristas = []
+    for cantidad, lista in componentes:
+        aristas.extend((u + nodos, v + nodos) for u, v in lista)
+        nodos += cantidad
+    return nodos, aristas
+
+
+def auditar_torsion_desconexa():
+    """H_ZK_78: ``dim_Fp ker L = c + sum_r k_p(G_r)`` con ``c > 1``.
+
+    La formula aditiva no necesita hipotesis nueva: el laplaciano es de
+    bloque, el rango modular suma y cada bloque aporta su calibre. Se
+    publica como corolario medido, no como conjetura.
+    """
+    familias = []
+    for nombre, componentes in UNIONES:
+        nodos, aristas = _union_componentes(componentes)
+        completo = _laplaciano_entero(nodos, aristas)
+        filas = []
+        partes = []
+        for cantidad, lista in componentes:
+            resumen = _resumen_critico(cantidad, [tuple(arista)
+                                                  for arista in lista])
+            partes.append({
+                "nodos": cantidad,
+                "estructura": resumen["estructura"],
+                "arboles": resumen["orden"],
+                "factores_invariantes": resumen["factores_invariantes"],
+            })
+        for p in PRIMOS_TORSION:
+            grados = nodos - _rango_modular(completo, p)
+            saltos = [sum(1 for factor in parte["factores_invariantes"]
+                          if factor % p == 0) for parte in partes]
+            filas.append({
+                "p": p,
+                "grados_libertad": grados,
+                "calibre": len(partes),
+                "saltos": saltos,
+                "identidad": bool(grados == len(partes) + sum(saltos)),
+            })
+        familias.append({
+            "nombre": nombre,
+            "nodos": nodos,
+            "aristas": [list(arista) for arista in aristas],
+            "componentes": len(partes),
+            "partes": partes,
+            "modulares": filas,
+            "identidad_global": all(fila["identidad"] for fila in filas),
+        })
+    resultado = {
+        "metodo": "torsion_componentes_desconexas",
+        "campo": "int",
+        "primos": list(PRIMOS_TORSION),
+        "familias": familias,
+        "verificado": True,
+    }
+    _comprobar_torsion_desconexa(resultado)
+    return resultado
+
+
+def _comprobar_torsion_desconexa(resultado):
+    familias = {familia["nombre"]: familia
+                for familia in resultado["familias"]}
+    if set(familias) != {nombre for nombre, _ in UNIONES}:
+        raise AssertionError("faltan o sobran uniones desconexas")
+    for nombre, familia in familias.items():
+        if familia["componentes"] != 2:
+            raise AssertionError("%s deberia tener dos componentes" % nombre)
+        if not familia["identidad_global"]:
+            raise AssertionError(
+                "la formula aditiva falla en %s" % nombre)
+        if all(fila["grados_libertad"] == familia["componentes"]
+               for fila in familia["modulares"]):
+            raise AssertionError(
+                "%s no aporta torsion en ningun primo" % nombre)
+    cubo_k3 = familias["Cubo+K3"]
+    fila_dos = next(fila for fila in cubo_k3["modulares"]
+                    if fila["p"] == 2)
+    if fila_dos["saltos"] != [3, 0]:
+        raise AssertionError(
+            "los saltos del cubo y K3 en p=2 no son [3, 0]")
+    if fila_dos["grados_libertad"] != 5:
+        raise AssertionError(
+            "el cubo con K3 deberia tener cinco grados en p=2")

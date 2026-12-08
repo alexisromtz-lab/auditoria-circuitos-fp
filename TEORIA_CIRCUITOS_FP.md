@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `2.12.0`.
+certifica y las fronteras que el código no cruza. La versión es `2.13.0`.
 
 ## 1. Circuito y testigo
 
@@ -3980,7 +3980,63 @@ de su saturación en \(p\), y el cociente entre ambas es la torsión \(p^2\) de
 \(K(G)\). Ninguna ley mod \(p\) puede, por construcción, detectar la mitad de
 un generador de orden \(p^2\).
 
-## 80. Recibo y verificación
+## 80. Dualidad planar de Cori–Rossin y componentes desconexas (H_ZK_78)
+
+Para toda gráfica planar conexa \(G\) y su dual planar \(G^*\), el teorema
+de Cori–Rossin da \(\mathcal K(G)\cong\mathcal K(G^*)\): no solo el mismo
+orden \(\tau\), la misma descomposición en factores invariantes. La versión
+débil es la dualidad de Whitney \(T_G(1,1)=T_{G^*}(1,1)\); la fuerte incluye
+la estructura completa. La sección 77 la midió en los tres pares platónicos;
+aquí se mide fuera de ellos con el dual **trazado**, no declarado: el auditor
+recibe un sistema de rotación, recorre los dardos
+\((u,v)\mapsto(v,\sigma_v(u))\), exige \(V-E+F=2\) —lo que certifica que la
+rotación es un embedding plano— y construye el dual con un vértice por cara y
+una arista por arista primal.
+
+| Grafo | \(V\) | \(E\) | \(F\) | \(\tau\) | \(K(G)\) | \(G^*\) | \(K(G^*)\) |
+|---|---|---|---|---|---|---|---|
+| Prisma 3 | 6 | 9 | 5 | 75 | \(\mathbb Z/5+\mathbb Z/15\) | Bipirámide 3 | \(\mathbb Z/5+\mathbb Z/15\) |
+| Prisma 4 (cubo) | 8 | 12 | 6 | 384 | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) | Octaedro | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) |
+| Prisma 5 | 10 | 15 | 7 | 1805 | \(\mathbb Z/19+\mathbb Z/95\) | Bipirámide 5 | \(\mathbb Z/19+\mathbb Z/95\) |
+
+El prisma de cuatro lados es el cubo: el control interno comprueba que el
+dual trazado reproduce el grupo del octaedro que la sección 77 ya había
+medido por otra vía, de modo que el trazador se valida contra un resultado
+independiente. El dual de un prisma es una bipirámide —dos vértices de grado
+\(n\) y \(n\) de grado \(4\)—, y el auditor verifica ese perfil además de la
+igualdad de órdenes, grupos y exponentes.
+
+Fuera de la planaridad no hay \(G^*\) gráfica: el dual de matroides deja de
+ser gráfico y el grupo crítico no existe como laplaciano. La dualidad de
+Whitney sobrevive como igualdad de \(\tau\), y el contraejemplo pata/\(C_9\) de
+la sección 77 muestra que el orden no determina el grupo. La comparación
+«mismo \(\tau\), distinto grupo» es, por tanto, la única que tiene sentido
+fuera de lo planar: el isomorfismo completo es un fenómeno de la dualidad
+plana, no una consecuencia del recuento de árboles.
+
+La fórmula de la sección 76 es además aditiva en componentes. Para
+\(G=\bigsqcup_r G_r\) el laplaciano es de bloque, \(\operatorname{rango}_p\)
+suma y cada componente aporta su calibre:
+
+\[
+\dim_{\mathbb F_p}\ker L(G)=c(G)+\sum_{r=1}^{c(G)}k_p(G_r).
+\]
+
+No es una hipótesis nueva: es el mismo cálculo aplicado bloque a bloque, y se
+publica como corolario medido.
+
+| Unión | \(c\) | \(p=2\) | \(p=3\) | \(p=5\) | Saltos en \(p=2\) |
+|---|---|---|---|---|---|
+| `K4+C6` | 2 | 5 | 3 | 2 | 2+1 |
+| `Cubo+K3` | 2 | 5 | 4 | 2 | 3+0 |
+| `Pata+C4` | 2 | 3 | 4 | 2 | 0+1 |
+
+El caso \(p=5\) es el control negativo: ningún grupo de estas uniones tiene
+\(5\)-torsión y el núcleo queda exactamente en \(c=2\). El corolario también
+advierte qué **no** aporta la fórmula: no detecta componentes con torsión
+invisible, solo suma los saltos que cada bloque ya declaraba.
+
+## 81. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -4304,7 +4360,7 @@ cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 81. Hipótesis revisadas
+## 82. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -4621,7 +4677,7 @@ las congruencias y la reparseación se comprueban directamente.
   de Gröbner de veinte variables, y no se prueba *soundness* del SNARK que
   envuelva el circuito.
 
-## 82. Fronteras
+## 83. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

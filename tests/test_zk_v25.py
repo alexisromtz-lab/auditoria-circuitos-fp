@@ -411,7 +411,7 @@ class TestKitV25(unittest.TestCase):
 
     def test_exportacion(self):
         self.assertEqual(self.exportacion["esquema"], ESQUEMA_KIT)
-        self.assertEqual(self.exportacion["version"], "2.12.0")
+        self.assertEqual(self.exportacion["version"], "2.13.0")
         self.assertEqual(len(self.exportacion["fixtures"]), 18)
         self.assertEqual(len(FIXTURES_KIT), 18)
         self.assertEqual(
@@ -477,7 +477,7 @@ class TestKitV25(unittest.TestCase):
                   encoding="utf-8") as f:
             lote = json.load(f)
         self.assertEqual(lote["esquema"], ESQUEMA_LOTE)
-        self.assertEqual(lote["version"], "2.12.0")
+        self.assertEqual(lote["version"], "2.13.0")
         self.assertEqual(
             [entrada["familia_falla"] for entrada in lote["fixtures"]],
             list(FAMILIAS_FALLA_KIT))
@@ -504,19 +504,19 @@ class TestKitV25(unittest.TestCase):
 
 
 class TestReciboV25(unittest.TestCase):
-    """Recibo ``recibo-v212``, retrocompatibilidad y verificador autónomo."""
+    """Recibo ``recibo-v213``, retrocompatibilidad y verificador autónomo."""
 
     @classmethod
     def setUpClass(cls):
         cls.recibo = recibo_cacheado()
 
     def test_version_global(self):
-        self.assertEqual(__version__, "2.12.0")
+        self.assertEqual(__version__, "2.13.0")
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.12.0")
+        self.assertEqual(self.recibo["version"], "2.13.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v212")
+                         "auditoria-circuitos-fp/recibo-v213")
 
     def test_secciones_nuevas(self):
         self.assertEqual(set(self.recibo["tutte_beta_bipolar"]),

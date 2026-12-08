@@ -25,8 +25,10 @@ from .circuitos_binarios import (NOMBRES_ELIMINACION, NOMBRES_EQUIVALENCIA,
                                  gadget_is_zero,
                                  leer_witness, resumen_inspeccion)
 from .colisiones import decidir
-from .torsion_platonicos import (auditar_exponente_simetria,
+from .torsion_platonicos import (auditar_dualidad_planar,
+                                 auditar_exponente_simetria,
                                  auditar_obstruccion, auditar_torsion_calibre,
+                                 auditar_torsion_desconexa,
                                  auditar_torsion_dual)
 from .recibo import (NOMBRE_RECIBO, NOMBRE_VERIFICADOR, construir_recibo,
                      escribir_artefactos, json_canonico, leer_recibo,
@@ -2635,6 +2637,8 @@ def auditar_torsion(nombre, como_json):
         dual = auditar_torsion_dual()
         exponente = auditar_exponente_simetria()
         obstruccion = auditar_obstruccion()
+        planar = auditar_dualidad_planar()
+        desconexa = auditar_torsion_desconexa()
     except AssertionError as fallo:
         print("FALLA: %s" % fallo)
         return 1
@@ -2651,6 +2655,8 @@ def auditar_torsion(nombre, como_json):
             "dual": dual,
             "exponente": exponente,
             "obstruccion": obstruccion,
+            "planar": planar,
+            "desconexa": desconexa,
         }
         print(json.dumps(bloque, ensure_ascii=False, sort_keys=True))
         return 0
@@ -2683,6 +2689,19 @@ def auditar_torsion(nombre, como_json):
                   % (par["izquierda"], par["derecha"],
                      par["arboles_izquierda"], par["grupo_izquierda"],
                      par["grupo_derecha"], par["grupo_igual"]))
+        for par in planar["pares"]:
+            print("planar %s: V=%d E=%d F=%d, tau=%d, contra dual %s, "
+                  "igual=%s"
+                  % (par["nombre"], par["nodos"],
+                     len(par["aristas"]), par["caras"], par["orden"],
+                     par["estructura_dual"], par["grupo_igual"]))
+        for familia in desconexa["familias"]:
+            salto = next(fila for fila in familia["modulares"]
+                         if fila["p"] == 2)
+            print("desconexa %s: c=%d, grados p=2: %d = %d + %s"
+                  % (familia["nombre"], familia["componentes"],
+                     salto["grados_libertad"], salto["calibre"],
+                     "+".join(str(valor) for valor in salto["saltos"])))
     return 0
 
 

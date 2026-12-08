@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `2.12.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `2.13.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -2505,6 +2505,52 @@ python3 -B auditoria_fp.py --auditar-torsion --json
 El kit B2B sigue con sus `18` fixtures `kit-v211`: estas secciones son teoría
 de gráficas sin artefacto `.r1cs`, de modo que no añaden fixtures ni cambian
 el esquema del kit.
+
+## Dualidad planar de Cori–Rossin `v2.13.0`: H_ZK_78
+
+Para toda gráfica planar conexa \(G\) y su dual planar \(G^*\), Cori–Rossin da
+\(\mathcal K(G)\cong\mathcal K(G^*)\): el grupo crítico completo, no solo su
+orden. La versión débil es Whitney, \(T_G(1,1)=T_{G^*}(1,1)\); la fuerte añade
+la descomposición en factores invariantes. `H_ZK_75` la midió en los tres
+pares platónicos. Aquí el dual no se declara: se **traza** desde un sistema
+de rotación, se exige \(V-E+F=2\) —lo que certifica que la rotación es un
+embedding plano— y se construye el dual con un vértice por cara.
+
+| Grafo | \(V\) | \(E\) | \(F\) | \(\tau\) | \(K(G)\) | \(G^*\) | \(K(G^*)\) |
+|---|---|---|---|---|---|---|---|
+| Prisma 3 | 6 | 9 | 5 | 75 | \(\mathbb Z/5+\mathbb Z/15\) | Bipirámide 3 | \(\mathbb Z/5+\mathbb Z/15\) |
+| Prisma 4 (cubo) | 8 | 12 | 6 | 384 | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) | Octaedro | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) |
+| Prisma 5 | 10 | 15 | 7 | 1805 | \(\mathbb Z/19+\mathbb Z/95\) | Bipirámide 5 | \(\mathbb Z/19+\mathbb Z/95\) |
+
+El prisma de cuatro lados *es* el cubo, así que el trazador se valida contra
+un resultado ya medido: su dual reproduce el grupo del octaedro de la tabla
+anterior sin que el auditor sepa que está mirando un sólido platónico. El
+dual de un prisma es una bipirámide —dos vértices de grado \(n\) y \(n\) de
+grado \(4\)— y ese perfil también se verifica.
+
+Fuera de la planaridad no hay \(G^*\) gráfica: el dual de matroides deja de ser
+gráfico y el grupo crítico no existe como laplaciano. Allí solo sobrevive
+\(\tau(G)=\tau(G^*)\), y el contraejemplo pata/\(C_9\) de `H_ZK_75` muestra que el
+orden no determina el grupo. La dualidad completa es un fenómeno de la
+planaridad, no del recuento de árboles.
+
+La fórmula de `H_ZK_74` también es aditiva: para \(G=\bigsqcup_r G_r\),
+
+\[
+\dim_{\mathbb F_p}\ker L(G)=c(G)+\sum_{r=1}^{c(G)}k_p(G_r).
+\]
+
+No es una hipótesis nueva —el laplaciano es de bloque—, y se publica como
+corolario medido:
+
+| Unión | \(c\) | \(p=2\) | \(p=3\) | \(p=5\) | Saltos en \(p=2\) |
+|---|---|---|---|---|---|
+| `K4+C6` | 2 | 5 | 3 | 2 | 2+1 |
+| `Cubo+K3` | 2 | 5 | 4 | 2 | 3+0 |
+| `Pata+C4` | 2 | 3 | 4 | 2 | 0+1 |
+
+El primo \(5\) es el control negativo: ninguna de las tres uniones tiene
+\(5\)-torsión y el núcleo se queda en \(c=2\).
 
 ## Obstrucción y ramificación p-ádica `v0.4.0`: H_ZK_9
 

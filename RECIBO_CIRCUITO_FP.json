@@ -20484,6 +20484,441 @@
       "verificado": true
     }
   ],
+  "dualidad_planar": {
+    "campo": "int",
+    "control": {
+      "cubo_orden": 384,
+      "dual_igual_octaedro": true,
+      "octaedro_estructura": "Z/2 + Z/8 + Z/24"
+    },
+    "metodo": "cori_rossin_planar",
+    "pares": [
+      {
+        "aristas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            5
+          ]
+        ],
+        "caras": 5,
+        "dual_aristas": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "dual_nodos": 5,
+        "estructura": "Z/5 + Z/15",
+        "estructura_dual": "Z/5 + Z/15",
+        "euler": 2,
+        "exponente": 15,
+        "exponente_dual": 15,
+        "exponente_igual": true,
+        "grupo": [
+          1,
+          1,
+          1,
+          5,
+          15
+        ],
+        "grupo_dual": [
+          1,
+          1,
+          5,
+          15
+        ],
+        "grupo_igual": true,
+        "nodos": 6,
+        "nombre": "Prisma3",
+        "orden": 75,
+        "orden_dual": 75,
+        "orden_igual": true,
+        "perfil_bipiramide": true,
+        "perfil_dual": [
+          4,
+          4,
+          4,
+          3,
+          3
+        ]
+      },
+      {
+        "aristas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            7,
+            4
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            7
+          ]
+        ],
+        "caras": 6,
+        "dual_aristas": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "dual_nodos": 6,
+        "estructura": "Z/2 + Z/8 + Z/24",
+        "estructura_dual": "Z/2 + Z/8 + Z/24",
+        "euler": 2,
+        "exponente": 24,
+        "exponente_dual": 24,
+        "exponente_igual": true,
+        "grupo": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          8,
+          24
+        ],
+        "grupo_dual": [
+          1,
+          1,
+          2,
+          8,
+          24
+        ],
+        "grupo_igual": true,
+        "nodos": 8,
+        "nombre": "Prisma4",
+        "orden": 384,
+        "orden_dual": 384,
+        "orden_igual": true,
+        "perfil_bipiramide": true,
+        "perfil_dual": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      {
+        "aristas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            8,
+            9
+          ],
+          [
+            9,
+            5
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            3,
+            8
+          ],
+          [
+            4,
+            9
+          ]
+        ],
+        "caras": 7,
+        "dual_aristas": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            5,
+            6
+          ]
+        ],
+        "dual_nodos": 7,
+        "estructura": "Z/19 + Z/95",
+        "estructura_dual": "Z/19 + Z/95",
+        "euler": 2,
+        "exponente": 95,
+        "exponente_dual": 95,
+        "exponente_igual": true,
+        "grupo": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          19,
+          95
+        ],
+        "grupo_dual": [
+          1,
+          1,
+          1,
+          1,
+          19,
+          95
+        ],
+        "grupo_igual": true,
+        "nodos": 10,
+        "nombre": "Prisma5",
+        "orden": 1805,
+        "orden_dual": 1805,
+        "orden_igual": true,
+        "perfil_bipiramide": true,
+        "perfil_dual": [
+          5,
+          5,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    ],
+    "verificado": true
+  },
   "eliminacion": [
     {
       "ambiguedad_salida": {
@@ -41522,7 +41957,7 @@
       "salida": 1
     }
   ],
-  "esquema": "auditoria-circuitos-fp/recibo-v212",
+  "esquema": "auditoria-circuitos-fp/recibo-v213",
   "estrella_triangulo": [
     {
       "blindada": true,
@@ -76559,7 +76994,7 @@
       "salida": 1
     }
   ],
-  "sha256": "5c51570f1f374af8244ed363d6dbe0d275a4c46cd1988eb7654d082608a8242f",
+  "sha256": "4ec130135547355c77cf42f2ad02c371998fe63e9c4638b9f769f0cfde2ce89e",
   "simanzik_whitney": {
     "r1cs": [
       {
@@ -88176,6 +88611,456 @@
       }
     },
     "metodo": "torsion_calibre_unificada",
+    "primos": [
+      2,
+      3,
+      5,
+      7,
+      11,
+      13
+    ],
+    "verificado": true
+  },
+  "torsion_desconexa": {
+    "campo": "int",
+    "familias": [
+      {
+        "aristas": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            8,
+            9
+          ],
+          [
+            9,
+            4
+          ]
+        ],
+        "componentes": 2,
+        "identidad_global": true,
+        "modulares": [
+          {
+            "calibre": 2,
+            "grados_libertad": 5,
+            "identidad": true,
+            "p": 2,
+            "saltos": [
+              2,
+              1
+            ]
+          },
+          {
+            "calibre": 2,
+            "grados_libertad": 3,
+            "identidad": true,
+            "p": 3,
+            "saltos": [
+              0,
+              1
+            ]
+          },
+          {
+            "calibre": 2,
+            "grados_libertad": 2,
+            "identidad": true,
+            "p": 5,
+            "saltos": [
+              0,
+              0
+            ]
+          },
+          {
+            "calibre": 2,
+            "grados_libertad": 2,
+            "identidad": true,
+            "p": 7,
+            "saltos": [
+              0,
+              0
+            ]
+          },
+          {
+            "calibre": 2,
+            "grados_libertad": 2,
+            "identidad": true,
+            "p": 11,
+            "saltos": [
+              0,
+              0
+            ]
+          },
+          {
+            "calibre": 2,
+            "grados_libertad": 2,
+            "identidad": true,
+            "p": 13,
+            "saltos": [
+              0,
+              0
+            ]
+          }
+        ],
+        "nodos": 10,
+        "nombre": "K4+C6",
+        "partes": [
+          {
+            "arboles": 16,
+            "estructura": "Z/4 + Z/4",
+            "factores_invariantes": [
+              1,
+              4,
+              4
+            ],
+            "nodos": 4
+          },
+          {
+            "arboles": 6,
+            "estructura": "Z/6",
+            "factores_invariantes": [
+              1,
+              1,
+              1,
+              1,
+              6
+            ],
+            "nodos": 6
+          }
+        ]
+      },
+      {
+        "aristas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            7,
+            4
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            8,
+            9
+          ],
+          [
+            9,
+            10
+          ],
+          [
+            10,
+            8
+          ]
+        ],
+        "componentes": 2,
+        "identidad_global": true,
+        "modulares": [
+          {
+            "calibre": 2,
+            "grados_libertad": 5,
+            "identidad": true,
+            "p": 2,
+            "saltos": [
+              3,
+              0
+            ]
+          },
+          {
+            "calibre": 2,
+            "grados_libertad": 4,
+            "identidad": true,
+            "p": 3,
+            "saltos": [
+              1,
+              1
+            ]
+          },
+          {
+            "calibre": 2,
+            "grados_libertad": 2,
+            "identidad": true,
+            "p": 5,
+            "saltos": [
+              0,
+              0
+            ]
+          },
+          {
+            "calibre": 2,
+            "grados_libertad": 2,
+            "identidad": true,
+            "p": 7,
+            "saltos": [
+              0,
+              0
+            ]
+          },
+          {
+            "calibre": 2,
+            "grados_libertad": 2,
+            "identidad": true,
+            "p": 11,
+            "saltos": [
+              0,
+              0
+            ]
+          },
+          {
+            "calibre": 2,
+            "grados_libertad": 2,
+            "identidad": true,
+            "p": 13,
+            "saltos": [
+              0,
+              0
+            ]
+          }
+        ],
+        "nodos": 11,
+        "nombre": "Cubo+K3",
+        "partes": [
+          {
+            "arboles": 384,
+            "estructura": "Z/2 + Z/8 + Z/24",
+            "factores_invariantes": [
+              1,
+              1,
+              1,
+              1,
+              2,
+              8,
+              24
+            ],
+            "nodos": 8
+          },
+          {
+            "arboles": 3,
+            "estructura": "Z/3",
+            "factores_invariantes": [
+              1,
+              3
+            ],
+            "nodos": 3
+          }
+        ]
+      },
+      {
+        "aristas": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            8,
+            9
+          ],
+          [
+            9,
+            6
+          ]
+        ],
+        "componentes": 2,
+        "identidad_global": true,
+        "modulares": [
+          {
+            "calibre": 2,
+            "grados_libertad": 3,
+            "identidad": true,
+            "p": 2,
+            "saltos": [
+              0,
+              1
+            ]
+          },
+          {
+            "calibre": 2,
+            "grados_libertad": 4,
+            "identidad": true,
+            "p": 3,
+            "saltos": [
+              2,
+              0
+            ]
+          },
+          {
+            "calibre": 2,
+            "grados_libertad": 2,
+            "identidad": true,
+            "p": 5,
+            "saltos": [
+              0,
+              0
+            ]
+          },
+          {
+            "calibre": 2,
+            "grados_libertad": 2,
+            "identidad": true,
+            "p": 7,
+            "saltos": [
+              0,
+              0
+            ]
+          },
+          {
+            "calibre": 2,
+            "grados_libertad": 2,
+            "identidad": true,
+            "p": 11,
+            "saltos": [
+              0,
+              0
+            ]
+          },
+          {
+            "calibre": 2,
+            "grados_libertad": 2,
+            "identidad": true,
+            "p": 13,
+            "saltos": [
+              0,
+              0
+            ]
+          }
+        ],
+        "nodos": 10,
+        "nombre": "Pata+C4",
+        "partes": [
+          {
+            "arboles": 9,
+            "estructura": "Z/3 + Z/3",
+            "factores_invariantes": [
+              1,
+              1,
+              1,
+              3,
+              3
+            ],
+            "nodos": 6
+          },
+          {
+            "arboles": 4,
+            "estructura": "Z/4",
+            "factores_invariantes": [
+              1,
+              1,
+              4
+            ],
+            "nodos": 4
+          }
+        ]
+      }
+    ],
+    "metodo": "torsion_componentes_desconexas",
     "primos": [
       2,
       3,
@@ -106220,5 +107105,5 @@
       "verificado": true
     }
   },
-  "version": "2.12.0"
+  "version": "2.13.0"
 }
