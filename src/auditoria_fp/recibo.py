@@ -42,6 +42,7 @@ from .circuitos_binarios import (construir_auditoria_binaria,
                                  construir_tutte_calibre,
                                  construir_tutte_flujo_sin_ceros,
                                  construir_tutte_flujo_v4,
+                                 construir_tutte_biciclos_f2,
                                  construir_tutte_ciclos_f2,
                                  construir_tutte_flujos)
 from .colisiones import decidir
@@ -56,6 +57,7 @@ from .polinomios import normalizar as normalizar_polinomio
 from .kron_kennelly import auditar_kennelly_kron
 from .simanzik_whitney import auditar_simanzik_whitney
 from .tutte import (auditar_tutte_beta_bipolar,
+                    auditar_tutte_biciclos_f2,
                     auditar_tutte_ciclos_cortes_f2,
                     auditar_tutte_coloracion,
                     auditar_tutte_fiabilidad,
@@ -66,7 +68,7 @@ from .tutte import (auditar_tutte_beta_bipolar,
                     auditar_tutte_potts_fk)
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v28"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v29"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -372,6 +374,16 @@ def construir_tutte_ciclos_f2_r1cs():
     return construir_tutte_ciclos_f2()
 
 
+def construir_tutte_biciclos_f2_teoria():
+    """H_ZK_65: espacio biciclico B(G) = C(G) interseccion Z(G)."""
+    return auditar_tutte_biciclos_f2()
+
+
+def construir_tutte_biciclos_f2_r1cs():
+    """H_ZK_66: espacio biciclico de K4 en R1CS binario."""
+    return construir_tutte_biciclos_f2()
+
+
 def construir_recibo():
     entradas = []
     for caso in casos():
@@ -440,6 +452,8 @@ def construir_recibo():
         "tutte_flujo_v4_r1cs": construir_tutte_flujo_v4_r1cs(),
         "tutte_ciclos_cortes_f2": construir_tutte_ciclos_cortes_f2(),
         "tutte_ciclos_f2_r1cs": construir_tutte_ciclos_f2_r1cs(),
+        "tutte_biciclos_f2": construir_tutte_biciclos_f2_teoria(),
+        "tutte_biciclos_f2_r1cs": construir_tutte_biciclos_f2_r1cs(),
     }
     return sellar(recibo)
 
@@ -600,6 +614,12 @@ def verificar_recibo(recibo):
     if (recibo.get("tutte_ciclos_f2_r1cs")
             != construir_tutte_ciclos_f2_r1cs()):
         fallos.append("tutte_ciclos_f2_r1cs no recomputa")
+    if (recibo.get("tutte_biciclos_f2")
+            != construir_tutte_biciclos_f2_teoria()):
+        fallos.append("tutte_biciclos_f2 no recomputa")
+    if (recibo.get("tutte_biciclos_f2_r1cs")
+            != construir_tutte_biciclos_f2_r1cs()):
+        fallos.append("tutte_biciclos_f2_r1cs no recomputa")
     return fallos
 
 

@@ -3450,3 +3450,109 @@ NOMBRES_TUTTE_CICLOS_F2 = {
     "tutte_ciclos_f2_blindado_bn254",
     "tutte_ciclos_f2_subrestringido_bn254",
 }
+
+
+def construir_tutte_biciclos_f2():
+    """Casos blindado y sub-restringido de H_ZK_66 sobre BN254."""
+    from .r1cs_binario import (auditar_tutte_biciclos_f2_r1cs,
+                               construir_tutte_biciclos_f2_r1cs_bn254)
+
+    entradas = []
+    for blindada in (True, False):
+        modulo = construir_tutte_biciclos_f2_r1cs_bn254(blindada)
+        resultado = auditar_tutte_biciclos_f2_r1cs(
+            bytes.fromhex(modulo["r1cs_hex"]),
+            modulo["sym"].encode("utf-8"),
+            bytes.fromhex(modulo["wtns_hex"]))
+        if resultado["n_wires"] != 14:
+            raise AssertionError("los biciclos F2 no tienen 14 cables")
+        if not resultado["paridad_valida"]:
+            raise AssertionError("el testigo de biciclos F2 no cierra paridad")
+        if not resultado["en_kernel_f2"]:
+            raise AssertionError("el testigo de biciclos F2 no es euleriano")
+        if blindada:
+            if resultado["clasificacion"] != "biciclos_f2_certificado":
+                raise AssertionError("los biciclos F2 blindados no certifican")
+            if resultado["rc"] != 0:
+                raise AssertionError("los biciclos F2 blindados no dan RC 0")
+            if not resultado["booleanas_completas"]:
+                raise AssertionError("faltan booleanas en biciclos F2")
+            if not resultado["compuerta_t1"]:
+                raise AssertionError("falta la compuerta del triangulo T1")
+            if not resultado["en_biciclos"]:
+                raise AssertionError(
+                    "el testigo blindado no pertenece a B(K4)")
+            if resultado["n_constraints"] != 20:
+                raise AssertionError(
+                    "los biciclos F2 blindados no tienen 20 restricciones")
+            if resultado["n_modelos"] != 4:
+                raise AssertionError(
+                    "los biciclos F2 blindados no admiten 4 modelos")
+            if resultado["rango_jacobiano_fp"] != 13:
+                raise AssertionError(
+                    "el rango jacobiano de biciclos F2 no es 13")
+            if resultado["grados_libertad_locales"] != 0:
+                raise AssertionError("los biciclos F2 blindados no son rigidos")
+            if resultado["hay_forja"]:
+                raise AssertionError("los biciclos F2 blindados admiten forja")
+        else:
+            if resultado["clasificacion"] != (
+                    "vulnerable_biciclos_f2_continuo"):
+                raise AssertionError(
+                    "los biciclos F2 sub-restringidos no se clasifican")
+            if resultado["rc"] != 2:
+                raise AssertionError(
+                    "los biciclos F2 sub-restringidos no dan RC 2")
+            if resultado["booleanas_completas"]:
+                raise AssertionError(
+                    "los biciclos F2 sub-restringidos tienen todas las booleanas")
+            if resultado["compuerta_t1"]:
+                raise AssertionError(
+                    "los biciclos F2 sub-restringidos conservan T1")
+            if resultado["n_constraints"] != 18:
+                raise AssertionError(
+                    "los biciclos F2 sub-restringidos no tienen 18 restricciones")
+            if resultado["n_modelos_binarios"] != 8:
+                raise AssertionError(
+                    "los biciclos F2 sub-restringidos no admiten 8 ciclos")
+            if resultado["rango_jacobiano_fp"] != 12:
+                raise AssertionError(
+                    "el rango jacobiano sub-restringido no es 12")
+            if resultado["grados_libertad_locales"] != 1:
+                raise AssertionError(
+                    "el grado de libertad continuo no es 1")
+            if not resultado["hay_forja"]:
+                raise AssertionError("falta el testigo continuo forjado")
+            if resultado["booleanos"]:
+                raise AssertionError(
+                    "el testigo sub-restringido deberia ser no binario")
+            if resultado["en_biciclos"]:
+                raise AssertionError(
+                    "el testigo forjado no deberia ser un biciclo")
+        entradas.append({
+            "nombre": ("tutte_biciclos_f2_blindado_bn254" if blindada
+                       else "tutte_biciclos_f2_subrestringido_bn254"),
+            "descripcion": (
+                "espacio biciclico B(K4) = C(K4) interseccion Z(K4) en "
+                "R1CS: 4 paridades, 13 booleanas y compuertas de corte y "
+                "del triangulo T1; 4 modelos, jacobiana de rango 13"
+                if blindada
+                else "espacio de ciclos C(K4) sin la compuerta de T1 ni la "
+                     "booleana de q2: vuelven los 8 ciclos, el triangulo "
+                     "T1 se admite con q2 = 2 y el rango jacobiano cae a 12"),
+            "blindada": blindada,
+            "modulo": {
+                "r1cs_hex": modulo["r1cs_hex"],
+                "sym": modulo["sym"],
+                "wtns_hex": modulo["wtns_hex"],
+            },
+            "resultado": resultado,
+            "verificado": True,
+        })
+    return entradas
+
+
+NOMBRES_TUTTE_BICICLOS_F2 = {
+    "tutte_biciclos_f2_blindado_bn254",
+    "tutte_biciclos_f2_subrestringido_bn254",
+}

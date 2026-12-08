@@ -2418,3 +2418,258 @@ def ciclos_cortes_f2(nombre):
     if nombre not in GRAFOS_CICLOS_CORTES_F2:
         raise KeyError(nombre)
     return _informe_ciclos_cortes_f2(nombre)
+
+
+# ---------------------------------------------------------------------------
+# H_ZK_65: biciclos sobre F2 e identidad de Rosenstiehl--Read.
+#
+# En caracteristica 2 el espacio de cortes ``Z(G) = im_{F2}(B^T)`` y el
+# espacio de ciclos ``C(G) = ker_{F2}(B)`` verifican la ortogonalidad
+# exacta
+#
+#     C(G) = Z(G)^\perp,
+#
+# no solo ``C(G) contencion Z(G)^\perp``. Por tanto sus dimensiones suman
+# ``|E|`` y las cardinalidades multiplican ``2^{|E|}``. Como en ``K4``,
+# ``C4`` y ``W`` hay ciclos que tambien son cortes, la suma no es directa
+# salvo que el espacio biciclico
+#
+#     B(G) = C(G) interseccion Z(G)
+#
+# sea trivial. Su dimension ``b(G)`` es exactamente la mitad de la
+# multiplicidad de ``-2`` en la identidad de Rosenstiehl--Read
+#
+#     T_G(-1, -1) = (-1)^{|E|} (-2)^{b(G)},
+#
+# que se comprueba aqui sin evaluar el polinomio en ningun punto flotante.
+# El mismo ``b(G)`` aparece en el radical de la forma de interseccion:
+#
+#     dim ker_{F2}(B B^T) = c(G) + b(G),
+#
+# porque ``B B^T`` es la laplaciana sin signos reducida modulo 2.
+#
+# Valores canonicos exactos (``b``/``T_G(-1,-1)``):
+# ``K4`` 2/4, ``C3`` 0/-1, ``C4`` 1/-2, ``K13`` 0/-1, ``W`` 1/2,
+# ``Pata`` 0/-1.
+# ---------------------------------------------------------------------------
+
+GRAFOS_BICICLOS_F2 = GRAFOS_CICLOS_CORTES_F2
+
+BICICLOS_F2_CANONICOS = {
+    "K4": {"dim_biciclos": 2, "tutte_menos1": 4},
+    "C3": {"dim_biciclos": 0, "tutte_menos1": -1},
+    "C4": {"dim_biciclos": 1, "tutte_menos1": -2},
+    "K13": {"dim_biciclos": 0, "tutte_menos1": -1},
+    "W": {"dim_biciclos": 1, "tutte_menos1": 2},
+    "Pata": {"dim_biciclos": 0, "tutte_menos1": -1},
+}
+
+
+def _matriz_laplaciana_f2(incidencia, nodos, aristas):
+    """``B B^T`` modulo 2: laplaciana sin signos de ``G`` sobre F2."""
+    columnas = len(aristas)
+    filas = []
+    for i in range(nodos):
+        fila = []
+        for j in range(nodos):
+            fila.append(sum(incidencia[i][k] * incidencia[j][k]
+                            for k in range(columnas)) % 2)
+        filas.append(fila)
+    return filas
+
+
+def _informe_biciclos_f2(nombre):
+    grafo = GRAFOS[nombre]
+    nodos = grafo["nodos"]
+    aristas = list(grafo["aristas"])
+    columnas = len(aristas)
+    componentes = _componentes(nodos, aristas)
+    incidencia = _matriz_incidencia_f2(nodos, aristas)
+    rango = _rango_f2(incidencia, columnas)
+    dim_cortes = rango
+    dim_ciclos = columnas - rango
+    if dim_cortes != nodos - componentes:
+        raise AssertionError("el rango de B no vale |V| - c(G)")
+
+    todos = [tuple(_vector_f2(mascara, columnas))
+             for mascara in range(1 << columnas)]
+    ciclos = [vector for vector in todos
+              if _en_kernel_f2(incidencia, vector)]
+    cortes = [vector for vector in todos
+              if _en_fila_f2(incidencia, vector)]
+    conjunto_ciclos = set(ciclos)
+    conjunto_cortes = set(cortes)
+    biciclos = [vector for vector in todos
+                if vector in conjunto_ciclos and vector in conjunto_cortes]
+
+    ortogonal = True
+    for corte in cortes:
+        for ciclo in ciclos:
+            if sum(a * b for a, b in zip(corte, ciclo)) % 2:
+                ortogonal = False
+                break
+        if not ortogonal:
+            break
+
+    complemento_ortogonal_cortes = [
+        vector for vector in todos
+        if all(sum(a * b for a, b in zip(vector, corte)) % 2 == 0
+               for corte in cortes)]
+    igualdad_ortogonal = (set(complemento_ortogonal_cortes)
+                          == conjunto_ciclos)
+
+    dim_biciclos = _rango_f2([list(vector) for vector in biciclos],
+                             columnas)
+    if len(biciclos) != 1 << dim_biciclos:
+        raise AssertionError(
+            "los biciclos de %s no forman un subespacio" % nombre)
+
+    laplaciana = _matriz_laplaciana_f2(incidencia, nodos, aristas)
+    rango_laplaciana = _rango_f2(laplaciana, nodos)
+    dim_kernel_bbt = nodos - rango_laplaciana
+
+    tutte_menos1 = _evaluar_polinomio(nodos, aristas, -1, -1)
+    if tutte_menos1.denominator != 1:
+        raise AssertionError(
+            "T_%s(-1,-1) no es entero" % nombre)
+    tutte_menos1 = int(tutte_menos1)
+    signo_aristas = -1 if columnas % 2 else 1
+    identidad = tutte_menos1 == signo_aristas * (-2) ** dim_biciclos
+
+    return {
+        "nodos": nodos,
+        "aristas": [list(arista) for arista in aristas],
+        "componentes": componentes,
+        "rango_incidencia_f2": rango,
+        "dim_cortes": dim_cortes,
+        "dim_ciclos": dim_ciclos,
+        "cardinalidad_cortes": len(cortes),
+        "cardinalidad_ciclos": len(ciclos),
+        "base_cortes": _base_f2(cortes, columnas),
+        "base_ciclos": _base_f2(ciclos, columnas),
+        "ortogonal": ortogonal,
+        "igualdad_ortogonal": igualdad_ortogonal,
+        "cardinalidad_complemento_ortogonal": len(
+            complemento_ortogonal_cortes),
+        "dim_biciclos": dim_biciclos,
+        "cardinalidad_biciclos": len(biciclos),
+        "base_biciclos": _base_f2(biciclos, columnas),
+        "aristas_potencia_dos": 1 << columnas,
+        "tutte_menos1": tutte_menos1,
+        "signo_aristas": signo_aristas,
+        "identidad_rosenstiehl_read": identidad,
+        "laplaciana_f2": laplaciana,
+        "rango_laplaciana_f2": rango_laplaciana,
+        "dim_kernel_bbt": dim_kernel_bbt,
+        "c_mas_b": componentes + dim_biciclos,
+        "identidad_laplaciana": dim_kernel_bbt == (
+            componentes + dim_biciclos),
+    }
+
+
+def auditar_tutte_biciclos_f2():
+    """H_ZK_65: biciclos F2 y ``T_G(-1,-1) = (-1)^{|E|} (-2)^b``."""
+    grafos = {nombre: _informe_biciclos_f2(nombre)
+              for nombre in GRAFOS_BICICLOS_F2}
+    resultado = {
+        "metodo": "tutte_biciclos_f2",
+        "campo": "F2",
+        "grafos": grafos,
+        "verificado": True,
+    }
+    _comprobar_invariantes_biciclos_f2(resultado)
+    return resultado
+
+
+def _comprobar_invariantes_biciclos_f2(resultado):
+    grafos = resultado["grafos"]
+    if set(grafos) != set(GRAFOS_BICICLOS_F2):
+        raise AssertionError("faltan o sobran grafos de biciclos F2")
+    for nombre, canonico in BICICLOS_F2_CANONICOS.items():
+        informe = grafos[nombre]
+        if informe["dim_biciclos"] != canonico["dim_biciclos"]:
+            raise AssertionError(
+                "la dimension biciclica de %s no es canonica" % nombre)
+        if informe["tutte_menos1"] != canonico["tutte_menos1"]:
+            raise AssertionError(
+                "T_%s(-1,-1) no es canonica" % nombre)
+    for nombre, informe in grafos.items():
+        if not informe["ortogonal"]:
+            raise AssertionError(
+                "cortes y ciclos de %s no son ortogonales" % nombre)
+        if not informe["igualdad_ortogonal"]:
+            raise AssertionError(
+                "C_%s no es exactamente Z_%s^perp" % (nombre, nombre))
+        if (informe["cardinalidad_complemento_ortogonal"]
+                != 1 << informe["dim_ciclos"]):
+            raise AssertionError(
+                "la cardinalidad de Z_%s^perp no es 2^beta1" % nombre)
+        if (informe["dim_cortes"] + informe["dim_ciclos"]
+                != len(informe["aristas"])):
+            raise AssertionError(
+                "las dimensiones de %s no suman |E|" % nombre)
+        if informe["dim_biciclos"] > min(informe["dim_cortes"],
+                                         informe["dim_ciclos"]):
+            raise AssertionError(
+                "el espacio biciclico de %s excede un sumando" % nombre)
+        if (informe["cardinalidad_biciclos"]
+                != 1 << informe["dim_biciclos"]):
+            raise AssertionError(
+                "la cardinalidad biciclica de %s no es 2^b" % nombre)
+        if len(informe["base_biciclos"]) != informe["dim_biciclos"]:
+            raise AssertionError(
+                "la base biciclica de %s es incorrecta" % nombre)
+        if (informe["cardinalidad_ciclos"]
+                != informe["cardinalidad_complemento_ortogonal"]):
+            raise AssertionError(
+                "C_%s no coincide en cardinalidad con Z_%s^perp"
+                % (nombre, nombre))
+        if not informe["identidad_rosenstiehl_read"]:
+            raise AssertionError(
+                "la identidad de Rosenstiehl--Read falla en %s" % nombre)
+        if not informe["identidad_laplaciana"]:
+            raise AssertionError(
+                "dim ker(BB^T) no vale c+b en %s" % nombre)
+        if (informe["dim_kernel_bbt"]
+                + informe["rango_laplaciana_f2"] != informe["nodos"]):
+            raise AssertionError(
+                "el rango de la laplaciana no cuadra en %s" % nombre)
+    if grafos["K4"]["dim_biciclos"] != 2:
+        raise AssertionError("K4 no tiene b = 2")
+    if grafos["K4"]["cardinalidad_biciclos"] != 4:
+        raise AssertionError("K4 no tiene 4 biciclos")
+    if grafos["K4"]["tutte_menos1"] != 4:
+        raise AssertionError("T_K4(-1,-1) no vale 4")
+    if grafos["C3"]["dim_biciclos"] != 0:
+        raise AssertionError("C3 no tiene b = 0")
+    if grafos["C3"]["tutte_menos1"] != -1:
+        raise AssertionError("T_C3(-1,-1) no vale -1")
+    if grafos["C4"]["dim_biciclos"] != 1:
+        raise AssertionError("C4 no tiene b = 1")
+    if grafos["C4"]["tutte_menos1"] != -2:
+        raise AssertionError("T_C4(-1,-1) no vale -2")
+    if grafos["K13"]["dim_biciclos"] != 0:
+        raise AssertionError("K13 no tiene b = 0")
+    if grafos["W"]["dim_biciclos"] != 1:
+        raise AssertionError("W no tiene b = 1")
+    if grafos["W"]["tutte_menos1"] != 2:
+        raise AssertionError("T_W(-1,-1) no vale 2")
+    if grafos["Pata"]["dim_biciclos"] != 0:
+        raise AssertionError("Pata no tiene b = 0")
+    if grafos["Pata"]["tutte_menos1"] != -1:
+        raise AssertionError("T_Pata(-1,-1) no vale -1")
+    for nombre in ("K4", "C4", "W"):
+        if grafos[nombre]["dim_biciclos"] == 0:
+            raise AssertionError(
+                "%s deberia tener un biciclo no trivial" % nombre)
+    for nombre in ("C3", "K13", "Pata"):
+        if grafos[nombre]["dim_biciclos"] != 0:
+            raise AssertionError(
+                "%s no deberia tener biciclos" % nombre)
+
+
+def biciclos_f2(nombre):
+    """Informe de biciclos F2 de un grafo canonico."""
+    if nombre not in GRAFOS_BICICLOS_F2:
+        raise KeyError(nombre)
+    return _informe_biciclos_f2(nombre)

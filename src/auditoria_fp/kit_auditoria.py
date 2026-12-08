@@ -23,17 +23,20 @@ import subprocess
 import sys
 
 from . import __version__
-from .r1cs_binario import (NOMBRES_TUTTE_BIPOLAR_R1CS,
+from .r1cs_binario import (NOMBRES_TUTTE_BICICLOS_F2_R1CS,
+                           NOMBRES_TUTTE_BIPOLAR_R1CS,
                            NOMBRES_TUTTE_CALIBRE_R1CS,
                            NOMBRES_TUTTE_CICLOS_F2_R1CS,
                            NOMBRES_TUTTE_DAG_ACICLICO_R1CS,
                            NOMBRES_TUTTE_FLUJO_V4_R1CS,
+                           auditar_tutte_biciclos_f2_r1cs,
                            auditar_tutte_bipolar_r1cs,
                            auditar_tutte_calibre_r1cs,
                            auditar_tutte_ciclos_f2_r1cs,
                            auditar_tutte_dag_aciclico_r1cs,
                            auditar_tutte_flujo_sin_ceros_r1cs,
                            auditar_tutte_flujo_v4_r1cs,
+                           construir_tutte_biciclos_f2_r1cs_bn254,
                            construir_tutte_bipolar_r1cs_bn254,
                            construir_tutte_calibre_maleabilidad_r1cs_bn254,
                            construir_tutte_ciclos_f2_r1cs_bn254,
@@ -43,8 +46,8 @@ from .r1cs_binario import (NOMBRES_TUTTE_BIPOLAR_R1CS,
                            parsear_r1cs, parsear_sym,
                            perfil_jacobiano_fp)
 
-ESQUEMA_KIT = "auditoria-circuitos-fp/kit-v28"
-ESQUEMA_LOTE = "auditoria-circuitos-fp/lote-v28"
+ESQUEMA_KIT = "auditoria-circuitos-fp/kit-v29"
+ESQUEMA_LOTE = "auditoria-circuitos-fp/lote-v29"
 NOMBRE_VERIFICADOR_KIT = "verificar_kit.py"
 NOMBRE_REPORTE = "reporte.json"
 NOMBRE_SARIF = "reporte.sarif"
@@ -66,6 +69,8 @@ FIXTURES_KIT = (
     ("tutte_flujo_v4_cero_permitido_bn254", "flujo_v4", False),
     ("tutte_ciclos_f2_blindado_bn254", "ciclos_f2", True),
     ("tutte_ciclos_f2_subrestringido_bn254", "ciclos_f2", False),
+    ("tutte_biciclos_f2_blindado_bn254", "biciclos_f2", True),
+    ("tutte_biciclos_f2_subrestringido_bn254", "biciclos_f2", False),
 )
 
 REGIMENES_GRADOS_LIBERTAD = ("rigido_unico", "maleable_discreto",
@@ -80,6 +85,7 @@ FAMILIAS_FALLA_KIT = tuple(
         "calibre": "maleabilidad_calibre_z2",
         "flujo_v4": "omision_nowhere_zero",
         "ciclos_f2": "grado_libertad_continuo_fp",
+        "biciclos_f2": "omision_ortogonalidad_biciclo",
     }[familia]
     for _, familia, blindada in FIXTURES_KIT)
 
@@ -114,6 +120,7 @@ FAMILIAS_FALLA_ESPERADAS = @FAMILIAS_FALLA@
 PERFILES_ESPERADOS = @PERFILES@
 JACOBIANOS_ESPERADOS = @JACOBIANOS@
 REGIMENES_ESPERADOS = @REGIMENES@
+REDUNDANCIAS_ESPERADAS = @REDUNDANCIAS@
 
 
 def perfiles_de(fixtures):
@@ -143,6 +150,17 @@ def jacobianos_de(fixtures):
         jacobianos.append([entrada.get("rango_jacobiano_fp"),
                            entrada.get("grados_libertad_locales")])
     return jacobianos
+
+
+def redundancias_de(entradas):
+    """Extrae ``m - rank`` de cada fixture."""
+    redundancias = []
+    for entrada in entradas:
+        if not isinstance(entrada, dict):
+            redundancias.append(None)
+            continue
+        redundancias.append(entrada.get("redundancia_restricciones"))
+    return redundancias
 
 
 def regimenes_de(entradas):
@@ -182,15 +200,24 @@ def regimen_coherente(entrada):
 
 
 def jacobiano_coherente(entrada):
-    """``dof = (n_wires - 1) - rango`` y ambos enteros no negativos."""
+    """Identidad exacta ``(n_wires-1) - dof = m - redundancia = rank``."""
     if not isinstance(entrada, dict):
         return False
     rango = entrada.get("rango_jacobiano_fp")
     dof = entrada.get("grados_libertad_locales")
     cables = entrada.get("n_wires")
-    return (isinstance(rango, int) and isinstance(dof, int)
-            and isinstance(cables, int) and rango >= 0
-            and dof == cables - 1 - rango)
+    restricciones = entrada.get("n_constraints")
+    redundancia = entrada.get("redundancia_restricciones")
+    if not (isinstance(rango, int) and isinstance(dof, int)
+            and isinstance(cables, int) and isinstance(restricciones, int)
+            and isinstance(redundancia, int)):
+        return False
+    return (rango >= 0 and dof >= 0 and redundancia >= 0
+            and redundancia <= restricciones
+            and dof == cables - 1 - rango
+            and redundancia == restricciones - rango
+            and cables - 1 - dof == restricciones - redundancia
+            and restricciones - redundancia == rango)
 
 
 def perfil_coherente(entrada):
@@ -287,6 +314,10 @@ def verificar(directorio):
                     "reporte.json: perfiles jacobianos inesperados")
             if (regimenes_de(fixtures) != list(REGIMENES_ESPERADOS)):
                 fallos.append("reporte.json: regimenes inesperados")
+            if (redundancias_de(fixtures)
+                    != list(REDUNDANCIAS_ESPERADAS)):
+                fallos.append(
+                    "reporte.json: redundancias inesperadas")
             if not all(jacobiano_coherente(entrada) for entrada in fixtures
                        if isinstance(entrada, dict)):
                 fallos.append(
@@ -335,6 +366,12 @@ def verificar(directorio):
                                 if isinstance(resultado, dict)])
                   != list(REGIMENES_ESPERADOS)):
                 fallos.append("reporte.sarif: regimenes inesperados")
+            elif (redundancias_de([resultado.get("properties")
+                                   for resultado in resultados
+                                   if isinstance(resultado, dict)])
+                  != list(REDUNDANCIAS_ESPERADAS)):
+                fallos.append(
+                    "reporte.sarif: redundancias inesperadas")
 
     try:
         lote = leer_json(os.path.join(directorio, NOMBRE_LOTE_JSON))
@@ -374,6 +411,10 @@ def verificar(directorio):
             if (regimenes_de(fixtures) != list(REGIMENES_ESPERADOS)):
                 fallos.append(
                     "%s: regimenes inesperados" % NOMBRE_LOTE_JSON)
+            if (redundancias_de(fixtures)
+                    != list(REDUNDANCIAS_ESPERADAS)):
+                fallos.append(
+                    "%s: redundancias inesperadas" % NOMBRE_LOTE_JSON)
             if not all(jacobiano_coherente(entrada) for entrada in fixtures
                        if isinstance(entrada, dict)):
                 fallos.append(
@@ -429,6 +470,12 @@ def verificar(directorio):
                                 if isinstance(resultado, dict)])
                   != list(REGIMENES_ESPERADOS)):
                 fallos.append("%s: regimenes inesperados"
+                              % NOMBRE_LOTE_SARIF)
+            elif (redundancias_de([resultado.get("properties")
+                                   for resultado in resultados
+                                   if isinstance(resultado, dict)])
+                  != list(REDUNDANCIAS_ESPERADAS)):
+                fallos.append("%s: redundancias inesperadas"
                               % NOMBRE_LOTE_SARIF)
     return fallos
 
@@ -531,6 +578,8 @@ def _familia_falla_de(familia, resultado):
         return "omision_nowhere_zero"
     if familia == "ciclos_f2":
         return "grado_libertad_continuo_fp"
+    if familia == "biciclos_f2":
+        return "omision_ortogonalidad_biciclo"
     return "desconocida"
 
 
@@ -561,6 +610,8 @@ def _construir_fixture(indice, nombre, familia, blindada):
         modulo = construir_tutte_flujo_v4_r1cs_bn254(blindada)
     elif familia == "ciclos_f2":
         modulo = construir_tutte_ciclos_f2_r1cs_bn254(blindada)
+    elif familia == "biciclos_f2":
+        modulo = construir_tutte_biciclos_f2_r1cs_bn254(blindada)
     else:
         modulo = construir_tutte_flujo_sin_ceros_r1cs_bn254(blindada)
     r1cs = bytes.fromhex(modulo["r1cs_hex"])
@@ -576,6 +627,8 @@ def _construir_fixture(indice, nombre, familia, blindada):
         resultado = auditar_tutte_flujo_v4_r1cs(r1cs, sym, wtns)
     elif familia == "ciclos_f2":
         resultado = auditar_tutte_ciclos_f2_r1cs(r1cs, sym, wtns)
+    elif familia == "biciclos_f2":
+        resultado = auditar_tutte_biciclos_f2_r1cs(r1cs, sym, wtns)
     else:
         resultado = auditar_tutte_flujo_sin_ceros_r1cs(r1cs, sym, wtns)
     archivos = {
@@ -599,6 +652,8 @@ def _construir_fixture(indice, nombre, familia, blindada):
         "perfil_estructural": _perfil_estructural(r1cs),
         "rango_jacobiano_fp": jacobiano["rango_jacobiano_fp"],
         "grados_libertad_locales": jacobiano["grados_libertad_locales"],
+        "redundancia_restricciones": (
+            resultado["n_constraints"] - jacobiano["rango_jacobiano_fp"]),
         "regimen_grados_libertad": regimen_grados_libertad(
             jacobiano["grados_libertad_locales"], resultado.get("n_modelos")),
         "clasificacion": resultado["clasificacion"],
@@ -672,6 +727,24 @@ def _construir_fixture(indice, nombre, familia, blindada):
             "n_modelos_esperados": resultado["n_modelos_esperados"],
             "continuo": resultado["continuo"],
         })
+    elif familia == "biciclos_f2":
+        reporte.update({
+            "z": resultado["z_originales"],
+            "c": resultado["c_originales"],
+            "q": resultado["q_originales"],
+            "mascara_biciclo": resultado["mascara_biciclo"],
+            "booleanas_completas": resultado["booleanas_completas"],
+            "compuertas_validas": resultado["compuertas_validas"],
+            "compuerta_t1": resultado["compuerta_t1"],
+            "en_kernel_f2": resultado["en_kernel_f2"],
+            "en_biciclos": resultado["en_biciclos"],
+            "certificado_biciclos_f2":
+                resultado["certificado_biciclos_f2"],
+            "n_modelos": resultado["n_modelos"],
+            "n_modelos_binarios": resultado["n_modelos_binarios"],
+            "n_modelos_esperados": resultado["n_modelos_esperados"],
+            "continuo": resultado["continuo"],
+        })
     else:
         reporte.update({
             "flujos": resultado["flujos_originales"],
@@ -698,6 +771,8 @@ def _entrada_lote(reporte, ruta_r1cs):
         "perfil_estructural": reporte["perfil_estructural"],
         "rango_jacobiano_fp": reporte["rango_jacobiano_fp"],
         "grados_libertad_locales": reporte["grados_libertad_locales"],
+        "redundancia_restricciones":
+            reporte.get("redundancia_restricciones"),
         "regimen_grados_libertad": reporte["regimen_grados_libertad"],
         "n_modelos": reporte.get("n_modelos"),
         "clasificacion": reporte["clasificacion"],
@@ -767,6 +842,8 @@ def _texto_lote_sarif(entradas):
                 "rango_jacobiano_fp": entrada.get("rango_jacobiano_fp"),
                 "grados_libertad_locales":
                     entrada.get("grados_libertad_locales"),
+                "redundancia_restricciones":
+                    entrada.get("redundancia_restricciones"),
                 "regimen_grados_libertad":
                     entrada.get("regimen_grados_libertad"),
                 "n_modelos": entrada.get("n_modelos"),
@@ -805,6 +882,8 @@ def _familia_de(sym_datos):
         return "flujo_v4"
     if nombres == list(NOMBRES_TUTTE_CICLOS_F2_R1CS):
         return "ciclos_f2"
+    if nombres == list(NOMBRES_TUTTE_BICICLOS_F2_R1CS):
+        return "biciclos_f2"
     return "flujo"
 
 
@@ -845,6 +924,8 @@ def _auditar_fichero(directorio, tallo):
             resultado = auditar_tutte_flujo_v4_r1cs(r1cs, sym, wtns)
         elif familia == "ciclos_f2":
             resultado = auditar_tutte_ciclos_f2_r1cs(r1cs, sym, wtns)
+        elif familia == "biciclos_f2":
+            resultado = auditar_tutte_biciclos_f2_r1cs(r1cs, sym, wtns)
         else:
             resultado = auditar_tutte_flujo_sin_ceros_r1cs(r1cs, sym, wtns)
     except Exception:  # noqa: BLE001 - una entrada rota no detiene el lote
@@ -860,6 +941,8 @@ def _auditar_fichero(directorio, tallo):
         "perfil_estructural": _perfil_estructural(r1cs),
         "rango_jacobiano_fp": jacobiano["rango_jacobiano_fp"],
         "grados_libertad_locales": jacobiano["grados_libertad_locales"],
+        "redundancia_restricciones": (
+            resultado["n_constraints"] - jacobiano["rango_jacobiano_fp"]),
         "regimen_grados_libertad": regimen_grados_libertad(
             jacobiano["grados_libertad_locales"], resultado.get("n_modelos")),
         "clasificacion": resultado["clasificacion"],
@@ -963,6 +1046,11 @@ def _sarif(fixtures):
                        % (entrada["n_modelos_binarios"],
                           entrada["continuo"],
                           entrada["en_kernel_f2"]))
+        elif entrada["familia"] == "biciclos_f2":
+            detalle = ("%d modelo(s) binarios, compuerta T1 %s, en B(K4) %s"
+                       % (entrada["n_modelos_binarios"],
+                          entrada["compuerta_t1"],
+                          entrada["en_biciclos"]))
         else:
             detalle = ("%d aristas con flujo cero"
                        % entrada["num_flujos_cero"])
@@ -991,6 +1079,8 @@ def _sarif(fixtures):
                 "rango_jacobiano_fp": entrada["rango_jacobiano_fp"],
                 "grados_libertad_locales":
                     entrada["grados_libertad_locales"],
+                "redundancia_restricciones":
+                    entrada["redundancia_restricciones"],
                 "regimen_grados_libertad":
                     entrada["regimen_grados_libertad"],
             },
@@ -1026,6 +1116,8 @@ def _texto_verificador(ancla, fixtures):
                   for fixture in fixtures]
     regimenes = [fixture["reporte"]["regimen_grados_libertad"]
                  for fixture in fixtures]
+    redundancias = [fixture["reporte"]["redundancia_restricciones"]
+                    for fixture in fixtures]
     texto = _PLANTILLA_VERIFICADOR
     texto = texto.replace("@ANCLA@", ancla)
     texto = texto.replace("@ESQUEMA_LOTE@", ESQUEMA_LOTE)
@@ -1043,6 +1135,7 @@ def _texto_verificador(ancla, fixtures):
     texto = texto.replace("@PERFILES@", repr(perfiles))
     texto = texto.replace("@JACOBIANOS@", repr(jacobianos))
     texto = texto.replace("@REGIMENES@", repr(regimenes))
+    texto = texto.replace("@REDUNDANCIAS@", repr(redundancias))
     return texto
 
 

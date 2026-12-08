@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `2.5.0`.
+certifica y las fronteras que el código no cruza. La versión es `2.9.0`.
 
 ## 1. Circuito y testigo
 
@@ -3490,8 +3490,101 @@ certificados y seis vulnerables, con la familia `ciclos_f2` y la falla
 | `tutte_flujo_v4_cero_permitido_bn254` | `flujo_v4` | `omision_nowhere_zero` | `maleable_discreto` | 20 | 0 | 2 |
 | `tutte_ciclos_f2_blindado_bn254` | `ciclos_f2` | `ninguna` | `maleable_discreto` | 10 | 0 | 0 |
 | `tutte_ciclos_f2_subrestringido_bn254` | `ciclos_f2` | `grado_libertad_continuo_fp` | `subrestringido_continuo` | 9 | 1 | 2 |
+| `tutte_biciclos_f2_blindado_bn254` | `biciclos_f2` | `ninguna` | `maleable_discreto` | 13 | 0 | 0 |
+| `tutte_biciclos_f2_subrestringido_bn254` | `biciclos_f2` | `omision_ortogonalidad_biciclo` | `subrestringido_continuo` | 12 | 1 | 2 |
 
-## 67. Recibo y verificación
+## 67. Biciclos sobre \(\mathbb F_2\) (H_ZK_65)
+
+Sobre \(\mathbb F_2\), la incidencia \(B\) define el espacio de cortes
+\(C(G)\) como su fila y el espacio de ciclos \(Z(G)\) como su núcleo.
+La ortogonalidad es exacta y sin resto, \(C(G)=Z(G)^{\perp}\). El espacio
+bicíclico es la intersección \(B(G)=C(G)\cap Z(G)\), de dimensión
+\(b(G)\). Los biciclos no nulos aparecen cuando un corte es a la vez un
+ciclo, y entonces la suma \(C+Z\) no es directa. La evaluación de Tutte
+en \((-1,-1)\) los cuenta con signo:
+
+\[
+T_G(-1,-1)=(-1)^{|E|}(-2)^{b(G)}.
+\]
+
+La misma dimensión gobierna el núcleo de la matriz laplaciana leída
+sobre \(\mathbb F_2\): \(\dim\ker(BB^{\top})=c(G)+b(G)\). El auditor
+recalcula la incidencia, la ortogonalidad \(C=Z^{\perp}\), el espacio
+bicíclico, \(b(G)\), la identidad de Rosenstiehl–Read y la dimensión
+laplaciana en los seis grafos canónicos.
+
+| Grafo | \(b(G)\) | \(\lvert B(G)\rvert\) | \(T_G(-1,-1)\) | \(\dim\ker(BB^\top)\) | \(c+b\) | Identidad |
+|---|---|---|---|---|---|---|
+| \(K_4\) | 2 | 4 | 4 | 3 | 3 | sí |
+| \(C_3\) | 0 | 1 | -1 | 1 | 1 | sí |
+| \(C_4\) | 1 | 2 | -2 | 2 | 2 | sí |
+| \(K_{1,3}\) | 0 | 1 | -1 | 1 | 1 | sí |
+| \(W\) | 1 | 2 | 2 | 2 | 2 | sí |
+| \(P\) | 0 | 1 | -1 | 1 | 1 | sí |
+
+En \(K_4\), \(C_4\) y \(W\) hay biciclos no nulos; en \(C_3\),
+\(K_{1,3}\) y la pata el espacio bicíclico es trivial y la evaluación de
+Tutte se reduce al signo \((-1)^{|E|}\).
+
+## 68. Espacio bicíclico de \(K_4\) en R1CS (H_ZK_66)
+
+El circuito usa \(14\) cables: `one`, seis indicadores \(z_e\) de arista,
+cuatro acarreos \(c_v\) y tres holguras \(q_j\). Las restricciones de
+vértice imponen \(\sum_{e\ni v}z_e-2c_v=0\); las dos compuertas
+estelares fijan los cortes \(T_1\) y la compuerta triangular impone la
+paridad del triángulo \(T_1=\{e_0,e_1,e_3\}\). La variante blindada añade
+la booleanidad de los diez cables \(z_e,c_v\) y de las tres holguras:
+\(20\) restricciones, exactamente \(4=2^{b(K_4)}\) modelos, que son los
+biciclos \(\{\emptyset,D_1,D_2,D_3\}\). El rango jacobiano es \(13\), el
+régimen es `maleable_discreto` (`dof 0`) y la redundancia es \(7\).
+
+La variante sub-restringida omite la booleanidad de `q2` y queda con
+\(18\) restricciones. Además de los \(8\) modelos binarios admite la
+familia continua y el testigo forjado \(z=(1,1,0,1,0,0)\),
+\(c=(1,1,1,0)\), \(q=(1,1,2)\), que satisface el R1CS: el rango cae a
+\(12\), el grado de libertad es \(1\), la compuerta \(T_1\) falla y el
+auditor devuelve `RC 2`.
+
+| Caso | Cables | Restricciones | Modelos | Booleanas completas | Compuerta T1 | Rango jacobiano | Grados de libertad | Redundancia | Forja | RC | Clasificación |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `tutte_biciclos_f2_blindado_bn254` | 14 | 20 | 4 | sí | sí | 13 | 0 | 7 | no | 0 | `biciclos_f2_certificado` |
+| `tutte_biciclos_f2_subrestringido_bn254` | 14 | 18 | 8 | no | no | 12 | 1 | 6 | sí | 2 | `vulnerable_biciclos_f2_continuo` |
+
+## 69. Redundancia de restricciones (H_ZK_67)
+
+Para un sistema R1CS con \(m\) restricciones y jacobiana \(J\) de rango
+\(r\) sobre \(\mathbb F_p\), la redundancia es \(\text{redundancia}=m-r\).
+Cada restricción dependiente aporta una fila que no aumenta el rango. La
+identidad que el kit verifica fixture a fixture es
+
+\[
+(n_{\text{cables}}-1)-\text{dof}=m-\text{redundancia}=r.
+\]
+
+El campo `redundancia_restricciones` se publica en `reporte.json`,
+`reporte.sarif`, `lote.json` y `lote.sarif`. El kit crece a catorce
+fixtures, siete certificados y siete vulnerables, con la familia
+`biciclos_f2`, la falla `omision_ortogonalidad_biciclo` y los dos casos
+`biciclos_k4_blindado` y `biciclos_k4_sin_paridad_impar`.
+
+| Fixture | Familia | Restricciones | Rango | Redundancia \(m-r\) | Identidad | RC |
+|---|---|---|---|---|---|---|
+| `tutte_flujo_sin_ceros_sellada_bn254` | `flujo` | 38 | 28 | 10 | sí | 0 |
+| `tutte_flujo_sin_ceros_forjable_bn254` | `flujo` | 32 | 28 | 4 | sí | 2 |
+| `tutte_dag_aciclico_sellada_bn254` | `dag` | 32 | 26 | 6 | sí | 0 |
+| `tutte_dag_aciclico_forjable_bn254` | `dag` | 20 | 20 | 0 | sí | 2 |
+| `tutte_bipolar_sellada_bn254` | `bipolar` | 42 | 30 | 12 | sí | 0 |
+| `tutte_bipolar_forjable_bn254` | `bipolar` | 34 | 26 | 8 | sí | 2 |
+| `tutte_calibre_sellada_bn254` | `calibre` | 45 | 32 | 13 | sí | 0 |
+| `tutte_calibre_maleable_bn254` | `calibre` | 42 | 30 | 12 | sí | 2 |
+| `tutte_flujo_v4_blindado_bn254` | `flujo_v4` | 34 | 20 | 14 | sí | 0 |
+| `tutte_flujo_v4_cero_permitido_bn254` | `flujo_v4` | 33 | 20 | 13 | sí | 2 |
+| `tutte_ciclos_f2_blindado_bn254` | `ciclos_f2` | 14 | 10 | 4 | sí | 0 |
+| `tutte_ciclos_f2_subrestringido_bn254` | `ciclos_f2` | 11 | 9 | 2 | sí | 2 |
+| `tutte_biciclos_f2_blindado_bn254` | `biciclos_f2` | 20 | 13 | 7 | sí | 0 |
+| `tutte_biciclos_f2_subrestringido_bn254` | `biciclos_f2` | 18 | 12 | 6 | sí | 2 |
+
+## 70. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -3805,7 +3898,7 @@ cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 68. Hipótesis revisadas
+## 71. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -4122,7 +4215,7 @@ las congruencias y la reparseación se comprueban directamente.
   de Gröbner de veinte variables, y no se prueba *soundness* del SNARK que
   envuelva el circuito.
 
-## 69. Fronteras
+## 72. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.
