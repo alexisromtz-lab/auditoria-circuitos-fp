@@ -6,7 +6,7 @@ el criterio ``dim(ker B cap im B^T) = n - rango(L) - 1``, la resonancia de
 Schur en BN254 y en ``p = 2``, y la auditoria binaria de la red K4 tanto
 sellada (Bezout, fibra etale) como resonante (familia fantasma invisible),
 incluidas las rutas de linea de comandos y la verificacion independiente
-del recibo ``recibo-v216``.
+del recibo ``recibo-v217``.
 """
 
 import copy
@@ -475,19 +475,19 @@ class TestCliSimanzikWhitney(unittest.TestCase):
 
 
 class TestReciboV19(unittest.TestCase):
-    """Recibo ``recibo-v216``, compatibilidad y verificador autonomo."""
+    """Recibo ``recibo-v217``, compatibilidad y verificador autonomo."""
 
     @classmethod
     def setUpClass(cls):
         cls.recibo = recibo_cacheado()
 
     def test_version_global(self):
-        self.assertEqual(__version__, "2.16.0")
+        self.assertEqual(__version__, "2.17.0")
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.16.0")
+        self.assertEqual(self.recibo["version"], "2.17.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v216")
+                         "auditoria-circuitos-fp/recibo-v217")
 
     def test_seccion_nueva_presente(self):
         self.assertIn("simanzik_whitney", self.recibo)

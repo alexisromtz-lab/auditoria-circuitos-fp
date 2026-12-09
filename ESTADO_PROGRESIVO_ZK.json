@@ -1,6 +1,6 @@
 {
   "cadena": "sha256",
-  "esquema": "auditoria-circuitos-fp/recibo-v216",
+  "esquema": "auditoria-circuitos-fp/recibo-v217",
   "hitos": [
     {
       "clave_recibo": "r1cs_smith",
@@ -73,10 +73,37 @@
       "indice": 8,
       "seccion": "88",
       "titulo": "Espectro 2-adico y exponente del hipercubo"
+    },
+    {
+      "clave_recibo": "cono_isotropo",
+      "hash": "cc2669c612c424146401bce1b9b7eb4d3b8857ec2efa54a49d961e7fd8078581",
+      "hash_previo": "bc9a0fd884be4f2edfb596c48825e76527f640a182aabd0ec0f252b6a9dc24e3",
+      "hito": "H_ZK_89",
+      "indice": 9,
+      "seccion": "89",
+      "titulo": "Solucionador exacto del cono isotropo"
+    },
+    {
+      "clave_recibo": "holonomia_gadgets",
+      "hash": "46ac3781bdc5bf970076b0766500955fa4891295703cc25db6821d04c0d17f1c",
+      "hash_previo": "cc2669c612c424146401bce1b9b7eb4d3b8857ec2efa54a49d961e7fd8078581",
+      "hito": "H_ZK_90",
+      "indice": 10,
+      "seccion": "90",
+      "titulo": "Holonomia de ciclos de gadgets y torsion ciclica"
+    },
+    {
+      "clave_recibo": "matroide_dual",
+      "hash": "5d26e3ec73e480a0fb1d085996ff5d21d43d8b4acac65bcbac347c22d2c61e5d",
+      "hash_previo": "46ac3781bdc5bf970076b0766500955fa4891295703cc25db6821d04c0d17f1c",
+      "hito": "H_ZK_91",
+      "indice": 11,
+      "seccion": "91",
+      "titulo": "Dualidad de matroides regulares no planares"
     }
   ],
-  "raiz": "bc9a0fd884be4f2edfb596c48825e76527f640a182aabd0ec0f252b6a9dc24e3",
-  "total": 8,
+  "raiz": "5d26e3ec73e480a0fb1d085996ff5d21d43d8b4acac65bcbac347c22d2c61e5d",
+  "total": 11,
   "verificado": true,
-  "version": "2.16.0"
+  "version": "2.17.0"
 }

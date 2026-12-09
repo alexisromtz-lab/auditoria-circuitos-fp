@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `2.16.0`.
+certifica y las fronteras que el código no cruza. La versión es `2.17.0`.
 
 ## 1. Circuito y testigo
 
@@ -4295,7 +4295,188 @@ mide en los cuatro platónicos no símplice de la sección 78 no se extrapola:
 el hipercubo es una familia nueva y su exponente lo fija la ley del anillo de
 grupo, no el grupo de rotaciones.
 
-## 89. Recibo y verificación
+## 89. Solucionador exacto del cono isótropo (H_ZK_89)
+
+La capa cuadrática de `H_ZK_85` decide el levantamiento de una dirección
+\(v\) del núcleo modular con la forma
+\(q_i(v)=(A_i\cdot v)(B_i\cdot v)\). Cuando el núcleo de \(J\) módulo \(p\)
+tiene dimensión \(k_p=2\), las direcciones son la recta proyectiva
+\(\mathbb P^1(\mathbb F_p)\), con \(p+1\) rayas: enumerarlas es imposible
+para un primo grande. `H_ZK_89` sustituye la enumeración por álgebra de
+polinomios sobre \(\mathbb F_p\).
+
+**La reducción al mcd.** Se elige una base \(v_1,v_2\) del plano de torsión.
+La carta afín \(v(t)=v_2+t\,v_1\) recorre todas las rayas salvo la del
+infinito \(v_1\), y en ella cada forma se vuelve un polinomio de grado
+\(\le2\):
+\[
+Q_i(t)=q_i(v_2+t\,v_1)
+      =(a_{i0}+t\,a_{i1})(b_{i0}+t\,b_{i1}),
+\]
+donde \(a_{i0}=A_i\cdot v_2\), \(a_{i1}=A_i\cdot v_1\) y análogamente
+\(b_{i0},b_{i1}\). Entonces
+\[
+v(t)\ \text{levanta}\iff Q_i(t)=0\ \ \forall i
+\iff g(t):=\gcd_i Q_i(t)=0.
+\]
+El punto del infinito levanta si \(q(v_1)=0\). El solucionador distingue
+cuatro comportamientos sin recorrer el campo:
+
+* \(g\) nulo (todas las \(Q_i\) son idénticamente nulas): levanta **todo** el
+  plano, \(p+1\) rayas;
+* \(\deg g=0\) con \(g\neq0\): no levanta ninguna raya afín; el infinito se
+  decide aparte;
+* \(\deg g=1\): una raíz afín;
+* \(\deg g=2\): dos raíces, calculadas con la fórmula general y una raíz
+  cuadrada modular por **Tonelli–Shanks**, que funciona también con primos
+  grandes.
+
+La estructura producto \(q_i=\ell_i m_i\) garantiza que el mcd se parte en
+factores lineales, pero el procedimiento no lo supone: acepta cualquier
+\(g\) de grado \(\le2\). El bloque publica cuatro testigos.
+
+| Testigo | \(p\) | \(\gcd_i Q_i\) | \(\deg\) | Raíces afines | Infinito | Rayas que levantan |
+|---|---|---|---|---|---|---|
+| primo grande | \(2^{127}-1\) | \(t-1\) | 1 | \(1\) | no | \(1\) |
+| sin levantamiento | \(5\) | \(1\) | 0 | — | no | \(0\) de \(6\) |
+| plano isótropo | \(5\) | \(0\) | \(-1\) | todo | sí | \(6\) de \(6\) |
+| cuadrática | \(5\) | \(t^2+2t+2\) | 2 | \(1,2\) | no | \(2\) de \(6\) |
+
+En el primo grande \(A=((1,-1),(1,-1))\), \(B=((1,2),(1,3))\) y la
+identidad como base: las dos restricciones comparten el factor \(t-1\), de
+modo que \(g=t-1\) y la única raya que levanta es \(t=1\). El contraste con
+la enumeración se hace en \(p=5\): \(6=p+1\) rayas, \(0\) y \(2\)
+levantamientos, exactamente los que predice el mcd.
+
+**Chevalley–Warning: suficiente, no necesaria.** Si hay \(m_{\text{act}}\)
+formas **no nulas e independientes** en \(k_p\) variables y
+\(2\,m_{\text{act}}<k_p\), Chevalley–Warning garantiza un cero común no
+trivial. La condición no es necesaria: con una sola forma
+\(q(x,y)=xy\) en \(k_p=2\) variables, \(2\cdot1<2\) es falso y sin embargo
+\((0,1)\) es un cero. El bloque publica los dos lados: con \(k_p=3\) una
+forma no nula da la dirección \((0,0,1)\); con \(k_p=2\) la misma forma
+anisótropa en apariencia también tiene cero. Además, la condición solo
+cuenta formas no nulas: las idénticamente nulas no consumen presupuesto.
+
+## 90. Holonomía de ciclos de gadgets y torsión cíclica (H_ZK_90)
+
+Un *gadget* de torsión puede realizarse con una variable privada \(x_t\) y
+dos restricciones que imponen la relación entera primitiva
+\(\alpha_t x_t+\beta_t x_{t+1}=0\). Al pegar \(N\) bloques en ciclo se
+obtiene la matriz de incidencia ponderada de \(C_N\):
+\[
+M[t][t]=\alpha_t,\qquad M[t][t+1]=\beta_t
+\quad(\text{índices módulo }N).
+\]
+En el desarrollo del determinante por permutaciones, una permutación solo
+sobrevive si en cada fila elige la diagonal o el avance; como el avance
+recorre todo el ciclo, las únicas dos permutaciones con soporte son «todas
+quedan» y «todas avanzan». De ahí la forma cerrada, válida para todo \(N\):
+\[
+\det M=\prod_{t}\alpha_t-(-1)^N\prod_{t}\beta_t.
+\]
+
+El determinante mide el **monodromio**: el sistema homogéneo tiene solución
+no nula exactamente cuando \(\prod\alpha=(-1)^N\prod\beta\). Con
+\(\alpha=(1,1,1)\) y \(\beta=(1,1,1)\) el determinante es \(2\) y la SNF es
+\([1,1,2]\); con \(\beta=(-1,-1,-1)\) el determinante es \(0\), la SNF baja
+a \([1,1]\) y el ciclo se cierra con holonomía trivial.
+
+**La tentación y su límite.** Es tentador leer el determinante como la SNF
+completa, \(\operatorname{diag}(1,\dots,1,|\det|)\). Eso vale para \(N=3\),
+no para \(N\ge4\). Con \(N=3\) y cada bloque primitivo
+(\(\gcd(\alpha_t,\beta_t)=1\)), los menores \(1\times1\) ya dan
+\(\Delta_1=1\); para \(\Delta_2\) basta el palomar: si un primo dividiera los
+tres productos consecutivos \(\alpha_t\alpha_{t+1}\) y también los tres
+\(\beta_t\beta_{t+1}\), tendría que marcar al menos dos índices en el
+conjunto de las \(\alpha\) y dos en el de las \(\beta\), imposible con solo
+tres índices. Luego \(\Delta_1=\Delta_2=1\) y
+\[
+\operatorname{SNF}(M)=[1,1,|\det|]\quad(\det\neq0),
+\qquad [1,1]\quad(\det=0).
+\]
+El barrido exhaustivo de los \(4096\) sextetos primitivos sobre
+\(\{-2,-1,0,1,2\}\) confirma los \(4096\) casos canónicos, sin excepciones.
+
+**El contraejemplo de \(N=4\).** Para \(N=4\) el palomar deja de morder.
+Con
+\[
+\alpha=(-1,-3,-1,-3),\qquad \beta=(3,1,-3,1),
+\]
+la fórmula da \(\det M=18\), pero la SNF exacta es
+\[
+\operatorname{SNF}(M)=[1,1,3,6],\qquad 3\cdot6=18.
+\]
+El determinante sigue siendo correcto; lo que falla es la lectura
+\([1,1,1,18]\). La torsión fina vive en \(\Delta_3=3\), no en el último
+factor. Un muestreo determinista de \(240\) ciclos primitivos de \(N=4\)
+encuentra \(233\) canónicos y \(7\) no canónicos; el primero es
+\(\alpha=(2,3,2,3)\), \(\beta=(-3,-2,-3,-2)\), con \(\det=0\) y
+\(\operatorname{SNF}=[1,1,6]\), donde la lectura ingenua predeciría
+\([1,1,1]\).
+
+**Conclusión y frontera.** El determinante \(\prod\alpha-(-1)^N\prod\beta\)
+es universal; la SNF cíclica \([1^{N-1},|\det|]\) solo es un teorema para
+\(N=3\). Para \(N\ge4\) la torsión del ciclo es más fina que su determinante
+y hay que calcularla. El bloque publica el teorema \(N=3\), el contraejemplo
+exacto \(N=4\) y el barrido que separa ambos regímenes.
+
+## 91. Dualidad de matroides regulares no planares (H_ZK_91)
+
+La dualidad planar de `H_ZK_87` usa que el dual de Whitney de un grafo plano
+vuelve a ser un grafo. Si \(G\) no es planar, \(M^*(G)\) ya no es gráfico,
+pero sigue siendo un **matroide regular** y admite una representación
+entera. `H_ZK_91` construye esa representación y mide su torsión.
+
+**La representación dual sin planaridad.** Sea \(A\) la matriz de incidencia
+reducida de \(G\), de tamaño \((n-1)\times E\). Se calcula la SNF
+\(UAV=D\) y se toman las últimas \(E-\operatorname{rango}(A)\) columnas de
+\(V\): son una base entera \(B\) de \(\ker(A)\), y sus filas son el espacio
+de ciclos. Por construcción \(AB^T=0\), de modo que \(B\) representa el
+matroide dual. La torsión se lee en las formas de Gram:
+
+* \(AA^T\) es el laplaciano reducido; su SNF da el grupo crítico de \(G\),
+  y el producto de sus factores no nulos es \(\tau(G)\);
+* \(BB^T\) es la forma de Gram del retículo dual; su SNF da el grupo crítico
+  de \(M^*(G)\).
+
+**Los dos casos no planares.** La no planaridad no se postula: se certifica
+con la cota de Euler. Un grafo simple planar con \(n\ge3\) cumple
+\(E\le3n-6\); si además es bipartito, \(E\le2n-4\). Para \(K_5\),
+\(10>3\cdot5-6=9\); para \(K_{3,3}\), \(9>2\cdot6-4=8\). Ambos violan su
+cota y quedan certificados como no planares por un teorema, no por una
+búsqueda.
+
+| Grafo | \(E\) | SNF de \(AA^T\) | SNF de \(BB^T\) | Torsión común | \(\tau\) |
+|---|---|---|---|---|---|
+| \(K_5\) | 10 | \([1,5,5,5]\) | \([1,1,1,5,5,5]\) | \([5,5,5]\) | 125 |
+| \(K_{3,3}\) | 9 | \([1,1,3,3,9]\) | \([1,3,3,9]\) | \([3,3,9]\) | 81 |
+| \(K_4\) | 6 | \([1,4,4]\) | \([1,4,4]\) | \([4,4]\) | 16 |
+| \(K_6\) | 15 | \([1,6,6,6,6]\) | \([1,1,1,1,1,1,6,6,6,6]\) | \([6,6,6,6]\) | 1296 |
+| \(K_{3,4}\) | 12 | \([1,1,1,3,12,12]\) | \([1,1,1,3,12,12]\) | \([3,12,12]\) | 432 |
+| \(Q_3\) | 12 | \([1,1,1,1,2,8,24]\) | \([1,1,2,8,24]\) | \([2,8,24]\) | 384 |
+
+La torsión coincide **factor a factor** en los dos lados, también fuera del
+caso planar. En \(K_5\) el dual no es un grafo, pero su grupo crítico sigue
+siendo \(\mathbb Z/5\oplus\mathbb Z/5\oplus\mathbb Z/5\); en \(K_{3,3}\),
+\(\mathbb Z/3\oplus\mathbb Z/3\oplus\mathbb Z/9\).
+
+**La ley de unos y la involución.** Si \(u_1,u_2\) cuentan los factores
+unitarios de las dos SNF y \(k\) los no triviales de cada una (iguales por
+dualidad), entonces
+\[
+u_1+u_2=E-2k.
+\]
+La identidad se cumple en todo el corpus: \(K_5\) da \(1+3=10-2\cdot3\),
+\(K_{3,3}\) da \(2+1=9-2\cdot3\). Además, tomar el núcleo de \(B\) devuelve
+una representación de \(M(G)\): la involución \(M^{**}=M\) se comprueba
+sobre la torsión. El bloque recorre once grafos, incluidos los cuatro no
+planares \(K_5,K_6,K_{3,3},K_{3,4}\), y \(160\) grafos conexos aleatorios
+generados por un congruencial lineal; en todos se verifica la igualdad de
+torsión, la igualdad de determinantes, la ley de unos y la involución, con
+cero fallos.
+
+## 92. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -4644,12 +4825,20 @@ triangular en la base `y_S`, rehace el espectro, el exponente y el orden, y
 contrasta cada fila con la fórmula del anillo de grupo. No importa el paquete
 ni usa coma flotante.
 
+En `v2.17.0` (esquema `auditoria-circuitos-fp/recibo-v217`) se añaden tres
+secciones: `cono_isotropo` (89), `holonomia_gadgets` (90) y
+`matroide_dual` (91). El verificador autónomo reimplementa la aritmética de
+polinomios sobre \(\mathbb F_p\), el mcd de las restricciones, la raíz
+cuadrada modular por Tonelli–Shanks, la forma normal de Smith cíclica con
+el determinante de permutaciones y la representación dual por el núcleo de
+la incidencia, sin importar el paquete.
+
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 90. Hipótesis revisadas
+## 93. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -4966,7 +5155,7 @@ las congruencias y la reparseación se comprueban directamente.
   de Gröbner de veinte variables, y no se prueba *soundness* del SNARK que
   envuelva el circuito.
 
-## 91. Fronteras
+## 94. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

@@ -66,6 +66,9 @@ from .r1cs_smith import auditar_r1cs_smith
 from .hipercubo_sandpile import auditar_hipercubo_sandpile
 from .sonoridad_dof import (auditar_dualidad_unos, auditar_reticulo_interfaz,
                             auditar_sonoridad_dof)
+from .cono_isotropo import auditar_cono_isotropo
+from .holonomia_gadgets import auditar_holonomia_gadgets
+from .matroide_dual import auditar_matroide_dual
 from .sandpile_dhar import auditar_sandpile_dhar
 from .torsion_platonicos import (auditar_dualidad_planar,
                                  auditar_exponente_simetria,
@@ -89,7 +92,7 @@ from .tutte import (auditar_tutte_beta_bipolar,
                     auditar_tutte_potts_fk)
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v216"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v217"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -500,6 +503,21 @@ def construir_hipercubo_sandpile():
     return auditar_hipercubo_sandpile()
 
 
+def construir_cono_isotropo():
+    """H_ZK_89: solucionador exacto del cono isotropo."""
+    return auditar_cono_isotropo()
+
+
+def construir_holonomia_gadgets():
+    """H_ZK_90: holonomia de ciclos de gadgets y torsion ciclica."""
+    return auditar_holonomia_gadgets()
+
+
+def construir_matroide_dual():
+    """H_ZK_91: dualidad de matroides regulares no planares."""
+    return auditar_matroide_dual()
+
+
 def construir_recibo():
     entradas = []
     for caso in casos():
@@ -590,6 +608,9 @@ def construir_recibo():
         "reticulo_interfaz": construir_reticulo_interfaz(),
         "dualidad_unos": construir_dualidad_unos(),
         "hipercubo_sandpile": construir_hipercubo_sandpile(),
+        "cono_isotropo": construir_cono_isotropo(),
+        "holonomia_gadgets": construir_holonomia_gadgets(),
+        "matroide_dual": construir_matroide_dual(),
     }
     return sellar(recibo)
 
@@ -805,6 +826,15 @@ def verificar_recibo(recibo):
     if (recibo.get("hipercubo_sandpile")
             != construir_hipercubo_sandpile()):
         fallos.append("hipercubo_sandpile no recomputa")
+    if (recibo.get("cono_isotropo")
+            != construir_cono_isotropo()):
+        fallos.append("cono_isotropo no recomputa")
+    if (recibo.get("holonomia_gadgets")
+            != construir_holonomia_gadgets()):
+        fallos.append("holonomia_gadgets no recomputa")
+    if (recibo.get("matroide_dual")
+            != construir_matroide_dual()):
+        fallos.append("matroide_dual no recomputa")
     return fallos
 
 

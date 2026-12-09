@@ -10013,6 +10013,169 @@
       "verificado": true
     }
   ],
+  "cono_isotropo": {
+    "campo": "int",
+    "chevalley_warning": {
+      "direccion": [
+        0,
+        0,
+        1
+      ],
+      "dos_m_menor_que_k": true,
+      "k_p": 3,
+      "m_act": 1,
+      "no_necesaria": {
+        "direccion": [
+          0,
+          1
+        ],
+        "dos_m_menor_que_k": false,
+        "k_p": 2,
+        "m_act": 1
+      },
+      "p": 5
+    },
+    "cuadratica": {
+      "A": [
+        [
+          1,
+          -1
+        ]
+      ],
+      "B": [
+        [
+          1,
+          -2
+        ]
+      ],
+      "enumeracion": {
+        "levantan": 2,
+        "rayas": 6
+      },
+      "grado_mcd": 2,
+      "mcd": [
+        2,
+        2,
+        1
+      ],
+      "p": 5,
+      "punto_infinito_levanta": false,
+      "raices_afines": [
+        1,
+        2
+      ],
+      "rayas_que_levantan": 2
+    },
+    "leyes": {
+      "chevalley_warning_no_necesaria": true,
+      "chevalley_warning_suficiente": true,
+      "coincide_con_la_enumeracion": true,
+      "cuadratica_por_tonelli": true,
+      "grado_cero_no_levanta": true,
+      "primo_grande_sin_enumerar": true,
+      "solo_formas_no_nulas": true,
+      "todas_nulas_levanta_todo": true
+    },
+    "metodo": "mcd_polinomios_sobre_Fp",
+    "plano_isotropo": {
+      "A": [
+        [
+          0,
+          0
+        ]
+      ],
+      "B": [
+        [
+          1,
+          1
+        ]
+      ],
+      "grado_mcd": -1,
+      "p": 5,
+      "rayas_que_levantan": 6,
+      "rayas_totales": 6,
+      "todas_nulas": true
+    },
+    "primo_grande": {
+      "A": [
+        [
+          1,
+          -1
+        ],
+        [
+          1,
+          -1
+        ]
+      ],
+      "B": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "base": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "enumera_el_campo": false,
+      "grado_mcd": 1,
+      "mcd": [
+        170141183460469231731687303715884105726,
+        1
+      ],
+      "p": 170141183460469231731687303715884105727,
+      "punto_infinito_levanta": false,
+      "raices_afines": [
+        1
+      ],
+      "rayas_que_levantan": 1
+    },
+    "sin_levantamiento": {
+      "A": [
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          1
+        ]
+      ],
+      "B": [
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          1
+        ]
+      ],
+      "enumeracion": {
+        "levantan": 0,
+        "rayas": 6
+      },
+      "grado_mcd": 0,
+      "mcd": [
+        1
+      ],
+      "p": 5,
+      "punto_infinito_levanta": false,
+      "raices_afines": [],
+      "rayas_que_levantan": 0
+    },
+    "verificado": true
+  },
   "cono_tangente": [
     {
       "descripcion": "Num2Bits(3) con la entrada como cable: los 8 puntos booleanos tienen cono <h> de multiplicidad 1, una rama y proyeccion etale",
@@ -42475,10 +42638,10 @@
       "salida": 1
     }
   ],
-  "esquema": "auditoria-circuitos-fp/recibo-v216",
+  "esquema": "auditoria-circuitos-fp/recibo-v217",
   "estado_progresivo": {
     "cadena": "sha256",
-    "esquema": "auditoria-circuitos-fp/recibo-v216",
+    "esquema": "auditoria-circuitos-fp/recibo-v217",
     "hitos": [
       {
         "clave_recibo": "r1cs_smith",
@@ -42551,12 +42714,39 @@
         "indice": 8,
         "seccion": "88",
         "titulo": "Espectro 2-adico y exponente del hipercubo"
+      },
+      {
+        "clave_recibo": "cono_isotropo",
+        "hash": "cc2669c612c424146401bce1b9b7eb4d3b8857ec2efa54a49d961e7fd8078581",
+        "hash_previo": "bc9a0fd884be4f2edfb596c48825e76527f640a182aabd0ec0f252b6a9dc24e3",
+        "hito": "H_ZK_89",
+        "indice": 9,
+        "seccion": "89",
+        "titulo": "Solucionador exacto del cono isotropo"
+      },
+      {
+        "clave_recibo": "holonomia_gadgets",
+        "hash": "46ac3781bdc5bf970076b0766500955fa4891295703cc25db6821d04c0d17f1c",
+        "hash_previo": "cc2669c612c424146401bce1b9b7eb4d3b8857ec2efa54a49d961e7fd8078581",
+        "hito": "H_ZK_90",
+        "indice": 10,
+        "seccion": "90",
+        "titulo": "Holonomia de ciclos de gadgets y torsion ciclica"
+      },
+      {
+        "clave_recibo": "matroide_dual",
+        "hash": "5d26e3ec73e480a0fb1d085996ff5d21d43d8b4acac65bcbac347c22d2c61e5d",
+        "hash_previo": "46ac3781bdc5bf970076b0766500955fa4891295703cc25db6821d04c0d17f1c",
+        "hito": "H_ZK_91",
+        "indice": 11,
+        "seccion": "91",
+        "titulo": "Dualidad de matroides regulares no planares"
       }
     ],
-    "raiz": "bc9a0fd884be4f2edfb596c48825e76527f640a182aabd0ec0f252b6a9dc24e3",
-    "total": 8,
+    "raiz": "5d26e3ec73e480a0fb1d085996ff5d21d43d8b4acac65bcbac347c22d2c61e5d",
+    "total": 11,
     "verificado": true,
-    "version": "2.16.0"
+    "version": "2.17.0"
   },
   "estrella_triangulo": [
     {
@@ -52264,6 +52454,263 @@
     ],
     "verificado": true
   },
+  "holonomia_gadgets": {
+    "barrido_n3": {
+      "canonicos": 4096,
+      "no_canonicos": 0,
+      "primer_no_canonico": null,
+      "total": 4096
+    },
+    "barrido_n4": {
+      "canonicos": 233,
+      "muestras_con_falla": 1,
+      "no_canonicos": 7,
+      "primer_no_canonico": {
+        "N": 4,
+        "alfa": [
+          2,
+          3,
+          2,
+          3
+        ],
+        "beta": [
+          -3,
+          -2,
+          -3,
+          -2
+        ],
+        "canonico": false,
+        "det": 0,
+        "det_coincide": true,
+        "det_formula": 0,
+        "snf": [
+          1,
+          1,
+          6
+        ],
+        "torsion": [
+          6
+        ]
+      },
+      "total": 240
+    },
+    "campo": "int",
+    "caso_n4_canonico": {
+      "N": 4,
+      "alfa": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "beta": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "canonico": true,
+      "det": -23,
+      "det_coincide": true,
+      "det_formula": -23,
+      "snf": [
+        1,
+        1,
+        1,
+        23
+      ],
+      "torsion": [
+        23
+      ]
+    },
+    "caso_n4_contraejemplo": {
+      "N": 4,
+      "alfa": [
+        -1,
+        -3,
+        -1,
+        -3
+      ],
+      "beta": [
+        3,
+        1,
+        -3,
+        1
+      ],
+      "canonico": false,
+      "det": 18,
+      "det_coincide": true,
+      "det_formula": 18,
+      "snf": [
+        1,
+        1,
+        3,
+        6
+      ],
+      "torsion": [
+        3,
+        6
+      ]
+    },
+    "casos_n3": [
+      {
+        "N": 3,
+        "alfa": [
+          1,
+          1,
+          1
+        ],
+        "beta": [
+          1,
+          1,
+          1
+        ],
+        "canonico": true,
+        "det": 2,
+        "det_coincide": true,
+        "det_formula": 2,
+        "snf": [
+          1,
+          1,
+          2
+        ],
+        "torsion": [
+          2
+        ]
+      },
+      {
+        "N": 3,
+        "alfa": [
+          1,
+          1,
+          1
+        ],
+        "beta": [
+          -1,
+          -1,
+          -1
+        ],
+        "canonico": true,
+        "det": 0,
+        "det_coincide": true,
+        "det_formula": 0,
+        "snf": [
+          1,
+          1
+        ],
+        "torsion": []
+      },
+      {
+        "N": 3,
+        "alfa": [
+          2,
+          -1,
+          3
+        ],
+        "beta": [
+          1,
+          2,
+          -1
+        ],
+        "canonico": true,
+        "det": -8,
+        "det_coincide": true,
+        "det_formula": -8,
+        "snf": [
+          1,
+          1,
+          8
+        ],
+        "torsion": [
+          8
+        ]
+      },
+      {
+        "N": 3,
+        "alfa": [
+          -2,
+          -3,
+          1
+        ],
+        "beta": [
+          -1,
+          -2,
+          -3
+        ],
+        "canonico": true,
+        "det": 0,
+        "det_coincide": true,
+        "det_formula": 0,
+        "snf": [
+          1,
+          1
+        ],
+        "torsion": []
+      }
+    ],
+    "formula": "prod(alfa) - (-1)^N prod(beta)",
+    "leyes": {
+      "contraejemplo_explicito": true,
+      "determinante_formula": true,
+      "formula_es_solo_determinante": true,
+      "monodromio_degenerado": true,
+      "monodromio_no_degenerado": true,
+      "n3_siempre_canonico": true,
+      "n4_canonico_control": true,
+      "n4_tiene_fallas": true
+    },
+    "metodo": "snf_ciclo_ponderado",
+    "monodromio": {
+      "degenerado": {
+        "N": 3,
+        "alfa": [
+          1,
+          1,
+          1
+        ],
+        "beta": [
+          -1,
+          -1,
+          -1
+        ],
+        "canonico": true,
+        "det": 0,
+        "det_coincide": true,
+        "det_formula": 0,
+        "snf": [
+          1,
+          1
+        ],
+        "torsion": []
+      },
+      "no_degenerado": {
+        "N": 3,
+        "alfa": [
+          1,
+          1,
+          1
+        ],
+        "beta": [
+          1,
+          1,
+          1
+        ],
+        "canonico": true,
+        "det": 2,
+        "det_coincide": true,
+        "det_formula": 2,
+        "snf": [
+          1,
+          1,
+          2
+        ],
+        "torsion": [
+          2
+        ]
+      }
+    },
+    "verificado": true
+  },
   "implicacion": [
     {
       "descripcion": "I = (x^2, y - x); x^2 esta en I con cofactor 1",
@@ -57083,6 +57530,563 @@
       "verificado": true
     }
   ],
+  "matroide_dual": {
+    "campo": "int",
+    "grafos": [
+      {
+        "aristas": 6,
+        "cota_euler": {
+          "aplica": true,
+          "bipartito": false,
+          "cota": 6,
+          "cumple": true
+        },
+        "determinante_dual": true,
+        "factores_no_triviales": 2,
+        "involucion": true,
+        "ley_unos": true,
+        "nodos": 4,
+        "nombre": "K4",
+        "rango_A": 3,
+        "rango_B": 3,
+        "snf_A": [
+          1,
+          4,
+          4
+        ],
+        "snf_B": [
+          1,
+          4,
+          4
+        ],
+        "tau": 16,
+        "tau_dual": 16,
+        "torsion_A": [
+          4,
+          4
+        ],
+        "torsion_B": [
+          4,
+          4
+        ],
+        "torsion_doble_dual": [
+          4,
+          4
+        ],
+        "torsion_dual": true,
+        "unos_A": 1,
+        "unos_B": 1
+      },
+      {
+        "aristas": 10,
+        "cota_euler": {
+          "aplica": true,
+          "bipartito": false,
+          "cota": 9,
+          "cumple": false
+        },
+        "determinante_dual": true,
+        "factores_no_triviales": 3,
+        "involucion": true,
+        "ley_unos": true,
+        "nodos": 5,
+        "nombre": "K5",
+        "rango_A": 4,
+        "rango_B": 6,
+        "snf_A": [
+          1,
+          5,
+          5,
+          5
+        ],
+        "snf_B": [
+          1,
+          1,
+          1,
+          5,
+          5,
+          5
+        ],
+        "tau": 125,
+        "tau_dual": 125,
+        "torsion_A": [
+          5,
+          5,
+          5
+        ],
+        "torsion_B": [
+          5,
+          5,
+          5
+        ],
+        "torsion_doble_dual": [
+          5,
+          5,
+          5
+        ],
+        "torsion_dual": true,
+        "unos_A": 1,
+        "unos_B": 3
+      },
+      {
+        "aristas": 15,
+        "cota_euler": {
+          "aplica": true,
+          "bipartito": false,
+          "cota": 12,
+          "cumple": false
+        },
+        "determinante_dual": true,
+        "factores_no_triviales": 4,
+        "involucion": true,
+        "ley_unos": true,
+        "nodos": 6,
+        "nombre": "K6",
+        "rango_A": 5,
+        "rango_B": 10,
+        "snf_A": [
+          1,
+          6,
+          6,
+          6,
+          6
+        ],
+        "snf_B": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          6,
+          6,
+          6,
+          6
+        ],
+        "tau": 1296,
+        "tau_dual": 1296,
+        "torsion_A": [
+          6,
+          6,
+          6,
+          6
+        ],
+        "torsion_B": [
+          6,
+          6,
+          6,
+          6
+        ],
+        "torsion_doble_dual": [
+          6,
+          6,
+          6,
+          6
+        ],
+        "torsion_dual": true,
+        "unos_A": 1,
+        "unos_B": 6
+      },
+      {
+        "aristas": 9,
+        "cota_euler": {
+          "aplica": true,
+          "bipartito": true,
+          "cota": 8,
+          "cumple": false
+        },
+        "determinante_dual": true,
+        "factores_no_triviales": 3,
+        "involucion": true,
+        "ley_unos": true,
+        "nodos": 6,
+        "nombre": "K33",
+        "rango_A": 5,
+        "rango_B": 4,
+        "snf_A": [
+          1,
+          1,
+          3,
+          3,
+          9
+        ],
+        "snf_B": [
+          1,
+          3,
+          3,
+          9
+        ],
+        "tau": 81,
+        "tau_dual": 81,
+        "torsion_A": [
+          3,
+          3,
+          9
+        ],
+        "torsion_B": [
+          3,
+          3,
+          9
+        ],
+        "torsion_doble_dual": [
+          3,
+          3,
+          9
+        ],
+        "torsion_dual": true,
+        "unos_A": 2,
+        "unos_B": 1
+      },
+      {
+        "aristas": 12,
+        "cota_euler": {
+          "aplica": true,
+          "bipartito": true,
+          "cota": 10,
+          "cumple": false
+        },
+        "determinante_dual": true,
+        "factores_no_triviales": 3,
+        "involucion": true,
+        "ley_unos": true,
+        "nodos": 7,
+        "nombre": "K34",
+        "rango_A": 6,
+        "rango_B": 6,
+        "snf_A": [
+          1,
+          1,
+          1,
+          3,
+          12,
+          12
+        ],
+        "snf_B": [
+          1,
+          1,
+          1,
+          3,
+          12,
+          12
+        ],
+        "tau": 432,
+        "tau_dual": 432,
+        "torsion_A": [
+          3,
+          12,
+          12
+        ],
+        "torsion_B": [
+          3,
+          12,
+          12
+        ],
+        "torsion_doble_dual": [
+          3,
+          12,
+          12
+        ],
+        "torsion_dual": true,
+        "unos_A": 3,
+        "unos_B": 3
+      },
+      {
+        "aristas": 3,
+        "cota_euler": {
+          "aplica": true,
+          "bipartito": false,
+          "cota": 3,
+          "cumple": true
+        },
+        "determinante_dual": true,
+        "factores_no_triviales": 1,
+        "involucion": true,
+        "ley_unos": true,
+        "nodos": 3,
+        "nombre": "C3",
+        "rango_A": 2,
+        "rango_B": 1,
+        "snf_A": [
+          1,
+          3
+        ],
+        "snf_B": [
+          3
+        ],
+        "tau": 3,
+        "tau_dual": 3,
+        "torsion_A": [
+          3
+        ],
+        "torsion_B": [
+          3
+        ],
+        "torsion_doble_dual": [
+          3
+        ],
+        "torsion_dual": true,
+        "unos_A": 1,
+        "unos_B": 0
+      },
+      {
+        "aristas": 4,
+        "cota_euler": {
+          "aplica": true,
+          "bipartito": true,
+          "cota": 4,
+          "cumple": true
+        },
+        "determinante_dual": true,
+        "factores_no_triviales": 1,
+        "involucion": true,
+        "ley_unos": true,
+        "nodos": 4,
+        "nombre": "C4",
+        "rango_A": 3,
+        "rango_B": 1,
+        "snf_A": [
+          1,
+          1,
+          4
+        ],
+        "snf_B": [
+          4
+        ],
+        "tau": 4,
+        "tau_dual": 4,
+        "torsion_A": [
+          4
+        ],
+        "torsion_B": [
+          4
+        ],
+        "torsion_doble_dual": [
+          4
+        ],
+        "torsion_dual": true,
+        "unos_A": 2,
+        "unos_B": 0
+      },
+      {
+        "aristas": 5,
+        "cota_euler": {
+          "aplica": true,
+          "bipartito": false,
+          "cota": 9,
+          "cumple": true
+        },
+        "determinante_dual": true,
+        "factores_no_triviales": 1,
+        "involucion": true,
+        "ley_unos": true,
+        "nodos": 5,
+        "nombre": "C5",
+        "rango_A": 4,
+        "rango_B": 1,
+        "snf_A": [
+          1,
+          1,
+          1,
+          5
+        ],
+        "snf_B": [
+          5
+        ],
+        "tau": 5,
+        "tau_dual": 5,
+        "torsion_A": [
+          5
+        ],
+        "torsion_B": [
+          5
+        ],
+        "torsion_doble_dual": [
+          5
+        ],
+        "torsion_dual": true,
+        "unos_A": 3,
+        "unos_B": 0
+      },
+      {
+        "aristas": 8,
+        "cota_euler": {
+          "aplica": true,
+          "bipartito": false,
+          "cota": 9,
+          "cumple": true
+        },
+        "determinante_dual": true,
+        "factores_no_triviales": 2,
+        "involucion": true,
+        "ley_unos": true,
+        "nodos": 5,
+        "nombre": "W4",
+        "rango_A": 4,
+        "rango_B": 4,
+        "snf_A": [
+          1,
+          1,
+          3,
+          15
+        ],
+        "snf_B": [
+          1,
+          1,
+          3,
+          15
+        ],
+        "tau": 45,
+        "tau_dual": 45,
+        "torsion_A": [
+          3,
+          15
+        ],
+        "torsion_B": [
+          3,
+          15
+        ],
+        "torsion_doble_dual": [
+          3,
+          15
+        ],
+        "torsion_dual": true,
+        "unos_A": 2,
+        "unos_B": 2
+      },
+      {
+        "aristas": 12,
+        "cota_euler": {
+          "aplica": true,
+          "bipartito": true,
+          "cota": 12,
+          "cumple": true
+        },
+        "determinante_dual": true,
+        "factores_no_triviales": 3,
+        "involucion": true,
+        "ley_unos": true,
+        "nodos": 8,
+        "nombre": "Q3",
+        "rango_A": 7,
+        "rango_B": 5,
+        "snf_A": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          8,
+          24
+        ],
+        "snf_B": [
+          1,
+          1,
+          2,
+          8,
+          24
+        ],
+        "tau": 384,
+        "tau_dual": 384,
+        "torsion_A": [
+          2,
+          8,
+          24
+        ],
+        "torsion_B": [
+          2,
+          8,
+          24
+        ],
+        "torsion_doble_dual": [
+          2,
+          8,
+          24
+        ],
+        "torsion_dual": true,
+        "unos_A": 4,
+        "unos_B": 2
+      },
+      {
+        "aristas": 6,
+        "cota_euler": {
+          "aplica": true,
+          "bipartito": true,
+          "cota": 6,
+          "cumple": true
+        },
+        "determinante_dual": true,
+        "factores_no_triviales": 2,
+        "involucion": true,
+        "ley_unos": true,
+        "nodos": 5,
+        "nombre": "theta",
+        "rango_A": 4,
+        "rango_B": 2,
+        "snf_A": [
+          1,
+          1,
+          2,
+          6
+        ],
+        "snf_B": [
+          2,
+          6
+        ],
+        "tau": 12,
+        "tau_dual": 12,
+        "torsion_A": [
+          2,
+          6
+        ],
+        "torsion_B": [
+          2,
+          6
+        ],
+        "torsion_doble_dual": [
+          2,
+          6
+        ],
+        "torsion_dual": true,
+        "unos_A": 2,
+        "unos_B": 0
+      }
+    ],
+    "leyes": {
+      "controles_planares": true,
+      "determinante_dual_en_todos": true,
+      "involucion_en_todos": true,
+      "k33_exacto": true,
+      "k5_exacto": true,
+      "ley_de_unos_en_todos": true,
+      "muestreo_sin_fallos": true,
+      "no_planares_certificados": true,
+      "rangos_complementarios": true,
+      "torsion_dual_en_todos": true
+    },
+    "metodo": "snf_gram_incidencia_y_nucleo",
+    "muestreo": {
+      "con_torsion": 128,
+      "fallos": 0,
+      "primer_fallo": null,
+      "total": 160
+    },
+    "no_planares": [
+      "K5",
+      "K6",
+      "K33",
+      "K34"
+    ],
+    "planares": [
+      "K4",
+      "C3",
+      "C4",
+      "C5",
+      "W4",
+      "Q3",
+      "theta"
+    ],
+    "verificado": true
+  },
   "nullstellensatz": [
     {
       "descripcion": "x = 0 y x - 1 = 0 sobre F_101; cofactores 1 y -1",
@@ -79262,7 +80266,7 @@
       "salida": 1
     }
   ],
-  "sha256": "6cc7a9ba167ddd26fa3e0c942ed6d36ff597be5d295087cca2cb6495d20092ce",
+  "sha256": "d3d6ca23ca00dfc1e24174d2fdeb6cc0e13216d483c140deb9da00da385c062b",
   "simanzik_whitney": {
     "r1cs": [
       {
@@ -109751,5 +110755,5 @@
       "verificado": true
     }
   },
-  "version": "2.16.0"
+  "version": "2.17.0"
 }

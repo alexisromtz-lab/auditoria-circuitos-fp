@@ -1,4 +1,4 @@
-"""Pruebas de H_ZK_85 a H_ZK_88 (ciclo v2.16.0).
+"""Pruebas de H_ZK_85 a H_ZK_88 (ciclo v2.17.0).
 
 Cubren las tres capas de sonoridad (H_ZK_85), el rétículo de interfaz
 (H_ZK_86), la dualidad planar y la ley de unos (H_ZK_87), y el espectro
@@ -453,8 +453,8 @@ class TestDocumentosV216(unittest.TestCase):
         for nombre, texto in self.textos.items():
             for etiqueta in ("H_ZK_85", "H_ZK_86", "H_ZK_87", "H_ZK_88"):
                 self.assertIn(etiqueta, texto, nombre)
-            self.assertIn("2.16.0", texto)
-            self.assertIn("auditoria-circuitos-fp/recibo-v216", texto)
+            self.assertIn("2.17.0", texto)
+            self.assertIn("auditoria-circuitos-fp/recibo-v217", texto)
 
     def test_secciones_nuevas(self):
         teoria = self.textos["TEORIA_CIRCUITOS_FP.md"]
@@ -463,9 +463,9 @@ class TestDocumentosV216(unittest.TestCase):
                         "## 86. Rétículo de interfaz y frontera",
                         "## 87. Dualidad planar y ley de unos (H_ZK_87)"):
             self.assertIn(seccion, teoria)
-        for seccion in ("## 89. Recibo y verificación",
-                        "## 90. Hipótesis revisadas",
-                        "## 91. Fronteras"):
+        for seccion in ("## 92. Recibo y verificación",
+                        "## 93. Hipótesis revisadas",
+                        "## 94. Fronteras"):
             self.assertIn(seccion, teoria)
 
 
@@ -478,9 +478,9 @@ class TestCorteV216(unittest.TestCase):
 
     def test_version_y_esquema(self):
         import auditoria_fp
-        self.assertEqual(auditoria_fp.__version__, "2.16.0")
-        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v216")
-        self.assertEqual(self.recibo["version"], "2.16.0")
+        self.assertEqual(auditoria_fp.__version__, "2.17.0")
+        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v217")
+        self.assertEqual(self.recibo["version"], "2.17.0")
         self.assertEqual(self.recibo["esquema"], ESQUEMA)
 
     def test_bloque_en_el_recibo(self):
@@ -500,8 +500,8 @@ class TestCorteV216(unittest.TestCase):
 
     def test_estado_con_ocho_hitos(self):
         from auditoria_fp.estado_progresivo import HITOS
-        self.assertEqual(len(HITOS), 8)
-        self.assertEqual(len(self.recibo["estado_progresivo"]["hitos"]), 8)
+        self.assertEqual(len(HITOS), 11)
+        self.assertEqual(len(self.recibo["estado_progresivo"]["hitos"]), 11)
 
     def test_sin_float(self):
         self.assertTrue(_sin_float(self.recibo["hipercubo_sandpile"]))

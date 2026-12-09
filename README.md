@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `2.16.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `2.17.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -2638,10 +2638,10 @@ R1CS en el testigo cuando hace falta y devuelve `clasificacion`,
 `dof_continuos`, `factores_invariantes`, `primos_resonantes` y
 `sha256`. Un documento ilegible o una matriz incompatible da `RC 1`.
 
-**H_ZK_84** publica `ESTADO_PROGRESIVO_ZK.json`, una cadena de ocho
+**H_ZK_84** publica `ESTADO_PROGRESIVO_ZK.json`, una cadena de once
 entradas con `sha256` encadenado y sin marcas de tiempo, y una guardia
-documental universal que exige la versión `2.16.0`, el esquema
-`auditoria-circuitos-fp/recibo-v216` y las ocho leyes `H_ZK_81`–`H_ZK_88`
+documental universal que exige la versión `2.17.0`, el esquema
+`auditoria-circuitos-fp/recibo-v217` y las once leyes `H_ZK_81`–`H_ZK_91`
 en `README.md` y `TEORIA_CIRCUITOS_FP.md`.
 
 El verificador autónomo recomputa los cuatro bloques con sus propios
@@ -2734,6 +2734,44 @@ Algebra* 2024, Thm 1.4) coincide con todos los espectros medidos, incluido
 \(2048\times2048\). El verificador autónomo reimplementa la SNF local, la
 matriz en la base \(y_S\), el espectro y las leyes sin importar el paquete.
 
+## Cono isótropo exacto `v2.17.0`: H_ZK_89
+
+**H_ZK_89** sustituye la enumeración de la recta proyectiva
+\(\mathbb P^1(\mathbb F_p)\) por álgebra de polinomios. En una carta afín
+\(v(t)=v_2+t\,v_1\), cada forma \(q_i\) se vuelve un polinomio
+\(Q_i(t)\) de grado \(\le2\), y la dirección levanta si y solo si
+\(g=\gcd_i Q_i\) se anula en \(t\). El bloque distingue \(g\) nulo (todo
+el plano levanta), \(\deg g=0\) (nada afín), \(\deg g=1\) (una raíz) y
+\(\deg g=2\) (dos raíces, por Tonelli–Shanks). Con \(p=2^{127}-1\) y dos
+restricciones que comparten \(t-1\), publica una sola raya sin recorrer el
+campo; en \(p=5\) coincide exactamente con la enumeración. Chevalley–Warning
+se formula sobre formas no nulas e independientes: es suficiente
+(\(2m_{\text{act}}<k_p\)) pero no necesaria.
+
+## Holonomía de gadgets y torsión cíclica `v2.17.0`: H_ZK_90
+
+**H_ZK_90** pega \(N\) bloques primitivos \(\alpha_t x_t+\beta_t
+x_{t+1}=0\) en ciclo. El determinante tiene forma cerrada para todo \(N\),
+\(\det M=\prod\alpha_t-(-1)^N\prod\beta_t\), y mide el monodromio. La
+lectura ingenua \(\operatorname{SNF}=[1^{N-1},|\det|]\) es un teorema solo
+para \(N=3\): el barrido exhaustivo de los \(4096\) sextetos primitivos lo
+confirma. Para \(N\ge4\) falla: con \(\alpha=(-1,-3,-1,-3)\),
+\(\beta=(3,1,-3,1)\) el determinante es \(18\) pero la SNF exacta es
+\([1,1,3,6]\). El bloque separa ambos regímenes y publica el contraejemplo.
+
+## Dualidad de matroides no planares `v2.17.0`: H_ZK_91
+
+**H_ZK_91** extiende la dualidad planar a grafos no planares construyendo la
+representación entera dual: si \(A\) es la incidencia reducida, las últimas
+\(E-\operatorname{rango}(A)\) columnas de la transformación unimodular
+izquierda de la SNF dan una base \(B\) de \(\ker(A)\), y \(BB^T\) es la
+forma de Gram del matroide dual. La no planaridad se certifica por la cota de
+Euler: \(K_5\) (\(10>9\)) y \(K_{3,3}\) (\(9>8\)). En ambos la torsión
+coincide factor a factor con la del primal
+(\([5,5,5]\) y \([3,3,9]\)), se cumple la ley de unos
+\(u_1+u_2=E-2k\) y la involución \(M^{**}=M\). Un muestreo determinista de
+\(160\) grafos no encuentra fallos.
+
 ## Uso
 
 ```sh
@@ -2747,7 +2785,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v216`.
+  esquema `auditoria-circuitos-fp/recibo-v217`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 
