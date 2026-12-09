@@ -1,4 +1,4 @@
-"""Pruebas de H_ZK_74, H_ZK_75 y H_ZK_76 (ciclo v2.14.0).
+"""Pruebas de H_ZK_74, H_ZK_75 y H_ZK_76 (ciclo v2.15.0).
 
 Cubren la identidad ``dim_Fp ker L = c(G) + k_p`` en once gráficas y seis
 primos, su corolario ``nul_p > c(G) iff p | tau(G)``, el refinamiento
@@ -288,13 +288,13 @@ class TestGuardiaDocumentalV212(unittest.TestCase):
                       "(H_ZK_76)", teoria)
         self.assertIn("## 79. Dualidad calibre–obstrucción: las leyes mod p "
                       "(H_ZK_77)", teoria)
-        self.assertIn("## 85. Recibo y verificación", teoria)
-        self.assertIn("## 86. Hipótesis revisadas", teoria)
-        self.assertIn("## 87. Fronteras", teoria)
+        self.assertIn("## 86. Recibo y verificación", teoria)
+        self.assertIn("## 87. Hipótesis revisadas", teoria)
+        self.assertIn("## 88. Fronteras", teoria)
         readme = self.textos["README.md"]
         for etiqueta in ("H_ZK_74", "H_ZK_75", "H_ZK_76", "H_ZK_77"):
             self.assertIn(etiqueta, readme)
-            self.assertIn("`v2.14.0`", readme)
+            self.assertIn("`v2.15.0`", readme)
 
     def test_tabla_de_grados_de_libertad(self):
         filas = []
@@ -544,9 +544,9 @@ class TestCorteV212(unittest.TestCase):
     def test_version_y_esquema(self):
         import auditoria_fp
         from auditoria_fp.recibo import ESQUEMA
-        self.assertEqual(auditoria_fp.__version__, "2.14.0")
-        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v214")
-        self.assertEqual(self.recibo["version"], "2.14.0")
+        self.assertEqual(auditoria_fp.__version__, "2.15.0")
+        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v215")
+        self.assertEqual(self.recibo["version"], "2.15.0")
         self.assertEqual(self.recibo["esquema"], ESQUEMA)
 
     def test_recibo_lleva_las_cuatro_secciones(self):

@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `2.14.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `2.15.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -2648,6 +2648,49 @@ El verificador autónomo recomputa los cuatro bloques con sus propios
 códigos —SNF rectangular, quemado de Dhar, linealización externa y cadena de
 estado— sin importar el paquete.
 
+## Espectro 2-ádico y exponente del hipercubo `v2.15.0`: H_ZK_85
+
+**H_ZK_85** cierra la estructura del grupo crítico del hipercubo \(Q_d\) con
+aritmética entera y sin muestreo. Escribe el laplaciano en la base
+\(y_S=\prod_{i\in S}(1-\sigma_i)\): allí es triangular superior, con
+\(T[S][S]=2|S|\) y \(T[S\cup\{i\}][S]=1\), y su forma normal de Smith publica
+los \(2^d-1\) factores de \(K(Q_d)\). En vez de la SNF entera, el bloque
+calcula la SNF **local** en \(\mathbb Z_{(p)}\) módulo \(p^{64}\), donde
+todos los cocientes son unidades y la aritmética no sale de `int`.
+
+Cuatro leyes se comprueban:
+
+* el tamaño \(\tau(Q_d)=2^{2^d-d-1}\prod_{j=1}^{d}j^{\binom{d}{j}}\);
+* la parte impar: \(v_p(\exp K(Q_d))=\lfloor\log_p d\rfloor\) para primo
+  impar, la parte impar de \(\operatorname{lcm}(1,\dots,d)\);
+* la parte 2-ádica
+  \(v_2(\exp K(Q_d))=\max\{\max_{x<d}(x+v_2(x)),\,d-1+v_2(d)\}\);
+* el recuento: \(2^d-1\) factores, de ellos \(2^{d-1}-1\) pares.
+
+| \(d\) | Vértices | Factores | Pares | \(v_2(\exp)\) | Parte impar | Exponente | Origen |
+|---|---|---|---|---|---|---|---|
+| 2 | 4 | 3 | 1 | 2 | 1 | 4 | medido |
+| 3 | 8 | 7 | 3 | 3 | 3 | 24 | medido |
+| 4 | 16 | 15 | 7 | 5 | 3 | 96 | medido |
+| 5 | 32 | 31 | 15 | 6 | 15 | 960 | medido |
+| 6 | 64 | 63 | 31 | 6 | 15 | 960 | medido |
+| 7 | 128 | 127 | 63 | 7 | 105 | 13440 | medido |
+| 8 | 256 | 255 | 127 | 10 | 105 | 107520 | medido |
+| 9 | 512 | 511 | 255 | 11 | 315 | 645120 | predicción |
+| 10 | 1024 | 1023 | 511 | 11 | 315 | 645120 | predicción |
+| 11 | 2048 | 2047 | 1023 | 11 | 3465 | 7096320 | predicción |
+| 12 | 4096 | 4095 | 2047 | 13 | 3465 | 28385280 | predicción |
+
+La extrapolación empírica que mantenía \(v_2\) constante y arrastraba la parte
+impar \(315\) hasta \(d=11,12\) queda refutada: la parte impar es
+\(3465=3^2\cdot5\cdot7\cdot11\), \(v_2=11\) en \(d=11\) y \(v_2=13\) en
+\(d=12\). La fórmula del anillo de grupo (Gao–Marx-Kuo–McDonald–Yuen, *Comm.
+Algebra* 2024, Thm 1.4) coincide con todos los espectros medidos, incluido
+\(d=11\); las filas \(d=9\) a \(d=12\) se publican como predicción
+`medido: false` para que el verificador no repita una SNF de
+\(2048\times2048\). El verificador autónomo reimplementa la SNF local, la
+matriz en la base \(y_S\), el espectro y las leyes sin importar el paquete.
+
 ## Uso
 
 ```sh
@@ -2661,7 +2704,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v214`.
+  esquema `auditoria-circuitos-fp/recibo-v215`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 

@@ -63,6 +63,7 @@ from .estado_progresivo import (construir_estado_progresivo
                                 as _construir_estado_progresivo,
                                 escribir_estado_progresivo)
 from .r1cs_smith import auditar_r1cs_smith
+from .hipercubo_sandpile import auditar_hipercubo_sandpile
 from .sandpile_dhar import auditar_sandpile_dhar
 from .torsion_platonicos import (auditar_dualidad_planar,
                                  auditar_exponente_simetria,
@@ -86,7 +87,7 @@ from .tutte import (auditar_tutte_beta_bipolar,
                     auditar_tutte_potts_fk)
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v214"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v215"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -473,8 +474,13 @@ def construir_auditoria_externa():
 
 
 def construir_estado_progresivo():
-    """H_ZK_84: cadena compacta de las cuatro hipotesis del ciclo."""
+    """H_ZK_84: cadena compacta de las hipotesis del ciclo."""
     return _construir_estado_progresivo()
+
+
+def construir_hipercubo_sandpile():
+    """H_ZK_85: espectro 2-adico y exponente del hipercubo."""
+    return auditar_hipercubo_sandpile()
 
 
 def construir_recibo():
@@ -563,6 +569,7 @@ def construir_recibo():
         "sandpile_dhar": construir_sandpile_dhar(),
         "auditoria_externa": construir_auditoria_externa(),
         "estado_progresivo": construir_estado_progresivo(),
+        "hipercubo_sandpile": construir_hipercubo_sandpile(),
     }
     return sellar(recibo)
 
@@ -766,6 +773,9 @@ def verificar_recibo(recibo):
     if (recibo.get("estado_progresivo")
             != construir_estado_progresivo()):
         fallos.append("estado_progresivo no recomputa")
+    if (recibo.get("hipercubo_sandpile")
+            != construir_hipercubo_sandpile()):
+        fallos.append("hipercubo_sandpile no recomputa")
     return fallos
 
 

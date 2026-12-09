@@ -438,7 +438,7 @@ class TestLoteR1CS(unittest.TestCase):
             lote = json.load(f)
         self.assertEqual(lote["esquema"],
                          "auditoria-circuitos-fp/lote-v211")
-        self.assertEqual(lote["version"], "2.14.0")
+        self.assertEqual(lote["version"], "2.15.0")
         self.assertEqual(lote["metodo"], "auditoria_lote_r1cs")
         self.assertIs(lote["verificado"], True)
         for entrada in lote["fixtures"]:
@@ -524,19 +524,19 @@ class TestCliLote(unittest.TestCase):
 
 
 class TestReciboV24(unittest.TestCase):
-    """Recibo ``recibo-v214``, retrocompatibilidad y verificador autónomo."""
+    """Recibo ``recibo-v215``, retrocompatibilidad y verificador autónomo."""
 
     @classmethod
     def setUpClass(cls):
         cls.recibo = recibo_cacheado()
 
     def test_version_global(self):
-        self.assertEqual(__version__, "2.14.0")
+        self.assertEqual(__version__, "2.15.0")
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.14.0")
+        self.assertEqual(self.recibo["version"], "2.15.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v214")
+                         "auditoria-circuitos-fp/recibo-v215")
 
     def test_seccion_potts_presente(self):
         bloque = self.recibo["tutte_potts_fk"]

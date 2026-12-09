@@ -42117,10 +42117,10 @@
       "salida": 1
     }
   ],
-  "esquema": "auditoria-circuitos-fp/recibo-v214",
+  "esquema": "auditoria-circuitos-fp/recibo-v215",
   "estado_progresivo": {
     "cadena": "sha256",
-    "esquema": "auditoria-circuitos-fp/recibo-v214",
+    "esquema": "auditoria-circuitos-fp/recibo-v215",
     "hitos": [
       {
         "clave_recibo": "r1cs_smith",
@@ -42157,12 +42157,21 @@
         "indice": 4,
         "seccion": "84",
         "titulo": "Estado progresivo compacto y guardia documental"
+      },
+      {
+        "clave_recibo": "hipercubo_sandpile",
+        "hash": "8bfda3bc848a045b8c0c64bacfffc324295b098e0cd16162731b4e36f2add242",
+        "hash_previo": "231a09e8f23d8a99ac0f1329df2ef004a67ad0cadb0c5dd5bf124a9a1cf58ee5",
+        "hito": "H_ZK_85",
+        "indice": 5,
+        "seccion": "85",
+        "titulo": "Espectro 2-adico y exponente del hipercubo"
       }
     ],
-    "raiz": "231a09e8f23d8a99ac0f1329df2ef004a67ad0cadb0c5dd5bf124a9a1cf58ee5",
-    "total": 4,
+    "raiz": "8bfda3bc848a045b8c0c64bacfffc324295b098e0cd16162731b4e36f2add242",
+    "total": 5,
     "verificado": true,
-    "version": "2.14.0"
+    "version": "2.15.0"
   },
   "estrella_triangulo": [
     {
@@ -51315,6 +51324,561 @@
       "salida": null
     }
   ],
+  "hipercubo_sandpile": {
+    "base": "y_S = prod_{i in S} (1 - sigma_i)",
+    "campo": "int",
+    "contraste_smith": [
+      {
+        "coincide": true,
+        "d": 2,
+        "espectro_base": [
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "espectro_smith": [
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "exponente": 4,
+        "factores_invariantes": [
+          1,
+          1,
+          4
+        ],
+        "orden": 4,
+        "orden_formula": 4
+      },
+      {
+        "coincide": true,
+        "d": 3,
+        "espectro_base": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "espectro_smith": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "exponente": 24,
+        "factores_invariantes": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          8,
+          24
+        ],
+        "orden": 384,
+        "orden_formula": 384
+      },
+      {
+        "coincide": true,
+        "d": 4,
+        "espectro_base": [
+          [
+            0,
+            8
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            5,
+            1
+          ]
+        ],
+        "espectro_smith": [
+          [
+            0,
+            8
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            5,
+            1
+          ]
+        ],
+        "exponente": 96,
+        "factores_invariantes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          8,
+          24,
+          24,
+          24,
+          96
+        ],
+        "orden": 42467328,
+        "orden_formula": 42467328
+      },
+      {
+        "coincide": true,
+        "d": 5,
+        "espectro_base": [
+          [
+            0,
+            16
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            6,
+            4
+          ]
+        ],
+        "espectro_smith": [
+          [
+            0,
+            16
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            6,
+            4
+          ]
+        ],
+        "exponente": 960,
+        "factores_invariantes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          6,
+          24,
+          24,
+          24,
+          24,
+          48,
+          192,
+          192,
+          192,
+          960
+        ],
+        "orden": 20776019874734407680,
+        "orden_formula": 20776019874734407680
+      }
+    ],
+    "espectro_v2": [
+      {
+        "coincide": true,
+        "d": 2,
+        "espectro": [
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "factores_ciclicos": 3,
+        "maximo_v2": 2,
+        "pares_no_triviales": 1,
+        "v2_formula": 2
+      },
+      {
+        "coincide": true,
+        "d": 3,
+        "espectro": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "factores_ciclicos": 7,
+        "maximo_v2": 3,
+        "pares_no_triviales": 3,
+        "v2_formula": 3
+      },
+      {
+        "coincide": true,
+        "d": 4,
+        "espectro": [
+          [
+            0,
+            8
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            5,
+            1
+          ]
+        ],
+        "factores_ciclicos": 15,
+        "maximo_v2": 5,
+        "pares_no_triviales": 7,
+        "v2_formula": 5
+      },
+      {
+        "coincide": true,
+        "d": 5,
+        "espectro": [
+          [
+            0,
+            16
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            6,
+            4
+          ]
+        ],
+        "factores_ciclicos": 31,
+        "maximo_v2": 6,
+        "pares_no_triviales": 15,
+        "v2_formula": 6
+      },
+      {
+        "coincide": true,
+        "d": 6,
+        "espectro": [
+          [
+            0,
+            32
+          ],
+          [
+            1,
+            12
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            6,
+            10
+          ]
+        ],
+        "factores_ciclicos": 63,
+        "maximo_v2": 6,
+        "pares_no_triviales": 31,
+        "v2_formula": 6
+      },
+      {
+        "coincide": true,
+        "d": 7,
+        "espectro": [
+          [
+            0,
+            64
+          ],
+          [
+            1,
+            28
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            8
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            6,
+            14
+          ],
+          [
+            7,
+            6
+          ]
+        ],
+        "factores_ciclicos": 127,
+        "maximo_v2": 7,
+        "pares_no_triviales": 63,
+        "v2_formula": 7
+      },
+      {
+        "coincide": true,
+        "d": 8,
+        "espectro": [
+          [
+            0,
+            128
+          ],
+          [
+            1,
+            56
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            16
+          ],
+          [
+            5,
+            12
+          ],
+          [
+            6,
+            28
+          ],
+          [
+            7,
+            12
+          ],
+          [
+            10,
+            1
+          ]
+        ],
+        "factores_ciclicos": 255,
+        "maximo_v2": 10,
+        "pares_no_triviales": 127,
+        "v2_formula": 10
+      }
+    ],
+    "exponentes": [
+      {
+        "coincide": true,
+        "d": 2,
+        "exponente_medido": 4,
+        "exponente_predicho": 4,
+        "parte_impar_medida": 1,
+        "parte_impar_predicha": 1,
+        "v2_medido": 2,
+        "v2_predicho": 2,
+        "vertices": 4
+      },
+      {
+        "coincide": true,
+        "d": 3,
+        "exponente_medido": 24,
+        "exponente_predicho": 24,
+        "parte_impar_medida": 3,
+        "parte_impar_predicha": 3,
+        "v2_medido": 3,
+        "v2_predicho": 3,
+        "vertices": 8
+      },
+      {
+        "coincide": true,
+        "d": 4,
+        "exponente_medido": 96,
+        "exponente_predicho": 96,
+        "parte_impar_medida": 3,
+        "parte_impar_predicha": 3,
+        "v2_medido": 5,
+        "v2_predicho": 5,
+        "vertices": 16
+      },
+      {
+        "coincide": true,
+        "d": 5,
+        "exponente_medido": 960,
+        "exponente_predicho": 960,
+        "parte_impar_medida": 15,
+        "parte_impar_predicha": 15,
+        "v2_medido": 6,
+        "v2_predicho": 6,
+        "vertices": 32
+      },
+      {
+        "coincide": true,
+        "d": 6,
+        "exponente_medido": 960,
+        "exponente_predicho": 960,
+        "parte_impar_medida": 15,
+        "parte_impar_predicha": 15,
+        "v2_medido": 6,
+        "v2_predicho": 6,
+        "vertices": 64
+      },
+      {
+        "coincide": true,
+        "d": 7,
+        "exponente_medido": 13440,
+        "exponente_predicho": 13440,
+        "parte_impar_medida": 105,
+        "parte_impar_predicha": 105,
+        "v2_medido": 7,
+        "v2_predicho": 7,
+        "vertices": 128
+      }
+    ],
+    "ley_dos_adic": "max{max_{x<d}(x + v2(x)), d - 1 + v2(d)}",
+    "ley_impar": "v_p(exp) = floor(log_p d) para p impar",
+    "leyes": {
+      "contraste_smith": true,
+      "espectro_cuadra_formula": true,
+      "exponente_coincide": true,
+      "factores_ciclicos": true,
+      "orden_formula": true,
+      "pares_no_triviales": true,
+      "parte_impar_coincide": true,
+      "predicciones_crecientes": true,
+      "v2_coincide": true
+    },
+    "metodo": "espectro_local_2_adico_base_y",
+    "predicciones": [
+      {
+        "d": 9,
+        "exponente": 645120,
+        "medido": false,
+        "parte_impar": 315,
+        "v2": 11,
+        "vertices": 512
+      },
+      {
+        "d": 10,
+        "exponente": 645120,
+        "medido": false,
+        "parte_impar": 315,
+        "v2": 11,
+        "vertices": 1024
+      },
+      {
+        "d": 11,
+        "exponente": 7096320,
+        "medido": false,
+        "parte_impar": 3465,
+        "v2": 11,
+        "vertices": 2048
+      },
+      {
+        "d": 12,
+        "exponente": 28385280,
+        "medido": false,
+        "parte_impar": 3465,
+        "v2": 13,
+        "vertices": 4096
+      }
+    ],
+    "verificado": true
+  },
   "implicacion": [
     {
       "descripcion": "I = (x^2, y - x); x^2 esta en I con cofactor 1",
@@ -77994,7 +78558,7 @@
       "salida": 1
     }
   ],
-  "sha256": "8eac867fcba266a2279422e4842447cbad08c99eef67b21dc3df2ad814197fd3",
+  "sha256": "684aee89ee286934c1adcef258e6492a3320f2fe9b11a8cc43988677f237f27c",
   "simanzik_whitney": {
     "r1cs": [
       {
@@ -108105,5 +108669,5 @@
       "verificado": true
     }
   },
-  "version": "2.14.0"
+  "version": "2.15.0"
 }

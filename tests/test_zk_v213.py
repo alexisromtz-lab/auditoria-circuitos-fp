@@ -1,4 +1,4 @@
-"""Pruebas de H_ZK_78 (ciclo v2.14.0).
+"""Pruebas de H_ZK_78 (ciclo v2.15.0).
 
 Cubren la dualidad planar de Cori--Rossin fuera de los sólidos platónicos
 —prismas 3, 4 y 5 frente a la bipirámide trazada desde su sistema de
@@ -231,9 +231,9 @@ class TestCorteV213(unittest.TestCase):
     def test_version_y_esquema(self):
         import auditoria_fp
         from auditoria_fp.recibo import ESQUEMA
-        self.assertEqual(auditoria_fp.__version__, "2.14.0")
-        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v214")
-        self.assertEqual(self.recibo["version"], "2.14.0")
+        self.assertEqual(auditoria_fp.__version__, "2.15.0")
+        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v215")
+        self.assertEqual(self.recibo["version"], "2.15.0")
         self.assertEqual(self.recibo["esquema"], ESQUEMA)
 
     def test_recibo_lleva_las_dos_secciones(self):
@@ -308,9 +308,9 @@ class TestGuardiaDocumentalV213(unittest.TestCase):
         teoria = self.textos["TEORIA_CIRCUITOS_FP.md"]
         self.assertIn("## 80. Dualidad planar de Cori–Rossin y componentes "
                       "desconexas (H_ZK_78)", teoria)
-        self.assertIn("## 85. Recibo y verificación", teoria)
-        self.assertIn("## 86. Hipótesis revisadas", teoria)
-        self.assertIn("## 87. Fronteras", teoria)
+        self.assertIn("## 86. Recibo y verificación", teoria)
+        self.assertIn("## 87. Hipótesis revisadas", teoria)
+        self.assertIn("## 88. Fronteras", teoria)
         self.assertIn("## Dualidad planar de Cori–Rossin `v2.13.0`: H_ZK_78",
                       self.textos["README.md"])
 

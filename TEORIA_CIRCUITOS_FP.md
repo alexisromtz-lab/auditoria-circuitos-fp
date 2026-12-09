@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `2.14.0`.
+certifica y las fronteras que el código no cruza. La versión es `2.15.0`.
 
 ## 1. Circuito y testigo
 
@@ -4130,14 +4130,91 @@ el sello de la última entrada, de modo que alterar o reordenar un eslabón
 rompe la cadena. No hay marcas de tiempo, rutas absolutas ni aleatoriedad.
 
 La guardia documental es universal: no depende del contenido de los bloques.
-Exige que `README.md` y `TEORIA_CIRCUITOS_FP.md` citen la versión `2.14.0`,
-el esquema `auditoria-circuitos-fp/recibo-v214` y las cuatro leyes
-`H_ZK_81`–`H_ZK_84`, y que la teoría conserve las secciones 81 a 84. Si el
-índice en disco no coincide con el recomputado o falta una cita, la guardia
-falla. El índice se reconstruye desde el recibo ya escrito, así que no
+Exige que `README.md` y `TEORIA_CIRCUITOS_FP.md` citen la versión y el esquema
+vigentes y todas las leyes del ciclo, y que la teoría conserve una sección por
+ley. Si el índice en disco no coincide con el recomputado o falta una cita, la
+guardia falla. El índice se reconstruye desde el recibo ya escrito, así que no
 introduce una segunda fuente de verdad.
 
-## 85. Recibo y verificación
+## 85. Espectro 2-ádico y exponente del hipercubo (H_ZK_85)
+
+El hipercubo \(Q_d\) tiene \(2^d\) vértices y \(d\,2^{d-1}\) aristas. Su
+grupo crítico es
+\(K(Q_d)=\mathbb Z^{2^d-1}/\operatorname{im}L'\), el cociente por el
+laplaciano reducido. El bloque mide su estructura con aritmética entera, sin
+muestreo y sin azar.
+
+**La base que abarata el cálculo.** En la base
+\(y_S=\prod_{i\in S}(1-\sigma_i)\), \(S\subseteq\{1,\dots,d\}\), el
+laplaciano es triangular superior:
+
+\[
+T[S][S]=2|S|,\qquad T[S\cup\{i\}][S]=1\quad(i\notin S).
+\]
+
+La matriz es singular de rango \(2^d-1\) y su forma normal de Smith publica
+exactamente los \(2^d-1\) factores de \(K(Q_d)\). No hace falta la SNF entera:
+para cada primo \(p\) basta la SNF **local** en \(\mathbb Z_{(p)}\), donde el
+pivote de valoración mínima es una unidad salvo el factor \(p^v\), los
+cocientes se invierten módulo \(p^{64}\) y la aritmética no sale de `int`. Así
+el bloque mide \(d\le8\) en segundos, mientras que la SNF entera sobre una
+matriz de \(256\times256\) ya es prohibitiva más allá de \(d=5\).
+
+**Las cuatro leyes.**
+
+1. *Tamaño.*
+   \(\tau(Q_d)=|K(Q_d)|=2^{2^d-d-1}\prod_{j=1}^{d}j^{\binom{d}{j}}\).
+2. *Parte impar.* Para primo impar \(p\),
+   \(v_p(\exp K(Q_d))=\lfloor\log_p d\rfloor\); la parte impar del exponente
+   es la parte impar de \(\operatorname{lcm}(1,\dots,d)\).
+3. *Parte 2-ádica* (Gao–Marx-Kuo–McDonald–Yuen, *Comm. Algebra* 2024,
+   Thm 1.4):
+   \[
+   v_2(\exp K(Q_d))=
+   \max\Bigl\{\max_{x<d}\bigl(x+v_2(x)\bigr),\;d-1+v_2(d)\Bigr\}.
+   \]
+4. *Recuento.* \(K(Q_d)\) tiene \(2^d-1\) factores cíclicos; exactamente
+   \(2^{d-1}-1\) son pares y los \(2^{d-1}\) restantes son triviales
+   (\(v_2=0\)).
+
+**La ley que se midió y la extrapolación que se refutó.** Una extrapolación
+de los valores pequeños de \(v_2\) mantenía el exponente 2-ádico constante en
+los tramos donde la fórmula solo crece al cambiar de potencia de dos, y
+arrastraba la parte impar \(315\) hasta \(d=11,12\). Ambas cosas son falsas:
+la parte impar de \(d=11,12\) es \(3465=3^2\cdot5\cdot7\cdot11\), la de
+\(\operatorname{lcm}(1,\dots,11)\), y la fórmula del anillo de grupo da
+\(v_2=11\) en \(d=11\) y \(v_2=13\) en \(d=12\). La fórmula no es un ajuste:
+es un teorema y coincide con todos los espectros medidos, incluido \(d=11\).
+
+| \(d\) | Vértices | Factores | Pares | \(v_2(\exp)\) | Parte impar | Exponente | Origen |
+|---|---|---|---|---|---|---|---|
+| 2 | 4 | 3 | 1 | 2 | 1 | 4 | medido |
+| 3 | 8 | 7 | 3 | 3 | 3 | 24 | medido |
+| 4 | 16 | 15 | 7 | 5 | 3 | 96 | medido |
+| 5 | 32 | 31 | 15 | 6 | 15 | 960 | medido |
+| 6 | 64 | 63 | 31 | 6 | 15 | 960 | medido |
+| 7 | 128 | 127 | 63 | 7 | 105 | 13440 | medido |
+| 8 | 256 | 255 | 127 | 10 | 105 | 107520 | medido |
+| 9 | 512 | 511 | 255 | 11 | 315 | 645120 | predicción |
+| 10 | 1024 | 1023 | 511 | 11 | 315 | 645120 | predicción |
+| 11 | 2048 | 2047 | 1023 | 11 | 3465 | 7096320 | predicción |
+| 12 | 4096 | 4095 | 2047 | 13 | 3465 | 28385280 | predicción |
+
+El recibo mide el exponente completo hasta \(d=7\), el espectro 2-ádico
+hasta \(d=8\) y contrasta con la SNF entera del laplaciano reducido hasta
+\(d=5\). Las filas \(d=9\) a \(d=12\) se publican como predicción marcada
+`medido: false`: la fórmula se evalúa en tiempo despreciable y el verificador
+no necesita repetir una SNF de \(2048\times2048\). Fuera del recibo, \(d=9\),
+\(d=10\) y \(d=11\) también se midieron y coinciden con la fórmula; en
+\(d=11\) el espectro tiene \(2047\) factores y \(64\) de ellos alcanzan
+\(v_2=11\).
+
+**Una frontera.** La igualdad \(\exp K(G)=|\operatorname{Rot}(G)|\) que se
+mide en los cuatro platónicos no símplice de la sección 78 no se extrapola:
+el hipercubo es una familia nueva y su exponente lo fija la ley del anillo de
+grupo, no el grupo de rotaciones.
+
+## 86. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -4471,12 +4548,19 @@ linealización externa y sella la cadena de estado con su propio `sha256`.
 La CLI expone el auditor externo con `--auditar-r1cs-externo JSON` y la
 guardia documental con `--self-test`.
 
+En `v2.15.0` (esquema `auditoria-circuitos-fp/recibo-v215`) se añade una
+quinta sección:
+`hipercubo_sandpile` (sección 85). El verificador autónomo reimplementa la SNF
+local 2-ádica en `Z_(2)`, reconstruye la matriz triangular en la base `y_S`,
+rehace el espectro, el exponente y el orden, y contrasta cada fila con la
+fórmula del anillo de grupo. No importa el paquete ni usa coma flotante.
+
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 86. Hipótesis revisadas
+## 87. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -4793,7 +4877,7 @@ las congruencias y la reparseación se comprueban directamente.
   de Gröbner de veinte variables, y no se prueba *soundness* del SNARK que
   envuelva el circuito.
 
-## 87. Fronteras
+## 88. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

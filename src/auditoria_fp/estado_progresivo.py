@@ -1,6 +1,6 @@
 """Estado progresivo compacto del ciclo ZK (H_ZK_84).
 
-El estado no repite el recibo completo: guarda una cadena de cuatro entradas,
+El estado no repite el recibo completo: guarda una cadena de cinco entradas,
 una por hipotesis, cada una con su indice, su titulo, la seccion teorica que
 la documenta, la clave del recibo que la materializa y el hash canonico de la
 entrada anterior. La raiz de la cadena es el hash de la ultima entrada.
@@ -10,7 +10,7 @@ absolutas ni aleatoriedad. El archivo ``ESTADO_PROGRESIVO_ZK.json`` es la
 version compacta que se escribe junto al recibo, y la guardia documental
 comprueba que el estado en disco coincide con el recomputado y que
 ``README.md`` y ``TEORIA_CIRCUITOS_FP.md`` citan la version, el esquema y las
-cuatro leyes del ciclo.
+cinco leyes del ciclo.
 """
 
 import hashlib
@@ -20,7 +20,7 @@ import os
 from . import __version__
 
 #: Esquema que el estado declara; debe coincidir con el del recibo.
-ESQUEMA_ESTADO = "auditoria-circuitos-fp/recibo-v214"
+ESQUEMA_ESTADO = "auditoria-circuitos-fp/recibo-v215"
 
 #: Nombre del archivo compacto que se escribe junto al recibo.
 NOMBRE_ESTADO = "ESTADO_PROGRESIVO_ZK.json"
@@ -28,7 +28,7 @@ NOMBRE_ESTADO = "ESTADO_PROGRESIVO_ZK.json"
 #: Cadena inicial: 64 ceros, sin depender de ningun hash externo.
 CADENA_INICIAL = "0" * 64
 
-#: ``(hito, titulo, seccion, clave_recibo)`` de las cuatro hipotesis.
+#: ``(hito, titulo, seccion, clave_recibo)`` de las cinco hipotesis.
 HITOS = (
     ("H_ZK_81", "Forma normal de Smith rectangular del jacobiano R1CS",
      "81", "r1cs_smith"),
@@ -38,6 +38,8 @@ HITOS = (
      "83", "auditoria_externa"),
     ("H_ZK_84", "Estado progresivo compacto y guardia documental",
      "84", "estado_progresivo"),
+    ("H_ZK_85", "Espectro 2-adico y exponente del hipercubo",
+     "85", "hipercubo_sandpile"),
 )
 
 
@@ -65,7 +67,7 @@ def _cuerpo(indice, hito, titulo, seccion, clave, previo):
 
 
 def construir_estado_progresivo():
-    """H_ZK_84: cadena compacta de las cuatro hipotesis del ciclo."""
+    """H_ZK_84: cadena compacta de las hipotesis del ciclo."""
     previo = CADENA_INICIAL
     entradas = []
     for indice, (hito, titulo, seccion, clave) in enumerate(HITOS, 1):
@@ -93,7 +95,7 @@ def _comprobar_estado(estado):
         raise AssertionError("el estado no cita el esquema vigente")
     entradas = estado.get("hitos")
     if not isinstance(entradas, list) or len(entradas) != len(HITOS):
-        raise AssertionError("el estado no tiene las cuatro entradas")
+        raise AssertionError("el estado no tiene las entradas del ciclo")
     previo = CADENA_INICIAL
     for indice, (entrada, hito) in enumerate(zip(entradas, HITOS), 1):
         cuerpo = _cuerpo(indice, hito[0], hito[1], hito[2], hito[3], previo)
@@ -131,8 +133,8 @@ def verificar_guardia_documental(directorio="."):
 
     * ``ESTADO_PROGRESIVO_ZK.json`` coincide con el estado recomputado;
     * ``README.md`` y ``TEORIA_CIRCUITOS_FP.md`` citan la version y el
-      esquema vigentes, y las cuatro leyes del ciclo;
-    * la teoria conserva las secciones 81 a 84.
+      esquema vigentes, y las cinco leyes del ciclo;
+    * la teoria conserva una seccion por cada ley del ciclo.
     """
     problemas = []
     estado = construir_estado_progresivo()
@@ -170,10 +172,10 @@ def verificar_guardia_documental(directorio="."):
             texto_teoria = archivo.read()
     except OSError:
         texto_teoria = ""
-    for seccion in ("81", "82", "83", "84"):
-        if ("## %s." % seccion) not in texto_teoria:
+    for hito in HITOS:
+        if ("## %s." % hito[2]) not in texto_teoria:
             problemas.append("TEORIA_CIRCUITOS_FP.md sin la seccion %s"
-                             % seccion)
+                             % hito[2])
     return {
         "version": __version__,
         "esquema": ESQUEMA_ESTADO,

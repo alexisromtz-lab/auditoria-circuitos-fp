@@ -1,6 +1,6 @@
 {
   "cadena": "sha256",
-  "esquema": "auditoria-circuitos-fp/recibo-v214",
+  "esquema": "auditoria-circuitos-fp/recibo-v215",
   "hitos": [
     {
       "clave_recibo": "r1cs_smith",
@@ -37,10 +37,19 @@
       "indice": 4,
       "seccion": "84",
       "titulo": "Estado progresivo compacto y guardia documental"
+    },
+    {
+      "clave_recibo": "hipercubo_sandpile",
+      "hash": "8bfda3bc848a045b8c0c64bacfffc324295b098e0cd16162731b4e36f2add242",
+      "hash_previo": "231a09e8f23d8a99ac0f1329df2ef004a67ad0cadb0c5dd5bf124a9a1cf58ee5",
+      "hito": "H_ZK_85",
+      "indice": 5,
+      "seccion": "85",
+      "titulo": "Espectro 2-adico y exponente del hipercubo"
     }
   ],
-  "raiz": "231a09e8f23d8a99ac0f1329df2ef004a67ad0cadb0c5dd5bf124a9a1cf58ee5",
-  "total": 4,
+  "raiz": "8bfda3bc848a045b8c0c64bacfffc324295b098e0cd16162731b4e36f2add242",
+  "total": 5,
   "verificado": true,
-  "version": "2.14.0"
+  "version": "2.15.0"
 }
