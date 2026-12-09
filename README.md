@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `2.13.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `2.14.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -2582,6 +2582,72 @@ cada rama \(w\) verificada por evaluación exacta módulo \(p^3\). La
 enumeración de parámetros libres está acotada de forma determinista; si
 \(p^r\) supera `LIMITE_RAMIFICACION`, el estado es `presupuesto_agotado`.
 
+## Smith rectangular, Dhar y estado progresivo `v2.14.0`: H_ZK_81–H_ZK_84
+
+Cuatro cierres sobre aritmética entera exacta, sin muestreo ni azar.
+
+**H_ZK_81** calcula la forma normal de Smith **rectangular** del jacobiano de
+un R1CS lineal. A diferencia de la versión cuadrada, registra las dos
+transformaciones unimodulares \(U\) y \(V\), reconstruye \(UJV\) y exige que
+sea exactamente la diagonal \(d_1\mid\cdots\mid d_r\). Cuatro regímenes
+cubren matriz laxa, torsión, resonancia modular e inconsistencia de rango:
+
+| Régimen | \(m\times n\) | Factores | \(r\) | `dof` | \(K\) | Obstrucción |
+|---|---|---|---|---|---|---|
+| `subrestringido_puro` | 3×5 | \(1,1,1\) | 3 | 2 | trivial | no |
+| `rigido_con_torsion_16` | 3×4 | \(1,4,4\) | 3 | 1 | \(\mathbb Z/4+\mathbb Z/4\) | sí |
+| `resonante_mod_3_y_5` | 2×3 | \(1,15\) | 2 | 1 | \(\mathbb Z/15\) | sí |
+| `inconsistente_rango` | 3×4 | \(1,1\) | 2 | 2 | trivial | sí |
+
+El rango módulo \(p\) coincide con el rango entero: el campo no ve la
+torsión. Los primos resonantes globales son \(2,3,5\).
+
+**H_ZK_82** quema todas las configuraciones estables de Dhar —sin muestreo—
+y contrasta las recurrentes con \(\tau(G)\) calculado por el laplaciano
+reducido; mide además \(T_{G^*}(2,1)=T_G(1,2)\) con el polinomio de Tutte
+exacto.
+
+| Grafo | \(V\) | \(E\) | Estables | Recurrentes | \(\tau\) | \(K(G)\) |
+|---|---|---|---|---|---|---|
+| Tetraedro | 4 | 6 | 27 | 16 | 16 | \(\mathbb Z/4+\mathbb Z/4\) |
+| Cubo | 8 | 12 | 2187 | 384 | 384 | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) |
+| Octaedro | 6 | 12 | 1024 | 384 | 384 | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) |
+| Prisma 3 | 6 | 9 | 243 | 75 | 75 | \(\mathbb Z/5+\mathbb Z/15\) |
+
+| Par | \(T_G(1,2)\) | \(T_{G^*}(2,1)\) | \(\tau(G)\) | \(\tau(G^*)\) |
+|---|---|---|---|---|
+| Tetraedro / Tetraedro | 38 | 38 | 16 | 16 |
+| Cubo / Octaedro | 1083 | 1083 | 384 | 384 |
+| Prisma 3 / Bipirámide 3 | 198 | 198 | 75 | 75 |
+
+**H_ZK_83** expone el auditor externo con
+`--auditar-r1cs-externo JSON`:
+
+```sh
+python3 -B auditoria_fp.py --auditar-r1cs-externo documento.json
+python3 -B auditoria_fp.py --auditar-r1cs-externo documento.json --json
+```
+
+| Ejemplo | Fuente | \(m\times n\) | Factores | Veredicto | \(\tau\) | Primos |
+|---|---|---|---|---|---|---|
+| `matriz_directa` | matriz | 2×2 | \(1,15\) | `resonante_torsion` | 15 | \(3,5\) |
+| `r1cs_cuadratico` | R1CS | 2×3 | \(1,1\) | `subrestringido` | 1 | — |
+
+Acepta `{"p": ..., "J": [[...]]}` o la forma `p, A, B, C, w`, linealiza el
+R1CS en el testigo cuando hace falta y devuelve `clasificacion`,
+`dof_continuos`, `factores_invariantes`, `primos_resonantes` y
+`sha256`. Un documento ilegible o una matriz incompatible da `RC 1`.
+
+**H_ZK_84** publica `ESTADO_PROGRESIVO_ZK.json`, una cadena de cuatro
+entradas con `sha256` encadenado y sin marcas de tiempo, y una guardia
+documental universal que exige la versión `2.14.0`, el esquema
+`auditoria-circuitos-fp/recibo-v214` y las cuatro leyes `H_ZK_81`–`H_ZK_84`
+en `README.md` y `TEORIA_CIRCUITOS_FP.md`.
+
+El verificador autónomo recomputa los cuatro bloques con sus propios
+códigos —SNF rectangular, quemado de Dhar, linealización externa y cadena de
+estado— sin importar el paquete.
+
 ## Uso
 
 ```sh
@@ -2595,7 +2661,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v213`.
+  esquema `auditoria-circuitos-fp/recibo-v214`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 

@@ -33,7 +33,10 @@ from .torsion_platonicos import (auditar_dualidad_planar,
 from .recibo import (NOMBRE_RECIBO, NOMBRE_VERIFICADOR, construir_recibo,
                      escribir_artefactos, json_canonico, leer_recibo,
                      sellar, verificar_recibo)
+from .estado_progresivo import verificar_guardia_documental
 from .r1cs import es_valido
+from .auditoria_externa import (auditar_documento
+                               as _auditar_r1cs_externo)
 from .r1cs_binario import (FormatoR1CSInvalido, FormatoWtnsInvalido,
                            parsear_r1cs, parsear_wtns, podar_r1cs_binario,
                            serializar_r1cs, serializar_sym, serializar_wtns)
@@ -1990,6 +1993,10 @@ def self_test(directorio):
     problemas = verificar_recibo(recibo)
     if problemas:
         fallos.extend(problemas)
+    guardia = verificar_guardia_documental(directorio)
+    if guardia.get("verificado") is not True:
+        for problema in guardia.get("problemas", []):
+            fallos.append("guardia documental: %s" % problema)
     if json_canonico(construir_recibo()) != json_canonico(recibo):
         fallos.append("la construccion del recibo no es determinista")
     por_nombre = {caso["nombre"]: caso for caso in casos()}
@@ -2705,6 +2712,45 @@ def auditar_torsion(nombre, como_json):
     return 0
 
 
+def auditar_r1cs_externo(ruta, como_json):
+    """H_ZK_83: audita un jacobiano externo en JSON con la SNF rectangular.
+
+    El documento puede traer directamente la matriz entera ``J`` o la forma
+    R1CS ``p, A, B, C, w``; en ese caso se evalua el jacobiano y se centra
+    cada residuo en ``(-p/2, p/2]`` antes de factorizar.
+    """
+    try:
+        with open(ruta, encoding="utf-8") as mango:
+            datos = json.load(mango)
+    except OSError as fallo:
+        print("FALLA: no se puede leer %s: %s" % (ruta, fallo))
+        return 1
+    except ValueError as fallo:
+        print("FALLA: JSON invalido en %s: %s" % (ruta, fallo))
+        return 1
+    try:
+        reporte = _auditar_r1cs_externo(datos)
+    except (ValueError, AssertionError, KeyError) as fallo:
+        print("FALLA: %s" % fallo)
+        return 1
+    if como_json:
+        print(json_canonico(reporte).rstrip("\n"))
+        return 0
+    print("veredicto: %s" % reporte["clasificacion"])
+    print("dimension: %d x %d, rango=%d"
+          % (reporte["filas"], reporte["columnas"],
+             reporte["rango_entero"]))
+    print("dof_continuos: %d" % reporte["dof_continuos"])
+    print("factores invariantes: %s"
+          % ", ".join(str(f) for f in reporte["factores_invariantes"]))
+    print("primos resonantes: %s"
+          % (", ".join(str(p) for p in reporte["primos_resonantes"])
+             or "ninguno"))
+    print("obstruccion entera: %s" % reporte["obstruccion_entera"])
+    print("sha256: %s" % reporte["sha256"])
+    return 0
+
+
 def main(argv):
     parser = argparse.ArgumentParser(
         prog="auditoria_fp.py",
@@ -2797,6 +2843,9 @@ def main(argv):
                        help="audita el grupo critico y las leyes mod p de "
                             "una grafica; sin valor recorre el corpus "
                             "(H_ZK_74..H_ZK_77)")
+    grupo.add_argument("--auditar-r1cs-externo", metavar="JSON",
+                       help="audita la SNF rectangular del jacobiano de un "
+                            "documento JSON con J o p,A,B,C,w (H_ZK_83)")
     grupo.add_argument("--auditar-lote-r1cs", metavar="CARPETA",
                        help="audita un lote de tripletas .r1cs/.sym/.wtns y "
                             "emite JSON y SARIF (H_ZK_52)")
@@ -2886,6 +2935,7 @@ def main(argv):
                 or args.auditar_tutte_aciclico_r1cs is not None
                 or args.auditar_laplaciano_r1cs is not None
                 or args.auditar_torsion is not None
+                or args.auditar_r1cs_externo is not None
                 or args.auditar_lote_r1cs is not None
                 or args.exportar_kit_auditoria
                 or args.verificar_kit_auditoria
@@ -3057,6 +3107,8 @@ def main(argv):
             args.auditar_laplaciano_r1cs, args.sym, args.wtns, args.json)
     if args.auditar_torsion is not None:
         return auditar_torsion(args.auditar_torsion, args.json)
+    if args.auditar_r1cs_externo is not None:
+        return auditar_r1cs_externo(args.auditar_r1cs_externo, args.json)
     if args.auditar_lote_r1cs is not None:
         return auditar_lote_r1cs(
             args.auditar_lote_r1cs, args.salida_dir, args.json)

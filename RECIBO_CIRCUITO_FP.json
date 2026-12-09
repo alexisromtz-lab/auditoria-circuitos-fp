@@ -1331,6 +1331,166 @@
       "wtns_hex": "77746e73020000000200000001000000280000000000000020000000010000f093f5e1439170b97948e833285d588181b64550b829a031e1724e6430040000000200000080000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
     }
   ],
+  "auditoria_externa": {
+    "campo": "int",
+    "ejemplos": [
+      {
+        "clasificacion": "resonante_torsion",
+        "columnas": 2,
+        "diagonal_smith": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            15
+          ]
+        ],
+        "dof_continuos": 0,
+        "dof_mod_p": 0,
+        "estructura": "Z/15",
+        "factores_invariantes": [
+          1,
+          15
+        ],
+        "filas": 2,
+        "fuente": "matriz_directa",
+        "imagen_completa": true,
+        "indice_latticola": 15,
+        "jacobiano": [
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "jacobiano_centrado": [
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "nombre": "matriz_directa",
+        "obstruccion_entera": true,
+        "p": 101,
+        "primos_resonantes": [
+          3,
+          5
+        ],
+        "rango_entero": 2,
+        "rango_mod_p": 2,
+        "reconstruccion_exacta": true,
+        "resonancias": [
+          {
+            "dof_mod": 1,
+            "primo": 3,
+            "rango_mod": 1,
+            "salto": 1
+          },
+          {
+            "dof_mod": 1,
+            "primo": 5,
+            "rango_mod": 1,
+            "salto": 1
+          }
+        ],
+        "restricciones_satisfechas": null,
+        "saturado": false,
+        "sha256": "7e9bc492bcf7bb71b1dbcf9093f115e9f3e173da52c723c24ffcd13990fa73b7",
+        "testigo": null,
+        "verificado": true
+      },
+      {
+        "clasificacion": "subrestringido",
+        "columnas": 3,
+        "diagonal_smith": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "dof_continuos": 1,
+        "dof_mod_p": 1,
+        "estructura": "trivial",
+        "factores_invariantes": [
+          1,
+          1
+        ],
+        "filas": 2,
+        "fuente": "r1cs_linealizado",
+        "imagen_completa": true,
+        "indice_latticola": 1,
+        "jacobiano": [
+          [
+            2,
+            1,
+            100
+          ],
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "jacobiano_centrado": [
+          [
+            2,
+            1,
+            -1
+          ],
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "nombre": "r1cs_cuadratico",
+        "obstruccion_entera": false,
+        "p": 101,
+        "primos_resonantes": [],
+        "rango_entero": 2,
+        "rango_mod_p": 2,
+        "reconstruccion_exacta": true,
+        "resonancias": [],
+        "restricciones_satisfechas": true,
+        "saturado": true,
+        "sha256": "9bd94e40c2208b21ee61b885eee552c819d7cde9602910291e7cfbae77643bf6",
+        "testigo": [
+          1,
+          2,
+          2
+        ],
+        "verificado": true
+      }
+    ],
+    "leyes": {
+      "cuadratico_coincide_manual": true,
+      "cuadratico_linealizado": true,
+      "cuadratico_satisface": true,
+      "cuadratico_subrestringido": true,
+      "directo_indice_15": true,
+      "directo_resonante_3_y_5": true,
+      "directo_torsion": true,
+      "sellos_recomputan": true
+    },
+    "metodo": "auditoria_r1cs_externa",
+    "p": 101,
+    "verificado": true
+  },
   "blindaje_r1cs": [
     {
       "descripcion": "IsZero vulnerable con in = 0 blindado con el cable inv: la salida queda unica y no hay forja",
@@ -41957,7 +42117,53 @@
       "salida": 1
     }
   ],
-  "esquema": "auditoria-circuitos-fp/recibo-v213",
+  "esquema": "auditoria-circuitos-fp/recibo-v214",
+  "estado_progresivo": {
+    "cadena": "sha256",
+    "esquema": "auditoria-circuitos-fp/recibo-v214",
+    "hitos": [
+      {
+        "clave_recibo": "r1cs_smith",
+        "hash": "bb82742ba08ee4f7e391990ec1729b344f5fc874225a49378033fc79e5b6326d",
+        "hash_previo": "0000000000000000000000000000000000000000000000000000000000000000",
+        "hito": "H_ZK_81",
+        "indice": 1,
+        "seccion": "81",
+        "titulo": "Forma normal de Smith rectangular del jacobiano R1CS"
+      },
+      {
+        "clave_recibo": "sandpile_dhar",
+        "hash": "7dd543901cee2f70ea7368b948cc9ef6396fccb871423da210ed09735095dd5c",
+        "hash_previo": "bb82742ba08ee4f7e391990ec1729b344f5fc874225a49378033fc79e5b6326d",
+        "hito": "H_ZK_82",
+        "indice": 2,
+        "seccion": "82",
+        "titulo": "Quemado de Dhar y dualidad de Tutte"
+      },
+      {
+        "clave_recibo": "auditoria_externa",
+        "hash": "0d828c3f7bf4cb7751f087ef6166be2e18f85e04e211d00d6e1f7cddb5ba5790",
+        "hash_previo": "7dd543901cee2f70ea7368b948cc9ef6396fccb871423da210ed09735095dd5c",
+        "hito": "H_ZK_83",
+        "indice": 3,
+        "seccion": "83",
+        "titulo": "Auditor externo de R1CS con jacobiano entero"
+      },
+      {
+        "clave_recibo": "estado_progresivo",
+        "hash": "231a09e8f23d8a99ac0f1329df2ef004a67ad0cadb0c5dd5bf124a9a1cf58ee5",
+        "hash_previo": "0d828c3f7bf4cb7751f087ef6166be2e18f85e04e211d00d6e1f7cddb5ba5790",
+        "hito": "H_ZK_84",
+        "indice": 4,
+        "seccion": "84",
+        "titulo": "Estado progresivo compacto y guardia documental"
+      }
+    ],
+    "raiz": "231a09e8f23d8a99ac0f1329df2ef004a67ad0cadb0c5dd5bf124a9a1cf58ee5",
+    "total": 4,
+    "verificado": true,
+    "version": "2.14.0"
+  },
   "estrella_triangulo": [
     {
       "blindada": true,
@@ -58622,6 +58828,487 @@
       ]
     }
   ],
+  "r1cs_smith": {
+    "campo": "int",
+    "circuitos": [
+      {
+        "columnas": 5,
+        "diagonal_smith": [
+          [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        ],
+        "dof_continuos": 2,
+        "dof_mod_p": 2,
+        "estructura": "trivial",
+        "factores_invariantes": [
+          1,
+          1,
+          1
+        ],
+        "filas": 3,
+        "imagen_completa": true,
+        "indice_latticola": 1,
+        "jacobiano_centrado": [
+          [
+            1,
+            -1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            -1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            -1
+          ]
+        ],
+        "jacobiano_coincide": true,
+        "nombre": "subrestringido_puro",
+        "objetivo": [
+          0,
+          0,
+          1
+        ],
+        "obstruccion_entera": false,
+        "p": 101,
+        "primos_resonantes": [],
+        "rango_entero": 3,
+        "rango_mod_p": 3,
+        "reconstruccion_exacta": true,
+        "resonancias": [],
+        "saturado": true,
+        "testigo_valido": true,
+        "transformacion_columnas": [
+          [
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        "transformacion_filas": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "columnas": 4,
+        "diagonal_smith": [
+          [
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            4,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            4,
+            0
+          ]
+        ],
+        "dof_continuos": 1,
+        "dof_mod_p": 1,
+        "estructura": "Z/4 + Z/4",
+        "factores_invariantes": [
+          1,
+          4,
+          4
+        ],
+        "filas": 3,
+        "imagen_completa": true,
+        "indice_latticola": 16,
+        "jacobiano_centrado": [
+          [
+            -1,
+            3,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            3,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            3
+          ]
+        ],
+        "jacobiano_coincide": true,
+        "nombre": "rigido_con_torsion_16",
+        "objetivo": [
+          0,
+          0,
+          1
+        ],
+        "obstruccion_entera": true,
+        "p": 101,
+        "primos_resonantes": [
+          2
+        ],
+        "rango_entero": 3,
+        "rango_mod_p": 3,
+        "reconstruccion_exacta": true,
+        "resonancias": [
+          {
+            "dof_mod": 3,
+            "primo": 2,
+            "rango_mod": 1,
+            "salto": 2
+          }
+        ],
+        "saturado": false,
+        "testigo_valido": true,
+        "transformacion_columnas": [
+          [
+            1,
+            3,
+            2,
+            1
+          ],
+          [
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        "transformacion_filas": [
+          [
+            -1,
+            0,
+            0
+          ],
+          [
+            1,
+            -1,
+            0
+          ],
+          [
+            0,
+            1,
+            -1
+          ]
+        ]
+      },
+      {
+        "columnas": 3,
+        "diagonal_smith": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            15,
+            0
+          ]
+        ],
+        "dof_continuos": 1,
+        "dof_mod_p": 1,
+        "estructura": "Z/15",
+        "factores_invariantes": [
+          1,
+          15
+        ],
+        "filas": 2,
+        "imagen_completa": true,
+        "indice_latticola": 15,
+        "jacobiano_centrado": [
+          [
+            -3,
+            3,
+            0
+          ],
+          [
+            -5,
+            0,
+            5
+          ]
+        ],
+        "jacobiano_coincide": true,
+        "nombre": "resonante_mod_3_y_5",
+        "objetivo": [
+          0,
+          1
+        ],
+        "obstruccion_entera": true,
+        "p": 101,
+        "primos_resonantes": [
+          3,
+          5
+        ],
+        "rango_entero": 2,
+        "rango_mod_p": 2,
+        "reconstruccion_exacta": true,
+        "resonancias": [
+          {
+            "dof_mod": 2,
+            "primo": 3,
+            "rango_mod": 1,
+            "salto": 1
+          },
+          {
+            "dof_mod": 2,
+            "primo": 5,
+            "rango_mod": 1,
+            "salto": 1
+          }
+        ],
+        "saturado": false,
+        "testigo_valido": true,
+        "transformacion_columnas": [
+          [
+            1,
+            6,
+            1
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "transformacion_filas": [
+          [
+            -2,
+            1
+          ],
+          [
+            5,
+            -3
+          ]
+        ]
+      },
+      {
+        "columnas": 4,
+        "diagonal_smith": [
+          [
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "dof_continuos": 2,
+        "dof_mod_p": 2,
+        "estructura": "trivial",
+        "factores_invariantes": [
+          1,
+          1
+        ],
+        "filas": 3,
+        "imagen_completa": false,
+        "indice_latticola": 1,
+        "jacobiano_centrado": [
+          [
+            1,
+            -1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            -1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "jacobiano_coincide": true,
+        "nombre": "inconsistente_rango",
+        "objetivo": [
+          0,
+          0,
+          1
+        ],
+        "obstruccion_entera": true,
+        "p": 101,
+        "primos_resonantes": [],
+        "rango_entero": 2,
+        "rango_mod_p": 2,
+        "reconstruccion_exacta": true,
+        "resonancias": [],
+        "saturado": true,
+        "testigo_valido": true,
+        "transformacion_columnas": [
+          [
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        "transformacion_filas": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "leyes": {
+      "cuatro_regimenes": true,
+      "jacobianos_coinciden": true,
+      "rango_mod_p_estable": true,
+      "resonancias_positivas": true,
+      "saturacion_exacta": true,
+      "smith_divisibilidad": true,
+      "testigos_validos": true
+    },
+    "metodo": "smith_rectangular_jacobiano",
+    "p": 101,
+    "primos_resonantes_globales": [
+      2,
+      3,
+      5
+    ],
+    "verificado": true
+  },
   "radical": [
     {
       "descripcion": "<x0> interseccion <x1> = <x0 x1> en F_p[x0, x1] por eliminacion de bloques",
@@ -74810,6 +75497,319 @@
       }
     }
   ],
+  "sandpile_dhar": {
+    "campo": "int",
+    "dualidad_tutte": [
+      {
+        "arboles_dual": 16,
+        "arboles_grafo": 16,
+        "aristas_dual": 6,
+        "aristas_grafo": 6,
+        "coincide": true,
+        "dual": "Tetraedro",
+        "grafo": "Tetraedro",
+        "t_dual_2_1": 38,
+        "t_grafo_1_2": 38
+      },
+      {
+        "arboles_dual": 384,
+        "arboles_grafo": 384,
+        "aristas_dual": 12,
+        "aristas_grafo": 12,
+        "coincide": true,
+        "dual": "Octaedro",
+        "grafo": "Cubo",
+        "t_dual_2_1": 1083,
+        "t_grafo_1_2": 1083
+      },
+      {
+        "arboles_dual": 75,
+        "arboles_grafo": 75,
+        "aristas_dual": 9,
+        "aristas_grafo": 9,
+        "coincide": true,
+        "dual": "Bipiramide3",
+        "grafo": "Prisma3",
+        "t_dual_2_1": 198,
+        "t_grafo_1_2": 198
+      }
+    ],
+    "grafos": [
+      {
+        "arboles": 16,
+        "aristas": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "coincide_arboles": true,
+        "configuraciones_estables": 27,
+        "estructura": "Z/4 + Z/4",
+        "exponente": 4,
+        "factores_invariantes": [
+          1,
+          4,
+          4
+        ],
+        "grados": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "nodos": 4,
+        "nombre": "Tetraedro",
+        "recurrentes": 16
+      },
+      {
+        "arboles": 384,
+        "aristas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            7,
+            4
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            7
+          ]
+        ],
+        "coincide_arboles": true,
+        "configuraciones_estables": 2187,
+        "estructura": "Z/2 + Z/8 + Z/24",
+        "exponente": 24,
+        "factores_invariantes": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          8,
+          24
+        ],
+        "grados": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "nodos": 8,
+        "nombre": "Cubo",
+        "recurrentes": 384
+      },
+      {
+        "arboles": 384,
+        "aristas": [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            5,
+            2
+          ]
+        ],
+        "coincide_arboles": true,
+        "configuraciones_estables": 1024,
+        "estructura": "Z/2 + Z/8 + Z/24",
+        "exponente": 24,
+        "factores_invariantes": [
+          1,
+          1,
+          2,
+          8,
+          24
+        ],
+        "grados": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "nodos": 6,
+        "nombre": "Octaedro",
+        "recurrentes": 384
+      },
+      {
+        "arboles": 75,
+        "aristas": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            5
+          ]
+        ],
+        "coincide_arboles": true,
+        "configuraciones_estables": 243,
+        "estructura": "Z/5 + Z/15",
+        "exponente": 15,
+        "factores_invariantes": [
+          1,
+          1,
+          1,
+          5,
+          15
+        ],
+        "grados": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "nodos": 6,
+        "nombre": "Prisma3",
+        "recurrentes": 75
+      }
+    ],
+    "leyes": {
+      "dualidad_tutte": true,
+      "ordenes_duales": true,
+      "ordenes_publicados": true,
+      "recurrentes_igual_arboles": true
+    },
+    "metodo": "dhar_quemado_recurrente",
+    "sumidero": 0,
+    "verificado": true
+  },
   "saturacion": [
     {
       "descripcion": "IsZero vulnerable: I = <in out, out^2 - out, w - out>. La rama generica es <out> y la fibra in = 0 es <in, out^2 - out> con out en {0, 1}",
@@ -76994,7 +77994,7 @@
       "salida": 1
     }
   ],
-  "sha256": "4ec130135547355c77cf42f2ad02c371998fe63e9c4638b9f769f0cfde2ce89e",
+  "sha256": "8eac867fcba266a2279422e4842447cbad08c99eef67b21dc3df2ad814197fd3",
   "simanzik_whitney": {
     "r1cs": [
       {
@@ -107105,5 +108105,5 @@
       "verificado": true
     }
   },
-  "version": "2.13.0"
+  "version": "2.14.0"
 }

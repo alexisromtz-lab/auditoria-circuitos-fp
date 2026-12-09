@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `2.13.0`.
+certifica y las fronteras que el código no cruza. La versión es `2.14.0`.
 
 ## 1. Circuito y testigo
 
@@ -4036,7 +4036,108 @@ El caso \(p=5\) es el control negativo: ningún grupo de estas uniones tiene
 advierte qué **no** aporta la fórmula: no detecta componentes con torsión
 invisible, solo suma los saltos que cada bloque ya declaraba.
 
-## 81. Recibo y verificación
+## 81. Forma normal de Smith rectangular del jacobiano R1CS (H_ZK_81)
+
+El jacobiano de un R1CS lineal es una matriz entera de tamaño \(m\times n\)
+que no tiene por qué ser cuadrada. La forma normal de Smith admite la
+versión rectangular: existen \(U\in\mathrm{GL}_m(\mathbb Z)\) y
+\(V\in\mathrm{GL}_n(\mathbb Z)\) con
+
+\[
+U J V = \operatorname{diag}(d_1,\dots,d_r,0,\dots,0),
+\qquad d_i\mid d_{i+1},
+\]
+
+donde \(r\) es el rango entero. El auditor no acepta los factores
+declarados: registra \(U\) y \(V\), reconstruye \(UJV\) y exige que sea
+exactamente la diagonal. Un R1CS con \(A=B=0\) y \(C=-J\) sobre
+\(\mathbb F_{101}\) se usa como fuente del jacobiano, de modo que el álgebra
+del retículo queda separada de la evaluación del circuito.
+
+| Régimen | \(m\times n\) | Factores | \(r\) | `dof` | \(K\) | Obstrucción |
+|---|---|---|---|---|---|---|
+| `subrestringido_puro` | 3×5 | \(1,1,1\) | 3 | 2 | trivial | no |
+| `rigido_con_torsion_16` | 3×4 | \(1,4,4\) | 3 | 1 | \(\mathbb Z/4+\mathbb Z/4\) | sí |
+| `resonante_mod_3_y_5` | 2×3 | \(1,15\) | 2 | 1 | \(\mathbb Z/15\) | sí |
+| `inconsistente_rango` | 3×4 | \(1,1\) | 2 | 2 | trivial | sí |
+
+El rango módulo \(p\) coincide con el rango entero en los cuatro casos: el
+campo de evaluación no ve la torsión. La resonancia se mide en los primos
+\(2,3,5\) que dividen a algún factor: al reducir módulo \(q\) el rango baja y
+aparecen grados de libertad que el entero no tiene. El diagnóstico publica
+`dof_continuos`, `primos_resonantes` y `obstruccion_entera` por separado,
+sin fundirlos en un único veredicto.
+
+## 82. Quemado de Dhar y dualidad de Tutte (H_ZK_82)
+
+Con un sumidero \(s\) fijo, una configuración estable cumple
+\(0\le c(v)\le \deg(v)-1\). El quemado de Dhar enciende \(s\) y quema un
+vértice \(v\) cuando sus fichas más los vecinos ya quemados alcanzan
+\(\deg(v)\). La configuración es recurrente si el fuego cubre todos los
+vértices. El auditor enumera las \(\prod_{v\ne s}\deg(v)\) configuraciones
+—sin muestreo— y contrasta el recuento con \(\tau(G)\), calculado de forma
+independiente como el producto de los factores del laplaciano reducido.
+
+| Grafo | \(V\) | \(E\) | Estables | Recurrentes | \(\tau\) | \(K(G)\) |
+|---|---|---|---|---|---|---|
+| Tetraedro | 4 | 6 | 27 | 16 | 16 | \(\mathbb Z/4+\mathbb Z/4\) |
+| Cubo | 8 | 12 | 2187 | 384 | 384 | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) |
+| Octaedro | 6 | 12 | 1024 | 384 | 384 | \(\mathbb Z/2+\mathbb Z/8+\mathbb Z/24\) |
+| Prisma 3 | 6 | 9 | 243 | 75 | 75 | \(\mathbb Z/5+\mathbb Z/15\) |
+
+La bipirámide triangular no se quema: interviene como dual planar del prisma
+3. La reciprocidad de Tutte \(T_{G^*}(2,1)=T_G(1,2)\) se evalúa con el
+polinomio bivariado exacto en tres pares.
+
+| Par | \(T_G(1,2)\) | \(T_{G^*}(2,1)\) | \(\tau(G)\) | \(\tau(G^*)\) |
+|---|---|---|---|---|
+| Tetraedro / Tetraedro | 38 | 38 | 16 | 16 |
+| Cubo / Octaedro | 1083 | 1083 | 384 | 384 |
+| Prisma 3 / Bipirámide 3 | 198 | 198 | 75 | 75 |
+
+La igualdad \(T_G(1,1)=\tau(G)\) cierra el círculo: el recuento de Dhar y la
+evaluación del polinomio certifican el mismo entero por dos vías
+independientes.
+
+## 83. Auditor externo de R1CS con jacobiano entero (H_ZK_83)
+
+`--auditar-r1cs-externo JSON` acepta un documento con la matriz directa
+`{"p": ..., "J": [[...]]}` o con la forma completa `p, A, B, C, w`
+(`n_pub` opcional, `testigo` como alias de `w`). En el segundo caso
+linealiza cada restricción en el testigo,
+\((B_i\cdot w)A_i+(A_i\cdot w)B_i-C_i\), centra los residuos en
+\((-p/2,p/2]\) y aplica la misma SNF rectangular. El informe incluye
+`clasificacion`, `dof_continuos`, `factores_invariantes`,
+`primos_resonantes` y un `sha256` canónico.
+
+| Ejemplo | Fuente | \(m\times n\) | Factores | Veredicto | \(\tau\) | Primos |
+|---|---|---|---|---|---|---|
+| `matriz_directa` | matriz | 2×2 | \(1,15\) | `resonante_torsion` | 15 | \(3,5\) |
+| `r1cs_cuadratico` | R1CS | 2×3 | \(1,1\) | `subrestringido` | 1 | — |
+
+El ejemplo cuadrático satisface sus restricciones y su jacobiano coincide
+con la linealización manual; el directo exhibe la misma torsión
+\(\mathbb Z/15\) que el régimen resonante de la sección 81. La CLI devuelve
+`RC 0` con el veredicto y `RC 1` ante un JSON ilegible o una matriz
+incompatible.
+
+## 84. Estado progresivo compacto y guardia documental (H_ZK_84)
+
+`ESTADO_PROGRESIVO_ZK.json` no repite el recibo: guarda una cadena de
+cuatro entradas, una por hipótesis, con índice, título, sección teórica,
+clave del recibo y el `sha256` canónico de la entrada anterior. La raíz es
+el sello de la última entrada, de modo que alterar o reordenar un eslabón
+rompe la cadena. No hay marcas de tiempo, rutas absolutas ni aleatoriedad.
+
+La guardia documental es universal: no depende del contenido de los bloques.
+Exige que `README.md` y `TEORIA_CIRCUITOS_FP.md` citen la versión `2.14.0`,
+el esquema `auditoria-circuitos-fp/recibo-v214` y las cuatro leyes
+`H_ZK_81`–`H_ZK_84`, y que la teoría conserve las secciones 81 a 84. Si el
+índice en disco no coincide con el recomputado o falta una cita, la guardia
+falla. El índice se reconstruye desde el recibo ya escrito, así que no
+introduce una segunda fuente de verdad.
+
+## 85. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -4326,11 +4427,13 @@ esquema `v16` (`1.6.0`), el esquema `v17` (`1.7.0`), el esquema `v18`
 (`1.8.0`), el esquema `v19` (`1.9.0`), el esquema `v20` (`2.0.0`), el
 esquema `v21` (`2.1.0`), el esquema `v22` (`2.2.0`), el esquema `v23`
 (`2.3.0`), el esquema `v24` (`2.4.0`) y el esquema `v25` (`2.5.0`); el
-patrón continúa sin excepción hasta el esquema `v213` (`2.13.0`), que exige
+patrón continúa sin excepción hasta el esquema `v214` (`2.14.0`), que exige
 todas las secciones de los esquemas anteriores más las suyas:
-`torsion_calibre`, `torsion_dual`, `exponente_simetria`,
-`torsion_obstruccion`, `dualidad_planar` y `torsion_desconexa`. En
-`v2` exige las secciones `algebra` y `hensel_multivariado`; en `v3`, además,
+`r1cs_smith`, `sandpile_dhar`, `auditoria_externa` y `estado_progresivo`; el
+esquema `v213` (`2.13.0`) exigía `torsion_calibre`, `torsion_dual`,
+`exponente_simetria`, `torsion_obstruccion`, `dualidad_planar` y
+`torsion_desconexa`. El esquema `v2` exige las secciones `algebra` y
+`hensel_multivariado`; en `v3`, además,
 `nullstellensatz`; en `v4`, además, `implicacion` y `obstruccion_p_adica`; en
 `v5`, además, `circuitos_binarios`; en `v6`, además, el certificado `cociente`
 y el `.wtns` dentro de cada entrada binaria; en `v7`, además, las secciones
@@ -4359,12 +4462,21 @@ declarados. La CLI las expone con `--auditar-torsion [GRÁFICA] [--json]`, que
 recorre el corpus o detalla una gráfica. El kit B2B no cambia: `18` fixtures
 `kit-v211`, porque este bloque no produce artefacto `.r1cs`.
 
+En `v2.14.0` (esquema `recibo-v214`) se añaden cuatro secciones:
+`r1cs_smith` (sección 81), `sandpile_dhar` (82), `auditoria_externa` (83) y
+`estado_progresivo` (84). El verificador autónomo no importa el paquete:
+reimplementa la SNF rectangular con sus dos transformaciones unimodulares,
+rehace el quemado de Dhar y la reciprocidad de Tutte, repite la
+linealización externa y sella la cadena de estado con su propio `sha256`.
+La CLI expone el auditor externo con `--auditar-r1cs-externo JSON` y la
+guardia documental con `--self-test`.
+
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 82. Hipótesis revisadas
+## 86. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -4681,7 +4793,7 @@ las congruencias y la reparseación se comprueban directamente.
   de Gröbner de veinte variables, y no se prueba *soundness* del SNARK que
   envuelva el circuito.
 
-## 83. Fronteras
+## 87. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

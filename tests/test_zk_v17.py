@@ -5,7 +5,7 @@ corrientes circulantes que respetan KCL pero disipan mas, la curva
 ``(P, Q)`` con bifurcacion silla-nodo de multiplicidad de Samuel 2 y
 ramificacion vertical, el flujo de malla Thomson en ``.r1cs`` binario con
 forja de potencia, las rutas de linea de comandos y la verificacion
-independiente del recibo ``recibo-v213``.
+independiente del recibo ``recibo-v214``.
 """
 
 import copy
@@ -598,19 +598,19 @@ class TestCLIFlujoMalla(unittest.TestCase):
 
 
 class TestReciboV17(unittest.TestCase):
-    """Recibo ``recibo-v213``, compatibilidad y verificador autonomo."""
+    """Recibo ``recibo-v214``, compatibilidad y verificador autonomo."""
 
     @classmethod
     def setUpClass(cls):
         cls.recibo = recibo_cacheado()
 
     def test_version_global(self):
-        self.assertEqual(__version__, "2.13.0")
+        self.assertEqual(__version__, "2.14.0")
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.13.0")
+        self.assertEqual(self.recibo["version"], "2.14.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v213")
+                         "auditoria-circuitos-fp/recibo-v214")
 
     def test_recibo_verifica(self):
         self.assertEqual(verificar_recibo(self.recibo), [])

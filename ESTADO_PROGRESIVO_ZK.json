@@ -1,0 +1,46 @@
+{
+  "cadena": "sha256",
+  "esquema": "auditoria-circuitos-fp/recibo-v214",
+  "hitos": [
+    {
+      "clave_recibo": "r1cs_smith",
+      "hash": "bb82742ba08ee4f7e391990ec1729b344f5fc874225a49378033fc79e5b6326d",
+      "hash_previo": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hito": "H_ZK_81",
+      "indice": 1,
+      "seccion": "81",
+      "titulo": "Forma normal de Smith rectangular del jacobiano R1CS"
+    },
+    {
+      "clave_recibo": "sandpile_dhar",
+      "hash": "7dd543901cee2f70ea7368b948cc9ef6396fccb871423da210ed09735095dd5c",
+      "hash_previo": "bb82742ba08ee4f7e391990ec1729b344f5fc874225a49378033fc79e5b6326d",
+      "hito": "H_ZK_82",
+      "indice": 2,
+      "seccion": "82",
+      "titulo": "Quemado de Dhar y dualidad de Tutte"
+    },
+    {
+      "clave_recibo": "auditoria_externa",
+      "hash": "0d828c3f7bf4cb7751f087ef6166be2e18f85e04e211d00d6e1f7cddb5ba5790",
+      "hash_previo": "7dd543901cee2f70ea7368b948cc9ef6396fccb871423da210ed09735095dd5c",
+      "hito": "H_ZK_83",
+      "indice": 3,
+      "seccion": "83",
+      "titulo": "Auditor externo de R1CS con jacobiano entero"
+    },
+    {
+      "clave_recibo": "estado_progresivo",
+      "hash": "231a09e8f23d8a99ac0f1329df2ef004a67ad0cadb0c5dd5bf124a9a1cf58ee5",
+      "hash_previo": "0d828c3f7bf4cb7751f087ef6166be2e18f85e04e211d00d6e1f7cddb5ba5790",
+      "hito": "H_ZK_84",
+      "indice": 4,
+      "seccion": "84",
+      "titulo": "Estado progresivo compacto y guardia documental"
+    }
+  ],
+  "raiz": "231a09e8f23d8a99ac0f1329df2ef004a67ad0cadb0c5dd5bf124a9a1cf58ee5",
+  "total": 4,
+  "verificado": true,
+  "version": "2.14.0"
+}

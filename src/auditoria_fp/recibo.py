@@ -58,6 +58,12 @@ from .nullstellensatz import (MAX_PASOS_GROEBNER,
 from .obstruccion_p_adica import certificado_obstruccion
 from .polinomios import normalizar as normalizar_polinomio
 from .kron_kennelly import auditar_kennelly_kron
+from .auditoria_externa import auditar_externo
+from .estado_progresivo import (construir_estado_progresivo
+                                as _construir_estado_progresivo,
+                                escribir_estado_progresivo)
+from .r1cs_smith import auditar_r1cs_smith
+from .sandpile_dhar import auditar_sandpile_dhar
 from .torsion_platonicos import (auditar_dualidad_planar,
                                  auditar_exponente_simetria,
                                  auditar_obstruccion,
@@ -80,7 +86,7 @@ from .tutte import (auditar_tutte_beta_bipolar,
                     auditar_tutte_potts_fk)
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v213"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v214"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -451,6 +457,26 @@ def construir_torsion_desconexa():
     return auditar_torsion_desconexa()
 
 
+def construir_r1cs_smith():
+    """H_ZK_81: forma normal de Smith rectangular del jacobiano."""
+    return auditar_r1cs_smith()
+
+
+def construir_sandpile_dhar():
+    """H_ZK_82: quemado de Dhar y dualidad de Tutte."""
+    return auditar_sandpile_dhar()
+
+
+def construir_auditoria_externa():
+    """H_ZK_83: auditor externo de R1CS y de su jacobiano entero."""
+    return auditar_externo()
+
+
+def construir_estado_progresivo():
+    """H_ZK_84: cadena compacta de las cuatro hipotesis del ciclo."""
+    return _construir_estado_progresivo()
+
+
 def construir_recibo():
     entradas = []
     for caso in casos():
@@ -533,6 +559,10 @@ def construir_recibo():
         "torsion_obstruccion": construir_torsion_obstruccion(),
         "dualidad_planar": construir_dualidad_planar(),
         "torsion_desconexa": construir_torsion_desconexa(),
+        "r1cs_smith": construir_r1cs_smith(),
+        "sandpile_dhar": construir_sandpile_dhar(),
+        "auditoria_externa": construir_auditoria_externa(),
+        "estado_progresivo": construir_estado_progresivo(),
     }
     return sellar(recibo)
 
@@ -726,6 +756,16 @@ def verificar_recibo(recibo):
         fallos.append("dualidad_planar no recomputa")
     if recibo.get("torsion_desconexa") != construir_torsion_desconexa():
         fallos.append("torsion_desconexa no recomputa")
+    if recibo.get("r1cs_smith") != construir_r1cs_smith():
+        fallos.append("r1cs_smith no recomputa")
+    if recibo.get("sandpile_dhar") != construir_sandpile_dhar():
+        fallos.append("sandpile_dhar no recomputa")
+    if (recibo.get("auditoria_externa")
+            != construir_auditoria_externa()):
+        fallos.append("auditoria_externa no recomputa")
+    if (recibo.get("estado_progresivo")
+            != construir_estado_progresivo()):
+        fallos.append("estado_progresivo no recomputa")
     return fallos
 
 
@@ -737,6 +777,7 @@ def escribir_artefactos(directorio="."):
         f.write(json_canonico(recibo))
     with open(ruta_verificador, "w", encoding="utf-8", newline="\n") as f:
         f.write(TEXTO_VERIFICADOR_CIRCUITO)
+    escribir_estado_progresivo(directorio)
     return recibo
 
 

@@ -347,9 +347,9 @@ class TestReciboV8(unittest.TestCase):
         cls.recibo = recibo_cacheado()
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.13.0")
+        self.assertEqual(self.recibo["version"], "2.14.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v213")
+                         "auditoria-circuitos-fp/recibo-v214")
 
     def test_recibo_verifica(self):
         self.assertEqual(verificar_recibo(self.recibo), [])

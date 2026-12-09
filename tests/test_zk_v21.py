@@ -363,19 +363,19 @@ class TestCliColoracion(unittest.TestCase):
 
 
 class TestReciboV21(unittest.TestCase):
-    """Recibo ``recibo-v213``, retrocompatibilidad y verificador autonomo."""
+    """Recibo ``recibo-v214``, retrocompatibilidad y verificador autonomo."""
 
     @classmethod
     def setUpClass(cls):
         cls.recibo = recibo_cacheado()
 
     def test_version_global(self):
-        self.assertEqual(__version__, "2.13.0")
+        self.assertEqual(__version__, "2.14.0")
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.13.0")
+        self.assertEqual(self.recibo["version"], "2.14.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v213")
+                         "auditoria-circuitos-fp/recibo-v214")
 
     def test_seccion_nueva_presente(self):
         self.assertIn("tutte_coloracion", self.recibo)

@@ -1,4 +1,4 @@
-"""Pruebas de H_ZK_62, H_ZK_63 y H_ZK_64 (version 2.13.0).
+"""Pruebas de H_ZK_62, H_ZK_63 y H_ZK_64 (version 2.14.0).
 
 Cubren los espacios de cortes y ciclos sobre ``F2`` de los seis grafos
 canonicos, la identidad ``|cortes|*|ciclos| = 2^|E|``, la evaluacion
@@ -434,7 +434,7 @@ class TestKitV28(unittest.TestCase):
 
     def test_exportacion(self):
         self.assertEqual(self.exportacion["esquema"], ESQUEMA_KIT)
-        self.assertEqual(self.exportacion["version"], "2.13.0")
+        self.assertEqual(self.exportacion["version"], "2.14.0")
         self.assertEqual(ESQUEMA_KIT, "auditoria-circuitos-fp/kit-v211")
         self.assertEqual(ESQUEMA_LOTE, "auditoria-circuitos-fp/lote-v211")
         self.assertEqual(len(self.exportacion["fixtures"]), 18)
@@ -470,7 +470,7 @@ class TestKitV28(unittest.TestCase):
         with open(os.path.join(self.kit, "reporte.json"),
                   encoding="utf-8") as f:
             reporte = json.load(f)
-        self.assertEqual(reporte["version"], "2.13.0")
+        self.assertEqual(reporte["version"], "2.14.0")
         self.assertEqual([entrada["rc"] for entrada in reporte["fixtures"]],
                          [0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2])
         self.assertEqual(
@@ -531,7 +531,7 @@ class TestKitV28(unittest.TestCase):
                   encoding="utf-8") as f:
             lote = json.load(f)
         self.assertEqual(lote["esquema"], ESQUEMA_LOTE)
-        self.assertEqual(lote["version"], "2.13.0")
+        self.assertEqual(lote["version"], "2.14.0")
         self.assertEqual(lote["rc"], 2)
         self.assertEqual(lote["totales"], {"total": 18, "certificados": 9,
                                            "vulnerables": 9, "invalidos": 0})
@@ -569,19 +569,19 @@ class TestKitV28(unittest.TestCase):
 
 
 class TestReciboV28(unittest.TestCase):
-    """Recibo ``recibo-v213``, retrocompatibilidad y verificador autonomo."""
+    """Recibo ``recibo-v214``, retrocompatibilidad y verificador autonomo."""
 
     @classmethod
     def setUpClass(cls):
         cls.recibo = recibo_cacheado()
 
     def test_version_global(self):
-        self.assertEqual(__version__, "2.13.0")
+        self.assertEqual(__version__, "2.14.0")
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.13.0")
+        self.assertEqual(self.recibo["version"], "2.14.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v213")
+                         "auditoria-circuitos-fp/recibo-v214")
 
     def test_secciones_nuevas(self):
         self.assertEqual(set(self.recibo["tutte_ciclos_cortes_f2"]),
