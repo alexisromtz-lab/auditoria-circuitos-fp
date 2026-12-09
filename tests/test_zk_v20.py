@@ -9,7 +9,7 @@ y totalmente ciclicas), el polinomio de flujos nulos en ningun lugar sobre
 (``f_e * nu_e = 1`` por arista) como forjable (arista ``f23`` muerta con
 las cuatro KCL intactas), incluidas las rutas de linea de comandos, la
 retrocompatibilidad con ``recibo-v19`` y la verificacion independiente del
-recibo ``recibo-v215``.
+recibo ``recibo-v216``.
 """
 
 import copy
@@ -373,19 +373,19 @@ class TestCliTutteFlujos(unittest.TestCase):
 
 
 class TestReciboV20(unittest.TestCase):
-    """Recibo ``recibo-v215``, retrocompatibilidad y verificador autonomo."""
+    """Recibo ``recibo-v216``, retrocompatibilidad y verificador autonomo."""
 
     @classmethod
     def setUpClass(cls):
         cls.recibo = recibo_cacheado()
 
     def test_version_global(self):
-        self.assertEqual(__version__, "2.15.0")
+        self.assertEqual(__version__, "2.16.0")
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.15.0")
+        self.assertEqual(self.recibo["version"], "2.16.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v215")
+                         "auditoria-circuitos-fp/recibo-v216")
 
     def test_seccion_nueva_presente(self):
         self.assertIn("tutte_y_flujos_fp", self.recibo)

@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `2.15.0`.
+certifica y las fronteras que el código no cruza. La versión es `2.16.0`.
 
 ## 1. Circuito y testigo
 
@@ -4124,7 +4124,7 @@ incompatible.
 ## 84. Estado progresivo compacto y guardia documental (H_ZK_84)
 
 `ESTADO_PROGRESIVO_ZK.json` no repite el recibo: guarda una cadena de
-cuatro entradas, una por hipótesis, con índice, título, sección teórica,
+ocho entradas, una por hipótesis, con índice, título, sección teórica,
 clave del recibo y el `sha256` canónico de la entrada anterior. La raíz es
 el sello de la última entrada, de modo que alterar o reordenar un eslabón
 rompe la cadena. No hay marcas de tiempo, rutas absolutas ni aleatoriedad.
@@ -4136,7 +4136,88 @@ ley. Si el índice en disco no coincide con el recomputado o falta una cita, la
 guardia falla. El índice se reconstruye desde el recibo ya escrito, así que no
 introduce una segunda fuente de verdad.
 
-## 85. Espectro 2-ádico y exponente del hipercubo (H_ZK_85)
+## 85. Tres capas de sonoridad y grados de libertad (H_ZK_85)
+
+El jacobiano de un R1CS decide solo la capa **lineal** de la sonoridad. La
+restricción es cuadrática,
+\(f_i(w)=(A_i\cdot w)(B_i\cdot w)-C_i\cdot w\), y dos circuitos con el mismo
+jacobiano pueden comportarse de forma opuesta al levantarlo. `H_ZK_85`
+separa tres capas medibles con enteros exactos:
+
+* **Grados de libertad continuos**, \(\mathrm{dof}_{\mathbb Z}=n-
+  \operatorname{rango}(J)\): la dimensión del núcleo entero de \(J\).
+* **Torsión**, los factores invariantes \(d_i>1\) y, para el primo \(p\) del
+  circuito, \(k_p=\#\{i:p\mid d_i\}\). Una dirección \(v\) del núcleo modular
+  \((Jv\equiv0\bmod p)\) es una dirección de torsión emergente.
+* **Levantamiento**, \(v\) levanta si \(w+tv\) satisface el circuito para
+  todo \(t=1,\dots,p-1\).
+
+La clave es la identidad exacta. Si \(f(w)=0\) y \(Jv\equiv0\bmod p\),
+entonces
+\[
+f_i(w+tv)=t^2\,q_i(v),\qquad q_i(v)=(A_i\cdot v)(B_i\cdot v),
+\]
+de modo que \(v\) levanta si y solo si \(q(v)=0\). La capa cuadrática no es
+una búsqueda genérica: se decide enumerando \(t\).
+
+**Testigo mínimo.** Con \(p=5\), \(n=m=2\), \(w=(1,0)\) y
+\(J=\begin{pmatrix}2&1\\1&-2\end{pmatrix}\), la SNF es
+\(\operatorname{diag}(1,5)\): \(\mathrm{dof}_{\mathbb Z}=0\), \(k_p=1\) y la
+dirección de torsión es \(v=(1,-2)\) con \(Jv\equiv0\). Dos realizaciones
+con el **mismo** \(J\) y el mismo `dof` difieren en la capa cuadrática:
+\(R_1\) aporta \(p-1=4\) testigos de levantamiento y \(R_2\) ninguno. El
+jacobiano y la SNF no distinguen \(R_1\) de \(R_2\); \(q(v)\) sí.
+
+**Falso negativo de mirar solo los ejes.** Con dos bloques de torsión
+\(k_p=2\), ningún eje \(e_0\) ni \(e_1\) levanta (\(q(e_0)=q(e_1)\neq0\)), pero
+la combinación \(e_0+e_1\) levanta y \(e_0-e_1\) no. El conjunto de
+direcciones que levantan es una **unión de subespacios**, no una lista de
+ejes: revisar solo \(q(v_i)\) sobre una base produce un falso negativo. El
+recibo barre los \(p^2-1\) pares de coeficientes y publica una sola raya.
+
+## 86. Rétículo de interfaz y frontera \(c_i\) contra \(k\) (H_ZK_86)
+
+Al pegar dos bloques R1CS que comparten \(k\) variables públicas y tienen
+\(p_i\) privadas, la torsión del sistema pegado \(M\) coincide con la del
+apilado de sus proyecciones al cociente por las privadas:
+\[
+\operatorname{Tors}(M)=\operatorname{Tors}\bigl(\pi(A)\oplus\pi(B)\bigr),
+\qquad \pi(X)=U_{[p_i:]}\,X_{\text{púb}},
+\]
+donde \(U\) es la transformación de filas de la SNF de la parte privada. La
+proyección correcta toma las filas \(p_i,\dots,m-1\) de \(U\), no las
+últimas \(m-p_i\): confundir ambas da un resultado espurio cuando
+\(p_i\neq m/2\).
+
+La frontera es exacta. Con \(c_i=m_i-p_i\), si \(k=1\) o algún \(c_i\ge k\)
+el retículo es **libre**; solo puede haber torsión si \(k\ge2\) y ambos
+\(c_i<k\). El bloque recorre \(18\) configuraciones \((k,p,m)\) con un
+generador congruencial lineal propio y \(24\) muestras cada una: \(432\)
+pares, cero discrepancias y cero violaciones de la frontera. La torsión no
+es un artefacto del pegado: es la obstrucción que sobrevive al cociente.
+
+## 87. Dualidad planar y ley de unos (H_ZK_87)
+
+Para cada par planar \((G,G^*)\) el laplaciano reducido tiene la **misma
+parte de torsión factor a factor**:
+\[
+\operatorname{Tors}K(G)=\operatorname{Tors}K(G^*).
+\]
+No es solo igualdad de orden ni de exponente: los factores cíclicos no
+triviales coinciden uno a uno. En los tres pares del corpus:
+Tetraedro \([1,4,4]\); Cubo \([1,1,1,1,2,8,24]\) frente a Octaedro
+\([1,1,2,8,24]\), torsión \([2,8,24]\); Prisma3 \([1,1,1,5,15]\) frente a
+Bipirámide3 \([1,1,5,15]\), torsión \([5,15]\).
+
+Si \(u(G)\) cuenta los factores iguales a \(1\) y \(k\) los no triviales, la
+identidad de Euler (\(b=b^*=k\)) da la **ley de unos**
+\[
+u(G)+u(G^*)=E-2k,
+\]
+donde \(E\) es el número de aristas. Es un corolario, no una hipótesis
+independiente: se cumple con \(E=6,12,9\) y \(k=2,3,2\).
+
+## 88. Espectro 2-ádico y exponente del hipercubo (H_ZK_88)
 
 El hipercubo \(Q_d\) tiene \(2^d\) vértices y \(d\,2^{d-1}\) aristas. Su
 grupo crítico es
@@ -4214,7 +4295,7 @@ mide en los cuatro platónicos no símplice de la sección 78 no se extrapola:
 el hipercubo es una familia nueva y su exponente lo fija la ley del anillo de
 grupo, no el grupo de rotaciones.
 
-## 86. Recibo y verificación
+## 89. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -4548,19 +4629,27 @@ linealización externa y sella la cadena de estado con su propio `sha256`.
 La CLI expone el auditor externo con `--auditar-r1cs-externo JSON` y la
 guardia documental con `--self-test`.
 
-En `v2.15.0` (esquema `auditoria-circuitos-fp/recibo-v215`) se añade una
-quinta sección:
-`hipercubo_sandpile` (sección 85). El verificador autónomo reimplementa la SNF
-local 2-ádica en `Z_(2)`, reconstruye la matriz triangular en la base `y_S`,
-rehace el espectro, el exponente y el orden, y contrasta cada fila con la
-fórmula del anillo de grupo. No importa el paquete ni usa coma flotante.
+En `v2.16.0` (esquema `auditoria-circuitos-fp/recibo-v216`) se añaden tres
+secciones nuevas y se traslada una: `sonoridad_dof` (85), `reticulo_interfaz`
+(86), `dualidad_unos` (87) e `hipercubo_sandpile` (88). El bloque del
+hipercubo se publicó en `v2.15.0` como `H_ZK_85`; al entrar las tres leyes
+nuevas delante, se renumera como `H_ZK_88` sin cambiar su contenido, de modo
+que el recibo `recibo-v215` conserva su historia y el `recibo-v216` cita las
+cuatro secciones. El verificador autónomo reimplementa la SNF
+rectangular y la proyección al cociente, decide la capa cuadrática por la
+identidad \(f(w+tv)=t^2q(v)\), repite el pegado de interfaz con el mismo
+generador congruencial, separa unos y torsión en los duales planares y
+reimplementa la SNF local 2-ádica en `Z_(2)`, reconstruye la matriz
+triangular en la base `y_S`, rehace el espectro, el exponente y el orden, y
+contrasta cada fila con la fórmula del anillo de grupo. No importa el paquete
+ni usa coma flotante.
 
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 87. Hipótesis revisadas
+## 90. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -4877,7 +4966,7 @@ las congruencias y la reparseación se comprueban directamente.
   de Gröbner de veinte variables, y no se prueba *soundness* del SNARK que
   envuelva el circuito.
 
-## 88. Fronteras
+## 91. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.

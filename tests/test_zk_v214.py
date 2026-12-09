@@ -1,4 +1,4 @@
-"""Pruebas de H_ZK_81 a H_ZK_84 (ciclo v2.15.0).
+"""Pruebas de H_ZK_81 a H_ZK_84 (ciclo v2.16.0).
 
 Cubren la forma normal de Smith rectangular del jacobiano R1CS con las dos
 transformaciones unimodulares, el quemado de Dhar contrastado con ``tau`` y
@@ -262,11 +262,11 @@ class TestEstadoProgresivo(unittest.TestCase):
 
     def test_cadena_completa(self):
         self.assertEqual(self.estado["total"], len(HITOS))
-        self.assertEqual(self.estado["total"], 5)
+        self.assertEqual(self.estado["total"], 8)
         self.assertEqual([entrada["hito"] for entrada in self.estado["hitos"]],
                          [hito[0] for hito in HITOS])
         self.assertEqual(self.estado["esquema"],
-                         "auditoria-circuitos-fp/recibo-v215")
+                         "auditoria-circuitos-fp/recibo-v216")
 
     def test_encadenado(self):
         from auditoria_fp.estado_progresivo import (CADENA_INICIAL,
@@ -305,7 +305,7 @@ class TestEstadoProgresivo(unittest.TestCase):
             for nombre in ("README.md", "TEORIA_CIRCUITOS_FP.md"):
                 with open(os.path.join(RAIZ, nombre), "r",
                           encoding="utf-8") as archivo:
-                    texto = archivo.read().replace("2.15.0", "2.13.0")
+                    texto = archivo.read().replace("2.16.0", "2.13.0")
                 with open(os.path.join(temporal, nombre), "w",
                           encoding="utf-8") as archivo:
                     archivo.write(texto)
@@ -343,12 +343,12 @@ class TestCorteV214(unittest.TestCase):
     def test_version_y_esquema(self):
         import auditoria_fp
         from auditoria_fp.recibo import ESQUEMA
-        self.assertEqual(auditoria_fp.__version__, "2.15.0")
-        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v215")
-        self.assertEqual(self.recibo["version"], "2.15.0")
+        self.assertEqual(auditoria_fp.__version__, "2.16.0")
+        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v216")
+        self.assertEqual(self.recibo["version"], "2.16.0")
         self.assertEqual(self.recibo["esquema"], ESQUEMA)
 
-    def test_recibo_lleva_los_cinco_bloques(self):
+    def test_recibo_lleva_los_cuatro_bloques_v214(self):
         from auditoria_fp.recibo import (construir_auditoria_externa,
                                          construir_estado_progresivo,
                                          construir_r1cs_smith,

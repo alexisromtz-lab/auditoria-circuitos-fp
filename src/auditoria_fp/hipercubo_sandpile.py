@@ -1,4 +1,4 @@
-"""Grupo critico del hipercubo y su exponente (H_ZK_85).
+"""Grupo critico del hipercubo y su exponente (H_ZK_88).
 
 El hipercubo ``Q_d`` tiene ``2**d`` vertices y ``d * 2**(d-1)`` aristas. Su
 grupo critico
@@ -321,7 +321,7 @@ def _prediccion(d):
 
 
 def auditar_hipercubo_sandpile():
-    """H_ZK_85: espectro 2-adico, exponente y orden de ``K(Q_d)``."""
+    """H_ZK_88: espectro 2-adico, exponente y orden de ``K(Q_d)``."""
     exponentes = [_informe_exponente(d)
                   for d in range(2, D_MAX_EXPONENTE + 1)]
     espectros = [_informe_espectro(d)

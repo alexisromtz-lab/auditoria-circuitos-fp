@@ -6952,7 +6952,8 @@ def verificar(recibo):
                   ("auditoria-circuitos-fp/recibo-v212", "2.12.0"),
                   ("auditoria-circuitos-fp/recibo-v213", "2.13.0"),
                   ("auditoria-circuitos-fp/recibo-v214", "2.14.0"),
-                  ("auditoria-circuitos-fp/recibo-v215", "2.15.0"))
+                  ("auditoria-circuitos-fp/recibo-v215", "2.15.0"),
+                  ("auditoria-circuitos-fp/recibo-v216", "2.16.0"))
     if (esquema, version) not in admitidos:
         fallos.append("esquema o version desconocidos")
     declarado = recibo.get("sha256")
@@ -7005,7 +7006,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         verificar_algebra(recibo.get("algebra"), fallos)
         verificar_hensel_multivariado(recibo.get("hensel_multivariado"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v3",
@@ -7040,7 +7042,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         verificar_nullstellensatz(recibo.get("nullstellensatz"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v4",
                    "auditoria-circuitos-fp/recibo-v5",
@@ -7073,7 +7076,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         verificar_implicacion(recibo.get("implicacion"), fallos)
         verificar_obstruccion(recibo.get("obstruccion_p_adica"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v5",
@@ -7106,7 +7110,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         verificar_circuitos_binarios(
             recibo.get("circuitos_binarios"), fallos,
             es_v6=(esquema in ("auditoria-circuitos-fp/recibo-v6",
@@ -7138,7 +7143,8 @@ def verificar(recibo):
                               "auditoria-circuitos-fp/recibo-v212",
                               "auditoria-circuitos-fp/recibo-v213",
                               "auditoria-circuitos-fp/recibo-v214",
-                              "auditoria-circuitos-fp/recibo-v215")))
+                              "auditoria-circuitos-fp/recibo-v215",
+                              "auditoria-circuitos-fp/recibo-v216")))
 
     if esquema in ("auditoria-circuitos-fp/recibo-v7",
                    "auditoria-circuitos-fp/recibo-v8",
@@ -7168,7 +7174,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         verificar_stickelberger(recibo.get("stickelberger"), fallos)
         verificar_eliminacion(recibo.get("eliminacion"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v8",
@@ -7198,7 +7205,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         verificar_jacobson(recibo.get("jacobson"), fallos)
         verificar_equivalencia(recibo.get("equivalencia"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v9",
@@ -7227,7 +7235,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         verificar_saturacion(recibo.get("saturacion"), fallos)
         verificar_hilbert(recibo.get("hilbert"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v10",
@@ -7255,7 +7264,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         verificar_radical(recibo.get("radical"), fallos)
         verificar_sizigias(recibo.get("sizigias"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v11",
@@ -7282,7 +7292,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         v11_verificar_primaria(recibo.get("primaria"), fallos)
         v11_verificar_resolucion(recibo.get("resolucion"), fallos)
         v11_verificar_poda_binaria(recibo.get("poda_binaria"), fallos)
@@ -7309,7 +7320,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         v12_verificar_koszul(recibo.get("koszul"), fallos)
         v12_verificar_fibra_noether(recibo.get("fibra_noether"), fallos)
         v12_verificar_auditoria_binaria(recibo.get("auditoria_binaria"), fallos)
@@ -7335,7 +7347,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         v13_verificar_discriminante(recibo.get("discriminante"), fallos)
         v13_verificar_blindaje_r1cs(recibo.get("blindaje_r1cs"), fallos)
         v13_verificar_composicion_r1cs(recibo.get("composicion_r1cs"), fallos)
@@ -7360,7 +7373,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         v14_verificar_jacobiana(recibo.get("jacobiana"), fallos)
         v14_verificar_cadena_r1cs(recibo.get("cadena_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v15",
@@ -7383,7 +7397,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         v15_verificar_cono_tangente(recibo.get("cono_tangente"), fallos)
         v15_verificar_dag_r1cs(recibo.get("dag_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v16",
@@ -7405,7 +7420,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         v16_verificar_energia_red(recibo.get("energia_red"), fallos)
         v16_verificar_energia_r1cs(recibo.get("energia_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v17",
@@ -7426,7 +7442,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         v17_verificar_thomson_malla(recibo.get("thomson_malla"), fallos)
         v17_verificar_flujo_malla(recibo.get("flujo_malla"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v18",
@@ -7446,7 +7463,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         v18_verificar_kron_kennelly(recibo.get("kron_kennelly"), fallos)
         v18_verificar_estrella_triangulo(
             recibo.get("estrella_triangulo"), fallos)
@@ -7466,7 +7484,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         v19_verificar_simanzik_whitney(
             recibo.get("simanzik_whitney"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v20",
@@ -7484,7 +7503,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         v20_verificar_tutte_y_flujos(
             recibo.get("tutte_y_flujos_fp"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v21",
@@ -7501,7 +7521,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         v21_verificar_tutte_coloracion(
             recibo.get("tutte_coloracion"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v22",
@@ -7517,7 +7538,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         v22_verificar_tutte_fiabilidad(
             recibo.get("tutte_fiabilidad"), fallos)
         v22_verificar_tutte_conectividad(
@@ -7534,7 +7556,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         v23_verificar_tutte_flujos_sin_ceros(
             recibo.get("tutte_flujos_sin_ceros"), fallos)
         v23_verificar_tutte_flujo_sin_ceros_r1cs(
@@ -7550,7 +7573,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         v24_verificar_tutte_potts_fk(
             recibo.get("tutte_potts_fk"), fallos)
         v24_verificar_tutte_dag_aciclico_r1cs(
@@ -7569,7 +7593,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         v25_verificar_tutte_beta_bipolar(
             recibo.get("tutte_beta_bipolar"), fallos)
         v25_verificar_tutte_bipolar_r1cs(
@@ -7586,7 +7611,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         v27_verificar_tutte_flujo_nowhere_zero(
             recibo.get("tutte_flujo_nowhere_zero"), fallos)
         v27_verificar_tutte_flujo_v4_r1cs(
@@ -7598,7 +7624,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         v28_verificar_tutte_ciclos_cortes_f2(
             recibo.get("tutte_ciclos_cortes_f2"), fallos)
         v28_verificar_tutte_ciclos_f2_r1cs(
@@ -7609,7 +7636,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         v29_verificar_tutte_biciclos_f2(
             recibo.get("tutte_biciclos_f2"), fallos)
         v29_verificar_tutte_biciclos_f2_r1cs(
@@ -7619,7 +7647,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         v210_verificar_tutte_orientaciones_aciclicas(
             recibo.get("tutte_orientaciones_aciclicas"), fallos)
         v210_verificar_tutte_aciclico_k4_r1cs(
@@ -7628,7 +7657,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v212",
                    "auditoria-circuitos-fp/recibo-v213",
                    "auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         v211_verificar_tutte_jacobiano_grafica(
             recibo.get("tutte_jacobiano_grafica"), fallos)
         v211_verificar_laplaciano_k4_r1cs(
@@ -7648,7 +7678,8 @@ def verificar(recibo):
         v213_verificar_torsion_desconexa(
             recibo.get("torsion_desconexa"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v214",
-                   "auditoria-circuitos-fp/recibo-v215"):
+                   "auditoria-circuitos-fp/recibo-v215",
+                   "auditoria-circuitos-fp/recibo-v216"):
         v214_verificar_r1cs_smith(recibo.get("r1cs_smith"), fallos)
         v214_verificar_sandpile_dhar(recibo.get("sandpile_dhar"), fallos)
         v214_verificar_auditoria_externa(
@@ -7656,6 +7687,15 @@ def verificar(recibo):
         v214_verificar_estado_progresivo(
             recibo.get("estado_progresivo"), fallos)
     if esquema == "auditoria-circuitos-fp/recibo-v215":
+        v215_verificar_hipercubo_sandpile(
+            recibo.get("hipercubo_sandpile"), fallos)
+    if esquema == "auditoria-circuitos-fp/recibo-v216":
+        v216_verificar_sonoridad_dof(
+            recibo.get("sonoridad_dof"), fallos)
+        v216_verificar_reticulo_interfaz(
+            recibo.get("reticulo_interfaz"), fallos)
+        v216_verificar_dualidad_unos(
+            recibo.get("dualidad_unos"), fallos)
         v215_verificar_hipercubo_sandpile(
             recibo.get("hipercubo_sandpile"), fallos)
     return fallos
@@ -22655,7 +22695,7 @@ def v214_verificar_auditoria_externa(bloque, fallos):
                       % etiqueta)
 
 
-V214_ESQUEMA_ESTADO = "auditoria-circuitos-fp/recibo-v215"
+V214_ESQUEMA_ESTADO = "auditoria-circuitos-fp/recibo-v216"
 V214_CADENA_INICIAL = "0" * 64
 V214_HITOS = (
     ("H_ZK_81", "Forma normal de Smith rectangular del jacobiano R1CS",
@@ -22666,8 +22706,14 @@ V214_HITOS = (
      "83", "auditoria_externa"),
     ("H_ZK_84", "Estado progresivo compacto y guardia documental",
      "84", "estado_progresivo"),
-    ("H_ZK_85", "Espectro 2-adico y exponente del hipercubo",
-     "85", "hipercubo_sandpile"),
+    ("H_ZK_85", "Tres capas de sonoridad y grados de libertad",
+     "85", "sonoridad_dof"),
+    ("H_ZK_86", "Reticulo de interfaz y frontera c_i contra k",
+     "86", "reticulo_interfaz"),
+    ("H_ZK_87", "Dualidad planar y ley de unos",
+     "87", "dualidad_unos"),
+    ("H_ZK_88", "Espectro 2-adico y exponente del hipercubo",
+     "88", "hipercubo_sandpile"),
 )
 
 
@@ -22698,7 +22744,7 @@ def v214_teoria_estado_progresivo():
         entradas.append(dict(cuerpo, hash=digest))
         previo = digest
     return {
-        "version": "2.15.0",
+        "version": "2.16.0",
         "esquema": V214_ESQUEMA_ESTADO,
         "cadena": "sha256",
         "total": len(entradas),
@@ -22719,7 +22765,7 @@ def v214_verificar_estado_progresivo(bloque, fallos):
             if bloque.get(clave) != esperado.get(clave):
                 fallos.append("%s: %s no recomputa" % (etiqueta, clave))
         return
-    if bloque["version"] != "2.15.0":
+    if bloque["version"] != "2.16.0":
         fallos.append("%s: version distinta" % etiqueta)
     if bloque["esquema"] != V214_ESQUEMA_ESTADO:
         fallos.append("%s: esquema distinto" % etiqueta)
@@ -22736,7 +22782,570 @@ def v214_verificar_estado_progresivo(bloque, fallos):
 
 
 # ---------------------------------------------------------------------------
-# v2.15.0: H_ZK_85 (espectro 2-adico y exponente del hipercubo).
+# v2.16.0: H_ZK_85 (tres capas de sonoridad), H_ZK_86 (reticulo de interfaz)
+# y H_ZK_87 (dualidad planar y ley de unos).
+# ---------------------------------------------------------------------------
+
+V216_P_SONORIDAD = 5
+V216_W_SONORIDAD = (1, 0)
+V216_J_SONORIDAD = ((2, 1), (1, -2))
+V216_R1 = (((1, 3), (1, 3)), ((2, 0), (1, 0)))
+V216_R2 = (((1, 0), (1, 0)), ((2, 1), (1, 1)))
+V216_BLOQUE = ((2, 1), (1, -2))
+V216_W_COMBINACION = (1, 0, 0, 0)
+
+
+def v216_evaluar(A, B, C, w, p):
+    filas = []
+    for fa, fb, fc in zip(A, B, C):
+        a = sum(x * y for x, y in zip(fa, w)) % p
+        b = sum(x * y for x, y in zip(fb, w)) % p
+        c = sum(x * y for x, y in zip(fc, w)) % p
+        filas.append((a * b - c) % p)
+    return filas
+
+
+def v216_jacobiano_centrado(A, B, C, w, p):
+    filas = []
+    for fa, fb, fc in zip(A, B, C):
+        a = sum(x * y for x, y in zip(fa, w)) % p
+        b = sum(x * y for x, y in zip(fb, w)) % p
+        filas.append([v214_centrado((b * fa[j] + a * fb[j] - fc[j]) % p, p)
+                      for j in range(len(w))])
+    return filas
+
+
+def v216_c_de(A, B, J, w, p):
+    n = len(w)
+    C = []
+    for i in range(len(A)):
+        aw = sum(A[i][k] * w[k] for k in range(n)) % p
+        bw = sum(B[i][k] * w[k] for k in range(n)) % p
+        C.append([(aw * B[i][j] + bw * A[i][j] - J[i][j]) % p
+                  for j in range(n)])
+    return C
+
+
+def v216_q_de(A, B, v, p):
+    return [((sum(A[i][j] * v[j] for j in range(len(v))) % p)
+             * (sum(B[i][j] * v[j] for j in range(len(v))) % p)) % p
+            for i in range(len(A))]
+
+
+def v216_testigos_levantamiento(A, B, C, w, v, p):
+    validos = []
+    for t in range(1, p):
+        x = [(w[j] + t * v[j]) % p for j in range(len(w))]
+        if all(valor == 0 for valor in v216_evaluar(A, B, C, x, p)):
+            validos.append([t, x])
+    return validos
+
+
+def v216_direcciones(J, p):
+    filas = len(J)
+    columnas = len(J[0]) if J else 0
+    factores, _, V = v214_smith_completa(J)
+    rango = len(factores)
+    columnas_torsion = [i for i, factor in enumerate(factores)
+                        if factor % p == 0]
+    base = [[V[i][j] for i in range(columnas)] for j in columnas_torsion]
+    torsion = [factor for factor in factores if factor > 1]
+    return {
+        "factores_invariantes": list(factores),
+        "torsion": torsion,
+        "rango_entero": rango,
+        "dof_Z": columnas - rango,
+        "k_p": len(columnas_torsion),
+        "columnas_torsion": columnas_torsion,
+        "base_torsion": base,
+    }
+
+
+def v216_analizar_realizacion(nombre, A, B, J, w, p, v):
+    C = v216_c_de(A, B, J, w, p)
+    Jc = v216_jacobiano_centrado(A, B, C, w, p)
+    Jc_mod = [[valor % p for valor in fila] for fila in Jc]
+    J_mod = [[valor % p for valor in fila] for fila in J]
+    q = v216_q_de(A, B, v, p)
+    Jv = [sum(Jc_mod[i][j] * v[j] for j in range(len(v))) % p
+          for i in range(len(Jc_mod))]
+    testigos = v216_testigos_levantamiento(A, B, C, w, v, p)
+    identidad = True
+    for t in range(1, p):
+        x = [(w[j] + t * v[j]) % p for j in range(len(w))]
+        if v216_evaluar(A, B, C, x, p) != [(t * t * valor) % p
+                                          for valor in q]:
+            identidad = False
+    return {
+        "nombre": nombre,
+        "A": [list(fila) for fila in A],
+        "B": [list(fila) for fila in B],
+        "C": [list(fila) for fila in C],
+        "w": list(w),
+        "f_eval": v216_evaluar(A, B, C, w, p),
+        "jacobiano": Jc,
+        "jacobiano_coincide": bool(Jc_mod == J_mod),
+        "q_torsion": q,
+        "Jv_mod_p": Jv,
+        "levantamientos": len(testigos),
+        "testigos": testigos[:1],
+        "identidad_cuadratica": bool(identidad),
+    }
+
+
+def v216_rayas(direcciones, p):
+    rayas = set()
+    for vector in direcciones:
+        for valor in vector:
+            if valor % p:
+                inverso = pow(valor % p, -1, p)
+                rayas.add(tuple((x * inverso) % p for x in vector))
+                break
+    return sorted(rayas)
+
+
+def v216_informe_combinacion(p):
+    bloque = V216_BLOQUE
+    dimension = 2 * len(bloque)
+    J = [[0] * dimension for _ in range(dimension)]
+    for b in range(2):
+        for i in range(len(bloque)):
+            for j in range(len(bloque)):
+                J[b * len(bloque) + i][b * len(bloque) + j] = bloque[i][j]
+    informacion = v216_direcciones(J, p)
+    e0 = list(informacion["base_torsion"][0])
+    e1 = list(informacion["base_torsion"][1])
+    w = list(V216_W_COMBINACION)
+    n = len(w)
+    A = [[1, 0, -1, 0] for _ in range(n)]
+    inverso3 = pow(3, p - 2, p)
+    B = []
+    for i in range(n):
+        b0 = J[i][0] % p
+        b1 = ((1 - b0) * inverso3) % p
+        B.append([b0, b1, p - 1, 0])
+    C = []
+    for i in range(n):
+        aw = sum(A[i][k] * w[k] for k in range(n)) % p
+        bw = sum(B[i][k] * w[k] for k in range(n)) % p
+        C.append([(aw * B[i][j] + bw * A[i][j] - J[i][j]) % p
+                  for j in range(n)])
+    Jc = v216_jacobiano_centrado(A, B, C, w, p)
+    J_mod = [[v214_centrado(valor, p) for valor in fila] for fila in J]
+
+    def observar(nombre, v):
+        q = v216_q_de(A, B, v, p)
+        testigos = v216_testigos_levantamiento(A, B, C, w, v, p)
+        return {
+            "nombre": nombre,
+            "direccion": list(v),
+            "q": q,
+            "levantamientos": len(testigos),
+        }
+
+    suma = [(e0[j] + e1[j]) % p for j in range(n)]
+    resta = [(e0[j] - e1[j]) % p for j in range(n)]
+    observadas = [observar("e0", e0), observar("e1", e1),
+                  observar("e0+e1", suma), observar("e0-e1", resta)]
+    pares = []
+    for coeficientes in itertools.product(range(p), repeat=2):
+        if not any(coeficientes):
+            continue
+        v = [(coeficientes[0] * e0[j] + coeficientes[1] * e1[j]) % p
+             for j in range(n)]
+        if not any(v):
+            continue
+        if not any(v216_q_de(A, B, v, p)):
+            pares.append(list(coeficientes))
+    rayas = v216_rayas([[coeficientes[0] * e0[j] + coeficientes[1] * e1[j]
+                         for j in range(n)] for coeficientes in pares], p)
+    return {
+        "p": p,
+        "w": w,
+        "jacobiano": Jc,
+        "jacobiano_coincide": bool(Jc == J_mod),
+        "factores_invariantes": informacion["factores_invariantes"],
+        "torsion": informacion["torsion"],
+        "dof_Z": informacion["dof_Z"],
+        "k_p": informacion["k_p"],
+        "base_torsion": [e0, e1],
+        "direcciones_observadas": observadas,
+        "coeficientes_que_levantan": pares,
+        "rayas_que_levantan": [list(raya) for raya in rayas],
+        "jacobiano_identico": J_mod,
+    }
+
+
+def v216_teoria_sonoridad_dof():
+    p = V216_P_SONORIDAD
+    J = [list(fila) for fila in V216_J_SONORIDAD]
+    informacion = v216_direcciones(J, p)
+    v = list(informacion["base_torsion"][0])
+    w = list(V216_W_SONORIDAD)
+    re1 = v216_analizar_realizacion("R1", V216_R1[0], V216_R1[1], J, w, p, v)
+    re2 = v216_analizar_realizacion("R2", V216_R2[0], V216_R2[1], J, w, p, v)
+    combinacion = v216_informe_combinacion(p)
+    observadas = {fila["nombre"]: fila
+                  for fila in combinacion["direcciones_observadas"]}
+    leyes = {
+        "mismo_jacobiano": bool(re1["jacobiano_coincide"]
+                                and re2["jacobiano_coincide"]),
+        "misma_smith": bool(informacion["factores_invariantes"] == [1, p]),
+        "mismo_dof": bool(informacion["dof_Z"] == 0),
+        "torsion_visible": bool(informacion["k_p"] == 1),
+        "direccion_de_torsion": all(valor == 0 for valor in re1["Jv_mod_p"]),
+        "capa_lineal_no_decide": bool(re1["levantamientos"] == p - 1
+                                      and re2["levantamientos"] == 0),
+        "capa_cuadratica": bool(not any(re1["q_torsion"])
+                                and any(re2["q_torsion"])),
+        "identidad_cuadratica": bool(re1["identidad_cuadratica"]
+                                     and re2["identidad_cuadratica"]),
+        "ningun_eje_levanta": all(
+            observadas[nombre]["levantamientos"] == 0
+            for nombre in ("e0", "e1")),
+        "la_combinacion_levanta": bool(
+            observadas["e0+e1"]["levantamientos"] == p - 1),
+        "la_resta_no_levanta": bool(
+            observadas["e0-e1"]["levantamientos"] == 0),
+        "levantamiento_es_union": bool(
+            len(combinacion["rayas_que_levantan"]) == 1
+            and len(combinacion["coeficientes_que_levantan"]) == p - 1),
+        "jacobiano_combinacion": bool(combinacion["jacobiano_coincide"]),
+    }
+    return {
+        "metodo": "tres_capas_sonoridad_dof",
+        "campo": "int",
+        "p": p,
+        "capas": {
+            "dof_Z": informacion["dof_Z"],
+            "torsion": informacion["torsion"],
+            "k_p": informacion["k_p"],
+            "levantamiento": "q(v) = (A v)(B v) = 0 mod p",
+        },
+        "testigo_minimo": {
+            "w": w,
+            "jacobiano": J,
+            "factores_invariantes": informacion["factores_invariantes"],
+            "torsion": informacion["torsion"],
+            "dof_Z": informacion["dof_Z"],
+            "k_p": informacion["k_p"],
+            "direccion": v,
+            "Jv_mod_p": re1["Jv_mod_p"],
+            "realizaciones": [re1, re2],
+        },
+        "combinacion": combinacion,
+        "leyes": leyes,
+        "verificado": True,
+    }
+
+
+def v216_verificar_sonoridad_dof(bloque, fallos):
+    etiqueta = "sonoridad_dof"
+    if not isinstance(bloque, dict):
+        fallos.append("%s: bloque ausente" % etiqueta)
+        return
+    esperado = v216_teoria_sonoridad_dof()
+    if bloque != esperado:
+        for clave in sorted(set(esperado) | set(bloque)):
+            if bloque.get(clave) != esperado.get(clave):
+                fallos.append("%s: %s no recomputa" % (etiqueta, clave))
+        return
+    if not all(bloque["leyes"].values()):
+        fallos.append("%s: alguna ley no se cumple" % etiqueta)
+    testigo = bloque["testigo_minimo"]
+    if testigo["dof_Z"] != 0 or testigo["k_p"] != 1:
+        fallos.append("%s: el testigo minimo no aisla la torsion" % etiqueta)
+    if any(valor for valor in testigo["Jv_mod_p"]):
+        fallos.append("%s: la direccion de torsion no es del nucleo"
+                      % etiqueta)
+    r1, r2 = testigo["realizaciones"]
+    if r1["levantamientos"] != bloque["p"] - 1 or r2["levantamientos"]:
+        fallos.append("%s: las realizaciones no son opuestas" % etiqueta)
+    combinacion = bloque["combinacion"]
+    if combinacion["k_p"] != 2:
+        fallos.append("%s: la combinacion no tiene k_p = 2" % etiqueta)
+    for fila in combinacion["direcciones_observadas"]:
+        if not any(fila["q"]) and fila["levantamientos"] != bloque["p"] - 1:
+            fallos.append("%s/%s: q = 0 pero no levanta"
+                          % (etiqueta, fila["nombre"]))
+        if any(fila["q"]) and fila["levantamientos"]:
+            fallos.append("%s/%s: q != 0 pero levanta"
+                          % (etiqueta, fila["nombre"]))
+
+
+V216_CASOS_INTERFAZ = ((1, 1, 3), (1, 2, 3), (2, 1, 3), (2, 2, 3),
+                       (3, 1, 3), (1, 3, 3), (2, 1, 4), (2, 2, 4),
+                       (3, 1, 4), (2, 3, 4), (3, 2, 4), (3, 1, 5),
+                       (3, 2, 5), (4, 1, 5), (2, 2, 5), (2, 1, 5),
+                       (2, 2, 6), (3, 3, 5))
+V216_MUESTRAS_INTERFAZ = 24
+V216_SEMILLA_INTERFAZ = 20261208
+
+
+class V215Generador:
+    def __init__(self, semilla):
+        self.estado = semilla & 0xFFFFFFFFFFFFFFFF
+
+    def siguiente(self):
+        self.estado = (self.estado * 6364136223846793005
+                       + 1442695040888963407) & 0xFFFFFFFFFFFFFFFF
+        return self.estado
+
+    def eleccion(self, opciones):
+        return opciones[self.siguiente() % len(opciones)]
+
+
+def v216_es_primitiva(matriz):
+    filas = len(matriz)
+    columnas = len(matriz[0]) if matriz else 0
+    factores = v214_smith_completa(matriz)[0]
+    if len(factores) != min(filas, columnas):
+        return False
+    return all(factor == 1 for factor in factores)
+
+
+def v216_bloque(m, k, p, generador, intentos=200000):
+    for _ in range(intentos):
+        A = [[generador.eleccion((-1, 0, 1)) for _ in range(k + p)]
+             for _ in range(m)]
+        privada = [[A[i][k + j] for j in range(p)] for i in range(m)]
+        if v216_es_primitiva(A) and v216_es_primitiva(privada):
+            return A
+    raise AssertionError("no se encontro un bloque primitivo (%d, %d, %d)"
+                         % (k, p, m))
+
+
+def v216_pegar(A, B, k, p1, p2):
+    m1, m2 = len(A), len(B)
+    M = [[0] * (k + p1 + p2) for _ in range(m1 + m2)]
+    for i in range(m1):
+        for j in range(k):
+            M[i][j] = A[i][j]
+        for j in range(p1):
+            M[i][k + j] = A[i][k + j]
+    for i in range(m2):
+        for j in range(k):
+            M[m1 + i][j] = B[i][j]
+        for j in range(p2):
+            M[m1 + i][k + p1 + j] = B[i][k + j]
+    return M
+
+
+def v216_proyectar(A, k, p):
+    m = len(A)
+    publica = [[A[i][j] for j in range(k)] for i in range(m)]
+    privada = [[A[i][k + j] for j in range(p)] for i in range(m)]
+    _, U, _ = v214_smith_completa(privada)
+    C = [U[i][:] for i in range(p, m)]
+    return v214_multiplicar(C, publica)
+
+
+def v216_torsion(matriz):
+    return [factor for factor in v214_smith_completa(matriz)[0]
+            if factor > 1]
+
+
+def v216_teoria_reticulo_interfaz():
+    generador = V215Generador(V216_SEMILLA_INTERFAZ)
+    informes = []
+    pares = 0
+    coincidencias = 0
+    con_torsion = 0
+    violaciones = 0
+    for k, p, m in V216_CASOS_INTERFAZ:
+        c = m - p
+        muestra_torsiones = set()
+        libres = 0
+        torsionadas = 0
+        for _ in range(V216_MUESTRAS_INTERFAZ):
+            A = v216_bloque(m, k, p, generador)
+            B = v216_bloque(m, k, p, generador)
+            M = v216_pegar(A, B, k, p, p)
+            N = v216_proyectar(A, k, p) + v216_proyectar(B, k, p)
+            tM = v216_torsion(M)
+            tN = v216_torsion(N) if N else []
+            pares += 1
+            if tM == tN:
+                coincidencias += 1
+            if tM:
+                torsionadas += 1
+                con_torsion += 1
+                muestra_torsiones.add(tuple(tM))
+            else:
+                libres += 1
+            libre_predicho = (k == 1) or (c >= k)
+            if libre_predicho and tM:
+                violaciones += 1
+        informes.append({
+            "configuracion": [k, p, m],
+            "c": c,
+            "muestras": V216_MUESTRAS_INTERFAZ,
+            "libres": libres,
+            "con_torsion": torsionadas,
+            "frontera_libre": bool((k == 1) or (c >= k)),
+            "torsiones": [list(torsion) for torsion in
+                          sorted(muestra_torsiones)],
+        })
+    leyes = {
+        "torsion_interfaz": bool(coincidencias == pares),
+        "frontera_c_i": bool(violaciones == 0),
+        "torsion_solo_con_c_menor": all(
+            (informe["con_torsion"] == 0)
+            or (informe["configuracion"][0] >= 2
+                and informe["c"] < informe["configuracion"][0])
+            for informe in informes),
+        "configuraciones_exactas": bool(tuple(
+            tuple(informe["configuracion"]) for informe in informes
+        ) == V216_CASOS_INTERFAZ),
+        "hay_torsion_y_libertad": bool(con_torsion > 0
+                                       and (pares - con_torsion) > 0),
+    }
+    return {
+        "metodo": "proyeccion_interfaz_pegado",
+        "campo": "int",
+        "semilla": V216_SEMILLA_INTERFAZ,
+        "muestras_por_configuracion": V216_MUESTRAS_INTERFAZ,
+        "pares": pares,
+        "coincidencias": coincidencias,
+        "con_torsion": con_torsion,
+        "violaciones_frontera": violaciones,
+        "configuraciones": informes,
+        "leyes": leyes,
+        "verificado": True,
+    }
+
+
+def v216_verificar_reticulo_interfaz(bloque, fallos):
+    etiqueta = "reticulo_interfaz"
+    if not isinstance(bloque, dict):
+        fallos.append("%s: bloque ausente" % etiqueta)
+        return
+    esperado = v216_teoria_reticulo_interfaz()
+    if bloque != esperado:
+        for clave in sorted(set(esperado) | set(bloque)):
+            if bloque.get(clave) != esperado.get(clave):
+                fallos.append("%s: %s no recomputa" % (etiqueta, clave))
+        return
+    if not all(bloque["leyes"].values()):
+        fallos.append("%s: alguna ley no se cumple" % etiqueta)
+    if bloque["coincidencias"] != bloque["pares"]:
+        fallos.append("%s: la torsion del pegado no coincide" % etiqueta)
+    if bloque["violaciones_frontera"]:
+        fallos.append("%s: la frontera c_i >= k no es libre" % etiqueta)
+    for informe in bloque["configuraciones"]:
+        k, _, m = informe["configuracion"]
+        if informe["c"] != m - informe["configuracion"][1]:
+            fallos.append("%s: c no es m - p" % etiqueta)
+        if informe["frontera_libre"] and informe["con_torsion"]:
+            fallos.append("%s: una configuracion libre tiene torsion"
+                          % etiqueta)
+        if informe["con_torsion"] and not (k >= 2 and informe["c"] < k):
+            fallos.append("%s: torsion fuera de la frontera" % etiqueta)
+
+
+def v216_informe_grafo_unos(nombre, nodos, aristas):
+    reducido = v211_laplaciano_reducido(nodos, aristas)
+    factores = [int(factor) for factor in v211_smith(reducido)[0]]
+    unos = sum(1 for factor in factores if factor == 1)
+    torsion = [factor for factor in factores if factor > 1]
+    orden = 1
+    for factor in factores:
+        orden *= factor
+    exponente = 1
+    for factor in torsion:
+        a, b = exponente, factor
+        while b:
+            a, b = b, a % b
+        exponente = exponente * factor // a
+    return {
+        "nombre": nombre,
+        "nodos": nodos,
+        "aristas": len(aristas),
+        "laplaciano_reducido": reducido,
+        "factores_invariantes": factores,
+        "unos": unos,
+        "torsion": torsion,
+        "orden": orden,
+        "exponente": exponente,
+    }
+
+
+def v216_teoria_dualidad_unos():
+    grafos = {nombre: v216_informe_grafo_unos(nombre, nodos, aristas)
+              for nombre, nodos, aristas in V214_GRAFOS_DHAR}
+    pares = []
+    for grafo, dual in V214_PARES_DHAR:
+        a = grafos[grafo]
+        b = grafos[dual]
+        k = len(a["torsion"])
+        aristas = a["aristas"]
+        suma_unos = a["unos"] + b["unos"]
+        torsion_identica = a["torsion"] == b["torsion"]
+        euler = a["nodos"] + b["nodos"] == aristas + 2
+        pares.append({
+            "grafo": grafo,
+            "dual": dual,
+            "aristas": aristas,
+            "u_grafo": a["unos"],
+            "u_dual": b["unos"],
+            "suma_unos": suma_unos,
+            "k": k,
+            "E_menos_2k": aristas - 2 * k,
+            "torsion_grafo": a["torsion"],
+            "torsion_dual": b["torsion"],
+            "torsion_identica": bool(torsion_identica),
+            "euler": bool(euler),
+            "coincide": bool(torsion_identica
+                             and suma_unos == aristas - 2 * k and euler),
+        })
+    leyes = {
+        "torsion_identica": all(par["torsion_identica"] for par in pares),
+        "ley_de_unos": all(par["suma_unos"] == par["E_menos_2k"]
+                           for par in pares),
+        "euler": all(par["euler"] for par in pares),
+        "pares_completos": bool(tuple((par["grafo"], par["dual"])
+                                      for par in pares)
+                                == V214_PARES_DHAR),
+    }
+    return {
+        "metodo": "dualidad_planar_unos",
+        "campo": "int",
+        "grafos": [grafos[nombre] for nombre in grafos],
+        "pares": pares,
+        "leyes": leyes,
+        "verificado": True,
+    }
+
+
+def v216_verificar_dualidad_unos(bloque, fallos):
+    etiqueta = "dualidad_unos"
+    if not isinstance(bloque, dict):
+        fallos.append("%s: bloque ausente" % etiqueta)
+        return
+    esperado = v216_teoria_dualidad_unos()
+    if bloque != esperado:
+        for clave in sorted(set(esperado) | set(bloque)):
+            if bloque.get(clave) != esperado.get(clave):
+                fallos.append("%s: %s no recomputa" % (etiqueta, clave))
+        return
+    if not all(bloque["leyes"].values()):
+        fallos.append("%s: alguna ley no se cumple" % etiqueta)
+    for par in bloque["pares"]:
+        if par["torsion_grafo"] != par["torsion_dual"]:
+            fallos.append("%s: la torsion no coincide" % etiqueta)
+        if par["suma_unos"] != par["E_menos_2k"]:
+            fallos.append("%s: la ley de unos falla" % etiqueta)
+    for grafo in bloque["grafos"]:
+        orden = 1
+        for factor in grafo["factores_invariantes"]:
+            orden *= factor
+        if orden != grafo["orden"]:
+            fallos.append("%s/%s: el producto no es el orden"
+                          % (etiqueta, grafo["nombre"]))
+
+
+# ---------------------------------------------------------------------------
+# v2.15.0: H_ZK_88 (espectro 2-adico y exponente del hipercubo).
 # ---------------------------------------------------------------------------
 
 V215_BITS_LOCAL = 64

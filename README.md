@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `2.15.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `2.16.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -2638,20 +2638,63 @@ R1CS en el testigo cuando hace falta y devuelve `clasificacion`,
 `dof_continuos`, `factores_invariantes`, `primos_resonantes` y
 `sha256`. Un documento ilegible o una matriz incompatible da `RC 1`.
 
-**H_ZK_84** publica `ESTADO_PROGRESIVO_ZK.json`, una cadena de cuatro
+**H_ZK_84** publica `ESTADO_PROGRESIVO_ZK.json`, una cadena de ocho
 entradas con `sha256` encadenado y sin marcas de tiempo, y una guardia
-documental universal que exige la versión `2.14.0`, el esquema
-`auditoria-circuitos-fp/recibo-v214` y las cuatro leyes `H_ZK_81`–`H_ZK_84`
+documental universal que exige la versión `2.16.0`, el esquema
+`auditoria-circuitos-fp/recibo-v216` y las ocho leyes `H_ZK_81`–`H_ZK_88`
 en `README.md` y `TEORIA_CIRCUITOS_FP.md`.
 
 El verificador autónomo recomputa los cuatro bloques con sus propios
 códigos —SNF rectangular, quemado de Dhar, linealización externa y cadena de
 estado— sin importar el paquete.
 
-## Espectro 2-ádico y exponente del hipercubo `v2.15.0`: H_ZK_85
+## Tres capas de sonoridad y grados de libertad `v2.16.0`: H_ZK_85
 
-**H_ZK_85** cierra la estructura del grupo crítico del hipercubo \(Q_d\) con
-aritmética entera y sin muestreo. Escribe el laplaciano en la base
+**H_ZK_85** separa la sonoridad en tres capas. El jacobiano solo fija la capa
+lineal: los grados de libertad continuos \(\mathrm{dof}_{\mathbb Z}=
+n-\operatorname{rango}(J)\) y la torsión \(k_p\), el número de factores
+invariantes divisibles por el primo \(p\). La capa cuadrática es el
+levantamiento: \(v\) levanta si \(w+tv\) satisface el circuito para todo
+\(t=1,\dots,p-1\). Con \(f(w)=0\) y \(Jv\equiv0\bmod p\) se cumple
+\(f_i(w+tv)=t^2q_i(v)\), \(q_i(v)=(A_i\cdot v)(B_i\cdot v)\), así que la capa
+cuadrática se decide enumerando \(t\).
+
+El testigo mínimo usa \(p=5\), \(n=m=2\), \(w=(1,0)\) y
+\(J=\begin{pmatrix}2&1\\1&-2\end{pmatrix}\): SNF \((1,5)\),
+\(\mathrm{dof}_{\mathbb Z}=0\), \(k_p=1\) y dirección de torsión
+\(v=(1,-2)\). Dos realizaciones con el mismo \(J\) difieren: \(R_1\) aporta
+\(4\) testigos y \(R_2\) ninguno. Un segundo testigo con \(k_p=2\) exhibe el
+falso negativo de revisar solo los ejes: \(q(e_0)\neq0\), \(q(e_1)\neq0\),
+pero \(q(e_0+e_1)=0\) y \(e_0+e_1\) levanta. El recibo barre los \(p^2-1\)
+pares de coeficientes y publica una sola raya.
+
+## Rétículo de interfaz y frontera \(c_i\) contra \(k\) `v2.16.0`: H_ZK_86
+
+**H_ZK_86** pega dos bloques R1CS que comparten \(k\) variables públicas y
+tienen \(p_i\) privadas. La torsión del sistema pegado coincide con la del
+apilado de sus proyecciones al cociente por las privadas,
+\(\pi(X)=U_{[p_i:]}X_{\text{púb}}\). La frontera es exacta: con
+\(c_i=m_i-p_i\), si \(k=1\) o algún \(c_i\ge k\) el retículo es libre; solo
+hay torsión si \(k\ge2\) y ambos \(c_i<k\). Dieciocho configuraciones
+\((k,p,m)\), \(24\) muestras deterministas cada una y un generador
+congruencial lineal propio dan \(432\) pares, cero discrepancias y cero
+violaciones de la frontera.
+
+## Dualidad planar y ley de unos `v2.16.0`: H_ZK_87
+
+**H_ZK_87** cierra la dualidad planar: para cada par \((G,G^*)\) la parte de
+torsión del laplaciano reducido coincide **factor a factor**. Cubo
+\([1,1,1,1,2,8,24]\) y Octaedro \([1,1,2,8,24]\) comparten \([2,8,24]\);
+Prisma3 \([1,1,1,5,15]\) y Bipirámide3 \([1,1,5,15]\) comparten \([5,15]\).
+Si \(u\) cuenta los factores iguales a \(1\) y \(k\) los no triviales, la
+identidad de Euler da \(u(G)+u(G^*)=E-2k\).
+
+## Espectro 2-ádico y exponente del hipercubo `v2.16.0`: H_ZK_88
+
+**H_ZK_88** cierra la estructura del grupo crítico del hipercubo \(Q_d\) con
+aritmética entera y sin muestreo. La hipótesis se publicó en `v2.15.0` como
+`H_ZK_85`; al abrirse las tres leyes nuevas delante, se renumera aquí como
+`H_ZK_88` sin cambiar su contenido ni su veredicto. Escribe el laplaciano en la base
 \(y_S=\prod_{i\in S}(1-\sigma_i)\): allí es triangular superior, con
 \(T[S][S]=2|S|\) y \(T[S\cup\{i\}][S]=1\), y su forma normal de Smith publica
 los \(2^d-1\) factores de \(K(Q_d)\). En vez de la SNF entera, el bloque
@@ -2704,7 +2747,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v215`.
+  esquema `auditoria-circuitos-fp/recibo-v216`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 

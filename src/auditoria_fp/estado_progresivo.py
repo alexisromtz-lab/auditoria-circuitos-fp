@@ -1,6 +1,6 @@
 """Estado progresivo compacto del ciclo ZK (H_ZK_84).
 
-El estado no repite el recibo completo: guarda una cadena de cinco entradas,
+El estado no repite el recibo completo: guarda una cadena de ocho entradas,
 una por hipotesis, cada una con su indice, su titulo, la seccion teorica que
 la documenta, la clave del recibo que la materializa y el hash canonico de la
 entrada anterior. La raiz de la cadena es el hash de la ultima entrada.
@@ -10,7 +10,7 @@ absolutas ni aleatoriedad. El archivo ``ESTADO_PROGRESIVO_ZK.json`` es la
 version compacta que se escribe junto al recibo, y la guardia documental
 comprueba que el estado en disco coincide con el recomputado y que
 ``README.md`` y ``TEORIA_CIRCUITOS_FP.md`` citan la version, el esquema y las
-cinco leyes del ciclo.
+ocho leyes del ciclo.
 """
 
 import hashlib
@@ -20,7 +20,7 @@ import os
 from . import __version__
 
 #: Esquema que el estado declara; debe coincidir con el del recibo.
-ESQUEMA_ESTADO = "auditoria-circuitos-fp/recibo-v215"
+ESQUEMA_ESTADO = "auditoria-circuitos-fp/recibo-v216"
 
 #: Nombre del archivo compacto que se escribe junto al recibo.
 NOMBRE_ESTADO = "ESTADO_PROGRESIVO_ZK.json"
@@ -28,7 +28,7 @@ NOMBRE_ESTADO = "ESTADO_PROGRESIVO_ZK.json"
 #: Cadena inicial: 64 ceros, sin depender de ningun hash externo.
 CADENA_INICIAL = "0" * 64
 
-#: ``(hito, titulo, seccion, clave_recibo)`` de las cinco hipotesis.
+#: ``(hito, titulo, seccion, clave_recibo)`` de las ocho hipotesis.
 HITOS = (
     ("H_ZK_81", "Forma normal de Smith rectangular del jacobiano R1CS",
      "81", "r1cs_smith"),
@@ -38,8 +38,14 @@ HITOS = (
      "83", "auditoria_externa"),
     ("H_ZK_84", "Estado progresivo compacto y guardia documental",
      "84", "estado_progresivo"),
-    ("H_ZK_85", "Espectro 2-adico y exponente del hipercubo",
-     "85", "hipercubo_sandpile"),
+    ("H_ZK_85", "Tres capas de sonoridad y grados de libertad",
+     "85", "sonoridad_dof"),
+    ("H_ZK_86", "Reticulo de interfaz y frontera c_i contra k",
+     "86", "reticulo_interfaz"),
+    ("H_ZK_87", "Dualidad planar y ley de unos",
+     "87", "dualidad_unos"),
+    ("H_ZK_88", "Espectro 2-adico y exponente del hipercubo",
+     "88", "hipercubo_sandpile"),
 )
 
 
@@ -133,7 +139,7 @@ def verificar_guardia_documental(directorio="."):
 
     * ``ESTADO_PROGRESIVO_ZK.json`` coincide con el estado recomputado;
     * ``README.md`` y ``TEORIA_CIRCUITOS_FP.md`` citan la version y el
-      esquema vigentes, y las cinco leyes del ciclo;
+      esquema vigentes, y las ocho leyes del ciclo;
     * la teoria conserva una seccion por cada ley del ciclo.
     """
     problemas = []

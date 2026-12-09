@@ -64,6 +64,8 @@ from .estado_progresivo import (construir_estado_progresivo
                                 escribir_estado_progresivo)
 from .r1cs_smith import auditar_r1cs_smith
 from .hipercubo_sandpile import auditar_hipercubo_sandpile
+from .sonoridad_dof import (auditar_dualidad_unos, auditar_reticulo_interfaz,
+                            auditar_sonoridad_dof)
 from .sandpile_dhar import auditar_sandpile_dhar
 from .torsion_platonicos import (auditar_dualidad_planar,
                                  auditar_exponente_simetria,
@@ -87,7 +89,7 @@ from .tutte import (auditar_tutte_beta_bipolar,
                     auditar_tutte_potts_fk)
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v215"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v216"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -478,8 +480,23 @@ def construir_estado_progresivo():
     return _construir_estado_progresivo()
 
 
+def construir_sonoridad_dof():
+    """H_ZK_85: tres capas de sonoridad y grados de libertad."""
+    return auditar_sonoridad_dof()
+
+
+def construir_reticulo_interfaz():
+    """H_ZK_86: reticulo de interfaz y frontera c_i contra k."""
+    return auditar_reticulo_interfaz()
+
+
+def construir_dualidad_unos():
+    """H_ZK_87: dualidad planar y ley de unos."""
+    return auditar_dualidad_unos()
+
+
 def construir_hipercubo_sandpile():
-    """H_ZK_85: espectro 2-adico y exponente del hipercubo."""
+    """H_ZK_88: espectro 2-adico y exponente del hipercubo."""
     return auditar_hipercubo_sandpile()
 
 
@@ -569,6 +586,9 @@ def construir_recibo():
         "sandpile_dhar": construir_sandpile_dhar(),
         "auditoria_externa": construir_auditoria_externa(),
         "estado_progresivo": construir_estado_progresivo(),
+        "sonoridad_dof": construir_sonoridad_dof(),
+        "reticulo_interfaz": construir_reticulo_interfaz(),
+        "dualidad_unos": construir_dualidad_unos(),
         "hipercubo_sandpile": construir_hipercubo_sandpile(),
     }
     return sellar(recibo)
@@ -773,6 +793,15 @@ def verificar_recibo(recibo):
     if (recibo.get("estado_progresivo")
             != construir_estado_progresivo()):
         fallos.append("estado_progresivo no recomputa")
+    if (recibo.get("sonoridad_dof")
+            != construir_sonoridad_dof()):
+        fallos.append("sonoridad_dof no recomputa")
+    if (recibo.get("reticulo_interfaz")
+            != construir_reticulo_interfaz()):
+        fallos.append("reticulo_interfaz no recomputa")
+    if (recibo.get("dualidad_unos")
+            != construir_dualidad_unos()):
+        fallos.append("dualidad_unos no recomputa")
     if (recibo.get("hipercubo_sandpile")
             != construir_hipercubo_sandpile()):
         fallos.append("hipercubo_sandpile no recomputa")

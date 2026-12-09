@@ -1,9 +1,10 @@
-"""Pruebas de H_ZK_85 (ciclo v2.15.0).
+"""Pruebas de H_ZK_85 a H_ZK_88 (ciclo v2.16.0).
 
-Cubren el espectro 2-adico del grupo critico del hipercubo, el exponente
-medido con la SNF local en ``Z_(p)``, el contraste con la SNF entera del
-laplaciano reducido y las leyes del anillo de grupo. Todas las comprobaciones
-son exactas: enteros y cero ``float``.
+Cubren las tres capas de sonoridad (H_ZK_85), el rétículo de interfaz
+(H_ZK_86), la dualidad planar y la ley de unos (H_ZK_87), y el espectro
+2-ádico del grupo crítico del hipercubo (H_ZK_88) con la SNF local y el
+contraste con la SNF entera. Todas las comprobaciones son exactas: enteros y
+cero ``float``.
 """
 
 import copy
@@ -18,6 +19,7 @@ sys.path.insert(0, os.path.join(RAIZ, "src"))
 sys.path.insert(0, os.path.join(RAIZ, "tests"))
 
 from auditoria_fp import hipercubo_sandpile as hs  # noqa: E402
+from auditoria_fp import sonoridad_dof as sd  # noqa: E402
 from auditoria_fp.recibo import (ESQUEMA, json_canonico,  # noqa: E402
                                  sellar)
 from auditoria_fp.verificador import TEXTO_VERIFICADOR_CIRCUITO  # noqa: E402
@@ -42,7 +44,7 @@ def _sin_float(obj):
 
 
 class TestEspectro2Adico(unittest.TestCase):
-    """H_ZK_85: el espectro medido y su maximo siguen la formula."""
+    """H_ZK_88: el espectro medido y su maximo siguen la formula."""
 
     ESPECTROS = {
         2: {0: 2, 2: 1},
@@ -105,7 +107,7 @@ class TestEspectro2Adico(unittest.TestCase):
 
 
 class TestExponente(unittest.TestCase):
-    """H_ZK_85: exponente medido, parte impar y leyes."""
+    """H_ZK_88: exponente medido, parte impar y leyes."""
 
     @classmethod
     def setUpClass(cls):
@@ -146,7 +148,7 @@ class TestExponente(unittest.TestCase):
 
 
 class TestContrasteSmith(unittest.TestCase):
-    """H_ZK_85: la SNF entera del laplaciano reducido coincide."""
+    """H_ZK_88: la SNF entera del laplaciano reducido coincide."""
 
     def test_orden_y_espectro(self):
         for d in range(2, hs.D_MAX_CONTRASTE + 1):
@@ -163,7 +165,7 @@ class TestContrasteSmith(unittest.TestCase):
 
 
 class TestAuditoriaCompleta(unittest.TestCase):
-    """H_ZK_85: el bloque completo y sus predicciones."""
+    """H_ZK_88: el bloque completo y sus predicciones."""
 
     @classmethod
     def setUpClass(cls):
@@ -192,8 +194,137 @@ class TestAuditoriaCompleta(unittest.TestCase):
         self.assertTrue(_sin_float(self.bloque))
 
 
+class TestSonoridadDof(unittest.TestCase):
+    """H_ZK_85: tres capas y el testigo de combinacion."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.bloque = sd.auditar_sonoridad_dof()
+
+    def test_leyes(self):
+        self.assertTrue(all(self.bloque["leyes"].values()))
+        self.assertTrue(self.bloque["verificado"])
+
+    def test_testigo_minimo(self):
+        testigo = self.bloque["testigo_minimo"]
+        self.assertEqual(testigo["factores_invariantes"], [1, 5])
+        self.assertEqual(testigo["torsion"], [5])
+        self.assertEqual(testigo["dof_Z"], 0)
+        self.assertEqual(testigo["k_p"], 1)
+        self.assertEqual(testigo["direccion"], [1, -2])
+        self.assertEqual(testigo["Jv_mod_p"], [0, 0])
+        r1, r2 = testigo["realizaciones"]
+        self.assertEqual(r1["levantamientos"], 4)
+        self.assertEqual(r2["levantamientos"], 0)
+        self.assertFalse(any(r1["q_torsion"]))
+        self.assertTrue(any(r2["q_torsion"]))
+
+    def test_combinacion(self):
+        combinacion = self.bloque["combinacion"]
+        self.assertEqual(combinacion["k_p"], 2)
+        self.assertEqual(combinacion["factores_invariantes"], [1, 1, 5, 5])
+        filas = {fila["nombre"]: fila
+                 for fila in combinacion["direcciones_observadas"]}
+        self.assertEqual(filas["e0"]["levantamientos"], 0)
+        self.assertEqual(filas["e1"]["levantamientos"], 0)
+        self.assertEqual(filas["e0+e1"]["levantamientos"], 4)
+        self.assertEqual(filas["e0-e1"]["levantamientos"], 0)
+        self.assertEqual(combinacion["rayas_que_levantan"],
+                         [[1, 3, 1, 3]])
+
+    def test_identidad_cuadratica(self):
+        for realizacion in self.bloque["testigo_minimo"]["realizaciones"]:
+            self.assertTrue(realizacion["identidad_cuadratica"])
+
+    def test_sin_float(self):
+        self.assertTrue(_sin_float(self.bloque))
+
+    def test_rechaza_direccion_fuera_del_nucleo(self):
+        mutado = copy.deepcopy(self.bloque)
+        mutado["testigo_minimo"]["Jv_mod_p"] = [1, 0]
+        with self.assertRaises(AssertionError):
+            sd._comprobar_sonoridad_dof(mutado)
+
+
+class TestReticuloInterfaz(unittest.TestCase):
+    """H_ZK_86: torsion del pegado y frontera c_i contra k."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.bloque = sd.auditar_reticulo_interfaz()
+
+    def test_leyes(self):
+        self.assertTrue(all(self.bloque["leyes"].values()))
+        self.assertTrue(self.bloque["verificado"])
+
+    def test_pares_y_coincidencias(self):
+        self.assertEqual(self.bloque["pares"],
+                         len(sd.CASOS_INTERFAZ) * sd.MUESTRAS_INTERFAZ)
+        self.assertEqual(self.bloque["coincidencias"], self.bloque["pares"])
+        self.assertEqual(self.bloque["violaciones_frontera"], 0)
+        self.assertGreater(self.bloque["con_torsion"], 0)
+
+    def test_frontera(self):
+        for informe in self.bloque["configuraciones"]:
+            k, p, m = informe["configuracion"]
+            self.assertEqual(informe["c"], m - p)
+            if k == 1 or informe["c"] >= k:
+                self.assertEqual(informe["con_torsion"], 0)
+                self.assertTrue(informe["frontera_libre"])
+            else:
+                self.assertEqual(informe["frontera_libre"], False)
+
+    def test_sin_float(self):
+        self.assertTrue(_sin_float(self.bloque))
+
+    def test_rechaza_torsion_en_zona_libre(self):
+        mutado = copy.deepcopy(self.bloque)
+        mutado["configuraciones"][0]["con_torsion"] = 1
+        with self.assertRaises(AssertionError):
+            sd._comprobar_reticulo_interfaz(mutado)
+
+
+class TestDualidadUnos(unittest.TestCase):
+    """H_ZK_87: torsion identica y ley de unos."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.bloque = sd.auditar_dualidad_unos()
+
+    def test_leyes(self):
+        self.assertTrue(all(self.bloque["leyes"].values()))
+        self.assertTrue(self.bloque["verificado"])
+
+    def test_pares(self):
+        pares = {par["grafo"]: par for par in self.bloque["pares"]}
+        cubo = pares["Cubo"]
+        self.assertEqual(cubo["torsion_grafo"], [2, 8, 24])
+        self.assertEqual(cubo["torsion_dual"], [2, 8, 24])
+        self.assertEqual(cubo["suma_unos"], cubo["E_menos_2k"])
+        prisma = pares["Prisma3"]
+        self.assertEqual(prisma["torsion_grafo"], [5, 15])
+        self.assertEqual(prisma["torsion_dual"], [5, 15])
+        self.assertEqual(prisma["suma_unos"], prisma["E_menos_2k"])
+
+    def test_orden(self):
+        for grafo in self.bloque["grafos"]:
+            orden = 1
+            for factor in grafo["factores_invariantes"]:
+                orden *= factor
+            self.assertEqual(orden, grafo["orden"])
+
+    def test_sin_float(self):
+        self.assertTrue(_sin_float(self.bloque))
+
+    def test_rechaza_torsion_distinta(self):
+        mutado = copy.deepcopy(self.bloque)
+        mutado["pares"][1]["torsion_dual"] = [1, 2, 8, 24]
+        with self.assertRaises(AssertionError):
+            sd._comprobar_dualidad_unos(mutado)
+
+
 class TestVerificadorAutonomo(unittest.TestCase):
-    """H_ZK_85: el texto autonomo recomputa el bloque."""
+    """H_ZK_88: el texto autonomo recomputa el bloque."""
 
     @classmethod
     def setUpClass(cls):
@@ -205,6 +336,40 @@ class TestVerificadorAutonomo(unittest.TestCase):
     def test_recomputa_el_bloque(self):
         esperado = self.espacio["v215_teoria_hipercubo_sandpile"]()
         self.assertEqual(esperado, self.recibo["hipercubo_sandpile"])
+
+    def test_recomputa_sonoridad(self):
+        esperado = self.espacio["v216_teoria_sonoridad_dof"]()
+        self.assertEqual(esperado, self.recibo["sonoridad_dof"])
+
+    def test_recomputa_reticulo(self):
+        esperado = self.espacio["v216_teoria_reticulo_interfaz"]()
+        self.assertEqual(esperado, self.recibo["reticulo_interfaz"])
+
+    def test_recomputa_dualidad(self):
+        esperado = self.espacio["v216_teoria_dualidad_unos"]()
+        self.assertEqual(esperado, self.recibo["dualidad_unos"])
+
+    def test_rechaza_levantamiento_alterado(self):
+        mutado = copy.deepcopy(self.recibo["sonoridad_dof"])
+        mutado["testigo_minimo"]["realizaciones"][0][
+            "levantamientos"] = 0
+        fallos = []
+        self.espacio["v216_verificar_sonoridad_dof"](mutado, fallos)
+        self.assertTrue(any("no recomputa" in fallo for fallo in fallos))
+
+    def test_rechaza_frontera_alterada(self):
+        mutado = copy.deepcopy(self.recibo["reticulo_interfaz"])
+        mutado["configuraciones"][0]["con_torsion"] = 1
+        fallos = []
+        self.espacio["v216_verificar_reticulo_interfaz"](mutado, fallos)
+        self.assertTrue(any("no recomputa" in fallo for fallo in fallos))
+
+    def test_rechaza_torsion_dual_alterada(self):
+        mutado = copy.deepcopy(self.recibo["dualidad_unos"])
+        mutado["pares"][1]["torsion_dual"] = [1, 2, 8, 24]
+        fallos = []
+        self.espacio["v216_verificar_dualidad_unos"](mutado, fallos)
+        self.assertTrue(any("no recomputa" in fallo for fallo in fallos))
 
     def test_rechaza_un_exponente_alterado(self):
         mutado = copy.deepcopy(self.recibo["hipercubo_sandpile"])
@@ -248,8 +413,8 @@ class TestVerificadorAutonomo(unittest.TestCase):
                             for fallo in fallos))
 
 
-class TestDocumentosV215(unittest.TestCase):
-    """H_ZK_85: la tabla del bloque aparece en los dos documentos."""
+class TestDocumentosV216(unittest.TestCase):
+    """H_ZK_88: la tabla del bloque aparece en los dos documentos."""
 
     @classmethod
     def setUpClass(cls):
@@ -258,10 +423,10 @@ class TestDocumentosV215(unittest.TestCase):
                       for nombre in ("README.md", "TEORIA_CIRCUITOS_FP.md")}
 
     def test_seccion_presente(self):
-        self.assertIn("## 85. Espectro 2-ádico y exponente del hipercubo "
-                      "(H_ZK_85)", self.textos["TEORIA_CIRCUITOS_FP.md"])
+        self.assertIn("## 88. Espectro 2-ádico y exponente del hipercubo "
+                      "(H_ZK_88)", self.textos["TEORIA_CIRCUITOS_FP.md"])
         self.assertIn("## Espectro 2-ádico y exponente del hipercubo "
-                      "`v2.15.0`: H_ZK_85", self.textos["README.md"])
+                      "`v2.16.0`: H_ZK_88", self.textos["README.md"])
 
     def test_tabla_en_los_documentos(self):
         filas = []
@@ -286,12 +451,25 @@ class TestDocumentosV215(unittest.TestCase):
 
     def test_leyes_citadas(self):
         for nombre, texto in self.textos.items():
-            self.assertIn("H_ZK_85", texto)
-            self.assertIn("2.15.0", texto)
-            self.assertIn("auditoria-circuitos-fp/recibo-v215", texto)
+            for etiqueta in ("H_ZK_85", "H_ZK_86", "H_ZK_87", "H_ZK_88"):
+                self.assertIn(etiqueta, texto, nombre)
+            self.assertIn("2.16.0", texto)
+            self.assertIn("auditoria-circuitos-fp/recibo-v216", texto)
+
+    def test_secciones_nuevas(self):
+        teoria = self.textos["TEORIA_CIRCUITOS_FP.md"]
+        for seccion in ("## 85. Tres capas de sonoridad y grados de "
+                        "libertad (H_ZK_85)",
+                        "## 86. Rétículo de interfaz y frontera",
+                        "## 87. Dualidad planar y ley de unos (H_ZK_87)"):
+            self.assertIn(seccion, teoria)
+        for seccion in ("## 89. Recibo y verificación",
+                        "## 90. Hipótesis revisadas",
+                        "## 91. Fronteras"):
+            self.assertIn(seccion, teoria)
 
 
-class TestCorteV215(unittest.TestCase):
+class TestCorteV216(unittest.TestCase):
     """El ritual de corte: version, esquema y bloque en el recibo."""
 
     @classmethod
@@ -300,9 +478,9 @@ class TestCorteV215(unittest.TestCase):
 
     def test_version_y_esquema(self):
         import auditoria_fp
-        self.assertEqual(auditoria_fp.__version__, "2.15.0")
-        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v215")
-        self.assertEqual(self.recibo["version"], "2.15.0")
+        self.assertEqual(auditoria_fp.__version__, "2.16.0")
+        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v216")
+        self.assertEqual(self.recibo["version"], "2.16.0")
         self.assertEqual(self.recibo["esquema"], ESQUEMA)
 
     def test_bloque_en_el_recibo(self):
@@ -310,8 +488,26 @@ class TestCorteV215(unittest.TestCase):
         self.assertEqual(self.recibo["hipercubo_sandpile"],
                          hs.auditar_hipercubo_sandpile())
 
+    def test_bloques_nuevos_en_el_recibo(self):
+        constructores = {
+            "sonoridad_dof": sd.auditar_sonoridad_dof,
+            "reticulo_interfaz": sd.auditar_reticulo_interfaz,
+            "dualidad_unos": sd.auditar_dualidad_unos,
+        }
+        for clave, constructor in constructores.items():
+            self.assertIn(clave, self.recibo)
+            self.assertEqual(self.recibo[clave], constructor(), clave)
+
+    def test_estado_con_ocho_hitos(self):
+        from auditoria_fp.estado_progresivo import HITOS
+        self.assertEqual(len(HITOS), 8)
+        self.assertEqual(len(self.recibo["estado_progresivo"]["hitos"]), 8)
+
     def test_sin_float(self):
         self.assertTrue(_sin_float(self.recibo["hipercubo_sandpile"]))
+        self.assertTrue(_sin_float(self.recibo["sonoridad_dof"]))
+        self.assertTrue(_sin_float(self.recibo["reticulo_interfaz"]))
+        self.assertTrue(_sin_float(self.recibo["dualidad_unos"]))
 
 
 if __name__ == "__main__":

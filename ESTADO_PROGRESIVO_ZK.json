@@ -1,6 +1,6 @@
 {
   "cadena": "sha256",
-  "esquema": "auditoria-circuitos-fp/recibo-v215",
+  "esquema": "auditoria-circuitos-fp/recibo-v216",
   "hitos": [
     {
       "clave_recibo": "r1cs_smith",
@@ -39,17 +39,44 @@
       "titulo": "Estado progresivo compacto y guardia documental"
     },
     {
-      "clave_recibo": "hipercubo_sandpile",
-      "hash": "8bfda3bc848a045b8c0c64bacfffc324295b098e0cd16162731b4e36f2add242",
+      "clave_recibo": "sonoridad_dof",
+      "hash": "e00b3d0d46844ab05e02bb5cc5573fa5ca189e5e9d0ad387130016e17dc59655",
       "hash_previo": "231a09e8f23d8a99ac0f1329df2ef004a67ad0cadb0c5dd5bf124a9a1cf58ee5",
       "hito": "H_ZK_85",
       "indice": 5,
       "seccion": "85",
+      "titulo": "Tres capas de sonoridad y grados de libertad"
+    },
+    {
+      "clave_recibo": "reticulo_interfaz",
+      "hash": "d17cb4dc483603f91065d8dccc368688a8fa45fc64426ceb9c947fdae77a7216",
+      "hash_previo": "e00b3d0d46844ab05e02bb5cc5573fa5ca189e5e9d0ad387130016e17dc59655",
+      "hito": "H_ZK_86",
+      "indice": 6,
+      "seccion": "86",
+      "titulo": "Reticulo de interfaz y frontera c_i contra k"
+    },
+    {
+      "clave_recibo": "dualidad_unos",
+      "hash": "69e239994f984c359400d42d388d16e5dd1bca2421cc2c8644be2ee6d15a6502",
+      "hash_previo": "d17cb4dc483603f91065d8dccc368688a8fa45fc64426ceb9c947fdae77a7216",
+      "hito": "H_ZK_87",
+      "indice": 7,
+      "seccion": "87",
+      "titulo": "Dualidad planar y ley de unos"
+    },
+    {
+      "clave_recibo": "hipercubo_sandpile",
+      "hash": "bc9a0fd884be4f2edfb596c48825e76527f640a182aabd0ec0f252b6a9dc24e3",
+      "hash_previo": "69e239994f984c359400d42d388d16e5dd1bca2421cc2c8644be2ee6d15a6502",
+      "hito": "H_ZK_88",
+      "indice": 8,
+      "seccion": "88",
       "titulo": "Espectro 2-adico y exponente del hipercubo"
     }
   ],
-  "raiz": "8bfda3bc848a045b8c0c64bacfffc324295b098e0cd16162731b4e36f2add242",
-  "total": 5,
+  "raiz": "bc9a0fd884be4f2edfb596c48825e76527f640a182aabd0ec0f252b6a9dc24e3",
+  "total": 8,
   "verificado": true,
-  "version": "2.15.0"
+  "version": "2.16.0"
 }
