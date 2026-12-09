@@ -1,6 +1,6 @@
 {
   "cadena": "sha256",
-  "esquema": "auditoria-circuitos-fp/recibo-v217",
+  "esquema": "auditoria-circuitos-fp/recibo-v218",
   "hitos": [
     {
       "clave_recibo": "r1cs_smith",
@@ -100,10 +100,64 @@
       "indice": 11,
       "seccion": "91",
       "titulo": "Dualidad de matroides regulares no planares"
+    },
+    {
+      "clave_recibo": "interseccion_conicas",
+      "hash": "ccdbaf10c74e137e3358adb05fa38a78dd91c785b530983095b9ae451778f698",
+      "hash_previo": "5d26e3ec73e480a0fb1d085996ff5d21d43d8b4acac65bcbac347c22d2c61e5d",
+      "hito": "H_ZK_92",
+      "indice": 12,
+      "seccion": "92",
+      "titulo": "Interseccion de conicas y cono isotropo en k_p = 3"
+    },
+    {
+      "clave_recibo": "red_gadgets",
+      "hash": "eba05803be5bbe5d6fbbf82bf76a5e57db932e5a1e737461323b4f46c849b8aa",
+      "hash_previo": "ccdbaf10c74e137e3358adb05fa38a78dd91c785b530983095b9ae451778f698",
+      "hito": "H_ZK_93",
+      "indice": 13,
+      "seccion": "93",
+      "titulo": "Torsion global de redes de gadgets"
+    },
+    {
+      "clave_recibo": "autodualidad",
+      "hash": "bb7179b110f18e0fe28612cfcbb2bada42626b2b36df3a4895c77613cf1cb908",
+      "hash_previo": "eba05803be5bbe5d6fbbf82bf76a5e57db932e5a1e737461323b4f46c849b8aa",
+      "hito": "H_ZK_94",
+      "indice": 14,
+      "seccion": "94",
+      "titulo": "Obstruccion de paridad y autodualidad de matroides"
+    },
+    {
+      "clave_recibo": "cono_cuadratico",
+      "hash": "fdf89349c6307c50e6062b0ce211d1a595e2cfa9e85b445db148824b75b16ddf",
+      "hash_previo": "bb7179b110f18e0fe28612cfcbb2bada42626b2b36df3a4895c77613cf1cb908",
+      "hito": "H_ZK_95",
+      "indice": 15,
+      "seccion": "95",
+      "titulo": "Recuento proyectivo exacto del cono cuadratico"
+    },
+    {
+      "clave_recibo": "holonomia_red",
+      "hash": "9f08f797205e3710a7c8bcc2b9a506f465549636116b8513976c1b057561df02",
+      "hash_previo": "fdf89349c6307c50e6062b0ce211d1a595e2cfa9e85b445db148824b75b16ddf",
+      "hito": "H_ZK_96",
+      "indice": 16,
+      "seccion": "96",
+      "titulo": "Factorizacion de menores y frontera de Delta_red"
+    },
+    {
+      "clave_recibo": "matroide_ortogonal",
+      "hash": "68c54127d57d6bc43152ddcd48dffe84f13508a5d1281ce3b93c29d11fbc8e91",
+      "hash_previo": "9f08f797205e3710a7c8bcc2b9a506f465549636116b8513976c1b057561df02",
+      "hito": "H_ZK_97",
+      "indice": 17,
+      "seccion": "97",
+      "titulo": "Matroide ortogonal explicito y determinante apilada"
     }
   ],
-  "raiz": "5d26e3ec73e480a0fb1d085996ff5d21d43d8b4acac65bcbac347c22d2c61e5d",
-  "total": 11,
+  "raiz": "68c54127d57d6bc43152ddcd48dffe84f13508a5d1281ce3b93c29d11fbc8e91",
+  "total": 17,
   "verificado": true,
-  "version": "2.17.0"
+  "version": "2.18.0"
 }

@@ -411,7 +411,7 @@ class TestKitV25(unittest.TestCase):
 
     def test_exportacion(self):
         self.assertEqual(self.exportacion["esquema"], ESQUEMA_KIT)
-        self.assertEqual(self.exportacion["version"], "2.17.0")
+        self.assertEqual(self.exportacion["version"], "2.18.0")
         self.assertEqual(len(self.exportacion["fixtures"]), 18)
         self.assertEqual(len(FIXTURES_KIT), 18)
         self.assertEqual(
@@ -477,7 +477,7 @@ class TestKitV25(unittest.TestCase):
                   encoding="utf-8") as f:
             lote = json.load(f)
         self.assertEqual(lote["esquema"], ESQUEMA_LOTE)
-        self.assertEqual(lote["version"], "2.17.0")
+        self.assertEqual(lote["version"], "2.18.0")
         self.assertEqual(
             [entrada["familia_falla"] for entrada in lote["fixtures"]],
             list(FAMILIAS_FALLA_KIT))
@@ -511,12 +511,12 @@ class TestReciboV25(unittest.TestCase):
         cls.recibo = recibo_cacheado()
 
     def test_version_global(self):
-        self.assertEqual(__version__, "2.17.0")
+        self.assertEqual(__version__, "2.18.0")
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.17.0")
+        self.assertEqual(self.recibo["version"], "2.18.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v217")
+                         "auditoria-circuitos-fp/recibo-v218")
 
     def test_secciones_nuevas(self):
         self.assertEqual(set(self.recibo["tutte_beta_bipolar"]),

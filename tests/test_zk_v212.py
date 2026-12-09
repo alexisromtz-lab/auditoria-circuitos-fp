@@ -288,9 +288,9 @@ class TestGuardiaDocumentalV212(unittest.TestCase):
                       "(H_ZK_76)", teoria)
         self.assertIn("## 79. Dualidad calibre–obstrucción: las leyes mod p "
                       "(H_ZK_77)", teoria)
-        self.assertIn("## 92. Recibo y verificación", teoria)
-        self.assertIn("## 93. Hipótesis revisadas", teoria)
-        self.assertIn("## 94. Fronteras", teoria)
+        self.assertIn("## 98. Recibo y verificación", teoria)
+        self.assertIn("## 99. Hipótesis revisadas", teoria)
+        self.assertIn("## 100. Fronteras", teoria)
         readme = self.textos["README.md"]
         for etiqueta in ("H_ZK_74", "H_ZK_75", "H_ZK_76", "H_ZK_77"):
             self.assertIn(etiqueta, readme)
@@ -544,9 +544,9 @@ class TestCorteV212(unittest.TestCase):
     def test_version_y_esquema(self):
         import auditoria_fp
         from auditoria_fp.recibo import ESQUEMA
-        self.assertEqual(auditoria_fp.__version__, "2.17.0")
-        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v217")
-        self.assertEqual(self.recibo["version"], "2.17.0")
+        self.assertEqual(auditoria_fp.__version__, "2.18.0")
+        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v218")
+        self.assertEqual(self.recibo["version"], "2.18.0")
         self.assertEqual(self.recibo["esquema"], ESQUEMA)
 
     def test_recibo_lleva_las_cuatro_secciones(self):

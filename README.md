@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `2.17.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `2.18.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -2638,10 +2638,10 @@ R1CS en el testigo cuando hace falta y devuelve `clasificacion`,
 `dof_continuos`, `factores_invariantes`, `primos_resonantes` y
 `sha256`. Un documento ilegible o una matriz incompatible da `RC 1`.
 
-**H_ZK_84** publica `ESTADO_PROGRESIVO_ZK.json`, una cadena de once
+**H_ZK_84** publica `ESTADO_PROGRESIVO_ZK.json`, una cadena de diecisiete
 entradas con `sha256` encadenado y sin marcas de tiempo, y una guardia
-documental universal que exige la versión `2.17.0`, el esquema
-`auditoria-circuitos-fp/recibo-v217` y las once leyes `H_ZK_81`–`H_ZK_91`
+documental universal que exige la versión `2.18.0`, el esquema
+`auditoria-circuitos-fp/recibo-v218` y las diecisiete leyes `H_ZK_81`–`H_ZK_97`
 en `README.md` y `TEORIA_CIRCUITOS_FP.md`.
 
 El verificador autónomo recomputa los cuatro bloques con sus propios
@@ -2772,6 +2772,101 @@ coincide factor a factor con la del primal
 \(u_1+u_2=E-2k\) y la involución \(M^{**}=M\). Un muestreo determinista de
 \(160\) grafos no encuentra fallos.
 
+## Intersección de cónicas y cono isótropo en \(k_p=3\) `v2.18.0`: H_ZK_92
+
+**H_ZK_92** sube la capa cuadrática de `H_ZK_89` a tres dimensiones. Con
+\(k_p=3\) las direcciones son el plano proyectivo \(\mathbb P^2(\mathbb F_p)\),
+\(p^2+p+1=10303\) rayas para \(p=101\), así que la enumeración se sustituye
+por un solucionador sobre subespacios: cada par \((A_i,B_i)\) es la unión de
+las rectas \(A_i\cdot v=0\) y \(B_i\cdot v=0\), y el árbol «anular \(A_i\) o
+anular \(B_i\)» se poda con reducción de Gauss exacta sobre \(\mathbb F_p\).
+El testigo de tres pares sobre \(\mathbb F_{101}\) no tiene dirección común:
+los dos primeros se cortan en cuatro rayas y el tercero las anula; quitar
+cualquiera de los tres devuelve solución. La resultante de Sylvester,
+reconstruida por interpolación módulo \(p\), tiene grado \(3\), y
+\(\gcd(R,t^p-t)\) certifica sus tres raíces racionales sin factorizar; el
+cuarto punto es el del infinito. Una diagonalización ternaria
+\(T^{\mathsf T}MT\) y Tonelli–Shanks para \(\sqrt{-1}\) completan la capa
+geométrica. Sobre \(\mathbb F_5\) y \(\mathbb F_7\) el solucionador coincide
+con la enumeración exhaustiva de las \(31\) y \(57\) rayas.
+
+## Torsión global de redes de gadgets `v2.18.0`: H_ZK_93
+
+**H_ZK_93** refuta la conjetura natural al apilar gadgets: la torsión global
+no es el producto —ni el mcd— de las holonomías de los ciclos fundamentales
+de un árbol de expansión. La ley correcta es el teorema de los menores: la
+torsión es el mcd \(\Delta_{\mathrm{red}}\) de los menores maximales
+\(V\times V\) de la incidencia, que exige mirar todas las elecciones de
+\(V\) aristas. Dos falsadores independientes: en la red
+`CE_FUNDAMENTALES` la torsión es \(2\) pero el árbol por omisión da
+holonomías \(4,4\), con mcd \(4\), y otro árbol da \(4,2\), con mcd \(2\);
+el par \(\Theta(6)\) / \(\Theta(6,5)\) mantiene los menores \(6,12\) intactos
+al añadir una rama coprima \(5\) pero colapsa la SNF de \([1,6]\) a \([1,1]\), así
+que la torsión pasa de \(6\) a \(1\) frente al producto \(360\). El árbol no
+es un invariante de la red; el mcd de menores sí.
+
+## Obstrucción de paridad y autodualidad `v2.18.0`: H_ZK_94
+
+**H_ZK_94** aísla cuándo un matroide regular puede ser isomorfo a su dual.
+La identidad \(r+r^*=|E|\) impone la obstrucción necesaria \(|E|=2r\):
+\(K_{3,3}\) cae por paridad (\(|E|=9\)) y \(K_{2,3}\) por rango
+(\(4\neq2\)). La obstrucción no es suficiente: \(K_5\) tiene \(|E|=10\) pero
+su polinomio de Tutte no es simétrico (\(291\) frente a \(728\)), y lo mismo
+ocurre con \(K_{3,3}\) (\(328\) frente a \(205\)), de modo que la dualidad
+\(T_{M^*}(x,y)=T_M(y,x)\) descarta ambos. El grupo crítico, en cambio, es
+isomorfo \(K(M)\cong K(M^*)\) incluso en los no autoduales: es invariante del
+par, no un criterio. La parte positiva certifica \(K_4\) y la rueda \(W_4\)
+con permutaciones explícitas de aristas, comprobando la igualdad de rangos en
+todos los subconjuntos.
+
+## Recuento proyectivo exacto del cono cuadrático `v2.18.0`: H_ZK_95
+
+**H_ZK_95** da el paso de decidir a **contar** direcciones del cono
+cuadrático sin enumerar el campo. Cada \(q_i(v)=(A_i\cdot v)(B_i\cdot v)\)
+es la unión de dos rectas, \(\ker A_i\cup\ker B_i\), de modo que el conjunto
+de ceros es una unión finita de subespacios proyectivos
+\(\bigcup_{\sigma}\bigcap_i\ker\ell_i^{\sigma_i}\). Cada intersección se
+calcula por rango exacto sobre \(\mathbb F_p\) y el cardinal de la unión sale
+por inclusión–exclusión, contando un subespacio de dimensión \(d\) con
+\([d]_p=(p^d-1)/(p-1)\), \([0]_p=0\). El coste es \(O(2^D)\), independiente
+de \(p\): para el primo de Mersenne \(2^{127}-1\) una recta más un punto
+aislado suman \(p+2=2^{127}+1\), y el mismo caso en \(p=5\) da \(7\). Las
+leyes exactas cubren \(m=1\) independiente (\(2p+1\)), proporcional
+(\(p+1\)) y forma nula (\(p^2+p+1\)); tres planos concretos sobre
+\(\mathbb F_7\) no dejan ninguna raya. Un barrido determinista de \(540\)
+casos coincide con la fuerza bruta en los \(540\), con cero fallos.
+
+## Factorización de menores y frontera de \(\Delta_{\mathrm{red}}\) `v2.18.0`: H_ZK_96
+
+**H_ZK_96** explica por qué falla el atajo de las holonomías de árbol. Fijado
+un árbol \(T\) y una cuerda \(c\), el menor \(V\times V\) de
+\(T\cup\{c\}\) factoriza como
+\(|\det M[T\cup\{c\}]|=|\text{peso colgante}(T,c)|\cdot|\text{defecto}(T,c)|\);
+la \(\Delta_{\mathrm{red}}\) ingenua ignora el peso colgante y puede ser un
+divisor propio de la torsión. En el régimen unicyclico \(E=V\) no hay aristas
+colgantes y la identidad sí vale. El contraejemplo mínimo está en el
+`figura8` con \(\alpha=(-1,3,-1,1,2,3)\), \(\beta=(-1,3,3,2,-1,3)\):
+torsión \(12\), SNF \([1,1,1,1,12]\), pero \(\Delta_{\mathrm{red}}=6\)
+para **los nueve** árboles de expansión, así que el fallo ni siquiera depende
+del árbol. Un barrido de \(480\) redes da \(104\) coincidencias y \(376\)
+fallos, \(301\) de ellos dependientes del árbol.
+
+## Matroide ortogonal explícito y determinante apilada `v2.18.0`: H_ZK_97
+
+**H_ZK_97** construye un \(A^*\) explícito y verificable a mano, la matriz
+de ciclos fundamentales \(B\): se elige un árbol por búsqueda en anchura y
+cada cuerda cierra su camino en el árbol. Con \(A\) la incidencia reducida,
+el bloque certifica \(AB^{\mathsf T}=0\), que \(B\) es totalmente
+unimodular (todos sus menores en \(\{-1,0,1\}\), comprobados con presupuesto
+por rango) y la ley determinantal
+\(|\det[A;B]|=\tau(G)\). Los cuatro no planares dan
+\(\tau(K_5)=125\), \(\tau(K_6)=1296\), \(\tau(K_{3,3})=81\) y
+\(\tau(K_{3,4})=432\), con controles planares como \(K_4\to16\),
+\(W_4\to45\) y \(Q_3\to384\). Las formas de Gram \(AA^{\mathsf T}\) y
+\(BB^{\mathsf T}\) comparten la torsión y cumplen la ley de unos
+\(u_A+u_B=E-2k\). Un muestreo determinista de \(120\) grafos cierra con cero
+fallos.
+
 ## Uso
 
 ```sh
@@ -2785,7 +2880,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v217`.
+  esquema `auditoria-circuitos-fp/recibo-v218`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 

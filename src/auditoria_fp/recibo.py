@@ -69,6 +69,12 @@ from .sonoridad_dof import (auditar_dualidad_unos, auditar_reticulo_interfaz,
 from .cono_isotropo import auditar_cono_isotropo
 from .holonomia_gadgets import auditar_holonomia_gadgets
 from .matroide_dual import auditar_matroide_dual
+from .interseccion_conicas import auditar_interseccion_conicas
+from .red_gadgets import auditar_red_gadgets
+from .autodualidad import auditar_autodualidad
+from .cono_cuadratico import auditar_cono_cuadratico
+from .holonomia_red import auditar_holonomia_red
+from .matroide_ortogonal import auditar_matroide_ortogonal
 from .sandpile_dhar import auditar_sandpile_dhar
 from .torsion_platonicos import (auditar_dualidad_planar,
                                  auditar_exponente_simetria,
@@ -92,7 +98,7 @@ from .tutte import (auditar_tutte_beta_bipolar,
                     auditar_tutte_potts_fk)
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v217"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v218"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -518,6 +524,36 @@ def construir_matroide_dual():
     return auditar_matroide_dual()
 
 
+def construir_interseccion_conicas():
+    """H_ZK_92: cono isotropo con k_p = 3 por subespacios y resultante."""
+    return auditar_interseccion_conicas()
+
+
+def construir_red_gadgets():
+    """H_ZK_93: torsion global frente a holonomias de ciclos de gadgets."""
+    return auditar_red_gadgets()
+
+
+def construir_autodualidad():
+    """H_ZK_94: obstruccion de paridad y autodualidad de matroides."""
+    return auditar_autodualidad()
+
+
+def construir_cono_cuadratico():
+    """H_ZK_95: recuento proyectivo exacto del cono cuadratico."""
+    return auditar_cono_cuadratico()
+
+
+def construir_holonomia_red():
+    """H_ZK_96: factorizacion de menores y frontera de Delta_red."""
+    return auditar_holonomia_red()
+
+
+def construir_matroide_ortogonal():
+    """H_ZK_97: matroide ortogonal explicito y determinante apilada."""
+    return auditar_matroide_ortogonal()
+
+
 def construir_recibo():
     entradas = []
     for caso in casos():
@@ -611,6 +647,12 @@ def construir_recibo():
         "cono_isotropo": construir_cono_isotropo(),
         "holonomia_gadgets": construir_holonomia_gadgets(),
         "matroide_dual": construir_matroide_dual(),
+        "interseccion_conicas": construir_interseccion_conicas(),
+        "red_gadgets": construir_red_gadgets(),
+        "autodualidad": construir_autodualidad(),
+        "cono_cuadratico": construir_cono_cuadratico(),
+        "holonomia_red": construir_holonomia_red(),
+        "matroide_ortogonal": construir_matroide_ortogonal(),
     }
     return sellar(recibo)
 
@@ -835,6 +877,24 @@ def verificar_recibo(recibo):
     if (recibo.get("matroide_dual")
             != construir_matroide_dual()):
         fallos.append("matroide_dual no recomputa")
+    if (recibo.get("interseccion_conicas")
+            != construir_interseccion_conicas()):
+        fallos.append("interseccion_conicas no recomputa")
+    if (recibo.get("red_gadgets")
+            != construir_red_gadgets()):
+        fallos.append("red_gadgets no recomputa")
+    if (recibo.get("autodualidad")
+            != construir_autodualidad()):
+        fallos.append("autodualidad no recomputa")
+    if (recibo.get("cono_cuadratico")
+            != construir_cono_cuadratico()):
+        fallos.append("cono_cuadratico no recomputa")
+    if (recibo.get("holonomia_red")
+            != construir_holonomia_red()):
+        fallos.append("holonomia_red no recomputa")
+    if (recibo.get("matroide_ortogonal")
+            != construir_matroide_ortogonal()):
+        fallos.append("matroide_ortogonal no recomputa")
     return fallos
 
 

@@ -1,6 +1,6 @@
 """Estado progresivo compacto del ciclo ZK (H_ZK_84).
 
-El estado no repite el recibo completo: guarda una cadena de once entradas,
+El estado no repite el recibo completo: guarda una cadena de diecisiete entradas,
 una por hipotesis, cada una con su indice, su titulo, la seccion teorica que
 la documenta, la clave del recibo que la materializa y el hash canonico de la
 entrada anterior. La raiz de la cadena es el hash de la ultima entrada.
@@ -10,7 +10,7 @@ absolutas ni aleatoriedad. El archivo ``ESTADO_PROGRESIVO_ZK.json`` es la
 version compacta que se escribe junto al recibo, y la guardia documental
 comprueba que el estado en disco coincide con el recomputado y que
 ``README.md`` y ``TEORIA_CIRCUITOS_FP.md`` citan la version, el esquema y las
-once leyes del ciclo.
+diecisiete leyes del ciclo.
 """
 
 import hashlib
@@ -20,7 +20,7 @@ import os
 from . import __version__
 
 #: Esquema que el estado declara; debe coincidir con el del recibo.
-ESQUEMA_ESTADO = "auditoria-circuitos-fp/recibo-v217"
+ESQUEMA_ESTADO = "auditoria-circuitos-fp/recibo-v218"
 
 #: Nombre del archivo compacto que se escribe junto al recibo.
 NOMBRE_ESTADO = "ESTADO_PROGRESIVO_ZK.json"
@@ -28,7 +28,7 @@ NOMBRE_ESTADO = "ESTADO_PROGRESIVO_ZK.json"
 #: Cadena inicial: 64 ceros, sin depender de ningun hash externo.
 CADENA_INICIAL = "0" * 64
 
-#: ``(hito, titulo, seccion, clave_recibo)`` de las once hipotesis.
+#: ``(hito, titulo, seccion, clave_recibo)`` de las diecisiete hipotesis.
 HITOS = (
     ("H_ZK_81", "Forma normal de Smith rectangular del jacobiano R1CS",
      "81", "r1cs_smith"),
@@ -52,6 +52,18 @@ HITOS = (
      "90", "holonomia_gadgets"),
     ("H_ZK_91", "Dualidad de matroides regulares no planares",
      "91", "matroide_dual"),
+    ("H_ZK_92", "Interseccion de conicas y cono isotropo en k_p = 3",
+     "92", "interseccion_conicas"),
+    ("H_ZK_93", "Torsion global de redes de gadgets",
+     "93", "red_gadgets"),
+    ("H_ZK_94", "Obstruccion de paridad y autodualidad de matroides",
+     "94", "autodualidad"),
+    ("H_ZK_95", "Recuento proyectivo exacto del cono cuadratico",
+     "95", "cono_cuadratico"),
+    ("H_ZK_96", "Factorizacion de menores y frontera de Delta_red",
+     "96", "holonomia_red"),
+    ("H_ZK_97", "Matroide ortogonal explicito y determinante apilada",
+     "97", "matroide_ortogonal"),
 )
 
 
@@ -145,7 +157,7 @@ def verificar_guardia_documental(directorio="."):
 
     * ``ESTADO_PROGRESIVO_ZK.json`` coincide con el estado recomputado;
     * ``README.md`` y ``TEORIA_CIRCUITOS_FP.md`` citan la version y el
-      esquema vigentes, y las once leyes del ciclo;
+      esquema vigentes, y las diecisiete leyes del ciclo;
     * la teoria conserva una seccion por cada ley del ciclo.
     """
     problemas = []

@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `2.17.0`.
+certifica y las fronteras que el código no cruza. La versión es `2.18.0`.
 
 ## 1. Circuito y testigo
 
@@ -4476,7 +4476,306 @@ generados por un congruencial lineal; en todos se verifica la igualdad de
 torsión, la igualdad de determinantes, la ley de unos y la involución, con
 cero fallos.
 
-## 92. Recibo y verificación
+## 92. Intersección de cónicas y cono isótropo en \(k_p=3\) (H_ZK_92)
+
+La capa cuadrática de `H_ZK_85` se resolvió en `H_ZK_89` para dimensión
+\(k_p=2\): las direcciones del plano de torsión son la recta proyectiva
+\(\mathbb P^1(\mathbb F_p)\), con \(p+1\) rayas, y el levantamiento se decide
+con un mcd de polinomios de grado \(\le2\). Con \(k_p=3\) las direcciones son
+el **plano proyectivo** \(\mathbb P^2(\mathbb F_p)\), con
+\(p^2+p+1\) rayas: \(10303\) para \(p=101\). Enumerarlas deja de ser una
+opción y hace falta un solucionador algebraico.
+
+**La lectura geométrica.** Cada par \((A_i,B_i)\) define la cónica
+degenerada
+\[
+q_i(v)=(A_i\cdot v)(B_i\cdot v),
+\]
+que es la unión de las dos rectas proyectivas \(A_i\cdot v=0\) y
+\(B_i\cdot v=0\). Levantar una dirección \(v\) es pedir
+\(q_i(v)=0\) para todo \(i\), es decir, intersecar esas uniones de rectas.
+El solucionador recorre el árbol de decisiones «anular \(A_i\) o anular
+\(B_i\)» y poda con álgebra lineal exacta sobre \(\mathbb F_p\): cada rama
+añade una ecuación lineal y el subespacio restante se recalcula por
+reducción de Gauss. Como solo hay tres variables, dos ecuaciones
+independientes ya dejan una recta y la comprobación final es directa. Los
+subespacios se deduplican por su base normalizada, de modo que ramas
+distintas que llegan al mismo subespacio se visitan una sola vez.
+
+**El testigo de tres pares.** Sobre \(\mathbb F_{101}\) el bloque publica tres
+pares sin ninguna dirección común. Los dos primeros se cortan en exactamente
+cuatro rayas,
+\[
+(1,0,1),\quad (1,1,51),\quad (1,6,56),\quad (1,68,85),
+\]
+y el tercer par anula las cuatro: los valores \(42,22,30,63\) son todos no
+nulos. Quitar cualquiera de los tres pares devuelve solución
+—\((46,41,1)\), \((19,61,1)\) y \((92,47,1)\)—, así que la obstrucción es
+genuinamente tridimensional y no un fallo de dos pares. En particular, los
+tres cortes coordenados del testigo tampoco levantan: la obstrucción no se
+localiza en un plano coordenado.
+
+**La resultante de Sylvester.** Para los dos primeros pares se elimina \(z\)
+por interpolación módulo \(p\): se evalúa el sistema en \(t=0,\dots,4\) y se
+reconstruye el polinomio \(R(t)\) de grado \(\le4\) cuyas raíces en
+\(\mathbb F_p\) son las intersecciones finitas. En el testigo
+\[
+R(t)=84t^3+79t^2+60t+80
+\]
+tiene grado \(3\) y raíces \(1,17,52\). En vez de factorizar se calcula
+\(\gcd(R,t^p-t)\), que aquí vuelve a dar grado \(3\): las tres raíces son
+racionales y el cuarto punto, \((1,0,1)\), es el punto del infinito. La
+resultante certifica así que no hay intersecciones ocultas en una extensión
+de \(\mathbb F_p\).
+
+**Diagonalización ternaria y Tonelli–Shanks.** La cónica del primer par se
+diagonaliza por congruencia \(T^{\mathsf T}MT\) con una transformación
+unimodular triangular: la matriz
+\[
+M=\begin{pmatrix}4&46&2\\46&2&3\\2&3&93\end{pmatrix}
+\]
+baja a \(\operatorname{diag}(4,79,0)\). El rango es \(2\), la coordenada
+diagonal nula entrega el vector isótropo \((0,0,1)\) y su imagen
+\((88,45,1)\) anula la forma. La forma no degenerada
+\(x^2+y^2-z^2\) sobre \(\mathbb F_{101}\) se resuelve con Tonelli–Shanks:
+como \(10^2+1=101\), la raíz de \(-1\) es \(91\), y \((91,1,0)\) es una
+dirección isótropa verificada.
+
+**El contraste con la enumeración.** Sobre \(\mathbb F_5\) y
+\(\mathbb F_7\), donde \(\mathbb P^2\) tiene \(31\) y \(57\) rayas, el
+bloque enumera el plano entero y lo compara con el solucionador: dos casos
+sin dirección común (\(0\) rayas en ambos primos) y dos con dirección común
+(\(2\) rayas en \(\mathbb F_5\), \(1\) en \(\mathbb F_7\)) coinciden
+exactamente. El primo grande queda reservado para el álgebra, que nunca
+recorre \(\mathbb F_{101}^3\).
+
+## 93. Torsión global de redes de gadgets (H_ZK_93)
+
+`H_ZK_90` midió la torsión de un único gadget como el orden del grupo
+finito que define su matriz de ciclo. Al apilar gadgets en una red aparecen
+ciclos que no viven en un solo gadget, y la pregunta natural es si la
+torsión global se obtiene multiplicando —o tomando el mcd de— las
+holonomías de los ciclos fundamentales de un árbol de expansión. La
+respuesta es **no**, y este bloque documenta el fallo con dos mecanismos
+independientes al tiempo que aísla la igualdad que sí es cierta.
+
+**La ley correcta.** Sea \(M\) la matriz de incidencia \(E\times V\) de la
+red, con una fila por arista \((u,v,a,b)\) que suma \(a\) en \(u\) y \(b\)
+en \(v\). Si la red es conexa, \(M\) tiene rango columna completo \(V\). La
+torsión global es el producto de los invariantes de Smith mayores que
+\(1\), y el **teorema de los menores** dice que ese producto coincide con el
+mcd de los **menores maximales**, los determinantes \(V\times V\) de todas
+las elecciones de \(V\) aristas. Llamando \(\Delta_{\mathrm{red}}\) a ese
+mcd, la ley
+\[
+\Delta_{\mathrm{red}}=\text{orden de torsión}
+\]
+es exacta y se comprueba en todas las redes del bloque.
+
+**Primer falsador: el árbol importa.** En la red `CE_FUNDAMENTALES` la
+torsión es \(2\), pero el árbol de expansión por omisión produce holonomías
+\(4\) y \(4\), cuyo mcd es \(4\). El mcd fundamental **divide** a
+\(\Delta_{\mathrm{red}}\) pero puede ser estrictamente mayor, y para otra
+elección de árbol —las aristas \(0,1,4\)— baja a \(4,2\), con mcd \(2\). Es
+decir, ni siquiera es un invariante de la red: depende del árbol.
+
+**Segundo falsador: una rama coprima colapsa la torsión.** El par
+\(\Theta(6)\) / \(\Theta(6,5)\) da el mismo efecto con un argumento
+aritmético limpio. El primero tiene menores maximales \(6\) y \(12\), SNF
+\([1,6]\) y torsión \(6\). Añadir una rama de holonomía \(5\), coprima con
+\(6\), deja los menores \(6\) y \(12\) **intactos** —los nuevos menores son
+\(1,5,6,7,12\), que siguen teniendo mcd \(1\)— pero la forma de Smith
+colapsa a \([1,1]\): la torsión pasa a ser \(1\). Multiplicar las
+holonomías (\(6\cdot12\cdot5=360\)) o quedarse con la primera (\(6\))
+predice cualquier cosa menos \(1\).
+
+**Conclusión operativa.** La torsión global no es un producto de holonomías
+locales: es el mcd de los menores maximales, y ese mcd solo puede calcularse
+mirando todas las elecciones de \(V\) aristas, no un árbol. El bloque
+publica la ley, los dos falsadores, el árbol alterno que recupera
+\(\Delta_{\mathrm{red}}\) y el contraste de las dos formas de Smith.
+
+## 94. Obstrucción de paridad y autodualidad de matroides (H_ZK_94)
+
+El matroide dual \(M^*\) de un matroide regular se obtiene de su
+representación: si \(A\) representa a \(M\) sobre un cuerpo, el núcleo entero
+\(B\) de \(A\) representa a \(M^*\) y su grupo crítico \(K(M^*)\) es el
+cociente definido por \(BB^{\mathsf T}\). `H_ZK_91` comparó ya los dos
+matroides de varios grafos; este bloque aísla **cuándo un matroide regular
+puede ser isomorfo a su dual**.
+
+**La obstrucción de paridad.** Para cualquier matroide,
+\(r(M)+r(M^*)=|E|\). Si \(M\) es autodual entonces \(r(M)=r(M^*)\) y por
+tanto
+\[
+|E|=2\,r(M):
+\]
+el número de elementos debe ser **par**. La obstrucción es necesaria pero no
+suficiente. \(K_{3,3}\) tiene \(|E|=9\) impar y queda excluido; \(K_{2,3}\)
+tiene \(|E|=6\) pero \(r=4\neq2=r^*\), así que tampoco puede serlo; \(K_5\)
+tiene \(|E|=10\) par y sin embargo **no** es autodual.
+
+**La dualidad de Tutte.** El polinomio de Tutte del dual intercambia las
+variables,
+\[
+T_{M^*}(x,y)=T_M(y,x),
+\]
+y en particular \(T_{M^*}(2,1)=T_M(1,2)\). Para \(K_5\) eso da \(291\) frente
+a \(728\), y para \(K_{3,3}\) \(328\) frente a \(205\): como un isomorfismo
+forzaría \(T_M(x,y)=T_M(y,x)\), ambos quedan descartados. La misma prueba
+descarta \(K_{2,3}\) (\(54\) frente a \(19\)), mientras que \(K_4\) y la rueda
+\(W_4\) tienen Tutte simétrico (\(38\) y \(134\)) y sobreviven al filtro.
+
+**El grupo crítico no decide.** \(K(M)\) y \(K(M^*)\) resultan isomorfos
+como grupos finitos en **todos** los casos, incluidos los no autoduales: por
+ejemplo \(K_5\) da \(\mathbb Z/5\oplus\mathbb Z/5\oplus\mathbb Z/5\) en los
+dos lados. Es un invariante del par, no una prueba de autodualidad; usarlo
+como criterio daría falsos positivos.
+
+**La parte positiva.** La autodualidad se certifica con permutaciones
+explícitas de las aristas: \(K_4\) con \((0,1,3,2,4,5)\) y la rueda \(W_4\)
+con \((4,5,6,7,3,0,1,2)\). De cada permutación se comprueba que induce un
+isomorfismo \(M\to M^*\) verificando la igualdad de rangos en **todos** los
+subconjuntos de aristas, no solo en los de tamaño fijo. El bloque cruza así
+cinco grafos —\(K_4,K_5,K_{3,3},W_4,K_{2,3}\)— con las tres leyes: suma de
+rangos, dualidad de Tutte y grupo crítico.
+
+## 95. Recuento proyectivo exacto del cono cuadrático (H_ZK_95)
+
+`H_ZK_92` decidió la **existencia** de una dirección común en
+\(\mathbb P^2(\mathbb F_p)\) por un árbol de decisiones con resultante. Este
+bloque da el paso siguiente: contar **cuántas** direcciones levantan, sin
+enumerar el campo y sin depender del tamaño de \(p\).
+
+**Descomposición en subespacios.** Cada \(q_i\) factoriza,
+\(q_i(v)=(A_i\cdot v)(B_i\cdot v)\), de modo que su conjunto de ceros es
+\(Z(q_i)=\ker A_i\cup\ker B_i\). Por tanto
+\[
+Z=\bigcup_{\sigma\in\{A,B\}^m}\ \bigcap_{i=1}^{m}\ker\,\ell_i^{\sigma_i},
+\]
+una unión finita de subespacios proyectivos. Cada intersección se calcula por
+rango exacto sobre \(\mathbb F_p\), y el cardinal de la unión sale por
+**inclusión–exclusión**, contando los puntos de un subespacio de dimensión
+\(d\) con
+\[
+[d]_p=\frac{p^d-1}{p-1},\qquad [0]_p=0.
+\]
+El coste es \(O(2^D)\) con \(D\le 2^m\) subespacios distintos, independiente de
+\(p\). El bloque publica además el anidamiento de las componentes y la
+coincidencia con la enumeración directa cuando el campo es pequeño.
+
+**Las leyes exactas.** Con \(m=1\):
+
+* si \(A\) y \(B\) son linealmente independientes, \(Z\) es la unión de dos
+  rectas distintas que se cortan en un punto, \(|Z|=2p+1\);
+* si \(A\) y \(B\) son proporcionales, las dos rectas coinciden,
+  \(|Z|=p+1\);
+* si la forma es idénticamente nula, \(Z=\mathbb P^2\),
+  \(|Z|=p^2+p+1\);
+* si todas las formas son nulas, \(Z=\mathbb P^2\);
+
+y con \(m=3\) hay configuraciones de tres planos sin ninguna raya común
+(\(|Z|=0\)). Para el primo de Mersenne \(p=2^{127}-1\), una recta más un punto
+aislado suman \(p+2=2^{127}+1\), un entero que se escribe sin enumerar
+\(\mathbb F_p\); en \(p=5\) el mismo caso da \(7\). El ejemplo sin punto sobre
+\(\mathbb F_7\) da \(0\), una forma independiente da \(2p+1=11\), una forma
+proporcional da \(p+1=6\), el plano totalmente nulo da \(p^2+p+1=31\) y tres
+planos concretos dan \(0\).
+
+**Barrido y Chevalley–Warning.** Un barrido determinista de \(540\) casos
+(\(3\) primos \(\times\) \(3\) tamaños \(\times\) \(60\) muestras) coincide con
+la fuerza bruta en los \(540\), con cero fallos; un control de \(120\) casos con
+\(m=1\) siempre encuentra raya. La condición de Chevalley–Warning
+\(2m<k_p\) es **suficiente** para formas no nulas e independientes, pero no
+necesaria: el bloque publica los dos lados de esa frontera.
+
+## 96. Factorización de menores y frontera de \(\Delta_{\text{red}}\) (H_ZK_96)
+
+`H_ZK_93` estableció que la torsión global de una red de gadgets es el mcd de
+los menores maximales, y refutó las holonomías fundamentales con
+contraejemplos. Este bloque afina el diagnóstico: explica **por qué** falla el
+atajo de árbol y aísla el régimen en el que sí funciona.
+
+**La factorización del menor.** Fijado un árbol de expansión \(T\) y una
+cuerda \(c\notin T\), el ciclo fundamental \(T\cup\{c\}\) define un menor
+\(V\times V\). Su determinante factoriza exactamente:
+\[
+\bigl|\det M[T\cup\{c\}]\bigr|
+=\bigl|\text{peso colgante}(T,c)\bigr|\cdot
+ \bigl|\text{defecto del ciclo}(T,c)\bigr|,
+\]
+donde el peso colgante es el producto de los pesos de las aristas del árbol que
+cuelgan del ciclo. La \(\Delta_{\text{red}}\) ingenua ignora ese factor, de modo
+que puede ser un divisor propio de la torsión. La identidad se comprueba en
+todos los pares \((T,c)\) del corpus, exacta salvo signo.
+
+**El régimen unicyclico.** Si \(E=V\) no hay aristas colgantes y la identidad
+se reduce a \(\Delta_{\text{red}}=\tau(G)\). El corpus lo confirma: el
+`figura8` con \(\tau=2\), el \(\theta\) con \(\tau=18\), \(K_4\) con \(\tau=1\),
+\(C_3\) con \(\tau=13\), \(C_4\) con \(\tau=35\) y \(C_5\) con \(\tau=2311\)
+tienen \(\Delta_{\text{red}}\) igual a la torsión.
+
+**El contraejemplo mínimo y su independencia del árbol.** En el `figura8`, con
+\[
+\alpha=(-1,3,-1,1,2,3),\qquad \beta=(-1,3,3,2,-1,3),
+\]
+la SNF es \([1,1,1,1,12]\), la torsión es \(12\) y los menores maximales no
+nulos son \(3\) de \(6\), con mcd \(12\). Sin embargo \(\Delta_{\text{red}}=6\)
+para **los nueve** árboles de expansión: el valor \(6\) es independiente del
+árbol y aun así distinto de la torsión. Esto es más fuerte que el fallo de
+`H_ZK_93`, donde el mcd fundamental dependía del árbol.
+
+**El barrido.** Un barrido determinista de \(480\) redes encuentra \(104\)
+coincidencias y \(376\) fallos; \(301\) de los fallos son dependientes del
+árbol. El primer fallo publicado es el `figura8` con \(\tau=6\) y
+\(\Delta_{\text{red}}=3\). La conclusión es que \(\Delta_{\text{red}}\) no es
+ni el invariante correcto ni una cantidad bien definida sin fijar el árbol; la
+torsión de Smith y el mcd de todos los menores maximales sí lo son.
+
+## 97. Matroide ortogonal explícito y determinante apilada (H_ZK_97)
+
+`H_ZK_91` certificó la dualidad de matroides regulares no planares con una base
+entera del núcleo obtenida de la forma normal de Smith. Esa base es correcta
+pero opaca: depende de la SNF y no expone la estructura combinatoria del dual.
+Este bloque construye un \(A^*\) **explícito**, la matriz de ciclos
+fundamentales, y publica una ley determinantal más fuerte.
+
+**Construcción de \(B\).** Se elige un árbol de expansión \(T\) de \(G\)
+(determinista, por búsqueda en anchura con vecinos ordenados). Por cada cuerda
+\(c\notin T\) se recorre el camino en \(T\) de un extremo al otro y se cierra
+con la cuerda; la fila resultante tiene \(+1\) o \(-1\) en las aristas del
+camino según su orientación y \(-1\) en la cuerda. Con \(A\) la incidencia
+reducida \((V-1)\times E\) y \(B\) la matriz de ciclos
+\((E-V+1)\times E\), el bloque certifica sin suponer planaridad:
+
+* \(AB^T=0\): las filas de \(B\) son el espacio de ciclos;
+* \(B\) es **totalmente unimodular**: todos sus menores son \(-1,0\) o \(1\),
+  comprobados de forma exhaustiva con un presupuesto por rango;
+* la **determinante apilada**:
+  \[
+  \bigl|\det[A;B]\bigr|=\tau(G),
+  \]
+  el número de árboles de expansión;
+* la **ley de unos** \(u_A+u_B=E-2k\), donde \(u_A,u_B\) cuentan los factores
+  unitarios de las formas de Gram \(AA^T\) y \(BB^T\), y \(k\) los factores no
+  triviales de cada lado.
+
+**El corpus.** Se reutilizan los once grafos de `H_ZK_91`. Los cuatro no
+planares quedan certificados por la cota de Euler y sus determinantes apilados
+son
+\[
+\tau(K_5)=125,\quad \tau(K_6)=1296,\quad
+\tau(K_{3,3})=81,\quad \tau(K_{3,4})=432,
+\]
+y los controles planares dan \(\tau(K_4)=16\), \(\tau(C_3)=3\), \(\tau(C_4)=4\),
+\(\tau(C_5)=5\), \(\tau(W_4)=45\), \(\tau(Q_3)=384\) y \(\tau(\theta)=12\).
+La matriz \(B\) resulta totalmente unimodular en todos: los recuentos de
+menores revisados van de \(3\) en \(C_3\) a \(59475\) en \(K_6\), donde la
+comprobación es completa hasta rango \(3\). Los grupos críticos coinciden
+factor a factor en los dos lados y la ley de unos se cumple en todo el corpus.
+Un muestreo determinista de \(120\) grafos conexos cierra con cero fallos.
+
+## 98. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -4833,12 +5132,23 @@ cuadrada modular por Tonelli–Shanks, la forma normal de Smith cíclica con
 el determinante de permutaciones y la representación dual por el núcleo de
 la incidencia, sin importar el paquete.
 
+En `v2.18.0` (esquema `auditoria-circuitos-fp/recibo-v218`) se añaden seis
+secciones: `interseccion_conicas` (92), `red_gadgets` (93),
+`autodualidad` (94), `cono_cuadratico` (95), `holonomia_red` (96) y
+`matroide_ortogonal` (97). El verificador autónomo reimplementa el solucionador
+por subespacios del plano proyectivo y la resultante de Sylvester con la
+reducción módulo \(t^p-t\), el mcd de menores maximales junto con las
+holonomías de árbol, la dualidad de Tutte con los rangos en todos los
+subconjuntos de aristas, el recuento proyectivo por inclusión–exclusión con
+\([d]_p\), la factorización de menores y la determinante apilada con los
+ciclos fundamentales, sin importar el paquete.
+
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 93. Hipótesis revisadas
+## 99. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -5155,7 +5465,7 @@ las congruencias y la reparseación se comprueban directamente.
   de Gröbner de veinte variables, y no se prueba *soundness* del SNARK que
   envuelva el circuito.
 
-## 94. Fronteras
+## 100. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.
