@@ -1,0 +1,35 @@
+{
+  "archivos": [
+    {
+      "ruta": "goldilocks_lessthan64/lessthan64_goldilocks.py",
+      "sha256": "c98c5094940bbc261c38356995eca18fd7aa3ab63feb340d74da785cc4c32dc3"
+    },
+    {
+      "ruta": "goldilocks_lessthan64/RECIBOS_S1A.json",
+      "sha256": "1db4be342bed012d06198dc6478f7bf1615fc18c96e17b8aef42c3b0096fc55c"
+    },
+    {
+      "ruta": "goldilocks_lessthan64/NOTA_S1A_GOLDILOCKS.md",
+      "sha256": "b4f22ffcfbc2b1506985a8c06d9724b0e2d7128c94c5b3780b94c1cd13961dd4"
+    },
+    {
+      "ruta": "recibos.py",
+      "sha256": "a931ad8b970ef46fd13e66dec77e354657c6f521f2fbf32f59426cbaaf9f00b9"
+    },
+    {
+      "ruta": "sellar_entrega.py",
+      "sha256": "4bb0afc72251b2dfe7c6bf8e9a96dcd2cd25366bdf57778be4339411a7383fa0"
+    },
+    {
+      "ruta": "test_portabilidad_externa.py",
+      "sha256": "d01b570fbbfce59a42a5ab57ca956e38895af2340f94b69d96c366c7bb64a73f"
+    },
+    {
+      "ruta": "OUTBOUND_AUDITORES.md",
+      "sha256": "d2ab8eade362574e48043a93edf2efda5aedcb2a7f56d7867556856f206cee0b"
+    }
+  ],
+  "esquema": "auditoria-circuitos-fp/entrega-s1a",
+  "sha256": "e4963245e15fe7cc8daba4fbd5af049c0c09cd169287254f9866ed64cce93eed",
+  "version": "1.0.0"
+}
