@@ -1,0 +1,8919 @@
+{
+ "casos": [
+  {
+   "ambos_validos": true,
+   "b_max": 63,
+   "bits_bajos_inyectivo": false,
+   "bits_cuerpo": 64,
+   "bits_llenos_inyectivo": false,
+   "booleanos": {
+    "a": true,
+    "b": true
+   },
+   "colision": true,
+   "constante_fuente": "18446744073709551616",
+   "constante_plegada": "4294967295",
+   "constante_plegada_distinta": true,
+   "contraste_sin_booleanidad": {
+    "ambos_validos": true,
+    "dof": 63,
+    "rango": 3
+   },
+   "cuerpo": "goldilocks",
+   "digest": "01d8338ab057f193b47109eb41277b1e3e57ff1962b2f8e16e96e29381646a9f",
+   "falso": true,
+   "jacobiano": {
+    "dof_a": 0,
+    "dof_b": 0,
+    "n_priv": 66,
+    "rango_a": 66,
+    "rango_b": 66
+   },
+   "k_int": 0,
+   "n": 64,
+   "n_max_menos_que": 62,
+   "nombre": "lessthan64_goldilocks",
+   "primo": "18446744069414584321",
+   "proyeccion": {
+    "coeficientes_plegados": 2,
+    "constante_fuente": "18446744073709551616",
+    "constante_plegada": "4294967295",
+    "constante_plegada_distinta": true,
+    "cota_constante": {
+     "excede_p": true,
+     "maximo": "36893488147419103231",
+     "minimo": "1",
+     "rango": "36893488147419103230"
+    },
+    "detalle_plegados": [
+     {
+      "campo": "C",
+      "original": "-18446744073709551616",
+      "plegado": "18446744065119617026",
+      "restriccion": 0,
+      "variable": "uno"
+     },
+     {
+      "campo": "C",
+      "original": "18446744073709551616",
+      "plegado": "4294967295",
+      "restriccion": 1,
+      "variable": "c_64"
+     }
+    ],
+    "filas": [
+     {
+      "campo": "A",
+      "coeficientes": 0,
+      "cota": [
+       "0",
+       "0"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "0",
+      "restriccion": 0,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 0,
+      "cota": [
+       "0",
+       "0"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "0",
+      "restriccion": 0,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 4,
+      "cota": [
+       "-36893488147419103231",
+       "36893488147419103230"
+      ],
+      "excede_p": true,
+      "plegados": [
+       {
+        "original": "-18446744073709551616",
+        "plegado": "18446744065119617026",
+        "variable": "uno"
+       }
+      ],
+      "rango": "73786976294838206461",
+      "restriccion": 0,
+      "vueltas_p": 5
+     },
+     {
+      "campo": "A",
+      "coeficientes": 0,
+      "cota": [
+       "0",
+       "0"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "0",
+      "restriccion": 1,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 0,
+      "cota": [
+       "0",
+       "0"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "0",
+      "restriccion": 1,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 66,
+      "cota": [
+       "-36893488147419103231",
+       "36893488147419103231"
+      ],
+      "excede_p": true,
+      "plegados": [
+       {
+        "original": "18446744073709551616",
+        "plegado": "4294967295",
+        "variable": "c_64"
+       }
+      ],
+      "rango": "73786976294838206462",
+      "restriccion": 1,
+      "vueltas_p": 5
+     },
+     {
+      "campo": "A",
+      "coeficientes": 0,
+      "cota": [
+       "0",
+       "0"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "0",
+      "restriccion": 2,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 0,
+      "cota": [
+       "0",
+       "0"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "0",
+      "restriccion": 2,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 3,
+      "cota": [
+       "-1",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "2",
+      "restriccion": 2,
+      "vueltas_p": 1
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 3,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 3,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 3,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 4,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 4,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 4,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 5,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 5,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 5,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 6,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 6,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 6,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 7,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 7,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 7,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 8,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 8,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 8,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 9,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 9,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 9,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 10,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 10,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 10,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 11,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 11,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 11,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 12,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 12,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 12,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 13,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 13,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 13,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 14,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 14,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 14,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 15,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 15,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 15,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 16,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 16,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 16,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 17,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 17,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 17,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 18,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 18,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 18,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 19,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 19,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 19,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 20,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 20,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 20,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 21,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 21,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 21,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 22,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 22,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 22,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 23,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 23,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 23,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 24,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 24,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 24,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 25,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 25,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 25,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 26,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 26,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 26,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 27,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 27,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 27,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 28,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 28,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 28,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 29,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 29,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 29,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 30,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 30,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 30,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 31,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 31,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 31,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 32,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 32,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 32,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 33,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 33,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 33,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 34,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 34,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 34,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 35,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 35,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 35,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 36,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 36,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 36,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 37,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 37,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 37,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 38,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 38,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 38,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 39,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 39,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 39,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 40,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 40,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 40,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 41,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 41,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 41,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 42,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 42,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 42,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 43,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 43,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 43,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 44,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 44,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 44,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 45,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 45,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 45,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 46,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 46,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 46,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 47,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 47,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 47,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 48,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 48,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 48,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 49,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 49,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 49,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 50,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 50,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 50,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 51,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 51,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 51,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 52,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 52,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 52,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 53,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 53,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 53,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 54,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 54,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 54,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 55,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 55,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 55,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 56,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 56,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 56,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 57,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 57,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 57,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 58,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 58,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 58,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 59,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 59,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 59,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 60,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 60,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 60,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 61,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 61,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 61,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 62,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 62,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 62,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 63,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 63,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 63,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 64,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 64,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 64,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 65,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 65,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 65,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 66,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 66,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 66,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 67,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 67,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 67,
+      "vueltas_p": 0
+     }
+    ],
+    "filas_con_acarreo": [
+     0,
+     1
+    ],
+    "n": 64,
+    "p_destino": "18446744069414584321",
+    "restricciones_con_plegado": [
+     0,
+     1
+    ]
+   },
+   "publico": {
+    "a": "18446744069414584320",
+    "b": "0",
+    "out": 1
+   },
+   "publico_a": [
+    1,
+    1,
+    18446744069414584320,
+    0
+   ],
+   "publico_b": [
+    1,
+    1,
+    18446744069414584320,
+    0
+   ],
+   "publicos_iguales": true,
+   "testigos_distintos": true,
+   "witness_a": [
+    1,
+    1,
+    18446744069414584320,
+    0,
+    4294967294,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "witness_b": [
+    1,
+    1,
+    18446744069414584320,
+    0,
+    4294967294,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0
+   ]
+  },
+  {
+   "ambos_validos": true,
+   "b_max": 30,
+   "bits_bajos_inyectivo": false,
+   "bits_cuerpo": 31,
+   "bits_llenos_inyectivo": false,
+   "booleanos": {
+    "a": true,
+    "b": true
+   },
+   "colision": true,
+   "constante_fuente": "4294967296",
+   "constante_plegada": "2",
+   "constante_plegada_distinta": true,
+   "contraste_sin_booleanidad": {
+    "ambos_validos": true,
+    "dof": 31,
+    "rango": 3
+   },
+   "cuerpo": "mersenne31",
+   "digest": "ab52a9846126b50a017a35e084b1858559c26cc8b8aeb0e984eb8bedbb579f7e",
+   "falso": true,
+   "jacobiano": {
+    "dof_a": 0,
+    "dof_b": 0,
+    "n_priv": 34,
+    "rango_a": 34,
+    "rango_b": 34
+   },
+   "k_int": 0,
+   "n": 32,
+   "n_max_menos_que": 29,
+   "nombre": "lessthan32_mersenne31",
+   "primo": "2147483647",
+   "proyeccion": {
+    "coeficientes_plegados": 3,
+    "constante_fuente": "4294967296",
+    "constante_plegada": "2",
+    "constante_plegada_distinta": true,
+    "cota_constante": {
+     "excede_p": true,
+     "maximo": "8589934591",
+     "minimo": "1",
+     "rango": "8589934590"
+    },
+    "detalle_plegados": [
+     {
+      "campo": "C",
+      "original": "-4294967296",
+      "plegado": "2147483645",
+      "restriccion": 0,
+      "variable": "uno"
+     },
+     {
+      "campo": "C",
+      "original": "2147483648",
+      "plegado": "1",
+      "restriccion": 1,
+      "variable": "c_31"
+     },
+     {
+      "campo": "C",
+      "original": "4294967296",
+      "plegado": "2",
+      "restriccion": 1,
+      "variable": "c_32"
+     }
+    ],
+    "filas": [
+     {
+      "campo": "A",
+      "coeficientes": 0,
+      "cota": [
+       "0",
+       "0"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "0",
+      "restriccion": 0,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 0,
+      "cota": [
+       "0",
+       "0"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "0",
+      "restriccion": 0,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 4,
+      "cota": [
+       "-8589934591",
+       "8589934590"
+      ],
+      "excede_p": true,
+      "plegados": [
+       {
+        "original": "-4294967296",
+        "plegado": "2147483645",
+        "variable": "uno"
+       }
+      ],
+      "rango": "17179869181",
+      "restriccion": 0,
+      "vueltas_p": 9
+     },
+     {
+      "campo": "A",
+      "coeficientes": 0,
+      "cota": [
+       "0",
+       "0"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "0",
+      "restriccion": 1,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 0,
+      "cota": [
+       "0",
+       "0"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "0",
+      "restriccion": 1,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 34,
+      "cota": [
+       "-8589934591",
+       "8589934591"
+      ],
+      "excede_p": true,
+      "plegados": [
+       {
+        "original": "2147483648",
+        "plegado": "1",
+        "variable": "c_31"
+       },
+       {
+        "original": "4294967296",
+        "plegado": "2",
+        "variable": "c_32"
+       }
+      ],
+      "rango": "17179869182",
+      "restriccion": 1,
+      "vueltas_p": 9
+     },
+     {
+      "campo": "A",
+      "coeficientes": 0,
+      "cota": [
+       "0",
+       "0"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "0",
+      "restriccion": 2,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 0,
+      "cota": [
+       "0",
+       "0"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "0",
+      "restriccion": 2,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 3,
+      "cota": [
+       "-1",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "2",
+      "restriccion": 2,
+      "vueltas_p": 1
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 3,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 3,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 3,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 4,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 4,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 4,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 5,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 5,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 5,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 6,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 6,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 6,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 7,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 7,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 7,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 8,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 8,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 8,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 9,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 9,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 9,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 10,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 10,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 10,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 11,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 11,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 11,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 12,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 12,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 12,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 13,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 13,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 13,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 14,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 14,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 14,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 15,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 15,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 15,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 16,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 16,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 16,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 17,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 17,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 17,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 18,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 18,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 18,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 19,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 19,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 19,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 20,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 20,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 20,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 21,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 21,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 21,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 22,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 22,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 22,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 23,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 23,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 23,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 24,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 24,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 24,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 25,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 25,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 25,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 26,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 26,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 26,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 27,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 27,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 27,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 28,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 28,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 28,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 29,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 29,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 29,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 30,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 30,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 30,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 31,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 31,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 31,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 32,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 32,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 32,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 33,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 33,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 33,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 34,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 34,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 34,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 35,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 35,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 35,
+      "vueltas_p": 0
+     }
+    ],
+    "filas_con_acarreo": [
+     0,
+     1
+    ],
+    "n": 32,
+    "p_destino": "2147483647",
+    "restricciones_con_plegado": [
+     0,
+     1
+    ]
+   },
+   "publico": {
+    "a": "2147483646",
+    "b": "0",
+    "out": 1
+   },
+   "publico_a": [
+    1,
+    1,
+    2147483646,
+    0
+   ],
+   "publico_b": [
+    1,
+    1,
+    2147483646,
+    0
+   ],
+   "publicos_iguales": true,
+   "testigos_distintos": true,
+   "witness_a": [
+    1,
+    1,
+    2147483646,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "witness_b": [
+    1,
+    1,
+    2147483646,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "ambos_validos": true,
+   "b_max": 30,
+   "bits_bajos_inyectivo": false,
+   "bits_cuerpo": 31,
+   "bits_llenos_inyectivo": false,
+   "booleanos": {
+    "a": true,
+    "b": true
+   },
+   "colision": true,
+   "constante_fuente": "4294967296",
+   "constante_plegada": "268435454",
+   "constante_plegada_distinta": true,
+   "contraste_sin_booleanidad": {
+    "ambos_validos": true,
+    "dof": 31,
+    "rango": 3
+   },
+   "cuerpo": "babybear",
+   "digest": "1b657baa0be77b3737f0c5a75b72a6ab97d55ecd4820cd84769d5e623b5e331d",
+   "falso": true,
+   "jacobiano": {
+    "dof_a": 0,
+    "dof_b": 0,
+    "n_priv": 34,
+    "rango_a": 34,
+    "rango_b": 34
+   },
+   "k_int": 0,
+   "n": 32,
+   "n_max_menos_que": 29,
+   "nombre": "lessthan32_babybear",
+   "primo": "2013265921",
+   "proyeccion": {
+    "coeficientes_plegados": 3,
+    "constante_fuente": "4294967296",
+    "constante_plegada": "268435454",
+    "constante_plegada_distinta": true,
+    "cota_constante": {
+     "excede_p": true,
+     "maximo": "8589934591",
+     "minimo": "1",
+     "rango": "8589934590"
+    },
+    "detalle_plegados": [
+     {
+      "campo": "C",
+      "original": "-4294967296",
+      "plegado": "1744830467",
+      "restriccion": 0,
+      "variable": "uno"
+     },
+     {
+      "campo": "C",
+      "original": "2147483648",
+      "plegado": "134217727",
+      "restriccion": 1,
+      "variable": "c_31"
+     },
+     {
+      "campo": "C",
+      "original": "4294967296",
+      "plegado": "268435454",
+      "restriccion": 1,
+      "variable": "c_32"
+     }
+    ],
+    "filas": [
+     {
+      "campo": "A",
+      "coeficientes": 0,
+      "cota": [
+       "0",
+       "0"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "0",
+      "restriccion": 0,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 0,
+      "cota": [
+       "0",
+       "0"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "0",
+      "restriccion": 0,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 4,
+      "cota": [
+       "-8589934591",
+       "8589934590"
+      ],
+      "excede_p": true,
+      "plegados": [
+       {
+        "original": "-4294967296",
+        "plegado": "1744830467",
+        "variable": "uno"
+       }
+      ],
+      "rango": "17179869181",
+      "restriccion": 0,
+      "vueltas_p": 9
+     },
+     {
+      "campo": "A",
+      "coeficientes": 0,
+      "cota": [
+       "0",
+       "0"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "0",
+      "restriccion": 1,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 0,
+      "cota": [
+       "0",
+       "0"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "0",
+      "restriccion": 1,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 34,
+      "cota": [
+       "-8589934591",
+       "8589934591"
+      ],
+      "excede_p": true,
+      "plegados": [
+       {
+        "original": "2147483648",
+        "plegado": "134217727",
+        "variable": "c_31"
+       },
+       {
+        "original": "4294967296",
+        "plegado": "268435454",
+        "variable": "c_32"
+       }
+      ],
+      "rango": "17179869182",
+      "restriccion": 1,
+      "vueltas_p": 9
+     },
+     {
+      "campo": "A",
+      "coeficientes": 0,
+      "cota": [
+       "0",
+       "0"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "0",
+      "restriccion": 2,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 0,
+      "cota": [
+       "0",
+       "0"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "0",
+      "restriccion": 2,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 3,
+      "cota": [
+       "-1",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "2",
+      "restriccion": 2,
+      "vueltas_p": 1
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 3,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 3,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 3,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 4,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 4,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 4,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 5,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 5,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 5,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 6,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 6,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 6,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 7,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 7,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 7,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 8,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 8,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 8,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 9,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 9,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 9,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 10,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 10,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 10,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 11,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 11,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 11,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 12,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 12,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 12,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 13,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 13,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 13,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 14,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 14,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 14,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 15,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 15,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 15,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 16,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 16,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 16,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 17,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 17,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 17,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 18,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 18,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 18,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 19,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 19,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 19,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 20,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 20,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 20,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 21,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 21,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 21,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 22,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 22,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 22,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 23,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 23,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 23,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 24,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 24,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 24,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 25,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 25,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 25,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 26,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 26,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 26,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 27,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 27,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 27,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 28,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 28,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 28,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 29,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 29,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 29,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 30,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 30,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 30,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 31,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 31,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 31,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 32,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 32,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 32,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 33,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 33,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 33,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 34,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 34,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 34,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "A",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 35,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "B",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 35,
+      "vueltas_p": 0
+     },
+     {
+      "campo": "C",
+      "coeficientes": 1,
+      "cota": [
+       "0",
+       "1"
+      ],
+      "excede_p": false,
+      "plegados": [],
+      "rango": "1",
+      "restriccion": 35,
+      "vueltas_p": 0
+     }
+    ],
+    "filas_con_acarreo": [
+     0,
+     1
+    ],
+    "n": 32,
+    "p_destino": "2013265921",
+    "restricciones_con_plegado": [
+     0,
+     1
+    ]
+   },
+   "publico": {
+    "a": "2013265920",
+    "b": "0",
+    "out": 1
+   },
+   "publico_a": [
+    1,
+    1,
+    2013265920,
+    0
+   ],
+   "publico_b": [
+    1,
+    1,
+    2013265920,
+    0
+   ],
+   "publicos_iguales": true,
+   "testigos_distintos": true,
+   "witness_a": [
+    1,
+    1,
+    2013265920,
+    0,
+    268435453,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "witness_b": [
+    1,
+    1,
+    2013265920,
+    0,
+    268435453,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+   ]
+  }
+ ],
+ "control_bn254": {
+  "b_max": 253,
+  "bits_bajos_inyectivo": true,
+  "bits_cuerpo": 254,
+  "bits_llenos_inyectivo": true,
+  "booleano": true,
+  "colision": false,
+  "constante_fuente": "18446744073709551616",
+  "constante_plegada": "18446744073709551616",
+  "constante_plegada_distinta": false,
+  "cuerpo": "bn254",
+  "digest": "334be28a1fe28cf9e4fb2478d1954a007d73caf117feaafa7f6d3a465f7c179d",
+  "jacobiano": {
+   "dof": 0,
+   "n_priv": 66,
+   "rango": 66
+  },
+  "k_int": 0,
+  "motivo": "2^(n+1) <= p: las 2^(n+1) cadenas de bits dan residuos distintos, luego el testigo es unico",
+  "n": 64,
+  "n_max_menos_que": 252,
+  "nombre": "lessthan64_bn254_control",
+  "primo": "21888242871839275222246405745257275088548364400416034343698204186575808495617",
+  "proyeccion": {
+   "coeficientes_plegados": 0,
+   "constante_fuente": "18446744073709551616",
+   "constante_plegada": "18446744073709551616",
+   "constante_plegada_distinta": false,
+   "cota_constante": {
+    "excede_p": false,
+    "maximo": "36893488147419103231",
+    "minimo": "1",
+    "rango": "36893488147419103230"
+   },
+   "detalle_plegados": [],
+   "filas": [
+    {
+     "campo": "A",
+     "coeficientes": 0,
+     "cota": [
+      "0",
+      "0"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "0",
+     "restriccion": 0,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 0,
+     "cota": [
+      "0",
+      "0"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "0",
+     "restriccion": 0,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 4,
+     "cota": [
+      "-36893488147419103231",
+      "36893488147419103230"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "73786976294838206461",
+     "restriccion": 0,
+     "vueltas_p": 1
+    },
+    {
+     "campo": "A",
+     "coeficientes": 0,
+     "cota": [
+      "0",
+      "0"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "0",
+     "restriccion": 1,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 0,
+     "cota": [
+      "0",
+      "0"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "0",
+     "restriccion": 1,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 66,
+     "cota": [
+      "-36893488147419103231",
+      "36893488147419103231"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "73786976294838206462",
+     "restriccion": 1,
+     "vueltas_p": 1
+    },
+    {
+     "campo": "A",
+     "coeficientes": 0,
+     "cota": [
+      "0",
+      "0"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "0",
+     "restriccion": 2,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 0,
+     "cota": [
+      "0",
+      "0"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "0",
+     "restriccion": 2,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 3,
+     "cota": [
+      "-1",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "2",
+     "restriccion": 2,
+     "vueltas_p": 1
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 3,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 3,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 3,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 4,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 4,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 4,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 5,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 5,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 5,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 6,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 6,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 6,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 7,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 7,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 7,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 8,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 8,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 8,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 9,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 9,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 9,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 10,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 10,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 10,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 11,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 11,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 11,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 12,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 12,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 12,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 13,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 13,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 13,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 14,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 14,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 14,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 15,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 15,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 15,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 16,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 16,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 16,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 17,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 17,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 17,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 18,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 18,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 18,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 19,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 19,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 19,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 20,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 20,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 20,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 21,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 21,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 21,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 22,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 22,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 22,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 23,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 23,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 23,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 24,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 24,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 24,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 25,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 25,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 25,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 26,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 26,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 26,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 27,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 27,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 27,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 28,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 28,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 28,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 29,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 29,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 29,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 30,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 30,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 30,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 31,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 31,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 31,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 32,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 32,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 32,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 33,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 33,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 33,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 34,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 34,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 34,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 35,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 35,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 35,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 36,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 36,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 36,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 37,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 37,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 37,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 38,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 38,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 38,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 39,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 39,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 39,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 40,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 40,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 40,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 41,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 41,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 41,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 42,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 42,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 42,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 43,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 43,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 43,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 44,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 44,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 44,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 45,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 45,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 45,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 46,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 46,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 46,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 47,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 47,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 47,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 48,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 48,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 48,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 49,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 49,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 49,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 50,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 50,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 50,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 51,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 51,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 51,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 52,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 52,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 52,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 53,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 53,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 53,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 54,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 54,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 54,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 55,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 55,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 55,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 56,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 56,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 56,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 57,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 57,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 57,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 58,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 58,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 58,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 59,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 59,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 59,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 60,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 60,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 60,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 61,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 61,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 61,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 62,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 62,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 62,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 63,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 63,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 63,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 64,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 64,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 64,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 65,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 65,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 65,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 66,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 66,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 66,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "A",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 67,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "B",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 67,
+     "vueltas_p": 0
+    },
+    {
+     "campo": "C",
+     "coeficientes": 1,
+     "cota": [
+      "0",
+      "1"
+     ],
+     "excede_p": false,
+     "plegados": [],
+     "rango": "1",
+     "restriccion": 67,
+     "vueltas_p": 0
+    }
+   ],
+   "filas_con_acarreo": [],
+   "n": 64,
+   "p_destino": "21888242871839275222246405745257275088548364400416034343698204186575808495617",
+   "restricciones_con_plegado": []
+  },
+  "publico": {
+   "a": "18446744073709551615",
+   "b": "0",
+   "out": 0
+  },
+  "publico_witness": [
+   1,
+   0,
+   18446744073709551615,
+   0
+  ],
+  "valido": true,
+  "witness": [
+   1,
+   0,
+   18446744073709551615,
+   0,
+   36893488147419103231,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "cuerpos": {
+  "babybear": {
+   "b_max": 30,
+   "bits": 31,
+   "n_max_menos_que": 29,
+   "p": "2013265921"
+  },
+  "bn254": {
+   "b_max": 253,
+   "bits": 254,
+   "n_max_menos_que": 252,
+   "p": "21888242871839275222246405745257275088548364400416034343698204186575808495617"
+  },
+  "goldilocks": {
+   "b_max": 63,
+   "bits": 64,
+   "n_max_menos_que": 62,
+   "p": "18446744069414584321"
+  },
+  "mersenne31": {
+   "b_max": 30,
+   "bits": 31,
+   "n_max_menos_que": 29,
+   "p": "2147483647"
+  }
+ },
+ "digest": "1db99aba332817d0d5669edba2fd8456ab05891ec3c8691f846b50ff7816601c",
+ "digest_resultados": "924aeeaeae55abded5037eefdd7904e22f05b17a265f0e77878f8b222d9df509",
+ "esquema": "auditoria-fp/portabilidad-cuerpos-v1",
+ "hipotesis": "H_ZK_PORT_2"
+}
