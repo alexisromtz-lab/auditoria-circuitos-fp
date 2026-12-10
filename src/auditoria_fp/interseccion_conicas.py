@@ -39,6 +39,7 @@ donde ``P^2`` tiene ``31`` y ``57`` rayas. Solo aritmetica entera exacta:
 cero ``float``, cero red y cero azar del sistema.
 """
 
+from .cono_cuadratico import _union_proyectiva
 from .cono_isotropo import (_division, _evaluar, _grado, _mcd, _producto,
                             _raiz_cuadrada_mod, _recortar)
 
@@ -563,6 +564,33 @@ def auditar_interseccion_conicas():
                          and enumerado["rayas"] == primo * primo + primo + 1),
         })
 
+    # Cruce 92 <-> 95: dos algoritmos independientes sobre el mismo sistema.
+    # La resultante decide existencia; la inclusion-exclusion cuenta las
+    # direcciones. Deben concordar en todos los casos y en la enumeracion
+    # directa cuando ``p`` es pequeno.
+    instancias = [("sin_punto", A_SIN_PUNTO, B_SIN_PUNTO, p),
+                  ("con_punto", A_CON_PUNTO, B_CON_PUNTO, p)]
+    for primo, A, B, _ in CASOS_ENUMERACION:
+        instancias.append(("p=%d" % primo, A, B, primo))
+    cruces = []
+    for etiqueta, A, B, primo in instancias:
+        union = _union_proyectiva(A, B, primo)
+        resuelto = resolver_cono_proyectivo(A, B, primo)
+        fila = {
+            "caso": etiqueta,
+            "p": primo,
+            "inclusion_exclusion": int(union),
+            "resultante_levanta": bool(resuelto["levanta"]),
+        }
+        if primo * primo + primo + 1 <= 57:
+            enumerado = enumerar_cono_proyectivo(A, B, primo)["levantan"]
+            fila["enumeracion"] = int(enumerado)
+            fila["coincide"] = bool(
+                (union > 0) == resuelto["levanta"] and union == enumerado)
+        else:
+            fila["coincide"] = bool((union > 0) == resuelto["levanta"])
+        cruces.append(fila)
+
     testigo_verifica = bool(
         con_punto["levanta"]
         and _anula(A_CON_PUNTO, B_CON_PUNTO, con_punto["testigo"], p))
@@ -593,6 +621,10 @@ def auditar_interseccion_conicas():
             all(contraste["coincide"] for contraste in contrastes)),
         "rayas_proyectivas": bool(
             p * p + p + 1 == 10303),
+        "cruce_resultante_inclusion_exclusion": bool(
+            all(cruce["coincide"] for cruce in cruces)
+            and cruces[0]["inclusion_exclusion"] == 0
+            and cruces[1]["inclusion_exclusion"] >= 1),
     }
     return {
         "metodo": "subespacios_y_resultante_sylvester",
@@ -617,6 +649,7 @@ def auditar_interseccion_conicas():
         "diagonalizacion": diagonalizacion,
         "tonelli_shanks": tonelli,
         "contraste_enumeracion": contrastes,
+        "cruce_inclusion_exclusion": cruces,
         "leyes": leyes,
         "verificado": True,
     }

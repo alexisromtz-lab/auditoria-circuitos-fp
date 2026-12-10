@@ -430,7 +430,7 @@ class TestKitAuditoria(unittest.TestCase):
                   encoding="utf-8") as f:
             reporte = json.load(f)
         self.assertEqual(reporte["esquema"], ESQUEMA_KIT)
-        self.assertEqual(reporte["version"], "2.18.0")
+        self.assertEqual(reporte["version"], "2.19.0")
         self.assertEqual([entrada["rc"] for entrada in reporte["fixtures"]],
                          [0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2])
         self.assertEqual({entrada["nombre"]
@@ -590,12 +590,12 @@ class TestReciboV23(unittest.TestCase):
         cls.recibo = recibo_cacheado()
 
     def test_version_global(self):
-        self.assertEqual(__version__, "2.18.0")
+        self.assertEqual(__version__, "2.19.0")
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.18.0")
+        self.assertEqual(self.recibo["version"], "2.19.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v218")
+                         "auditoria-circuitos-fp/recibo-v219")
 
     def test_seccion_flujos_presente(self):
         bloque = self.recibo["tutte_flujos_sin_ceros"]

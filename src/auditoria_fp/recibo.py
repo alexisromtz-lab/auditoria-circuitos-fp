@@ -75,6 +75,9 @@ from .autodualidad import auditar_autodualidad
 from .cono_cuadratico import auditar_cono_cuadratico
 from .holonomia_red import auditar_holonomia_red
 from .matroide_ortogonal import auditar_matroide_ortogonal
+from .cristalografia import auditar_cristalografia
+from .gauss_bonnet import auditar_gauss_bonnet
+from .aureo import auditar_aureo
 from .sandpile_dhar import auditar_sandpile_dhar
 from .torsion_platonicos import (auditar_dualidad_planar,
                                  auditar_exponente_simetria,
@@ -98,7 +101,7 @@ from .tutte import (auditar_tutte_beta_bipolar,
                     auditar_tutte_potts_fk)
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v218"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v219"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -545,13 +548,28 @@ def construir_cono_cuadratico():
 
 
 def construir_holonomia_red():
-    """H_ZK_96: factorizacion de menores y frontera de Delta_red."""
+    """H_ZK_96: factorizacion de menores y frontera de Delta_ciclo."""
     return auditar_holonomia_red()
 
 
 def construir_matroide_ortogonal():
     """H_ZK_97: matroide ortogonal explicito y determinante apilada."""
     return auditar_matroide_ortogonal()
+
+
+def construir_cristalografia():
+    """H_ZK_98: restriccion cristalografica phi(n) <= d."""
+    return auditar_cristalografia()
+
+
+def construir_gauss_bonnet():
+    """H_ZK_99: Gauss-Bonnet discreto y el 12 de los fullerenos."""
+    return auditar_gauss_bonnet()
+
+
+def construir_aureo():
+    """H_ZK_100: modulo de frecuencias Z[phi]^2 y escision por 5."""
+    return auditar_aureo()
 
 
 def construir_recibo():
@@ -653,6 +671,9 @@ def construir_recibo():
         "cono_cuadratico": construir_cono_cuadratico(),
         "holonomia_red": construir_holonomia_red(),
         "matroide_ortogonal": construir_matroide_ortogonal(),
+        "cristalografia": construir_cristalografia(),
+        "gauss_bonnet": construir_gauss_bonnet(),
+        "aureo": construir_aureo(),
     }
     return sellar(recibo)
 
@@ -895,6 +916,15 @@ def verificar_recibo(recibo):
     if (recibo.get("matroide_ortogonal")
             != construir_matroide_ortogonal()):
         fallos.append("matroide_ortogonal no recomputa")
+    if (recibo.get("cristalografia")
+            != construir_cristalografia()):
+        fallos.append("cristalografia no recomputa")
+    if (recibo.get("gauss_bonnet")
+            != construir_gauss_bonnet()):
+        fallos.append("gauss_bonnet no recomputa")
+    if (recibo.get("aureo")
+            != construir_aureo()):
+        fallos.append("aureo no recomputa")
     return fallos
 
 

@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `2.18.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `2.19.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -2638,10 +2638,10 @@ R1CS en el testigo cuando hace falta y devuelve `clasificacion`,
 `dof_continuos`, `factores_invariantes`, `primos_resonantes` y
 `sha256`. Un documento ilegible o una matriz incompatible da `RC 1`.
 
-**H_ZK_84** publica `ESTADO_PROGRESIVO_ZK.json`, una cadena de diecisiete
+**H_ZK_84** publica `ESTADO_PROGRESIVO_ZK.json`, una cadena de veinte
 entradas con `sha256` encadenado y sin marcas de tiempo, y una guardia
-documental universal que exige la versión `2.18.0`, el esquema
-`auditoria-circuitos-fp/recibo-v218` y las diecisiete leyes `H_ZK_81`–`H_ZK_97`
+documental universal que exige la versión `2.19.0`, el esquema
+`auditoria-circuitos-fp/recibo-v219` y las veinte leyes `H_ZK_81`–`H_ZK_100`
 en `README.md` y `TEORIA_CIRCUITOS_FP.md`.
 
 El verificador autónomo recomputa los cuatro bloques con sus propios
@@ -2836,17 +2836,17 @@ leyes exactas cubren \(m=1\) independiente (\(2p+1\)), proporcional
 \(\mathbb F_7\) no dejan ninguna raya. Un barrido determinista de \(540\)
 casos coincide con la fuerza bruta en los \(540\), con cero fallos.
 
-## Factorización de menores y frontera de \(\Delta_{\mathrm{red}}\) `v2.18.0`: H_ZK_96
+## Factorización de menores y frontera de \(\Delta_{\mathrm{ciclo}}\) `v2.18.0`: H_ZK_96
 
 **H_ZK_96** explica por qué falla el atajo de las holonomías de árbol. Fijado
 un árbol \(T\) y una cuerda \(c\), el menor \(V\times V\) de
 \(T\cup\{c\}\) factoriza como
 \(|\det M[T\cup\{c\}]|=|\text{peso colgante}(T,c)|\cdot|\text{defecto}(T,c)|\);
-la \(\Delta_{\mathrm{red}}\) ingenua ignora el peso colgante y puede ser un
+la \(\Delta_{\mathrm{ciclo}}\) ingenua ignora el peso colgante y puede ser un
 divisor propio de la torsión. En el régimen unicyclico \(E=V\) no hay aristas
 colgantes y la identidad sí vale. El contraejemplo mínimo está en el
 `figura8` con \(\alpha=(-1,3,-1,1,2,3)\), \(\beta=(-1,3,3,2,-1,3)\):
-torsión \(12\), SNF \([1,1,1,1,12]\), pero \(\Delta_{\mathrm{red}}=6\)
+torsión \(12\), SNF \([1,1,1,1,12]\), pero \(\Delta_{\mathrm{ciclo}}=6\)
 para **los nueve** árboles de expansión, así que el fallo ni siquiera depende
 del árbol. Un barrido de \(480\) redes da \(104\) coincidencias y \(376\)
 fallos, \(301\) de ellos dependientes del árbol.
@@ -2867,6 +2867,51 @@ por rango) y la ley determinantal
 \(u_A+u_B=E-2k\). Un muestreo determinista de \(120\) grafos cierra con cero
 fallos.
 
+## Restricción cristalográfica y el 5 en \(\mathbb Z[\varphi]\) `v2.19.0`: H_ZK_98
+
+**H_ZK_98** certifica la cota de Euler para grupos finitos de simetría:
+si \(M\in\mathrm{GL}(d,\mathbb Z)\) tiene orden finito \(n\), entonces
+\(\Phi_n\mid\chi_M\) y, por tanto, \(\phi(n)\le d\). La tabla construye
+la matriz compañera de cada \(\Phi_n\) y comprueba el orden exacto por
+potencias enteras: \(d=1\) admite \(\{1,2\}\); \(d=2,3\), los órdenes
+cristalográficos \(\{1,2,3,4,6\}\); \(d=4,5\), \(\{1,2,3,4,5,6,8,10,12\}\);
+\(d=6,7\), \(\{1,2,3,4,5,6,7,8,9,10,12,14,18\}\); y \(d=8\) añade
+\(15,16,20,24,30\). El falsador es \(\Phi_5=x^4+x^3+x^2+x+1\): grado
+\(4\), de modo que el orden \(5\) no cabe en \(d=2\) ni en \(d=3\), y sí
+en \(d=4\). Un contraste de \(625\) matrices de \(\mathrm{GL}(2,\mathbb Z)\)
+solo produce órdenes \(1,2,3,4,6\). El puente áureo
+\(2\cos(72^\circ)=\varphi-1\) sitúa la aritmética del orden \(5\) en
+\(\mathbb Z[\varphi]\).
+
+## Gauss–Bonnet discreto y el 12 de los fullerenos `v2.19.0`: H_ZK_99
+
+**H_ZK_99** escribe Gauss–Bonnet como una identidad entera:
+\(\sum_v(6-\deg v)=6\chi\) en una superficie cerrada triangulada, y
+\(\sum_f(6-|f|)=6\chi\) en el dual. Tetraedro, octaedro, icosaedro y
+dodecaedro dan \(12\); el toro de Császár, con todos los grados iguales a
+\(6\), da \(0\). En un fullereno tricúbico las caras hexagonales no
+contribuyen, así que \(F_5=6\chi\): \(12\) en el dodecaedro y en el
+\(C_{60}\), y \(0\) en el toro de \(8\) vértices. El \(600\)-cell tiene
+\(f\)-vector \((120,720,1200,600)\), \(\chi(S^3)=0\) y enlace
+icosaédrico; su \(2\)-esqueleto da \(\sum_v(6-\deg v)=-720\neq6\chi\),
+la frontera que aportan las \(600\) celdas. La homología del toro de
+Császár se reduce por Smith: \(b_0=1\), \(b_1=2\), \(b_2=1\), sin torsión.
+
+## Módulo de frecuencias \(\mathbb Z[\varphi]^2\) y escisión por 5 `v2.19.0`: H_ZK_100
+
+**H_ZK_100** certifica que \(\mathbb Z[\varphi]^2\cong\mathbb Z^4\) tiene
+rango \(4\), no \(2\), y por tanto no es un retículo periódico. La matriz
+de Fibonacci \(F=\begin{pmatrix}1&1\\1&0\end{pmatrix}\) tiene
+\(\det F=-1\); \(N=F^2\) tiene \(\det N=1\), polinomio característico
+\(x^2-3x+1\) y autovalores exactos \(\varphi^2=(1,1)\),
+\(\varphi^{-2}=(2,-1)\) en \(\mathbb Z[\varphi]\). Como
+\(\det(N-I)=-1\), \(N\) no tiene punto fijo entero. La identidad de
+Cassini se verifica hasta \(n=20\). Para los \(23\) primos
+\(3\le p\le97\), la exponenciación modular exacta da
+\(N^{p-1}=I\) si \(p\equiv\pm1\ (5)\) y \(N^{p+1}=I\) si
+\(p\equiv\pm2\ (5)\), con los órdenes observados (\(p=11\to5\),
+\(p=19\to9\), \(p=3,7,13,17\) divisores de \(p+1\)).
+
 ## Uso
 
 ```sh
@@ -2880,7 +2925,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v218`.
+  esquema `auditoria-circuitos-fp/recibo-v219`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 

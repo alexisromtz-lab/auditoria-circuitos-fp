@@ -231,9 +231,9 @@ class TestCorteV213(unittest.TestCase):
     def test_version_y_esquema(self):
         import auditoria_fp
         from auditoria_fp.recibo import ESQUEMA
-        self.assertEqual(auditoria_fp.__version__, "2.18.0")
-        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v218")
-        self.assertEqual(self.recibo["version"], "2.18.0")
+        self.assertEqual(auditoria_fp.__version__, "2.19.0")
+        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v219")
+        self.assertEqual(self.recibo["version"], "2.19.0")
         self.assertEqual(self.recibo["esquema"], ESQUEMA)
 
     def test_recibo_lleva_las_dos_secciones(self):
@@ -308,9 +308,9 @@ class TestGuardiaDocumentalV213(unittest.TestCase):
         teoria = self.textos["TEORIA_CIRCUITOS_FP.md"]
         self.assertIn("## 80. Dualidad planar de Cori–Rossin y componentes "
                       "desconexas (H_ZK_78)", teoria)
-        self.assertIn("## 98. Recibo y verificación", teoria)
-        self.assertIn("## 99. Hipótesis revisadas", teoria)
-        self.assertIn("## 100. Fronteras", teoria)
+        self.assertIn("## 101. Recibo y verificación", teoria)
+        self.assertIn("## 102. Hipótesis revisadas", teoria)
+        self.assertIn("## 103. Fronteras", teoria)
         self.assertIn("## Dualidad planar de Cori–Rossin `v2.13.0`: H_ZK_78",
                       self.textos["README.md"])
 

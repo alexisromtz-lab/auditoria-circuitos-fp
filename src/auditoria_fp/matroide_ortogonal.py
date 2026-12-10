@@ -26,13 +26,16 @@ Con ``A`` la incidencia reducida ``(V - 1) x E`` y ``B`` la matriz de ciclos
   el numero de arboles de expansion. La matriz apilada es cuadrada ``E x E`` y
   los dos bloques son complementarios en rango;
 
-* el grupo critico se lee en las formas de Gram: ``snf(A A^T)`` y
-  ``snf(B B^T)`` comparten la torsion no trivial, y la **ley de unos**
+* el contenido real es que ``snf(A A^T)`` y ``snf(B B^T)`` **comparten la
+  parte no trivial**: los grupos criticos del grafo y de su dual coinciden
+  factor a factor. La contabilidad de factores unitarios,
 
-      u_A + u_B = E - 2k
+      u_A + u_B = E - 2k,
 
-  relaciona los factores unitarios ``u_A, u_B`` con el numero ``k`` de
-  factores no triviales de cada lado.
+  no es una ley independiente: por rango-nulidad ``u_A + u_B = E`` y el
+  termino ``-2k`` es *exactamente* la afirmacion de que ambos lados tienen
+  los mismos ``k`` factores no triviales. Se publica como comprobacion
+  aritmetica de esa coincidencia, no como hallazgo aparte.
 
 El corpus reutiliza los once grafos de ``H_ZK_91``: ``K_5``, ``K_6``,
 ``K_{3,3}`` y ``K_{3,4}`` violan la cota de Euler y por tanto no son planares;

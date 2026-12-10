@@ -363,7 +363,7 @@ class TestConoCuadratico(unittest.TestCase):
 
 
 class TestHolonomiaRed(unittest.TestCase):
-    """H_ZK_96: factorizacion de menores y frontera de ``Delta_red``."""
+    """H_ZK_96: factorizacion de menores y frontera de ``Delta_ciclo``."""
 
     @classmethod
     def setUpClass(cls):
@@ -377,10 +377,10 @@ class TestHolonomiaRed(unittest.TestCase):
     def test_contraejemplo(self):
         contra = self.bloque["contraejemplo"]
         self.assertEqual(contra["torsion"], 12)
-        self.assertEqual(contra["delta_red"], 6)
-        self.assertEqual(contra["delta_red_distintos"], [6])
+        self.assertEqual(contra["delta_ciclo"], 6)
+        self.assertEqual(contra["delta_ciclo_distintos"], [6])
         self.assertEqual(contra["snf"], [1, 1, 1, 1, 12])
-        self.assertFalse(contra["delta_red_igual_torsion"])
+        self.assertFalse(contra["delta_ciclo_igual_torsion"])
         self.assertTrue(contra["factorizacion"])
 
     def test_corpus(self):
@@ -388,7 +388,7 @@ class TestHolonomiaRed(unittest.TestCase):
                      "C3": 13, "C4": 35, "C5": 2311}
         for nombre, torsion in esperados.items():
             self.assertEqual(self.casos[nombre]["torsion"], torsion, nombre)
-            self.assertEqual(self.casos[nombre]["delta_red"], torsion, nombre)
+            self.assertEqual(self.casos[nombre]["delta_ciclo"], torsion, nombre)
             self.assertTrue(self.casos[nombre]["factorizacion"], nombre)
 
     def test_barrido(self):
@@ -397,6 +397,23 @@ class TestHolonomiaRed(unittest.TestCase):
         self.assertEqual(barrido["coinciden"], 104)
         self.assertEqual(barrido["fallos"], 376)
         self.assertEqual(barrido["dependientes_del_arbol"], 301)
+
+    def test_rango_y_holonomia(self):
+        rango = self.bloque["rango"]
+        self.assertTrue(all(rango["leyes"].values()))
+        self.assertEqual(rango["barrido"]["total"], 720)
+        self.assertEqual(rango["barrido"]["planos"], 40)
+        self.assertEqual(rango["barrido"]["coinciden_D_r"], 720)
+        self.assertEqual(rango["barrido"]["coinciden_holonomia"], 720)
+        self.assertEqual(rango["barrido"]["coinciden_factor_colgante"], 680)
+
+    def test_contraejemplo_plano(self):
+        contra = self.bloque["rango"]["contraejemplo"]
+        self.assertEqual((contra["nodos"], contra["rango"]), (3, 2))
+        self.assertEqual(contra["D_V"]["mcd"], 0)
+        self.assertEqual(contra["D_r"]["mcd"], 1)
+        self.assertEqual(contra["torsion"], 1)
+        self.assertTrue(contra["holonomia_trivial"])
 
     def test_sin_float(self):
         self.assertTrue(_sin_float(self.bloque))
@@ -589,7 +606,7 @@ class TestDocumentosV218(unittest.TestCase):
                 "## 95. Recuento proyectivo exacto del cono cuadrático "
                 "(H_ZK_95)",
                 "## 96. Factorización de menores y frontera de "
-                "\\(\\Delta_{\\text{red}}\\) (H_ZK_96)",
+                "\\(\\Delta_{\\text{ciclo}}\\) (H_ZK_96)",
                 "## 97. Matroide ortogonal explícito y determinante apilada "
                 "(H_ZK_97)"):
             self.assertIn(seccion, teoria)
@@ -604,7 +621,7 @@ class TestDocumentosV218(unittest.TestCase):
                 "## Recuento proyectivo exacto del cono cuadrático "
                 "`v2.18.0`: H_ZK_95",
                 "## Factorización de menores y frontera de "
-                "\\(\\Delta_{\\mathrm{red}}\\) `v2.18.0`: H_ZK_96",
+                "\\(\\Delta_{\\mathrm{ciclo}}\\) `v2.18.0`: H_ZK_96",
                 "## Matroide ortogonal explícito y determinante apilada "
                 "`v2.18.0`: H_ZK_97"):
             self.assertIn(seccion, readme)
@@ -614,8 +631,8 @@ class TestDocumentosV218(unittest.TestCase):
             for etiqueta in ("H_ZK_92", "H_ZK_93", "H_ZK_94",
                              "H_ZK_95", "H_ZK_96", "H_ZK_97"):
                 self.assertIn(etiqueta, texto, nombre)
-            self.assertIn("2.18.0", texto)
-            self.assertIn("auditoria-circuitos-fp/recibo-v218", texto)
+            self.assertIn("2.19.0", texto)
+            self.assertIn("auditoria-circuitos-fp/recibo-v219", texto)
 
 
 class TestCorteV218(unittest.TestCase):
@@ -627,9 +644,9 @@ class TestCorteV218(unittest.TestCase):
 
     def test_version_y_esquema(self):
         import auditoria_fp
-        self.assertEqual(auditoria_fp.__version__, "2.18.0")
-        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v218")
-        self.assertEqual(self.recibo["version"], "2.18.0")
+        self.assertEqual(auditoria_fp.__version__, "2.19.0")
+        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v219")
+        self.assertEqual(self.recibo["version"], "2.19.0")
         self.assertEqual(self.recibo["esquema"], ESQUEMA)
 
     def test_bloques_nuevos_en_el_recibo(self):

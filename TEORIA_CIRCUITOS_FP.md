@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `2.18.0`.
+certifica y las fronteras que el código no cruza. La versión es `2.19.0`.
 
 ## 1. Circuito y testigo
 
@@ -4689,7 +4689,7 @@ la fuerza bruta en los \(540\), con cero fallos; un control de \(120\) casos con
 \(2m<k_p\) es **suficiente** para formas no nulas e independientes, pero no
 necesaria: el bloque publica los dos lados de esa frontera.
 
-## 96. Factorización de menores y frontera de \(\Delta_{\text{red}}\) (H_ZK_96)
+## 96. Factorización de menores y frontera de \(\Delta_{\text{ciclo}}\) (H_ZK_96)
 
 `H_ZK_93` estableció que la torsión global de una red de gadgets es el mcd de
 los menores maximales, y refutó las holonomías fundamentales con
@@ -4705,22 +4705,22 @@ cuerda \(c\notin T\), el ciclo fundamental \(T\cup\{c\}\) define un menor
  \bigl|\text{defecto del ciclo}(T,c)\bigr|,
 \]
 donde el peso colgante es el producto de los pesos de las aristas del árbol que
-cuelgan del ciclo. La \(\Delta_{\text{red}}\) ingenua ignora ese factor, de modo
+cuelgan del ciclo. La \(\Delta_{\text{ciclo}}\) ingenua ignora ese factor, de modo
 que puede ser un divisor propio de la torsión. La identidad se comprueba en
 todos los pares \((T,c)\) del corpus, exacta salvo signo.
 
 **El régimen unicyclico.** Si \(E=V\) no hay aristas colgantes y la identidad
-se reduce a \(\Delta_{\text{red}}=\tau(G)\). El corpus lo confirma: el
+se reduce a \(\Delta_{\text{ciclo}}=\tau(G)\). El corpus lo confirma: el
 `figura8` con \(\tau=2\), el \(\theta\) con \(\tau=18\), \(K_4\) con \(\tau=1\),
 \(C_3\) con \(\tau=13\), \(C_4\) con \(\tau=35\) y \(C_5\) con \(\tau=2311\)
-tienen \(\Delta_{\text{red}}\) igual a la torsión.
+tienen \(\Delta_{\text{ciclo}}\) igual a la torsión.
 
 **El contraejemplo mínimo y su independencia del árbol.** En el `figura8`, con
 \[
 \alpha=(-1,3,-1,1,2,3),\qquad \beta=(-1,3,3,2,-1,3),
 \]
 la SNF es \([1,1,1,1,12]\), la torsión es \(12\) y los menores maximales no
-nulos son \(3\) de \(6\), con mcd \(12\). Sin embargo \(\Delta_{\text{red}}=6\)
+nulos son \(3\) de \(6\), con mcd \(12\). Sin embargo \(\Delta_{\text{ciclo}}=6\)
 para **los nueve** árboles de expansión: el valor \(6\) es independiente del
 árbol y aun así distinto de la torsión. Esto es más fuerte que el fallo de
 `H_ZK_93`, donde el mcd fundamental dependía del árbol.
@@ -4728,9 +4728,32 @@ para **los nueve** árboles de expansión: el valor \(6\) es independiente del
 **El barrido.** Un barrido determinista de \(480\) redes encuentra \(104\)
 coincidencias y \(376\) fallos; \(301\) de los fallos son dependientes del
 árbol. El primer fallo publicado es el `figura8` con \(\tau=6\) y
-\(\Delta_{\text{red}}=3\). La conclusión es que \(\Delta_{\text{red}}\) no es
+\(\Delta_{\text{ciclo}}=3\). La conclusión es que \(\Delta_{\text{ciclo}}\) no es
 ni el invariante correcto ni una cantidad bien definida sin fijar el árbol; la
 torsión de Smith y el mcd de todos los menores maximales sí lo son.
+
+**Corrección de rango: \(\tau=D_r\).** El barrido anterior mide la
+\(\Delta_{\text{ciclo}}\) ingenua; uno complementario de \(720\) redes
+deterministas sobre las seis redes canónicas fija el régimen correcto. La
+torsión es el mcd de los menores maximales de tamaño \(r\), con \(r=V\) en las
+redes no planas y \(r=V-1\) en las \(40\) planas (de esas, \(19\) son el
+\(C_3\), \(10\) el \(C_4\), \(10\) el \(C_5\) y \(1\) el \(\theta\)). Se obtiene
+\(\tau=D_r\) en \(720/720\), la equivalencia «rango \(M=V-1\) \(\iff\) toda
+holonomía dirigida de ciclo vale \(1\)» en \(720/720\), y la regla colgante
+\(\tau=\operatorname{mcd}\{|w_{\text{colgante}}|\cdot|\text{defecto}|\}\) en
+\(680/680\) de las no planas. El \(C_3\) plano, con \(D_V=0\), \(D_r=1\) y
+\(\tau=1\), muestra que el tamaño del menor no puede fijarse en \(V\) sin
+separar el caso plano.
+
+**Lo que no se sigue.** \(\tau=D_r\) es el teorema de Smith aplicado a la
+matriz de gadgets, no un hallazgo empírico: el \(720/720\) es una comprobación
+de consistencia. Y el factor colgante entra por `mcd`, nunca por producto: la
+identidad multiplicativa \(\tau=\tau_{\text{núcleo}}\prod_{e}w_e\) es falsa. El
+camino \(0-1-2\) con \(\alpha=(1,2)\) y \(\beta=(1,1)\) tiene
+\(M=\begin{pmatrix}1&1&0\\0&1&2\end{pmatrix}\), \(\Delta_2=\operatorname{mcd}(1,2,2)=1\)
+y producto de pesos de hoja \(2\). El detalle, junto con el experimento de
+colisiones que muestra el límite del camino simbólico de `decidir`, está en
+`docs/publicaciones/2026-12-09_fronteras_exactas.md`.
 
 ## 97. Matroide ortogonal explícito y determinante apilada (H_ZK_97)
 
@@ -4756,9 +4779,13 @@ reducida \((V-1)\times E\) y \(B\) la matriz de ciclos
   \bigl|\det[A;B]\bigr|=\tau(G),
   \]
   el número de árboles de expansión;
-* la **ley de unos** \(u_A+u_B=E-2k\), donde \(u_A,u_B\) cuentan los factores
-  unitarios de las formas de Gram \(AA^T\) y \(BB^T\), y \(k\) los factores no
-  triviales de cada lado.
+* el contenido real: \(\operatorname{snf}(AA^T)\) y \(\operatorname{snf}(BB^T)\)
+  **comparten la parte no trivial**, es decir, los grupos críticos de \(G\) y
+  de su dual coinciden factor a factor. La contabilidad de factores unitarios
+  \(u_A+u_B=E-2k\) no es una ley independiente: por rango–nulidad
+  \(u_A+u_B=E\), de modo que el término \(-2k\) es exactamente la afirmación de
+  que ambos lados tienen los mismos \(k\) factores no triviales. Se publica
+  como comprobación, no como hallazgo aparte.
 
 **El corpus.** Se reutilizan los once grafos de `H_ZK_91`. Los cuatro no
 planares quedan certificados por la cota de Euler y sus determinantes apilados
@@ -4775,7 +4802,204 @@ comprobación es completa hasta rango \(3\). Los grupos críticos coinciden
 factor a factor en los dos lados y la ley de unos se cumple en todo el corpus.
 Un muestreo determinista de \(120\) grafos conexos cierra con cero fallos.
 
-## 98. Recibo y verificación
+## 98. Restricción cristalográfica y el 5 en \(\mathbb Z[\varphi]\) (H_ZK_98)
+
+Un grupo finito de simetrías de \(\mathbb Z^d\) es, por definición, un
+subgrupo finito de \(\mathrm{GL}(d,\mathbb Z)\). Este bloque certifica su
+aritmética sin apelar a la clasificación geométrica: si \(M\in
+\mathrm{GL}(d,\mathbb Z)\) tiene orden finito \(n\), su polinomio
+característico \(\chi_M\) es mónico, entero y anula a \(M\), luego
+\(\Phi_n\mid\chi_M\). Como \(\deg\Phi_n=\phi(n)\) y
+\(\deg\chi_M=d\), se obtiene la **cota de Euler**
+
+\[
+\phi(n)\le d .
+\]
+
+La finitud no es una hipótesis decorativa: una matriz de \(\mathrm{GL}(d,
+\mathbb Z)\) de orden finito es diagonalizable sobre \(\mathbb C\) y todas
+sus raíces son raíces de la unidad. La cota es, por tanto, necesaria y
+suficiente para descartar órdenes.
+
+**La tabla.** Para cada \(d=1,\dots,8\) se enumeran los \(n\le 30\) con
+\(\phi(n)\le d\) y se construye la matriz compañera de \(\Phi_n\), que es
+entera y tiene orden exacto \(n\) (comprobado elevando potencias hasta la
+identidad, sin ambigüedad de tolerancia). El resultado es
+
+\[
+\begin{aligned}
+d=1 &: \{1,2\},\\
+d=2,3 &: \{1,2,3,4,6\},\\
+d=4,5 &: \{1,2,3,4,5,6,8,10,12\},\\
+d=6,7 &: \{1,2,3,4,5,6,7,8,9,10,12,14,18\},\\
+d=8 &: \{1,2,3,4,5,6,7,8,9,10,12,14,15,16,18,20,24,30\}.
+\end{aligned}
+\]
+
+El plano Euclidiano admite exactamente los órdenes cristalográficos
+\(\{1,2,3,4,6\}\); el espacio admite los mismos, porque \(\phi(5)=4>3\).
+En \(d=5\) no aparece ningún orden nuevo: \(\phi(n)=5\) no tiene solución,
+de modo que la tabla de \(d=5\) coincide con la de \(d=4\).
+
+**El falsador.** El orden \(5\) es el contraejemplo mínimo a la intuición
+“lo que cabe en el plano cabe en dimensión pequeña”. \(\Phi_5=x^4+x^3+
+x^2+x+1\) tiene grado \(4\): no cabe en \(d=2\) ni en \(d=3\), y sí en
+\(d=4\), donde la compañera de \(\Phi_5\) es una rotación racional de orden
+\(5\). El bloque publica las tres comprobaciones por separado
+(`cabe_en_dos`, `cabe_en_tres`, `cabe_en_cuatro`) y la matriz explícita.
+
+**Contraste.** Un generador congruencial determinista produce \(625\)
+matrices de \(\mathrm{GL}(2,\mathbb Z)\); las que resultan de orden finito
+tienen órdenes \(1,2,3,4,6\), con recuentos \(1,21,4,10,4\). Ninguna de
+orden \(5,8,10,12\): la cota no es una casualidad de la construcción
+recíproca.
+
+**El puente áureo.** El ángulo de \(72^\circ\) satisface
+\(2\cos(72^\circ)=\varphi-1\) con \(\varphi=(1+\sqrt5)/2\), y
+\(2\cos(36^\circ)=\varphi\). En \(\mathbb Z[\varphi]\), con
+\(\varphi^2=\varphi+1\), se cumple
+
+\[
+(2\cos72^\circ)^2=2-\varphi=\varphi^{-2},\qquad
+N(\varphi-1)=-1,
+\]
+
+y \(x^2+x-1\) anula a \(\varphi-1\). El orden \(5\) no vive en
+\(\mathbb Z^2\), pero su aritmética vive en \(\mathbb Z[\varphi]\), que es
+el retículo que el bloque siguiente explota. La sección no afirma que
+\(\mathbb Z[\varphi]\) sea \(\mathbb Z^2\): es rango \(2\) como
+\(\mathbb Z\)-módulo y contiene la rotación de orden \(5\) solo tras
+complejificar.
+
+## 99. Gauss–Bonnet discreto y el 12 de los fullerenos (H_ZK_99)
+
+Para una superficie cerrada triangulada, la curvatura discreta en el
+vértice \(v\) es \(6-\deg v\). Sumando y usando \(2E=3F\),
+
+\[
+\sum_{v}\bigl(6-\deg v\bigr)=6V-2E=6(V-E+F)=6\chi .
+\]
+
+El tetraedro, el octaedro y el icosaedro dan \(12\); el toro de Császár
+—\(7\) vértices, \(21\) aristas, \(14\) triángulos, todos de grado \(6\)—
+da \(0\). La misma identidad, escrita en el dual, es
+
+\[
+\sum_{f}\bigl(6-|f|\bigr)=6\chi ,
+\]
+
+porque \(6F-2E=6\chi\). El dodecaedro, con \(12\) caras pentagonales,
+aporta \(12\).
+
+**Fullerenos.** Un fullereno es tricúbico y solo tiene caras de tamaño
+\(5\) o \(6\); las hexagonales no contribuyen y cada pentágono aporta
+\(1\). Por tanto
+
+\[
+F_5=6\chi .
+\]
+
+En la esfera \(F_5=12\): el dodecaedro (\(20\) vértices, \(30\) aristas,
+\(12\) caras) y el \(C_{60}\) (\(60,90,32\)) dan \(12\) pentágonos y
+\(0\) o \(20\) hexágonos. En el toro, \(\chi=0\), y el fullereno de \(8\)
+vértices con cuatro hexágonos da \(F_5=0\). La ley no depende de la
+triangulación concreta, solo de la topología.
+
+**El 600-cell.** El politopo regular de \(4\) dimensiones tiene
+\(f\)-vector \((120,720,1200,600)\), luego \(\chi(S^3)=120-720+1200-600=0\).
+El enlace de cada vértice es un icosaedro: \(12\) vértices, \(30\)
+aristas y \(20\) caras, \(\chi=2\). La fórmula primal exige una superficie
+cerrada; en el \(2\)-esqueleto, sin embargo,
+\(\sum_v(6-\deg v)=6\cdot120-2\cdot720=-720\), mientras que
+\(6\chi=6(120-720+1200)=3600\). El desacuerdo es exactamente la frontera
+que aportan las \(600\) celdas: no se puede cerrar la contabilidad en el
+\(2\)-esqueleto.
+
+**Homología del toro.** Las matrices de borde del toro de Császár se
+reducen por forma normal de Smith. \(\partial_1\) tiene rango \(6\) y
+\(\partial_2\) rango \(13\), ambos con factores invariantes todos \(1\):
+no hay torsión. Entonces
+
+\[
+b_0=1,\qquad b_1=21-6-13=2,\qquad b_2=1,
+\]
+
+que es la homología de \(T^2\). La curvatura nula y la ausencia de torsión
+son dos caras del mismo cómputo entero.
+
+## 100. Módulo de frecuencias \(\mathbb Z[\varphi]^2\) y escisión por \(5\) (H_ZK_100)
+
+El anillo \(\mathbb Z[\varphi]\) es \(\mathbb Z^2\) como módulo, con base
+\(\{1,\varphi\}\). El módulo de frecuencias de un par de osciladores es
+\(\mathbb Z[\varphi]^2\cong\mathbb Z^4\): rango \(4\), no \(2\). La
+distinción importa: una periodicidad de la señal exigiría un retículo de
+rango \(2\), y aquí el rango es \(4\). El bloque lo certifica por la forma
+normal de Smith de la matriz de multiplicación, que da factores
+\((1,1,1,1)\) y rango \(4\).
+
+La matriz de Fibonacci
+
+\[
+F=\begin{pmatrix}1&1\\1&0\end{pmatrix},\qquad \det F=-1,
+\]
+
+y su cuadrado
+
+\[
+N=F^2=\begin{pmatrix}2&1\\1&1\end{pmatrix},\qquad \det N=1,
+\]
+
+tienen polinomio característico \(x^2-3x+1\). Sus autovalores son
+\(\varphi^2=1+\varphi\) y \(\varphi^{-2}=2-\varphi\), ambos en
+\(\mathbb Z[\varphi]\); los vectores propios se publican con coordenadas
+enteras y se comprueba la imagen exacta, sin diagonalizar sobre
+\(\mathbb R\):
+
+\[
+N(1,\varphi)=\varphi^2(1,\varphi),\qquad
+N(2,-\varphi)=\varphi^{-2}(2,-\varphi).
+\]
+
+Además
+
+\[
+\det(N-I)=\det\begin{pmatrix}1&1\\1&0\end{pmatrix}=-1,
+\]
+
+de modo que \(N-I\) es invertible y \(N\) no tiene punto fijo entero: la
+sucesión de Fibonacci no es periódica módulo nada. La identidad de
+Cassini \(F_{n+1}F_{n-1}-F_n^2=(-1)^n\) se verifica para \(n=0,\dots,20\).
+
+**Escisión por \(5\).** El discriminante de \(x^2-x-1\) es \(5\). Para un
+primo \(p\neq5\), el símbolo de Legendre \((5/p)\) decide si
+\(\varphi\in\mathbb F_p\) o si \(\varphi\) vive en \(\mathbb F_{p^2}\):
+
+\[
+\Bigl(\frac5p\Bigr)=1 \iff p\equiv\pm1\pmod 5,\qquad
+\Bigl(\frac5p\Bigr)=-1 \iff p\equiv\pm2\pmod 5 .
+\]
+
+Elevando \(N\) con exponenciación modular exacta se comprueba en los \(23\)
+primos \(3\le p\le97\):
+
+\[
+N^{p-1}=I \text{ si } p\equiv\pm1\ (5),\qquad
+N^{p+1}=I \text{ si } p\equiv\pm2\ (5).
+\]
+
+Los órdenes observados son los esperados: \(p=11\) da orden \(5\)
+(\(5\mid10\)); \(p=19\) da orden \(9\); \(p=3,7,13,17\) dan órdenes que
+dividen \(p+1\). No se usa el símbolo de Legendre como caja negra: cada
+fila publica el residuo, el signo y la potencia que se anula en la
+identidad.
+
+La consecuencia es doble. Por un lado, \(\mathbb Z[\varphi]^2\) no es
+periódico como retículo, y el bloque lo certifica con el rango. Por otro,
+módulo \(p\) la dinámica de \(N\) se parte en dos regímenes exactos según
+la clase de \(p\) módulo \(5\), que es la misma escisión que gobierna la
+existencia de raíces de \(x^2-x-1\) en \(\mathbb F_p\).
+
+## 101. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -5143,12 +5367,20 @@ subconjuntos de aristas, el recuento proyectivo por inclusión–exclusión con
 \([d]_p\), la factorización de menores y la determinante apilada con los
 ciclos fundamentales, sin importar el paquete.
 
+En `v2.19.0` (esquema `auditoria-circuitos-fp/recibo-v219`) se añaden tres
+secciones: `cristalografia` (98), `gauss_bonnet` (99) y `aureo` (100). El
+verificador autónomo reimplementa el polinomio ciclotómico por división
+exacta de \(x^n-1\), la cota \(\phi(n)\le d\) con matrices compañeras y
+potencias enteras, la curvatura discreta y la homología por forma normal de
+Smith, y la aritmética exacta en \(\mathbb Z[\varphi]\) con la
+exponenciación modular de \(N=F^2\), sin importar el paquete.
+
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 99. Hipótesis revisadas
+## 102. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -5465,7 +5697,7 @@ las congruencias y la reparseación se comprueban directamente.
   de Gröbner de veinte variables, y no se prueba *soundness* del SNARK que
   envuelva el circuito.
 
-## 100. Fronteras
+## 103. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.
@@ -5668,3 +5900,20 @@ demostrada para \(p^2\mid d_i\) con el testigo \(b=p\,U^{-1}e_i\), pero el
 recuento de discrepancias es el de esa familia y no un teorema de densidad.
 No se decide satisfacibilidad de un R1CS real con este certificado ni se
 afirma que las leyes agoten las obstrucciones no lineales del circuito.
+
+Dos fronteras medidas sobre el código de `v2.19.0`. La primera es de método:
+`decidir` certifica colisiones por direcciones de segundo orden nulo, de modo
+que cubre familias afines; una familia cuadrática genuina como \(x^2=y^2\) en
+\(p=11\), con \(21\) soluciones, se queda en `no_decidido`. No hay falso
+positivo —el auditor nunca emite `colision` sin testigo construido—, pero la
+completitud simbólica no está demostrada: la separación efectiva la da la
+enumeración acotada, exponencial en el número de variables. La segunda es de
+lectura: la torsión que se certifica aquí es \(H_1\), la de la forma normal de
+Smith de la matriz de frontera o de gadgets. Un espacio puede tener \(H_1=0\) y
+\(\pi_1\neq1\); la esfera de homología de Poincaré, con \(\pi_1=2I\) y
+\(H_1=0\), es el ejemplo canónico. Ninguna salida del repositorio autoriza por
+tanto a decir «libre de torsión topológica»: autoriza a decir «\(H_1\) sin
+torsión». La extensión a \(\pi_1\) exigiría una presentación del 2-esqueleto y
+un certificado de no abelianización, que aquí no existe. Ambos resultados
+negativos, con su reproducción exacta, están en
+`docs/publicaciones/2026-12-09_fronteras_exactas.md`.

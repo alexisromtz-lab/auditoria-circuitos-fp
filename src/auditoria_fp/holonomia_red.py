@@ -1,4 +1,11 @@
-"""Holonomia de redes de gadgets y la frontera de ``Delta_red`` (H_ZK_96).
+"""Holonomia de redes de gadgets y la frontera de ``Delta_ciclo`` (H_ZK_96).
+
+La correccion de rango cierra el bloque: el invariante correcto es
+``torsion = D_r`` con ``r = rango(M)``, la planitud equivale a ``r = V - 1`` y
+a que toda holonomia dirigida de ciclo valga ``1``. El factor de peso colgante
+explica por que ``D_V`` coincide con la torsion solo cuando la red no es plana.
+La version universal de la lectura ``V x V`` es falsa; el contraejemplo minimo
+es ``C3`` con ``alfa_e = -beta_e``.
 
 ``H_ZK_90`` resolvio el ciclo ponderado: una red de ``N`` gadgets de torsion
 con relaciones ``alfa_t x_t + beta_t x_{t+1} = 0`` da una matriz que es la
@@ -10,10 +17,16 @@ y ``V`` vertices con dos pesos no nulos por arista,
     M[e][u] = alfa_e,   M[e][v] = beta_e.
 
 Su torsion entera es el producto de los factores invariantes no nulos de la
-forma normal de Smith, y por el teorema de los menores maximales coincide con
-el **maximo comun divisor de todos los menores de tamano ``V x V``**. Esta es
-la ley que se certifica aqui y que vale para cualquier red conexa conexa con
-pesos no nulos.
+forma normal de Smith. El teorema de los menores maximales da la ley correcta:
+si ``r = rango(M)``, entonces
+
+    torsion = D_r = mcd de todos los menores de tamano ``r x r``.
+
+Cuando ``r = V`` (red no plana) esto coincide con el **mcd de los menores
+``V x V``**. La version universal de esa lectura es falsa: en una red plana
+``r = V - 1`` y *todos* los menores ``V x V`` son nulos, de modo que su mcd es
+``0`` y no la torsion. ``H_ZK_98`` aisla ese defecto con el contraejemplo
+minimo ``C3`` y lo repara con la ley ``torsion = D_r``.
 
 La tentacion (una version ingenua de la formula ciclica) es leer la torsion
 como el ``mcd`` de los *defectos de ciclo fundamental*: fijado un arbol de
@@ -26,15 +39,15 @@ este atajo **no** es un teorema:
       |det M[T union {c}]| = |peso colgante(T, c)| * |defecto del ciclo(T, c)|,
 
   donde el peso colgante es el producto de los pesos de las aristas del
-  arbol que cuelgan del ciclo. La ``Delta_red`` ignora ese factor, de modo que
+  arbol que cuelgan del ciclo. La ``Delta_ciclo`` ignora ese factor, de modo que
   puede ser un divisor propio de la torsion;
 
 * en un grafo **unicyclico** (``E = V``) no hay aristas colgantes y la
-  identidad si vale: ``Delta_red = torsion``;
+  identidad si vale: ``Delta_ciclo = torsion``;
 
 * el contraejemplo minimo esta en el ``figura8``: con
   ``alfa = (-1, 3, -1, 1, 2, 3)``, ``beta = (-1, 3, 3, 2, -1, 3)`` la torsion
-  es ``12`` mientras que ``Delta_red = 6`` para *todos* los arboles de
+  es ``12`` mientras que ``Delta_ciclo = 6`` para *todos* los arboles de
   expansion.
 
 Se anade un barrido determinista que mide cuantas redes satisfacen el atajo y
@@ -43,6 +56,7 @@ publica el primer contraejemplo. Todo es aritmetica entera exacta; la
 """
 
 import itertools
+from fractions import Fraction
 from math import comb, gcd
 
 from .r1cs_smith import _smith_rectangular
@@ -93,9 +107,13 @@ CASOS_RED = (
     ("C5", 5, _ciclo(5), (2, 3, 5, 7, 11), (1, 1, 1, 1, 1)),
 )
 
-#: Contraejemplo minimo: torsion ``12`` frente a ``Delta_red = 6``.
+#: Contraejemplo minimo: torsion ``12`` frente a ``Delta_ciclo = 6``.
 CONTRA_RED = ("figura8", 5, ARISTAS_FIGURA8,
               (-1, 3, -1, 1, 2, 3), (-1, 3, 3, 2, -1, 3))
+
+#: Contraejemplo minimo de rango: ``C3`` plano con ``alfa_e = -beta_e``.
+#: Aqui ``rango M = 2 = V - 1``, ``det M = 0`` y ``torsion = D_2 = 1``.
+CASO_PLANO_C3 = ("C3_plano", 3, _ciclo(3), (1, 1, 1), (-1, -1, -1))
 
 
 def _matriz_gadget(nodos, aristas, alfa, beta):
@@ -249,7 +267,7 @@ def _peso_colgante(aristas, alfa, beta, arbol, cuerda):
     return peso
 
 
-def _delta_red(nodos, aristas, alfa, beta, arbol):
+def _delta_ciclo(nodos, aristas, alfa, beta, arbol):
     """``mcd`` de los defectos de ciclo fundamental de un arbol fijo."""
     mcd = 0
     for cuerda in range(len(aristas)):
@@ -265,7 +283,7 @@ def _informe(nombre, nodos, aristas, alfa, beta):
     torsion = _producto(factores)
     menores = _menores_maximos(nodos, aristas, alfa, beta)
     arboles = _arboles(nodos, aristas)
-    distintos = sorted({_delta_red(nodos, aristas, alfa, beta, arbol)
+    distintos = sorted({_delta_ciclo(nodos, aristas, alfa, beta, arbol)
                         for arbol in arboles})
     factoriza = True
     pares = 0
@@ -291,16 +309,16 @@ def _informe(nombre, nodos, aristas, alfa, beta):
         "no_triviales": [factor for factor in factores if factor > 1],
         "menores_maximos": menores,
         "arboles": int(len(arboles)),
-        "delta_red": int(distintos[0]) if distintos else 0,
-        "delta_red_distintos": [int(x) for x in distintos],
-        "delta_red_igual_torsion": bool(distintos == [torsion]),
+        "delta_ciclo": int(distintos[0]) if distintos else 0,
+        "delta_ciclo_distintos": [int(x) for x in distintos],
+        "delta_ciclo_igual_torsion": bool(distintos == [torsion]),
         "factorizacion": bool(factoriza),
         "pares_factorizacion": int(pares),
     }
 
 
 def _barrido():
-    """Mide cuanto falla el atajo ``Delta_red = torsion``."""
+    """Mide cuanto falla el atajo ``Delta_ciclo = torsion``."""
     generador = _GeneradorCongruencial(SEMILLA_RED)
     grafos = (
         ("figura8", 5, ARISTAS_FIGURA8),
@@ -318,7 +336,7 @@ def _barrido():
             alfa = tuple(generador.eleccion(VALORES_RED) for _ in aristas)
             beta = tuple(generador.eleccion(VALORES_RED) for _ in aristas)
             torsion = _torsion(nodos, aristas, alfa, beta)
-            distintos = sorted({_delta_red(nodos, aristas, alfa, beta, arbol)
+            distintos = sorted({_delta_ciclo(nodos, aristas, alfa, beta, arbol)
                                 for arbol in arboles})
             total += 1
             if len(distintos) > 1:
@@ -330,7 +348,7 @@ def _barrido():
                                "alfa": [int(x) for x in alfa],
                                "beta": [int(x) for x in beta],
                                "torsion": int(torsion),
-                               "delta_red": [int(x) for x in distintos]})
+                               "delta_ciclo": [int(x) for x in distintos]})
     return {"total": total, "coinciden": coinciden,
             "fallos": total - coinciden,
             "dependientes_del_arbol": dependientes,
@@ -338,31 +356,37 @@ def _barrido():
 
 
 def auditar_holonomia_red():
-    """H_ZK_96: torsion de redes de gadgets y frontera de ``Delta_red``."""
+    """H_ZK_96: torsion de redes de gadgets y frontera de ``Delta_ciclo``."""
     casos = [_informe(*caso) for caso in CASOS_RED]
     por_nombre = {informe["nombre"]: informe for informe in casos}
     contra = _informe(*CONTRA_RED)
     barrido = _barrido()
     unicyclicos = [informe for informe in casos
                    if informe["aristas"] == informe["nodos"]]
+    rango = _auditar_rango()
     leyes = {
         "torsion_igual_mcd_menores": bool(all(
             informe["menores_maximos"]["completo"]
             and informe["menores_maximos"]["mcd"] == informe["torsion"]
             for informe in casos)),
+        "torsion_igual_D_r": bool(rango["leyes"]["torsion_igual_D_r"]),
+        "rango_holonomia_trivial": bool(
+            rango["leyes"]["rango_holonomia_trivial"]),
+        "contraejemplo_C3_plano": bool(
+            rango["leyes"]["contraejemplo_C3_plano"]),
         "factorizacion_del_menor": bool(all(
             informe["factorizacion"] for informe in casos)),
         "factorizacion_en_contraejemplo": bool(contra["factorizacion"]),
         "unicyclicos_sin_colgante": bool(
             len(unicyclicos) >= 3
-            and all(informe["delta_red_igual_torsion"]
+            and all(informe["delta_ciclo_igual_torsion"]
                     for informe in unicyclicos)),
         "contraejemplo_explicito": bool(
             contra["torsion"] == 12
-            and contra["delta_red"] == 6
-            and not contra["delta_red_igual_torsion"]),
+            and contra["delta_ciclo"] == 6
+            and not contra["delta_ciclo_igual_torsion"]),
         "contraejemplo_independiente_del_arbol": bool(
-            len(contra["delta_red_distintos"]) == 1),
+            len(contra["delta_ciclo_distintos"]) == 1),
         "barrido_tiene_fallas": bool(barrido["fallos"] > 0),
         "barrido_publica_contraejemplo": bool(barrido["primer_fallo"] is not None),
         "figura8_canonico": bool(por_nombre["figura8"]["torsion"] == 2),
@@ -372,11 +396,13 @@ def auditar_holonomia_red():
     return {
         "metodo": "snf_incidencia_ponderada_y_menores_maximales",
         "campo": "int",
-        "ley_menores": "torsion = mcd de los menores V x V",
+        "ley_menores": ("si r = V, torsion = mcd de los menores V x V; "
+                        "en general torsion = D_r con r = rango(M)"),
         "ley_factorizacion": "|det M[T+c]| = |peso colgante| * |defecto|",
         "casos": casos,
         "contraejemplo": contra,
         "barrido": barrido,
+        "rango": rango,
         "leyes": leyes,
         "verificado": True,
     }
@@ -389,8 +415,244 @@ def _comprobar_holonomia_red(resultado):
         raise AssertionError("el bloque de holonomia de red no recomputa")
     if not all(resultado["leyes"].values()):
         raise AssertionError("alguna ley de holonomia de red falla")
+    _comprobar_holonomia_rango(resultado["rango"])
     contra = resultado["contraejemplo"]
-    if contra["torsion"] != 12 or contra["delta_red"] != 6:
-        raise AssertionError("el contraejemplo de Delta_red no es el esperado")
+    if contra["torsion"] != 12 or contra["delta_ciclo"] != 6:
+        raise AssertionError("el contraejemplo de Delta_ciclo no es el esperado")
     if resultado["barrido"]["fallos"] == 0:
-        raise AssertionError("el barrido no exhibe la frontera de Delta_red")
+        raise AssertionError("el barrido no exhibe la frontera de Delta_ciclo")
+
+
+##### Correccion de rango dentro de H_ZK_96 #####
+
+def _rango(matriz):
+    """Rango entero: numero de factores invariantes no nulos."""
+    return sum(1 for factor in _snf(matriz) if factor)
+
+
+def _menores_tamano(matriz, tamano):
+    """``mcd`` de los menores ``tamano x tamano`` de ``matriz``."""
+    filas = len(matriz)
+    columnas = len(matriz[0]) if filas else 0
+    if tamano < 1 or tamano > filas or tamano > columnas:
+        return {"mcd": 0, "no_nulos": 0, "total": 0, "completo": True}
+    mcd = 0
+    no_nulos = 0
+    total = 0
+    for elegidas_filas in itertools.combinations(range(filas), tamano):
+        for elegidas_columnas in itertools.combinations(range(columnas),
+                                                        tamano):
+            total += 1
+            determinante = _determinante_bareiss(
+                [[matriz[i][j] for j in elegidas_columnas]
+                 for i in elegidas_filas])
+            if determinante:
+                no_nulos += 1
+                mcd = gcd(mcd, determinante)
+    return {"mcd": int(mcd), "no_nulos": int(no_nulos), "total": int(total),
+            "completo": True}
+
+
+def _factor_paso(aristas, alfa, beta, arista, desde, hasta):
+    """Factor ``x_hasta / x_desde`` de la relacion de una arista."""
+    u, v = aristas[arista]
+    if (desde, hasta) == (u, v):
+        return Fraction(-alfa[arista], beta[arista])
+    if (desde, hasta) == (v, u):
+        return Fraction(-beta[arista], alfa[arista])
+    raise AssertionError("la arista no une los vertices del paso")
+
+
+def _holonomia_ciclo(aristas, alfa, beta, arbol, cuerda):
+    """Holonomia dirigida del ciclo fundamental ``T + cuerda``."""
+    u, v = aristas[cuerda]
+    producto = Fraction(1)
+    for padre, hijo, arista in _camino(aristas, arbol, u, v):
+        producto *= _factor_paso(aristas, alfa, beta, arista, padre, hijo)
+    producto *= _factor_paso(aristas, alfa, beta, cuerda, v, u)
+    return producto
+
+
+def _holonomias(nodos, aristas, alfa, beta, arboles=None):
+    """Holonomias dirigidas de todos los ciclos fundamentales."""
+    if arboles is None:
+        arboles = _arboles(nodos, aristas)
+    valores = set()
+    for arbol in arboles:
+        for cuerda in range(len(aristas)):
+            if cuerda in arbol:
+                continue
+            valores.add(_holonomia_ciclo(aristas, alfa, beta, arbol, cuerda))
+    return sorted(valores, key=lambda valor: (valor.numerator,
+                                              valor.denominator))
+
+
+def _gcd_colgante(nodos, aristas, alfa, beta, arboles=None):
+    """``mcd`` de ``|peso colgante| * |defecto|`` sobre todos los pares."""
+    if arboles is None:
+        arboles = _arboles(nodos, aristas)
+    mcd = 0
+    for arbol in arboles:
+        for cuerda in range(len(aristas)):
+            if cuerda in arbol:
+                continue
+            producto = (_peso_colgante(aristas, alfa, beta, arbol, cuerda)
+                        * _defecto(nodos, aristas, alfa, beta, arbol, cuerda))
+            mcd = gcd(mcd, producto)
+    return int(mcd)
+
+
+def _informe_rango(nombre, nodos, aristas, alfa, beta):
+    """Informe de una red para la ley ``torsion = D_r``."""
+    matriz = _matriz_gadget(nodos, aristas, alfa, beta)
+    factores = _snf(matriz)
+    torsion = _producto(factores)
+    rango = sum(1 for factor in factores if factor)
+    arboles = _arboles(nodos, aristas)
+    holonomias = _holonomias(nodos, aristas, alfa, beta, arboles)
+    distintos = sorted({_delta_ciclo(nodos, aristas, alfa, beta, arbol)
+                        for arbol in arboles})
+    return {
+        "nombre": nombre,
+        "nodos": int(nodos),
+        "aristas": int(len(aristas)),
+        "alfa": [int(x) for x in alfa],
+        "beta": [int(x) for x in beta],
+        "snf": factores,
+        "torsion": int(torsion),
+        "rango": int(rango),
+        "plano": bool(rango < nodos),
+        "D_r": _menores_tamano(matriz, rango),
+        "D_V": _menores_tamano(matriz, nodos),
+        "holonomias": [str(valor) for valor in holonomias],
+        "holonomia_trivial": bool(holonomias == [Fraction(1)]),
+        "gcd_colgante": _gcd_colgante(nodos, aristas, alfa, beta, arboles),
+        "delta_ciclo": int(distintos[0]) if distintos else 0,
+        "delta_ciclo_distintos": [int(x) for x in distintos],
+    }
+
+
+def _barrido_rango():
+    """Mide la ley de rango sobre las seis redes del corpus."""
+    generador = _GeneradorCongruencial(SEMILLA_RED)
+    total = 0
+    planos = 0
+    coinciden_dr = 0
+    coinciden_holonomia = 0
+    coinciden_colgante = 0
+    desglose = []
+    primer_fallo = None
+    for nombre, nodos, aristas, _, _ in CASOS_RED:
+        planos_grafo = 0
+        for _ in range(MUESTRAS_RED):
+            alfa = tuple(generador.eleccion(VALORES_RED) for _ in aristas)
+            beta = tuple(generador.eleccion(VALORES_RED) for _ in aristas)
+            informe = _informe_rango(nombre, nodos, aristas, alfa, beta)
+            total += 1
+            if informe["plano"]:
+                planos += 1
+                planos_grafo += 1
+            if informe["D_r"]["mcd"] == informe["torsion"]:
+                coinciden_dr += 1
+            elif primer_fallo is None:
+                primer_fallo = {"grafo": nombre, "ley": "torsion_D_r",
+                                "alfa": informe["alfa"],
+                                "beta": informe["beta"]}
+            if informe["holonomia_trivial"] == informe["plano"]:
+                coinciden_holonomia += 1
+            elif primer_fallo is None:
+                primer_fallo = {"grafo": nombre, "ley": "rango_holonomia",
+                                "alfa": informe["alfa"],
+                                "beta": informe["beta"]}
+            if not informe["plano"]:
+                if informe["gcd_colgante"] == informe["torsion"]:
+                    coinciden_colgante += 1
+                elif primer_fallo is None:
+                    primer_fallo = {"grafo": nombre, "ley": "factor_colgante",
+                                    "alfa": informe["alfa"],
+                                    "beta": informe["beta"]}
+        desglose.append({"grafo": nombre, "planos": int(planos_grafo),
+                         "no_planos": int(MUESTRAS_RED - planos_grafo)})
+    return {
+        "total": int(total),
+        "planos": int(planos),
+        "no_planos": int(total - planos),
+        "coinciden_D_r": int(coinciden_dr),
+        "coinciden_holonomia": int(coinciden_holonomia),
+        "coinciden_factor_colgante": int(coinciden_colgante),
+        "fallos_D_r": int(total - coinciden_dr),
+        "fallos_holonomia": int(total - coinciden_holonomia),
+        "fallos_factor_colgante": int(total - planos - coinciden_colgante),
+        "desglose": desglose,
+        "primer_fallo": primer_fallo,
+    }
+
+
+def _auditar_rango():
+    """Correccion de rango: ``torsion = D_r`` y planitud por holonomia."""
+    casos = [_informe_rango(*caso) for caso in CASOS_RED]
+    por_nombre = {informe["nombre"]: informe for informe in casos}
+    contra = _informe_rango(*CASO_PLANO_C3)
+    contra_colgante = _informe_rango(*CONTRA_RED)
+    barrido = _barrido_rango()
+    leyes = {
+        "rango_en_dos_valores": bool(all(
+            informe["rango"] in (informe["nodos"] - 1, informe["nodos"])
+            for informe in casos)),
+        "rango_holonomia_trivial": bool(all(
+            (informe["rango"] == informe["nodos"] - 1)
+            == informe["holonomia_trivial"] for informe in casos)),
+        "torsion_igual_D_r": bool(all(
+            informe["D_r"]["mcd"] == informe["torsion"]
+            for informe in casos)),
+        "factor_peso_arbol": bool(all(
+            informe["plano"]
+            or informe["gcd_colgante"] == informe["torsion"]
+            for informe in casos)),
+        "contraejemplo_C3_plano": bool(
+            contra["rango"] == 2
+            and contra["nodos"] == 3
+            and contra["D_V"]["mcd"] == 0
+            and contra["torsion"] == 1
+            and contra["D_r"]["mcd"] == 1
+            and contra["holonomia_trivial"]),
+        "factor_colgante_en_contraejemplo": bool(
+            contra_colgante["torsion"] == 12
+            and contra_colgante["delta_ciclo"] == 6
+            and contra_colgante["gcd_colgante"] == 12),
+        "barrido_completo": bool(
+            barrido["total"] == 720
+            and barrido["planos"] == 40
+            and barrido["coinciden_D_r"] == 720
+            and barrido["coinciden_holonomia"] == 720
+            and barrido["coinciden_factor_colgante"] == 680),
+    }
+    return {
+        "metodo": "rango_snf_holonomia_dirigida_y_factor_colgante",
+        "campo": "int",
+        "ley_rango": ("rango M = V - 1 <=> toda holonomia dirigida "
+                      "de ciclo vale 1"),
+        "ley_torsion": "torsion = D_r = mcd de los menores r x r",
+        "ley_colgante": ("si r = V, torsion = mcd de "
+                         "|peso colgante| * |defecto|"),
+        "casos": casos,
+        "contraejemplo": contra,
+        "contraejemplo_colgante": contra_colgante,
+        "barrido": barrido,
+        "leyes": leyes,
+        "verificado": True,
+    }
+
+
+def _comprobar_holonomia_rango(resultado):
+    """Recomputa el bloque de rango y exige la ley ``torsion = D_r``."""
+    esperado = _auditar_rango()
+    if resultado != esperado:
+        raise AssertionError("el bloque de rango no recomputa")
+    if not all(resultado["leyes"].values()):
+        raise AssertionError("alguna ley de rango falla")
+    contra = resultado["contraejemplo"]
+    if contra["D_V"]["mcd"] != 0 or contra["D_r"]["mcd"] != 1:
+        raise AssertionError("el contraejemplo C3 no separa D_V de D_r")
+    if resultado["barrido"]["fallos_D_r"]:
+        raise AssertionError("el barrido tiene fallos de torsion = D_r")

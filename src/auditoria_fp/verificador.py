@@ -6961,7 +6961,8 @@ def verificar(recibo):
                   ("auditoria-circuitos-fp/recibo-v215", "2.15.0"),
                   ("auditoria-circuitos-fp/recibo-v216", "2.16.0"),
                   ("auditoria-circuitos-fp/recibo-v217", "2.17.0"),
-                  ("auditoria-circuitos-fp/recibo-v218", "2.18.0"))
+                  ("auditoria-circuitos-fp/recibo-v218", "2.18.0"),
+                  ("auditoria-circuitos-fp/recibo-v219", "2.19.0"))
     if (esquema, version) not in admitidos:
         fallos.append("esquema o version desconocidos")
     declarado = recibo.get("sha256")
@@ -7017,7 +7018,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         verificar_algebra(recibo.get("algebra"), fallos)
         verificar_hensel_multivariado(recibo.get("hensel_multivariado"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v3",
@@ -7055,7 +7057,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         verificar_nullstellensatz(recibo.get("nullstellensatz"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v4",
                    "auditoria-circuitos-fp/recibo-v5",
@@ -7091,7 +7094,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         verificar_implicacion(recibo.get("implicacion"), fallos)
         verificar_obstruccion(recibo.get("obstruccion_p_adica"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v5",
@@ -7127,7 +7131,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         verificar_circuitos_binarios(
             recibo.get("circuitos_binarios"), fallos,
             es_v6=(esquema in ("auditoria-circuitos-fp/recibo-v6",
@@ -7162,7 +7167,8 @@ def verificar(recibo):
                               "auditoria-circuitos-fp/recibo-v215",
                               "auditoria-circuitos-fp/recibo-v216",
                               "auditoria-circuitos-fp/recibo-v217",
-                              "auditoria-circuitos-fp/recibo-v218")))
+                              "auditoria-circuitos-fp/recibo-v218",
+                              "auditoria-circuitos-fp/recibo-v219")))
 
     if esquema in ("auditoria-circuitos-fp/recibo-v7",
                    "auditoria-circuitos-fp/recibo-v8",
@@ -7195,7 +7201,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         verificar_stickelberger(recibo.get("stickelberger"), fallos)
         verificar_eliminacion(recibo.get("eliminacion"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v8",
@@ -7228,7 +7235,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         verificar_jacobson(recibo.get("jacobson"), fallos)
         verificar_equivalencia(recibo.get("equivalencia"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v9",
@@ -7260,7 +7268,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         verificar_saturacion(recibo.get("saturacion"), fallos)
         verificar_hilbert(recibo.get("hilbert"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v10",
@@ -7291,7 +7300,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         verificar_radical(recibo.get("radical"), fallos)
         verificar_sizigias(recibo.get("sizigias"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v11",
@@ -7321,7 +7331,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v11_verificar_primaria(recibo.get("primaria"), fallos)
         v11_verificar_resolucion(recibo.get("resolucion"), fallos)
         v11_verificar_poda_binaria(recibo.get("poda_binaria"), fallos)
@@ -7351,7 +7362,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v12_verificar_koszul(recibo.get("koszul"), fallos)
         v12_verificar_fibra_noether(recibo.get("fibra_noether"), fallos)
         v12_verificar_auditoria_binaria(recibo.get("auditoria_binaria"), fallos)
@@ -7380,7 +7392,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v13_verificar_discriminante(recibo.get("discriminante"), fallos)
         v13_verificar_blindaje_r1cs(recibo.get("blindaje_r1cs"), fallos)
         v13_verificar_composicion_r1cs(recibo.get("composicion_r1cs"), fallos)
@@ -7408,7 +7421,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v14_verificar_jacobiana(recibo.get("jacobiana"), fallos)
         v14_verificar_cadena_r1cs(recibo.get("cadena_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v15",
@@ -7434,7 +7448,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v15_verificar_cono_tangente(recibo.get("cono_tangente"), fallos)
         v15_verificar_dag_r1cs(recibo.get("dag_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v16",
@@ -7459,7 +7474,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v16_verificar_energia_red(recibo.get("energia_red"), fallos)
         v16_verificar_energia_r1cs(recibo.get("energia_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v17",
@@ -7483,7 +7499,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v17_verificar_thomson_malla(recibo.get("thomson_malla"), fallos)
         v17_verificar_flujo_malla(recibo.get("flujo_malla"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v18",
@@ -7506,7 +7523,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v18_verificar_kron_kennelly(recibo.get("kron_kennelly"), fallos)
         v18_verificar_estrella_triangulo(
             recibo.get("estrella_triangulo"), fallos)
@@ -7529,7 +7547,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v19_verificar_simanzik_whitney(
             recibo.get("simanzik_whitney"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v20",
@@ -7550,7 +7569,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v20_verificar_tutte_y_flujos(
             recibo.get("tutte_y_flujos_fp"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v21",
@@ -7570,7 +7590,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v21_verificar_tutte_coloracion(
             recibo.get("tutte_coloracion"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v22",
@@ -7589,7 +7610,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v22_verificar_tutte_fiabilidad(
             recibo.get("tutte_fiabilidad"), fallos)
         v22_verificar_tutte_conectividad(
@@ -7609,7 +7631,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v23_verificar_tutte_flujos_sin_ceros(
             recibo.get("tutte_flujos_sin_ceros"), fallos)
         v23_verificar_tutte_flujo_sin_ceros_r1cs(
@@ -7628,7 +7651,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v24_verificar_tutte_potts_fk(
             recibo.get("tutte_potts_fk"), fallos)
         v24_verificar_tutte_dag_aciclico_r1cs(
@@ -7650,7 +7674,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v25_verificar_tutte_beta_bipolar(
             recibo.get("tutte_beta_bipolar"), fallos)
         v25_verificar_tutte_bipolar_r1cs(
@@ -7670,7 +7695,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v27_verificar_tutte_flujo_nowhere_zero(
             recibo.get("tutte_flujo_nowhere_zero"), fallos)
         v27_verificar_tutte_flujo_v4_r1cs(
@@ -7685,7 +7711,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v28_verificar_tutte_ciclos_cortes_f2(
             recibo.get("tutte_ciclos_cortes_f2"), fallos)
         v28_verificar_tutte_ciclos_f2_r1cs(
@@ -7699,7 +7726,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v29_verificar_tutte_biciclos_f2(
             recibo.get("tutte_biciclos_f2"), fallos)
         v29_verificar_tutte_biciclos_f2_r1cs(
@@ -7712,7 +7740,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v210_verificar_tutte_orientaciones_aciclicas(
             recibo.get("tutte_orientaciones_aciclicas"), fallos)
         v210_verificar_tutte_aciclico_k4_r1cs(
@@ -7724,7 +7753,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v211_verificar_tutte_jacobiano_grafica(
             recibo.get("tutte_jacobiano_grafica"), fallos)
         v211_verificar_laplaciano_k4_r1cs(
@@ -7747,7 +7777,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v215",
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v214_verificar_r1cs_smith(recibo.get("r1cs_smith"), fallos)
         v214_verificar_sandpile_dhar(recibo.get("sandpile_dhar"), fallos)
         v214_verificar_auditoria_externa(
@@ -7759,7 +7790,8 @@ def verificar(recibo):
             recibo.get("hipercubo_sandpile"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v216_verificar_sonoridad_dof(
             recibo.get("sonoridad_dof"), fallos)
         v216_verificar_reticulo_interfaz(
@@ -7769,14 +7801,16 @@ def verificar(recibo):
         v215_verificar_hipercubo_sandpile(
             recibo.get("hipercubo_sandpile"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v217",
-                   "auditoria-circuitos-fp/recibo-v218"):
+                   "auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v217_verificar_cono_isotropo(
             recibo.get("cono_isotropo"), fallos)
         v217_verificar_holonomia(
             recibo.get("holonomia_gadgets"), fallos)
         v217_verificar_matroide_dual(
             recibo.get("matroide_dual"), fallos)
-    if esquema == "auditoria-circuitos-fp/recibo-v218":
+    if esquema in ("auditoria-circuitos-fp/recibo-v218",
+                   "auditoria-circuitos-fp/recibo-v219"):
         v218_verificar_interseccion_conicas(
             recibo.get("interseccion_conicas"), fallos)
         v218_verificar_red_gadgets(
@@ -7789,6 +7823,13 @@ def verificar(recibo):
             recibo.get("holonomia_red"), fallos)
         v218_verificar_matroide_ortogonal(
             recibo.get("matroide_ortogonal"), fallos)
+    if esquema == "auditoria-circuitos-fp/recibo-v219":
+        v219_verificar_cristalografia(
+            recibo.get("cristalografia"), fallos)
+        v219_verificar_gauss_bonnet(
+            recibo.get("gauss_bonnet"), fallos)
+        v219_verificar_aureo(
+            recibo.get("aureo"), fallos)
     return fallos
 
 
@@ -22786,7 +22827,7 @@ def v214_verificar_auditoria_externa(bloque, fallos):
                       % etiqueta)
 
 
-V214_ESQUEMA_ESTADO = "auditoria-circuitos-fp/recibo-v218"
+V214_ESQUEMA_ESTADO = "auditoria-circuitos-fp/recibo-v219"
 V214_CADENA_INICIAL = "0" * 64
 V214_HITOS = (
     ("H_ZK_81", "Forma normal de Smith rectangular del jacobiano R1CS",
@@ -22819,10 +22860,16 @@ V214_HITOS = (
      "94", "autodualidad"),
     ("H_ZK_95", "Recuento proyectivo exacto del cono cuadratico",
      "95", "cono_cuadratico"),
-    ("H_ZK_96", "Factorizacion de menores y frontera de Delta_red",
+    ("H_ZK_96", "Factorizacion de menores y frontera de Delta_ciclo",
      "96", "holonomia_red"),
     ("H_ZK_97", "Matroide ortogonal explicito y determinante apilada",
      "97", "matroide_ortogonal"),
+    ("H_ZK_98", "Restriccion cristalografica phi(n) <= d",
+     "98", "cristalografia"),
+    ("H_ZK_99", "Gauss-Bonnet discreto y el 12 de los fullerenos",
+     "99", "gauss_bonnet"),
+    ("H_ZK_100", "Modulo de frecuencias Z[phi]^2 y escision por 5",
+     "100", "aureo"),
 )
 
 
@@ -22853,7 +22900,7 @@ def v214_teoria_estado_progresivo():
         entradas.append(dict(cuerpo, hash=digest))
         previo = digest
     return {
-        "version": "2.18.0",
+        "version": "2.19.0",
         "esquema": V214_ESQUEMA_ESTADO,
         "cadena": "sha256",
         "total": len(entradas),
@@ -22874,7 +22921,7 @@ def v214_verificar_estado_progresivo(bloque, fallos):
             if bloque.get(clave) != esperado.get(clave):
                 fallos.append("%s: %s no recomputa" % (etiqueta, clave))
         return
-    if bloque["version"] != "2.18.0":
+    if bloque["version"] != "2.19.0":
         fallos.append("%s: version distinta" % etiqueta)
     if bloque["esquema"] != V214_ESQUEMA_ESTADO:
         fallos.append("%s: esquema distinto" % etiqueta)
@@ -25126,6 +25173,33 @@ def v218c_teoria_interseccion_conicas():
                          and enumerado["rayas"] == primo * primo + primo + 1),
         })
 
+    # Cruce 92 <-> 95: dos algoritmos independientes sobre el mismo sistema.
+    # La resultante decide existencia; la inclusion-exclusion cuenta las
+    # direcciones. Deben concordar en todos los casos y en la enumeracion
+    # directa cuando ``p`` es pequeno.
+    instancias = [("sin_punto", v218c_A_SIN_PUNTO, v218c_B_SIN_PUNTO, p),
+                  ("con_punto", v218c_A_CON_PUNTO, v218c_B_CON_PUNTO, p)]
+    for primo, A, B, _ in v218c_CASOS_ENUMERACION:
+        instancias.append(("p=%d" % primo, A, B, primo))
+    cruces = []
+    for etiqueta, A, B, primo in instancias:
+        union = v218q_union_proyectiva(A, B, primo)
+        resuelto = v218c_resolver_cono_proyectivo(A, B, primo)
+        fila = {
+            "caso": etiqueta,
+            "p": primo,
+            "inclusion_exclusion": int(union),
+            "resultante_levanta": bool(resuelto["levanta"]),
+        }
+        if primo * primo + primo + 1 <= 57:
+            enumerado = v218c_enumerar_cono_proyectivo(A, B, primo)["levantan"]
+            fila["enumeracion"] = int(enumerado)
+            fila["coincide"] = bool(
+                (union > 0) == resuelto["levanta"] and union == enumerado)
+        else:
+            fila["coincide"] = bool((union > 0) == resuelto["levanta"])
+        cruces.append(fila)
+
     testigo_verifica = bool(
         con_punto["levanta"]
         and v218c_anula(v218c_A_CON_PUNTO, v218c_B_CON_PUNTO, con_punto["testigo"], p))
@@ -25156,6 +25230,10 @@ def v218c_teoria_interseccion_conicas():
             all(contraste["coincide"] for contraste in contrastes)),
         "rayas_proyectivas": bool(
             p * p + p + 1 == 10303),
+        "cruce_resultante_inclusion_exclusion": bool(
+            all(cruce["coincide"] for cruce in cruces)
+            and cruces[0]["inclusion_exclusion"] == 0
+            and cruces[1]["inclusion_exclusion"] >= 1),
     }
     return {
         "metodo": "subespacios_y_resultante_sylvester",
@@ -25180,6 +25258,7 @@ def v218c_teoria_interseccion_conicas():
         "diagonalizacion": diagonalizacion,
         "tonelli_shanks": tonelli,
         "contraste_enumeracion": contrastes,
+        "cruce_inclusion_exclusion": cruces,
         "leyes": leyes,
         "verificado": True,
     }
@@ -25726,7 +25805,6 @@ def v218_verificar_autodualidad(bloque, fallos):
     if bloque["paridad"]["k33_paridad"] != 1:
         fallos.append("%s: K33 no queda excluido por paridad" % etiqueta)
 
-
 ##### cono_cuadratico #####
 from math import comb as v218_comb
 v218_Generador = V215Generador
@@ -26077,9 +26155,13 @@ v218n_CASOS_RED = (
     ("C5", 5, v218n_ciclo(5), (2, 3, 5, 7, 11), (1, 1, 1, 1, 1)),
 )
 
-#: Contraejemplo minimo: torsion ``12`` frente a ``Delta_red = 6``.
+#: Contraejemplo minimo: torsion ``12`` frente a ``Delta_ciclo = 6``.
 v218n_CONTRA_RED = ("figura8", 5, v218n_ARISTAS_FIGURA8,
               (-1, 3, -1, 1, 2, 3), (-1, 3, 3, 2, -1, 3))
+
+#: Contraejemplo minimo de rango: ``C3`` plano con ``alfa_e = -beta_e``.
+v218n_CASO_PLANO_C3 = ("C3_plano", 3, v218n_ciclo(3), (1, 1, 1),
+                       (-1, -1, -1))
 
 
 def v218n_matriz_gadget(nodos, aristas, alfa, beta):
@@ -26233,7 +26315,7 @@ def v218n_peso_colgante(aristas, alfa, beta, arbol, cuerda):
     return peso
 
 
-def v218n_delta_red(nodos, aristas, alfa, beta, arbol):
+def v218n_delta_ciclo(nodos, aristas, alfa, beta, arbol):
     """``mcd`` de los defectos de ciclo fundamental de un arbol fijo."""
     mcd = 0
     for cuerda in range(len(aristas)):
@@ -26249,7 +26331,7 @@ def v218n_informe(nombre, nodos, aristas, alfa, beta):
     torsion = v218n_producto(factores)
     menores = v218n_menores_maximos(nodos, aristas, alfa, beta)
     arboles = v218n_arboles(nodos, aristas)
-    distintos = sorted({v218n_delta_red(nodos, aristas, alfa, beta, arbol)
+    distintos = sorted({v218n_delta_ciclo(nodos, aristas, alfa, beta, arbol)
                         for arbol in arboles})
     factoriza = True
     pares = 0
@@ -26275,16 +26357,16 @@ def v218n_informe(nombre, nodos, aristas, alfa, beta):
         "no_triviales": [factor for factor in factores if factor > 1],
         "menores_maximos": menores,
         "arboles": int(len(arboles)),
-        "delta_red": int(distintos[0]) if distintos else 0,
-        "delta_red_distintos": [int(x) for x in distintos],
-        "delta_red_igual_torsion": bool(distintos == [torsion]),
+        "delta_ciclo": int(distintos[0]) if distintos else 0,
+        "delta_ciclo_distintos": [int(x) for x in distintos],
+        "delta_ciclo_igual_torsion": bool(distintos == [torsion]),
         "factorizacion": bool(factoriza),
         "pares_factorizacion": int(pares),
     }
 
 
 def v218n_barrido():
-    """Mide cuanto falla el atajo ``Delta_red = torsion``."""
+    """Mide cuanto falla el atajo ``Delta_ciclo = torsion``."""
     generador = v218_Generador(v218n_SEMILLA_RED)
     grafos = (
         ("figura8", 5, v218n_ARISTAS_FIGURA8),
@@ -26302,7 +26384,7 @@ def v218n_barrido():
             alfa = tuple(generador.eleccion(v218n_VALORES_RED) for _ in aristas)
             beta = tuple(generador.eleccion(v218n_VALORES_RED) for _ in aristas)
             torsion = v218n_torsion(nodos, aristas, alfa, beta)
-            distintos = sorted({v218n_delta_red(nodos, aristas, alfa, beta, arbol)
+            distintos = sorted({v218n_delta_ciclo(nodos, aristas, alfa, beta, arbol)
                                 for arbol in arboles})
             total += 1
             if len(distintos) > 1:
@@ -26314,19 +26396,242 @@ def v218n_barrido():
                                "alfa": [int(x) for x in alfa],
                                "beta": [int(x) for x in beta],
                                "torsion": int(torsion),
-                               "delta_red": [int(x) for x in distintos]})
+                               "delta_ciclo": [int(x) for x in distintos]})
     return {"total": total, "coinciden": coinciden,
             "fallos": total - coinciden,
             "dependientes_del_arbol": dependientes,
             "primer_fallo": fallos[0] if fallos else None}
 
 
+def v218n_rango(matriz):
+    """Rango entero: numero de factores invariantes no nulos."""
+    return sum(1 for factor in v218n_snf(matriz) if factor)
+
+
+def v218n_menores_tamano(matriz, tamano):
+    """``mcd`` de los menores ``tamano x tamano`` de ``matriz``."""
+    filas = len(matriz)
+    columnas = len(matriz[0]) if filas else 0
+    if tamano < 1 or tamano > filas or tamano > columnas:
+        return {"mcd": 0, "no_nulos": 0, "total": 0, "completo": True}
+    mcd = 0
+    no_nulos = 0
+    total = 0
+    for elegidas_filas in itertools.combinations(range(filas), tamano):
+        for elegidas_columnas in itertools.combinations(range(columnas),
+                                                        tamano):
+            total += 1
+            determinante = v211_bareiss(
+                [[matriz[i][j] for j in elegidas_columnas]
+                 for i in elegidas_filas])
+            if determinante:
+                no_nulos += 1
+                mcd = v218_gcd(mcd, determinante)
+    return {"mcd": int(mcd), "no_nulos": int(no_nulos), "total": int(total),
+            "completo": True}
+
+
+def v218n_factor_paso(aristas, alfa, beta, arista, desde, hasta):
+    """Factor ``x_hasta / x_desde`` de la relacion de una arista."""
+    u, v = aristas[arista]
+    if (desde, hasta) == (u, v):
+        return Fraction(-alfa[arista], beta[arista])
+    if (desde, hasta) == (v, u):
+        return Fraction(-beta[arista], alfa[arista])
+    raise AssertionError("la arista no une los vertices del paso")
+
+
+def v218n_holonomia_ciclo(aristas, alfa, beta, arbol, cuerda):
+    """Holonomia dirigida del ciclo fundamental ``T + cuerda``."""
+    u, v = aristas[cuerda]
+    producto = Fraction(1)
+    for padre, hijo, arista in v218n_camino(aristas, arbol, u, v):
+        producto *= v218n_factor_paso(aristas, alfa, beta, arista,
+                                      padre, hijo)
+    producto *= v218n_factor_paso(aristas, alfa, beta, cuerda, v, u)
+    return producto
+
+
+def v218n_holonomias(nodos, aristas, alfa, beta, arboles=None):
+    """Holonomias dirigidas de todos los ciclos fundamentales."""
+    if arboles is None:
+        arboles = v218n_arboles(nodos, aristas)
+    valores = set()
+    for arbol in arboles:
+        for cuerda in range(len(aristas)):
+            if cuerda in arbol:
+                continue
+            valores.add(v218n_holonomia_ciclo(aristas, alfa, beta, arbol,
+                                              cuerda))
+    return sorted(valores, key=lambda valor: (valor.numerator,
+                                              valor.denominator))
+
+
+def v218n_gcd_colgante(nodos, aristas, alfa, beta, arboles=None):
+    """``mcd`` de ``|peso colgante| * |defecto|`` sobre todos los pares."""
+    if arboles is None:
+        arboles = v218n_arboles(nodos, aristas)
+    mcd = 0
+    for arbol in arboles:
+        for cuerda in range(len(aristas)):
+            if cuerda in arbol:
+                continue
+            producto = (v218n_peso_colgante(aristas, alfa, beta, arbol, cuerda)
+                        * v218n_defecto(nodos, aristas, alfa, beta, arbol,
+                                        cuerda))
+            mcd = v218_gcd(mcd, producto)
+    return int(mcd)
+
+
+def v218n_informe_rango(nombre, nodos, aristas, alfa, beta):
+    """Informe de una red para la ley ``torsion = D_r``."""
+    matriz = v218n_matriz_gadget(nodos, aristas, alfa, beta)
+    factores = v218n_snf(matriz)
+    torsion = v218n_producto(factores)
+    rango = v218n_rango(matriz)
+    arboles = v218n_arboles(nodos, aristas)
+    holonomias = v218n_holonomias(nodos, aristas, alfa, beta, arboles)
+    distintos = sorted({v218n_delta_ciclo(nodos, aristas, alfa, beta, arbol)
+                        for arbol in arboles})
+    return {
+        "nombre": nombre,
+        "nodos": int(nodos),
+        "aristas": int(len(aristas)),
+        "alfa": [int(x) for x in alfa],
+        "beta": [int(x) for x in beta],
+        "snf": factores,
+        "torsion": int(torsion),
+        "rango": int(rango),
+        "plano": bool(rango < nodos),
+        "D_r": v218n_menores_tamano(matriz, rango),
+        "D_V": v218n_menores_tamano(matriz, nodos),
+        "holonomias": [str(valor) for valor in holonomias],
+        "holonomia_trivial": bool(holonomias == [Fraction(1)]),
+        "gcd_colgante": v218n_gcd_colgante(nodos, aristas, alfa, beta, arboles),
+        "delta_ciclo": int(distintos[0]) if distintos else 0,
+        "delta_ciclo_distintos": [int(x) for x in distintos],
+    }
+
+
+def v218n_barrido_rango():
+    """Mide la ley de rango sobre las seis redes del corpus."""
+    generador = v218_Generador(v218n_SEMILLA_RED)
+    total = 0
+    planos = 0
+    coinciden_dr = 0
+    coinciden_holonomia = 0
+    coinciden_colgante = 0
+    desglose = []
+    primer_fallo = None
+    for nombre, nodos, aristas, _, _ in v218n_CASOS_RED:
+        planos_grafo = 0
+        for _ in range(v218n_MUESTRAS_RED):
+            alfa = tuple(generador.eleccion(v218n_VALORES_RED) for _ in aristas)
+            beta = tuple(generador.eleccion(v218n_VALORES_RED) for _ in aristas)
+            informe = v218n_informe_rango(nombre, nodos, aristas, alfa, beta)
+            total += 1
+            if informe["plano"]:
+                planos += 1
+                planos_grafo += 1
+            if informe["D_r"]["mcd"] == informe["torsion"]:
+                coinciden_dr += 1
+            elif primer_fallo is None:
+                primer_fallo = {"grafo": nombre, "ley": "torsion_D_r",
+                                "alfa": informe["alfa"],
+                                "beta": informe["beta"]}
+            if informe["holonomia_trivial"] == informe["plano"]:
+                coinciden_holonomia += 1
+            elif primer_fallo is None:
+                primer_fallo = {"grafo": nombre, "ley": "rango_holonomia",
+                                "alfa": informe["alfa"],
+                                "beta": informe["beta"]}
+            if not informe["plano"]:
+                if informe["gcd_colgante"] == informe["torsion"]:
+                    coinciden_colgante += 1
+                elif primer_fallo is None:
+                    primer_fallo = {"grafo": nombre, "ley": "factor_colgante",
+                                    "alfa": informe["alfa"],
+                                    "beta": informe["beta"]}
+        desglose.append({"grafo": nombre, "planos": int(planos_grafo),
+                         "no_planos": int(v218n_MUESTRAS_RED - planos_grafo)})
+    return {
+        "total": int(total),
+        "planos": int(planos),
+        "no_planos": int(total - planos),
+        "coinciden_D_r": int(coinciden_dr),
+        "coinciden_holonomia": int(coinciden_holonomia),
+        "coinciden_factor_colgante": int(coinciden_colgante),
+        "fallos_D_r": int(total - coinciden_dr),
+        "fallos_holonomia": int(total - coinciden_holonomia),
+        "fallos_factor_colgante": int(total - planos - coinciden_colgante),
+        "desglose": desglose,
+        "primer_fallo": primer_fallo,
+    }
+
+
+def v218n_auditar_rango():
+    """Correccion de rango: ``torsion = D_r`` y planitud por holonomia."""
+    casos = [v218n_informe_rango(*caso) for caso in v218n_CASOS_RED]
+    por_nombre = {informe["nombre"]: informe for informe in casos}
+    contra = v218n_informe_rango(*v218n_CASO_PLANO_C3)
+    contra_colgante = v218n_informe_rango(*v218n_CONTRA_RED)
+    barrido = v218n_barrido_rango()
+    leyes = {
+        "rango_en_dos_valores": bool(all(
+            informe["rango"] in (informe["nodos"] - 1, informe["nodos"])
+            for informe in casos)),
+        "rango_holonomia_trivial": bool(all(
+            (informe["rango"] == informe["nodos"] - 1)
+            == informe["holonomia_trivial"] for informe in casos)),
+        "torsion_igual_D_r": bool(all(
+            informe["D_r"]["mcd"] == informe["torsion"]
+            for informe in casos)),
+        "factor_peso_arbol": bool(all(
+            informe["plano"]
+            or informe["gcd_colgante"] == informe["torsion"]
+            for informe in casos)),
+        "contraejemplo_C3_plano": bool(
+            contra["rango"] == 2
+            and contra["nodos"] == 3
+            and contra["D_V"]["mcd"] == 0
+            and contra["torsion"] == 1
+            and contra["D_r"]["mcd"] == 1
+            and contra["holonomia_trivial"]),
+        "factor_colgante_en_contraejemplo": bool(
+            contra_colgante["torsion"] == 12
+            and contra_colgante["delta_ciclo"] == 6
+            and contra_colgante["gcd_colgante"] == 12),
+        "barrido_completo": bool(
+            barrido["total"] == 720
+            and barrido["planos"] == 40
+            and barrido["coinciden_D_r"] == 720
+            and barrido["coinciden_holonomia"] == 720
+            and barrido["coinciden_factor_colgante"] == 680),
+    }
+    return {
+        "metodo": "rango_snf_holonomia_dirigida_y_factor_colgante",
+        "campo": "int",
+        "ley_rango": ("rango M = V - 1 <=> toda holonomia dirigida "
+                      "de ciclo vale 1"),
+        "ley_torsion": "torsion = D_r = mcd de los menores r x r",
+        "ley_colgante": ("si r = V, torsion = mcd de "
+                         "|peso colgante| * |defecto|"),
+        "casos": casos,
+        "contraejemplo": contra,
+        "contraejemplo_colgante": contra_colgante,
+        "barrido": barrido,
+        "leyes": leyes,
+        "verificado": True,
+    }
+
+
 def v218n_teoria_holonomia_red():
-    """H_ZK_96: torsion de redes de gadgets y frontera de ``Delta_red``."""
+    """H_ZK_96: torsion de redes de gadgets y frontera de ``Delta_ciclo``."""
     casos = [v218n_informe(*caso) for caso in v218n_CASOS_RED]
     por_nombre = {informe["nombre"]: informe for informe in casos}
     contra = v218n_informe(*v218n_CONTRA_RED)
     barrido = v218n_barrido()
+    rango = v218n_auditar_rango()
     unicyclicos = [informe for informe in casos
                    if informe["aristas"] == informe["nodos"]]
     leyes = {
@@ -26339,28 +26644,35 @@ def v218n_teoria_holonomia_red():
         "factorizacion_en_contraejemplo": bool(contra["factorizacion"]),
         "unicyclicos_sin_colgante": bool(
             len(unicyclicos) >= 3
-            and all(informe["delta_red_igual_torsion"]
+            and all(informe["delta_ciclo_igual_torsion"]
                     for informe in unicyclicos)),
         "contraejemplo_explicito": bool(
             contra["torsion"] == 12
-            and contra["delta_red"] == 6
-            and not contra["delta_red_igual_torsion"]),
+            and contra["delta_ciclo"] == 6
+            and not contra["delta_ciclo_igual_torsion"]),
         "contraejemplo_independiente_del_arbol": bool(
-            len(contra["delta_red_distintos"]) == 1),
+            len(contra["delta_ciclo_distintos"]) == 1),
         "barrido_tiene_fallas": bool(barrido["fallos"] > 0),
         "barrido_publica_contraejemplo": bool(barrido["primer_fallo"] is not None),
         "figura8_canonico": bool(por_nombre["figura8"]["torsion"] == 2),
         "theta_canonico": bool(por_nombre["theta"]["torsion"] == 18),
         "c4_canonico": bool(por_nombre["C4"]["torsion"] == 35),
+        "torsion_igual_D_r": bool(rango["leyes"]["torsion_igual_D_r"]),
+        "rango_holonomia_trivial": bool(
+            rango["leyes"]["rango_holonomia_trivial"]),
+        "contraejemplo_C3_plano": bool(
+            rango["leyes"]["contraejemplo_C3_plano"]),
     }
     return {
         "metodo": "snf_incidencia_ponderada_y_menores_maximales",
         "campo": "int",
-        "ley_menores": "torsion = mcd de los menores V x V",
+        "ley_menores": ("si r = V, torsion = mcd de los menores V x V; "
+                        "en general torsion = D_r con r = rango(M)"),
         "ley_factorizacion": "|det M[T+c]| = |peso colgante| * |defecto|",
         "casos": casos,
         "contraejemplo": contra,
         "barrido": barrido,
+        "rango": rango,
         "leyes": leyes,
         "verificado": True,
     }
@@ -26373,12 +26685,13 @@ def v218n_comprobar_holonomia_red(resultado):
         raise AssertionError("el bloque de holonomia de red no recomputa")
     if not all(resultado["leyes"].values()):
         raise AssertionError("alguna ley de holonomia de red falla")
+    if not all(resultado["rango"]["leyes"].values()):
+        raise AssertionError("alguna ley de rango falla")
     contra = resultado["contraejemplo"]
-    if contra["torsion"] != 12 or contra["delta_red"] != 6:
-        raise AssertionError("el contraejemplo de Delta_red no es el esperado")
+    if contra["torsion"] != 12 or contra["delta_ciclo"] != 6:
+        raise AssertionError("el contraejemplo de Delta_ciclo no es el esperado")
     if resultado["barrido"]["fallos"] == 0:
-        raise AssertionError("el barrido no exhibe la frontera de Delta_red")
-
+        raise AssertionError("el barrido no exhibe la frontera de Delta_ciclo")
 
 ##### matroide_ortogonal #####
 from math import comb as v218_comb
@@ -26733,10 +27046,10 @@ def v218_verificar_holonomia_red(bloque, fallos):
         fallos.append("%s: alguna ley no se cumple" % etiqueta)
     if bloque["contraejemplo"]["torsion"] != 12:
         fallos.append("%s: la torsion del figura8 no es 12" % etiqueta)
-    if bloque["contraejemplo"]["delta_red"] != 6:
-        fallos.append("%s: Delta_red del figura8 no es 6" % etiqueta)
-    if bloque["contraejemplo"]["delta_red_igual_torsion"] is not False:
-        fallos.append("%s: el contraejemplo no separa Delta_red de tau" % etiqueta)
+    if bloque["contraejemplo"]["delta_ciclo"] != 6:
+        fallos.append("%s: Delta_ciclo del figura8 no es 6" % etiqueta)
+    if bloque["contraejemplo"]["delta_ciclo_igual_torsion"] is not False:
+        fallos.append("%s: el contraejemplo no separa Delta_ciclo de tau" % etiqueta)
     if not bloque["barrido"]["fallos"]:
         fallos.append("%s: el barrido deberia publicar fallos" % etiqueta)
 
@@ -26761,6 +27074,1110 @@ def v218_verificar_matroide_ortogonal(bloque, fallos):
     if bloque["muestreo"]["fallos"]:
         fallos.append("%s: el muestreo tiene fallos" % etiqueta)
 
+
+
+
+# ---------------------------------------------------------------------------
+# v2.19.0: H_ZK_98 (restriccion cristalografica phi(n) <= d), H_ZK_99
+# (Gauss-Bonnet discreto) y H_ZK_100 (modulo de frecuencias Z[phi]^2).
+# ---------------------------------------------------------------------------
+
+v219x_DIMENSIONES = (1, 2, 3, 4, 5, 6, 7, 8)
+
+#: Cota de ordenes que se examinan.
+v219x_ORDEN_MAXIMO = 30
+
+#: Entradas de la familia acotada de matrices ``2 x 2``.
+v219x_ENTRADAS = (-2, -1, 0, 1, 2)
+
+#: Exponente hasta el que se busca la identidad en la familia acotada.
+v219x_POTENCIA_MAXIMA = 12
+
+
+# ---------------------------------------------------------------------------
+# Polinomios con coeficientes enteros: lista con el grado en la ultima posicion.
+# ---------------------------------------------------------------------------
+
+def v219x_limpiar(poli):
+    poli = list(poli)
+    while len(poli) > 1 and poli[-1] == 0:
+        poli.pop()
+    return poli
+
+
+def v219x_suma(izquierda, derecha):
+    n = max(len(izquierda), len(derecha))
+    return v219x_limpiar([(izquierda[i] if i < len(izquierda) else 0)
+                     + (derecha[i] if i < len(derecha) else 0)
+                     for i in range(n)])
+
+
+def v219x_resta(izquierda, derecha):
+    n = max(len(izquierda), len(derecha))
+    return v219x_limpiar([(izquierda[i] if i < len(izquierda) else 0)
+                     - (derecha[i] if i < len(derecha) else 0)
+                     for i in range(n)])
+
+
+def v219x_producto(izquierda, derecha):
+    salida = [0] * (len(izquierda) + len(derecha) - 1)
+    for i, a in enumerate(izquierda):
+        if a:
+            for j, b in enumerate(derecha):
+                if b:
+                    salida[i + j] += a * b
+    return v219x_limpiar(salida)
+
+
+def v219x_division_exacta(numerador, denominador):
+    """Cociente entero exacto, o ``None`` si la division no es exacta."""
+    resto = v219x_limpiar(numerador)
+    denominador = v219x_limpiar(denominador)
+    if denominador == [0]:
+        raise ZeroDivisionError("divisor nulo")
+    grado = len(denominador) - 1
+    cociente = [0] * max(1, len(resto) - grado)
+    while len(resto) - 1 >= grado and resto != [0]:
+        if resto[-1] % denominador[-1]:
+            return None
+        coeficiente = resto[-1] // denominador[-1]
+        desplazamiento = len(resto) - grado - 1
+        cociente[desplazamiento] = coeficiente
+        for i in range(len(denominador)):
+            resto[desplazamiento + i] -= coeficiente * denominador[i]
+        resto = v219x_limpiar(resto)
+    if resto != [0]:
+        return None
+    return v219x_limpiar(cociente)
+
+
+def v219x_grado(poli):
+    return len(v219x_limpiar(poli)) - 1
+
+
+def v219x_es_cero(poli):
+    return v219x_limpiar(poli) == [0]
+
+
+# ---------------------------------------------------------------------------
+# Aritmetica de Z[phi]: pares (a, b) que representan a + b*phi, phi^2 = phi + 1.
+# ---------------------------------------------------------------------------
+
+def v219x_f_suma(izquierda, derecha):
+    return (izquierda[0] + derecha[0], izquierda[1] + derecha[1])
+
+
+def v219x_f_producto(izquierda, derecha):
+    a, b = izquierda
+    c, d = derecha
+    # (a + b phi)(c + d phi) = ac + (ad + bc) phi + bd phi^2
+    #                        = (ac + bd) + (ad + bc + bd) phi
+    return (a * c + b * d, a * d + b * c + b * d)
+
+
+def v219x_f_norma(valor):
+    """Norma de ``a + b*phi``: ``a^2 + a b - b^2``."""
+    a, b = valor
+    return a * a + a * b - b * b
+
+
+#: ``phi - 1``: el coseno doble de 72 grados.
+v219x_COS_DOBLE_72 = (-1, 1)
+
+
+# ---------------------------------------------------------------------------
+# Polinomios ciclotomicos y funcion de Euler.
+# ---------------------------------------------------------------------------
+
+def v219x_divisores(n):
+    return [d for d in range(1, n + 1) if n % d == 0]
+
+
+def v219x_totiente(n):
+    """Funcion de Euler por factorizacion exacta, sin tablas."""
+    resultado = 1
+    resto = n
+    factor = 2
+    while factor * factor <= resto:
+        if resto % factor == 0:
+            potencia = 1
+            while resto % factor == 0:
+                resto //= factor
+                potencia *= factor
+            resultado *= potencia - potencia // factor
+        factor += 1
+    if resto > 1:
+        resultado *= resto - 1
+    return resultado
+
+
+def v219x_ciclotomica(n, cache):
+    """``Phi_n`` por la recursion ``x^n - 1 = prod_{d|n} Phi_d``."""
+    if n in cache:
+        return cache[n]
+    poli = [-1] + [0] * (n - 1) + [1]
+    for d in v219x_divisores(n):
+        if d < n:
+            poli = v219x_division_exacta(poli, v219x_ciclotomica(d, cache))
+    cache[n] = poli
+    return poli
+
+
+# ---------------------------------------------------------------------------
+# Matrices enteras y su orden exacto.
+# ---------------------------------------------------------------------------
+
+def v219x_identidad(d):
+    return [[1 if i == j else 0 for j in range(d)] for i in range(d)]
+
+
+def v219x_matmul(izquierda, derecha):
+    d = len(izquierda)
+    return [[sum(izquierda[i][k] * derecha[k][j] for k in range(d))
+             for j in range(d)] for i in range(d)]
+
+
+def v219x_orden_exacto(matriz, limite):
+    """Orden de la matriz, o ``0`` si no vuelve a la identidad hasta ``limite``."""
+    d = len(matriz)
+    identidad = v219x_identidad(d)
+    potencia = v219x_identidad(d)
+    for exponente in range(1, limite + 1):
+        potencia = v219x_matmul(potencia, matriz)
+        if potencia == identidad:
+            return exponente
+    return 0
+
+
+def v219x_companera(poli):
+    """Matriz companera de un polinomio monico (autovalores = raices)."""
+    poli = v219x_limpiar(poli)
+    d = len(poli) - 1
+    matriz = [[0] * d for _ in range(d)]
+    for i in range(1, d):
+        matriz[i][i - 1] = 1
+    for i in range(d):
+        matriz[i][d - 1] = -poli[i]
+    return matriz
+
+
+def v219x_charpoly(matriz):
+    """Polinomio caracteristico por el algoritmo de Faddeev-Le Verrier."""
+    d = len(matriz)
+    identidad = v219x_identidad(d)
+    coeficientes = [1]
+    acumulada = [[0] * d for _ in range(d)]
+    for k in range(1, d + 1):
+        acumulada = v219x_matmul(matriz,
+                            [[acumulada[i][j] + (coeficientes[-1] if i == j
+                                                 else 0)
+                              for j in range(d)] for i in range(d)])
+        traza = sum(acumulada[i][i] for i in range(d))
+        if traza % k:
+            raise AssertionError("Faddeev-Le Verrier deja de ser entero")
+        coeficientes.append(-(traza // k))
+    # coeficientes = [1, c_{d-1}, ..., c_0] -> lista con el grado al final
+    return v219x_limpiar(list(reversed(coeficientes)))
+
+
+def v219x_familia_acotada():
+    """Las ``5^4`` matrices ``2 x 2`` con entradas en ``v219x_ENTRADAS``."""
+    salida = []
+    for a in v219x_ENTRADAS:
+        for b in v219x_ENTRADAS:
+            for c in v219x_ENTRADAS:
+                for d in v219x_ENTRADAS:
+                    salida.append([[a, b], [c, d]])
+    return salida
+
+
+# ---------------------------------------------------------------------------
+# Certificados del bloque.
+# ---------------------------------------------------------------------------
+
+def v219x_tabla_dimensiones(cache, construcciones):
+    """Ordenes admisibles por dimension, con testigo construido."""
+    tabla = []
+    for d in v219x_DIMENSIONES:
+        teorico = [n for n in range(1, v219x_ORDEN_MAXIMO + 1)
+                   if v219x_totiente(n) <= d]
+        construidos = []
+        for n in teorico:
+            if n not in construcciones:
+                construcciones[n] = v219x_companera(v219x_ciclotomica(n, cache))
+            matriz = construcciones[n]
+            if len(matriz) < d:
+                matriz = [fila + [0] * (d - len(fila)) for fila in matriz]
+                matriz += [[0] * d for _ in range(d - len(matriz))]
+                for i in range(len(construcciones[n]), d):
+                    matriz[i][i] = 1
+            if v219x_orden_exacto(matriz, n) != n:
+                raise AssertionError("el testigo ciclotomico no tiene orden n")
+            construidos.append(n)
+        tabla.append({"d": int(d), "admite": teorico,
+                      "construidos": construidos,
+                      "grados": {str(n): v219x_grado(v219x_ciclotomica(n, cache))
+                                 for n in teorico}})
+    return tabla
+
+
+def v219x_contraste_familia(cache):
+    """Ordenes finitos que aparecen en la familia acotada ``2 x 2``."""
+    observados = {}
+    divisibles = True
+    ejemplos = []
+    for matriz in v219x_familia_acotada():
+        orden = v219x_orden_exacto(matriz, v219x_POTENCIA_MAXIMA)
+        if not orden:
+            continue
+        observados[orden] = observados.get(orden, 0) + 1
+        caracteristico = v219x_charpoly(matriz)
+        if v219x_division_exacta(caracteristico,
+                            v219x_ciclotomica(orden, cache)) is None:
+            divisibles = False
+        if len(ejemplos) < 6 and orden not in [e["orden"] for e in ejemplos]:
+            ejemplos.append({"matriz": [fila[:] for fila in matriz],
+                             "orden": int(orden),
+                             "charpoly": caracteristico})
+    return {
+        "familia": len(v219x_familia_acotada()),
+        "ordenes": {str(n): observados[n] for n in sorted(observados)},
+        "ordenes_lista": sorted(observados),
+        "divisibilidad": bool(divisibles),
+        "ejemplos": ejemplos,
+        "potencia_maxima": v219x_POTENCIA_MAXIMA,
+    }
+
+
+def v219x_cota_de_phi(d, orden):
+    return v219x_totiente(orden) <= d
+
+
+def v219x_teoria_cristalografia():
+    """H_ZK_98: ``phi(n) <= d`` para toda simetria entera de orden ``n``."""
+    cache = {1: [-1, 1]}
+    construcciones = {}
+
+    # 1. Las ciclotomicas se verifican contra x^n - 1 y contra phi(n).
+    verificadas = True
+    grados = {}
+    for n in range(1, v219x_ORDEN_MAXIMO + 1):
+        poli = v219x_ciclotomica(n, cache)
+        grados[n] = v219x_grado(poli)
+        if v219x_grado(poli) != v219x_totiente(n):
+            verificadas = False
+        if v219x_division_exacta([-1] + [0] * (n - 1) + [1], poli) is None:
+            verificadas = False
+        for k in range(1, n):
+            if v219x_division_exacta([-1] + [0] * (k - 1) + [1], poli) is not None:
+                verificadas = False
+
+    # 2. Tabla por dimension y construccion reciproca.
+    tabla = v219x_tabla_dimensiones(cache, construcciones)
+    plano = [fila for fila in tabla if fila["d"] == 2][0]["admite"]
+    espacio = [fila for fila in tabla if fila["d"] == 3][0]["admite"]
+    cuatro = [fila for fila in tabla if fila["d"] == 4][0]["admite"]
+
+    # 3. El orden 5 exige cuatro dimensiones.
+    phi_cinco = v219x_ciclotomica(5, cache)
+    cinco = {
+        "grado": v219x_grado(phi_cinco),
+        "polinomio": phi_cinco,
+        "cabe_en_dos": v219x_grado(phi_cinco) <= 2,
+        "cabe_en_tres": v219x_grado(phi_cinco) <= 3,
+        "cabe_en_cuatro": v219x_grado(phi_cinco) <= 4,
+        "orden_companera": v219x_orden_exacto(v219x_companera(phi_cinco), 5),
+        "cinco_en_plano": 5 in plano,
+        "cinco_en_espacio": 5 in espacio,
+        "cinco_en_cuatro": 5 in cuatro,
+    }
+
+    # 4. El 5 vive en Z[phi]: 2cos(72) = phi - 1 es raiz de x^2 + x - 1.
+    cuadrado = v219x_f_producto(v219x_COS_DOBLE_72, v219x_COS_DOBLE_72)
+    combinacion = v219x_f_suma(v219x_f_suma(cuadrado, v219x_COS_DOBLE_72), (-1, 0))
+    aureo = {
+        "cos_doble_72": list(v219x_COS_DOBLE_72),
+        "cuadrado": list(cuadrado),
+        "identidad": list(combinacion),
+        "anula": combinacion == (0, 0),
+        "norma": v219x_f_norma(v219x_COS_DOBLE_72),
+        "phi_cumple": (1 * 1 - 1 - 1) == -1,
+        "cos_36_es_phi": [0, 1],
+    }
+
+    # 5. Contraste exhaustivo sobre la familia acotada.
+    contraste = v219x_contraste_familia(cache)
+
+    # 6. Falsadores: no hay orden 5 con d < 4.
+    falsadores = {
+        "orden_5_en_dos": bool(5 in plano),
+        "orden_5_en_tres": bool(5 in espacio),
+        "orden_8_en_tres": bool(8 in espacio),
+        "orden_12_en_tres": bool(12 in espacio),
+        "orden_5_en_cuatro": bool(5 in cuatro),
+        "orden_12_en_cuatro": bool(12 in cuatro),
+    }
+
+    leyes = {
+        "ciclotomicas_exactas": bool(verificadas),
+        "grados_iguales_a_phi": bool(
+            all(grados[n] == v219x_totiente(n) for n in grados)),
+        "cota_phi_en_la_familia": bool(
+            all(v219x_cota_de_phi(2, orden)
+                for orden in contraste["ordenes_lista"])),
+        "divisibilidad_en_la_familia": bool(contraste["divisibilidad"]),
+        "construccion_reciproca": bool(
+            all(fila["admite"] == fila["construidos"] for fila in tabla)),
+        "plano_y_espacio_iguales": bool(plano == espacio),
+        "plano_es_clasico": bool(plano == [1, 2, 3, 4, 6]),
+        "cinco_exige_cuatro": bool(
+            cinco["grado"] == 4
+            and not cinco["cabe_en_dos"]
+            and not cinco["cabe_en_tres"]
+            and cinco["cabe_en_cuatro"]
+            and cinco["orden_companera"] == 5
+            and not cinco["cinco_en_plano"]
+            and not cinco["cinco_en_espacio"]
+            and cinco["cinco_en_cuatro"]),
+        "cinco_vive_en_z_phi": bool(aureo["anula"]),
+    }
+    return {
+        "metodo": "ciclotomica_y_cota_de_euler",
+        "campo": "int",
+        "dimensiones": list(v219x_DIMENSIONES),
+        "orden_maximo": v219x_ORDEN_MAXIMO,
+        "tabla": tabla,
+        "plano": plano,
+        "espacio": espacio,
+        "cuatro": cuatro,
+        "cinco": cinco,
+        "aureo": aureo,
+        "contraste": contraste,
+        "falsadores": falsadores,
+        "leyes": leyes,
+        "verificado": True,
+    }
+
+
+def v219x_comprobar_cristalografia(resultado):
+    """Recomputa el bloque y exige la cota, el 5 y el contraste."""
+    esperado = v219x_teoria_cristalografia()
+    if resultado != esperado:
+        raise AssertionError("el bloque de cristalografia no recomputa")
+    if not all(resultado["leyes"].values()):
+        raise AssertionError("alguna ley de cristalografia falla")
+    if resultado["plano"] != [1, 2, 3, 4, 6]:
+        raise AssertionError("el plano no admite exactamente 1,2,3,4,6")
+    if resultado["cinco"]["grado"] != 4:
+        raise AssertionError("Phi_5 no tiene grado 4")
+    if not resultado["cinco"]["cabe_en_cuatro"]:
+        raise AssertionError("el orden 5 no cabe en cuatro dimensiones")
+    if not resultado["aureo"]["anula"]:
+        raise AssertionError("2cos(72) no anula x^2 + x - 1")
+    if resultado["contraste"]["ordenes_lista"] != [1, 2, 3, 4, 6]:
+        raise AssertionError("la familia acotada no da solo 1,2,3,4,6")
+v219y_CARAS_TETRAEDRO = ((0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3))
+
+#: Cubo: 6 cuadrados, 12 aristas, 8 vertices.
+v219y_CARAS_CUBO = ((0, 1, 2, 3), (4, 7, 6, 5),
+              (0, 4, 5, 1), (1, 5, 6, 2),
+              (2, 6, 7, 3), (3, 7, 4, 0))
+
+#: Octaedro: una cara por cada eleccion de eje.
+v219y_CARAS_OCTAEDRO = tuple((a, b, c)
+                       for a in (0, 1) for b in (2, 3) for c in (4, 5))
+
+
+def v219y_caras_icosaedro():
+    """Icosaedro como antiprisma pentagonal: 20 triangulos, 12 vertices."""
+    arriba, abajo = 0, 6
+    superior = [1, 2, 3, 4, 5]
+    inferior = [7, 8, 9, 10, 11]
+    caras = []
+    for i in range(5):
+        caras.append((arriba, superior[i], superior[(i + 1) % 5]))
+        caras.append((abajo, inferior[(i + 1) % 5], inferior[i]))
+        caras.append((superior[i], inferior[i], inferior[(i + 1) % 5]))
+        caras.append((superior[i], inferior[(i + 1) % 5],
+                      superior[(i + 1) % 5]))
+    return tuple(caras)
+
+
+v219y_CARAS_ICOSAEDRO = v219y_caras_icosaedro()
+
+#: Toro de Csaszar: orbitas de ``(0,1,3)`` y ``(0,1,5)`` bajo ``Z_7``.
+v219y_CARAS_CSASZAR = tuple(sorted({tuple(sorted((x + k) % 7 for x in cara))
+                              for k in range(7)
+                              for cara in ((0, 1, 3), (0, 1, 5))}))
+
+#: F-vector del 600-cell: vertices, aristas, triangulos, tetraedros.
+v219y_F_VECTOR_600 = (120, 720, 1200, 600)
+
+
+# ---------------------------------------------------------------------------
+# Incidencia y caracteristica de Euler.
+# ---------------------------------------------------------------------------
+
+def v219y_aristas(caras):
+    """Aristas sin repetir de una lista de caras."""
+    vistas = set()
+    for cara in caras:
+        n = len(cara)
+        for i in range(n):
+            vistas.add(tuple(sorted((cara[i], cara[(i + 1) % n]))))
+    return sorted(vistas)
+
+
+def v219y_grados(caras):
+    """Grado de cada vertice."""
+    grados = {}
+    for cara in caras:
+        for vertice in cara:
+            grados[vertice] = grados.get(vertice, 0) + 1
+    return grados
+
+
+def v219y_complejo(nombre, caras):
+    """F-vector, grados, chi y comprobacion de superficie cerrada."""
+    aristas = v219y_aristas(caras)
+    grados = v219y_grados(caras)
+    vertices = sorted(grados)
+    # Cada arista debe estar en exactamente dos caras.
+    incidencia = {}
+    for cara in caras:
+        n = len(cara)
+        for i in range(n):
+            arista = tuple(sorted((cara[i], cara[(i + 1) % n])))
+            incidencia[arista] = incidencia.get(arista, 0) + 1
+    cerrada = bool(incidencia) and all(v == 2 for v in incidencia.values())
+    return {
+        "nombre": nombre,
+        "V": len(vertices),
+        "E": len(aristas),
+        "F": len(caras),
+        "chi": len(vertices) - len(aristas) + len(caras),
+        "grados": {str(v): int(grados[v]) for v in vertices},
+        "caras": [[int(x) for x in cara] for cara in caras],
+        "grado_min": min(grados.values()),
+        "grado_max": max(grados.values()),
+        "cerrada": bool(cerrada),
+        "triangular": bool(all(len(c) == 3 for c in caras)),
+        "tamanos": sorted({len(c) for c in caras}),
+    }
+
+
+def v219y_dual(caras):
+    """Dual combinatorio: un vertice por cara y una cara por vertice.
+
+    La rotacion alrededor de un vertice ``v`` se obtiene de las caras
+    orientadas: la cara ``(v, a, b)`` da ``a -> b``. Recorrer ese ciclo
+    produce, en orden, las caras del complejo original que contienen ``v``:
+    esa es la cara del dual.
+    """
+    rotacion = {}
+    for cara in caras:
+        n = len(cara)
+        for i in range(n):
+            a = cara[i]
+            b = cara[(i + 1) % n]
+            c = cara[(i + 2) % n]
+            rotacion[(a, b)] = c
+    indice = {tuple(sorted(cara)): i for i, cara in enumerate(caras)}
+    duales = []
+    for vertice in sorted({v for cara in caras for v in cara}):
+        primero = next(b for (a, b) in rotacion if a == vertice)
+        ciclo = [primero]
+        actual = rotacion[(vertice, primero)]
+        while actual != primero:
+            ciclo.append(actual)
+            actual = rotacion[(vertice, actual)]
+        cara_dual = []
+        for i in range(len(ciclo)):
+            a = ciclo[i]
+            b = ciclo[(i + 1) % len(ciclo)]
+            cara_dual.append(indice[tuple(sorted((vertice, a, b)))])
+        duales.append(tuple(cara_dual))
+    return tuple(duales)
+
+
+def v219y_curvatura_primal(complejo):
+    """``sum_v (6 - deg v)`` a partir de los grados."""
+    return sum(6 - int(grado) for grado in complejo["grados"].values())
+
+
+def v219y_curvatura_dual(complejo):
+    """``sum_f (6 - |f|)`` a partir de los tamanos de cara."""
+    caras = complejo["caras"]
+    return sum(6 - len(cara) for cara in caras)
+
+
+def v219y_fullerene(vertices, chi=2):
+    """Resuelve ``F5`` y ``F6`` para un mapa tricubico de caras de 5 y 6 lados.
+
+    Sistema exacto: ``3V = 2E``, ``V - E + F = chi``, ``F = F5 + F6``,
+    ``2E = 5 F5 + 6 F6``. Despejando,
+
+        F5 = 6 chi,   F6 = V/2 - 5 chi.
+    """
+    vertice = Fraction(vertices)
+    aristas = 3 * vertice / 2
+    caras = vertice / 2 + chi
+    pentagonos = 6 * chi
+    hexagonos = caras - pentagonos
+    return {
+        "V": int(vertices),
+        "chi": int(chi),
+        "E": int(aristas),
+        "F": int(caras),
+        "F5": int(pentagonos),
+        "F6": int(hexagonos),
+        "no_negativo": bool(pentagonos >= 0 and hexagonos >= 0),
+        "euler": bool(vertice - aristas + caras == chi),
+        "lados": bool(5 * pentagonos + 6 * hexagonos == 2 * aristas),
+        "tricubico": bool(3 * vertice == 2 * aristas),
+    }
+
+
+def v219y_homologia_toro():
+    """Homologia entera del toro de Csaszar por forma normal de Smith."""
+    caras = v219y_CARAS_CSASZAR
+    aristas = v219y_aristas(caras)
+    vertices = sorted({v for cara in caras for v in cara})
+    posicion_arista = {arista: i for i, arista in enumerate(aristas)}
+    # Borde de cada cara (21 x 14): +1 / -1 segun la orientacion.
+    borde2 = [[0] * len(caras) for _ in range(len(aristas))]
+    for j, cara in enumerate(caras):
+        n = len(cara)
+        for i in range(n):
+            a, b = cara[i], cara[(i + 1) % n]
+            borde2[posicion_arista[tuple(sorted((a, b)))]][j] += (
+                1 if (a, b) == tuple(sorted((a, b))) else -1)
+    # Borde de cada arista (7 x 21).
+    posicion_vertice = {v: i for i, v in enumerate(vertices)}
+    borde1 = [[0] * len(aristas) for _ in range(len(vertices))]
+    for j, (a, b) in enumerate(aristas):
+        borde1[posicion_vertice[a]][j] -= 1
+        borde1[posicion_vertice[b]][j] += 1
+
+    def resumen(matriz):
+        factores, _u, _v = v214_smith_completa(matriz)
+        unos = sum(1 for f in factores if f == 1)
+        otros = [f for f in factores if f != 1]
+        return {
+            "forma": [int(f) for f in factores],
+            "unos": unos,
+            "otros": otros,
+            "rango": unos,
+            "libre_de_torsion": bool(all(f == 0 for f in otros)),
+        }
+
+    d2 = resumen(borde2)
+    d1 = resumen(borde1)
+    b0 = len(vertices) - d1["rango"]
+    b1 = len(aristas) - d2["rango"] - d1["rango"]
+    b2 = len(caras) - d2["rango"]
+    return {
+        "borde1": d1,
+        "borde2": d2,
+        "b0": int(b0),
+        "b1": int(b1),
+        "b2": int(b2),
+        "torsion": bool(d1["libre_de_torsion"] and d2["libre_de_torsion"]),
+        "genero": int((2 - (b0 - b1 + b2)) // 2),
+    }
+
+
+def v219y_teoria_gauss_bonnet():
+    """H_ZK_99: Gauss-Bonnet discreto y el 12 de los fullerenos."""
+    tetraedro = v219y_complejo("tetraedro", v219y_CARAS_TETRAEDRO)
+    cubo = v219y_complejo("cubo", v219y_CARAS_CUBO)
+    octaedro = v219y_complejo("octaedro", v219y_CARAS_OCTAEDRO)
+    icosaedro = v219y_complejo("icosaedro", v219y_CARAS_ICOSAEDRO)
+    dodecaedro = v219y_complejo("dodecaedro", v219y_dual(v219y_CARAS_ICOSAEDRO))
+    toro = v219y_complejo("csaszar", v219y_CARAS_CSASZAR)
+
+    # La forma dual necesita los tamanos de cara, ya en ``complejo["caras"]``.
+    primales = [tetraedro, octaedro, icosaedro, toro]
+    duales = [dodecaedro]
+    for complejo in primales:
+        complejo["curvatura"] = v219y_curvatura_primal(complejo)
+    for complejo in duales:
+        complejo["curvatura"] = v219y_curvatura_dual(complejo)
+
+    # Fullerenos: esfera con V = 20 (12 pentagonos) y V = 60 (12 + 20).
+    fullerenos = [v219y_fullerene(20), v219y_fullerene(60), v219y_fullerene(8, 0)]
+    # El C60 se contrasta ademas con su f-vector conocido.
+    c60 = {
+        "V": 60, "E": 90, "F": 32, "F5": 12, "F6": 20,
+        "euler": bool(60 - 90 + 32 == 2),
+        "tricubico": bool(3 * 60 == 2 * 90),
+        "lados": bool(5 * 12 + 6 * 20 == 2 * 90),
+    }
+
+    # 600-cell: 3-esfera y enlace icosaedrico.
+    v600, e600, f600, c600 = v219y_F_VECTOR_600
+    seiscientos = {
+        "f_vector": list(v219y_F_VECTOR_600),
+        "euler": int(v600 - e600 + f600 - c600),
+        "regular": bool(12 * v600 == 2 * e600),
+        "aristas_en_triangulos": bool(5 * e600 == 3 * f600),
+        "triangulos_en_celdas": bool(2 * f600 == 4 * c600),
+        "enlace": {"V": 12, "E": 30, "F": 20, "chi": 12 - 30 + 20},
+        "curvatura_2_esqueleto": int(v600 * (6 - 12)),
+        "chi_2_esqueleto": int(v600 - e600 + f600),
+    }
+
+    homologia = v219y_homologia_toro()
+
+    leyes = {
+        "superficies_cerradas": bool(
+            all(c["cerrada"] for c in primales + duales)),
+        "primal_es_6_chi": bool(
+            all(c["triangular"] and c["curvatura"] == 6 * c["chi"]
+                for c in primales)),
+        "dual_es_6_chi": bool(
+            all(c["curvatura"] == 6 * c["chi"] for c in duales)),
+        "fullerene_es_6_chi": bool(
+            all(f["F5"] == 6 * f["chi"] and f["euler"] and f["lados"]
+                and f["tricubico"] for f in fullerenos)),
+        "fullerene_es_12": bool(
+            all(f["F5"] == 12 for f in fullerenos if f["chi"] == 2)),
+        "toro_sin_pentagonos": bool(
+            fullerenos[2]["F5"] == 0 and fullerenos[2]["F6"] == 4),
+        "c60_coherente": bool(all(c60[k] for k in
+                                  ("euler", "tricubico", "lados"))),
+        "toro_da_cero": bool(
+            toro["chi"] == 0 and toro["curvatura"] == 0
+            and toro["grados"] and min(toro["grados"].values()) == 6),
+        "dodecaedro_es_12": bool(
+            dodecaedro["tamanos"] == [5] and dodecaedro["F"] == 12
+            and dodecaedro["curvatura"] == 12),
+        "seiscientos_es_3_esfera": bool(
+            seiscientos["euler"] == 0
+            and seiscientos["regular"]
+            and seiscientos["aristas_en_triangulos"]
+            and seiscientos["triangulos_en_celdas"]),
+        "enlace_es_icosaedro": bool(seiscientos["enlace"]["chi"] == 2),
+        "frontera_600": bool(
+            seiscientos["curvatura_2_esqueleto"] == -720
+            and seiscientos["chi_2_esqueleto"] == 600
+            and 6 * seiscientos["chi_2_esqueleto"] != -720),
+        "homologia_sin_torsion": bool(homologia["torsion"]),
+        "homologia_del_toro": bool(
+            homologia["b0"] == 1 and homologia["b1"] == 2
+            and homologia["b2"] == 1 and homologia["genero"] == 1),
+        "euler_es_betti": bool(
+            toro["chi"] == homologia["b0"] - homologia["b1"]
+            + homologia["b2"]),
+    }
+    return {
+        "metodo": "euler_poincare_y_smith",
+        "campo": "int",
+        "primales": primales,
+        "duales": duales,
+        "fullerenos": fullerenos,
+        "c60": c60,
+        "seiscientos": seiscientos,
+        "homologia": homologia,
+        "leyes": leyes,
+        "verificado": True,
+    }
+
+
+def v219y_comprobar_gauss_bonnet(resultado):
+    """Recomputa el bloque y exige el 12, el 0 del toro y la homologacion."""
+    esperado = v219y_teoria_gauss_bonnet()
+    if resultado != esperado:
+        raise AssertionError("el bloque de Gauss-Bonnet no recomputa")
+    if not all(resultado["leyes"].values()):
+        raise AssertionError("alguna ley de Gauss-Bonnet falla")
+    for complejo in resultado["primales"]:
+        if complejo["curvatura"] != 6 * complejo["chi"]:
+            raise AssertionError("la curvatura primal no es 6 chi")
+    if [f["F5"] for f in resultado["fullerenos"]] != [12, 12, 0]:
+        raise AssertionError("un fullerene no tiene 12 pentagonos")
+    if resultado["seiscientos"]["euler"] != 0:
+        raise AssertionError("el 600-cell no tiene Euler 0")
+    if not resultado["homologia"]["torsion"]:
+        raise AssertionError("la homologacion del toro tiene torsion")
+v219z_MATRIZ_FIBONACCI = ((1, 1), (1, 0))
+
+#: ``N = F^2``: multiplicacion por ``phi^2``.
+v219z_MATRIZ_FRECUENCIA = ((2, 1), (1, 1))
+
+#: Primos de la escision (se excluye el 5, donde el polinomio tiene raiz doble).
+v219z_PRIMOS_ESCISION = (3, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47,
+                   53, 59, 61, 67, 71, 73, 79, 83, 89, 97)
+
+#: Tope de la identidad de Cassini.
+v219z_TOPE_CASSINI = 20
+
+
+# ---------------------------------------------------------------------------
+# Aritmetica de ``Z[phi]``: pares ``(a, b)`` que representan ``a + b phi``.
+# ---------------------------------------------------------------------------
+
+def v219z_suma(izquierda, derecha):
+    return (izquierda[0] + derecha[0], izquierda[1] + derecha[1])
+
+
+def v219z_producto(izquierda, derecha):
+    a, b = izquierda
+    c, d = derecha
+    return (a * c + b * d, a * d + b * c + b * d)
+
+
+def v219z_norma(valor):
+    """Norma de ``a + b phi``: ``a^2 + a b - b^2``."""
+    a, b = valor
+    return a * a + a * b - b * b
+
+
+#: ``phi`` en la base ``(1, phi)``.
+v219z_PHI = (0, 1)
+
+#: ``phi^2 = phi + 1``.
+v219z_PHI_CUADRADO = (1, 1)
+
+#: ``phi^-2 = 2 - phi`` (la otra raiz de ``x^2 - 3x + 1``).
+v219z_PHI_INVERSO_CUADRADO = (2, -1)
+
+
+# ---------------------------------------------------------------------------
+# Matrices enteras.
+# ---------------------------------------------------------------------------
+
+def v219z_identidad(n):
+    return [[1 if i == j else 0 for j in range(n)] for i in range(n)]
+
+
+def v219z_matmul(izquierda, derecha):
+    filas = len(izquierda)
+    comun = len(derecha)
+    columnas = len(derecha[0])
+    return [[sum(izquierda[i][k] * derecha[k][j] for k in range(comun))
+             for j in range(columnas)] for i in range(filas)]
+
+
+def v219z_determinante(matriz):
+    """Determinante exacto por eliminacion de Bareiss."""
+    n = len(matriz)
+    A = [list(map(int, fila)) for fila in matriz]
+    signo = 1
+    anterior = 1
+    for k in range(n - 1):
+        if A[k][k] == 0:
+            cambio = None
+            for i in range(k + 1, n):
+                if A[i][k]:
+                    cambio = i
+                    break
+            if cambio is None:
+                return 0
+            A[k], A[cambio] = A[cambio], A[k]
+            signo = -signo
+        for i in range(k + 1, n):
+            for j in range(k + 1, n):
+                A[i][j] = (A[i][j] * A[k][k]
+                           - A[i][k] * A[k][j]) // anterior
+        anterior = A[k][k]
+    return signo * A[n - 1][n - 1]
+
+
+def v219z_potencia_mod(matriz, exponente, p):
+    """``matriz^exponente`` modulo ``p`` por cuadrados sucesivos."""
+    resultado = v219z_identidad(len(matriz))
+    base = [[entrada % p for entrada in fila] for fila in matriz]
+    while exponente:
+        if exponente & 1:
+            resultado = [[entrada % p for entrada in fila]
+                         for fila in v219z_matmul(resultado, base)]
+        base = [[entrada % p for entrada in fila]
+                for fila in v219z_matmul(base, base)]
+        exponente >>= 1
+    return resultado
+
+
+def v219z_orden_mod(matriz, p, tope):
+    """Menor exponente positivo con ``matriz^e = I`` modulo ``p``."""
+    identidad = v219z_identidad(len(matriz))
+    potencia = v219z_identidad(len(matriz))
+    for exponente in range(1, tope + 1):
+        potencia = [[entrada % p for entrada in fila]
+                    for fila in v219z_matmul(potencia, matriz)]
+        if potencia == identidad:
+            return exponente
+    return 0
+
+
+def v219z_simbolo_cinco(p):
+    """Simbolo de Legendre ``(5/p)`` por el criterio de Euler."""
+    if p == 5:
+        return 0
+    valor = pow(5, (p - 1) // 2, p)
+    if valor == 1:
+        return 1
+    if valor == p - 1:
+        return -1
+    raise AssertionError("el criterio de Euler no da +-1")
+
+
+# ---------------------------------------------------------------------------
+# Certificados del bloque.
+# ---------------------------------------------------------------------------
+
+def v219z_autovalores():
+    """Verifica ``phi^2`` y ``phi^-2`` como autovalores exactos de ``N``."""
+    traza = v219z_suma(v219z_PHI_CUADRADO, v219z_PHI_INVERSO_CUADRADO)
+    determinante = v219z_producto(v219z_PHI_CUADRADO, v219z_PHI_INVERSO_CUADRADO)
+    # Autovector (phi, 1): N (phi, 1) = phi^2 (phi, 1).
+    imagen_dominante = (v219z_suma(v219z_producto((2, 0), v219z_PHI),
+                                   (1, 0)),
+                        v219z_suma(v219z_PHI, (1, 0)))
+    esperado_dominante = (v219z_producto(v219z_PHI_CUADRADO, v219z_PHI),
+                          v219z_producto(v219z_PHI_CUADRADO, (1, 0)))
+    # Autovector (1, -phi): N (1, -phi) = phi^-2 (1, -phi).
+    negado = (0, -1)
+    imagen_inverso = (v219z_suma((2, 0), negado), v219z_suma((1, 0), negado))
+    esperado_inverso = (v219z_producto(v219z_PHI_INVERSO_CUADRADO, (1, 0)),
+                        v219z_producto(v219z_PHI_INVERSO_CUADRADO, negado))
+    return {
+        "traza": list(traza),
+        "determinante": list(determinante),
+        "dominante": list(v219z_PHI_CUADRADO),
+        "inverso": list(v219z_PHI_INVERSO_CUADRADO),
+        "vector_dominante": [[list(x) for x in imagen_dominante],
+                             [list(x) for x in esperado_dominante]],
+        "vector_inverso": [[list(x) for x in imagen_inverso],
+                           [list(x) for x in esperado_inverso]],
+        "dominante_exacto": bool(imagen_dominante == esperado_dominante),
+        "inverso_exacto": bool(imagen_inverso == esperado_inverso),
+        "suma_es_traza": bool(traza == (3, 0)),
+        "producto_es_det": bool(determinante == (1, 0)),
+    }
+
+
+def v219z_rango_del_modulo():
+    """``Z[phi]^2`` como ``Z``-modulo: matriz de ``phi`` en la base de rango 4."""
+    # Base ((1,0), (phi,0), (0,1), (0,phi)).
+    # phi (1,0) = (phi,0); phi (phi,0) = (1,0) + (phi,0);
+    # phi (0,1) = (0,phi); phi (0,phi) = (0,1) + (0,phi).
+    matriz = [[0, 1, 0, 0],
+              [1, 1, 0, 0],
+              [0, 0, 0, 1],
+              [0, 0, 1, 1]]
+    factores, _u, _v = v214_smith_completa(matriz)
+    return {
+        "dimension": 4,
+        "matriz": matriz,
+        "determinante": v219z_determinante(matriz),
+        "factores": [int(f) for f in factores],
+        "unos": sum(1 for f in factores if f == 1),
+        "rango": sum(1 for f in factores if f != 0),
+        "periodico": False,
+    }
+
+
+def v219z_cassini():
+    """Identidad de Cassini ``F_n F_{n+2} - F_{n+1}^2 = (-1)^{n+1}``."""
+    fib = [0, 1]
+    for _ in range(v219z_TOPE_CASSINI + 2):
+        fib.append(fib[-1] + fib[-2])
+    filas = []
+    for n in range(0, v219z_TOPE_CASSINI + 1):
+        residuo = fib[n] * fib[n + 2] - fib[n + 1] * fib[n + 1]
+        filas.append({"n": int(n), "residuo": int(residuo),
+                      "esperado": int((-1) ** (n + 1)),
+                      "cumple": bool(residuo == (-1) ** (n + 1))})
+    # F^n = [[F_{n+1}, F_n], [F_n, F_{n-1}]] para n >= 1.
+    potencias = True
+    potencia = v219z_identidad(2)
+    for n in range(1, v219z_TOPE_CASSINI + 1):
+        potencia = v219z_matmul(potencia, [list(fila) for fila in v219z_MATRIZ_FIBONACCI])
+        esperado = [[fib[n + 1], fib[n]], [fib[n], fib[n - 1]]]
+        if potencia != esperado:
+            potencias = False
+    return {"filas": filas, "potencias": bool(potencias),
+            "cassini": bool(all(fila["cumple"] for fila in filas))}
+
+
+def v219z_escision():
+    """``N^(p-1) = I`` si ``(5/p) = 1``; ``N^(p+1) = I`` si ``(5/p) = -1``."""
+    filas = []
+    for p in v219z_PRIMOS_ESCISION:
+        simbolo = v219z_simbolo_cinco(p)
+        exponente = p - 1 if simbolo == 1 else p + 1
+        identidad = v219z_potencia_mod(v219z_MATRIZ_FRECUENCIA, exponente, p)
+        orden = v219z_orden_mod(v219z_MATRIZ_FRECUENCIA, p, exponente)
+        filas.append({
+            "p": int(p),
+            "simbolo": int(simbolo),
+            "exponente": int(exponente),
+            "uno": bool(identidad == v219z_identidad(2)),
+            "orden": int(orden),
+            "divide": bool(orden and exponente % orden == 0),
+            "residuo_mod_5": int(p % 5),
+            "signo_mod_5": int(1 if p % 5 in (1, 4) else -1),
+        })
+    return {
+        "filas": filas,
+        "todos_uno": bool(all(fila["uno"] for fila in filas)),
+        "todos_dividen": bool(all(fila["divide"] for fila in filas)),
+        "simbolo_es_signo": bool(
+            all(fila["simbolo"] == fila["signo_mod_5"] for fila in filas)),
+    }
+
+
+def v219z_teoria_aureo():
+    """H_ZK_100: ``Z[phi]^2`` de rango 4, no periodico, escindido por ``5``."""
+    autovalores = v219z_autovalores()
+    modulo = v219z_rango_del_modulo()
+    cassini = v219z_cassini()
+    escision = v219z_escision()
+
+    # Identidades basicas de phi.
+    phi_cuadrado = v219z_producto(v219z_PHI, v219z_PHI)
+    phi_menos_uno = (-1, 1)
+    cuadrado_del_coseno = v219z_producto(phi_menos_uno, phi_menos_uno)
+    anula_coseno = v219z_suma(v219z_suma(cuadrado_del_coseno, phi_menos_uno), (-1, 0))
+
+    # Matrices de sustitucion y sus determinantes.
+    det_f = v219z_determinante([list(fila) for fila in v219z_MATRIZ_FIBONACCI])
+    det_n = v219z_determinante([list(fila) for fila in v219z_MATRIZ_FRECUENCIA])
+    n_menos_i = [[v219z_MATRIZ_FRECUENCIA[i][j] - (1 if i == j else 0)
+                  for j in range(2)] for i in range(2)]
+    f_menos_i = [[v219z_MATRIZ_FIBONACCI[i][j] - (1 if i == j else 0)
+                  for j in range(2)] for i in range(2)]
+
+    leyes = {
+        "phi_cumple_su_polinomio": bool(phi_cuadrado == v219z_PHI_CUADRADO),
+        "norma_de_phi": bool(v219z_norma(v219z_PHI) == -1),
+        "coseno_en_z_phi": bool(anula_coseno == (0, 0)),
+        "det_f_menos_uno": bool(det_f == -1),
+        "det_n_mas_uno": bool(det_n == 1),
+        "autovalores_exactos": bool(
+            autovalores["dominante_exacto"] and autovalores["inverso_exacto"]
+            and autovalores["suma_es_traza"]
+            and autovalores["producto_es_det"]),
+        "modulo_de_rango_4": bool(
+            modulo["determinante"] == 1 and modulo["unos"] == 4
+            and modulo["rango"] == 4),
+        "no_periodico": bool(
+            modulo["rango"] != 2
+            and v219z_determinante(n_menos_i) != 0
+            and v219z_determinante(f_menos_i) != 0),
+        "cassini": bool(cassini["cassini"] and cassini["potencias"]),
+        "escision_por_cinco": bool(
+            escision["todos_uno"] and escision["todos_dividen"]
+            and escision["simbolo_es_signo"]),
+    }
+    return {
+        "metodo": "z_phi_y_criterio_de_euler",
+        "campo": "int",
+        "matriz_fibonacci": [list(fila) for fila in v219z_MATRIZ_FIBONACCI],
+        "matriz_frecuencia": [list(fila) for fila in v219z_MATRIZ_FRECUENCIA],
+        "det_fibonacci": int(det_f),
+        "det_frecuencia": int(det_n),
+        "det_n_menos_i": int(v219z_determinante(n_menos_i)),
+        "det_f_menos_i": int(v219z_determinante(f_menos_i)),
+        "phi": list(v219z_PHI),
+        "phi_cuadrado": list(phi_cuadrado),
+        "phi_menos_uno": list(phi_menos_uno),
+        "coseno_anula": list(anula_coseno),
+        "autovalores": autovalores,
+        "modulo": modulo,
+        "cassini": cassini,
+        "escision": escision,
+        "leyes": leyes,
+        "verificado": True,
+    }
+
+
+def v219z_comprobar_aureo(resultado):
+    """Recomputa el bloque y exige rango 4, no periodico y escision."""
+    esperado = v219z_teoria_aureo()
+    if resultado != esperado:
+        raise AssertionError("el bloque aureo no recomputa")
+    if not all(resultado["leyes"].values()):
+        raise AssertionError("alguna ley del bloque aureo falla")
+    if resultado["modulo"]["rango"] != 4:
+        raise AssertionError("Z[phi]^2 no tiene rango 4")
+    if resultado["det_n_menos_i"] == 0:
+        raise AssertionError("N - I no es invertible: habria periodicidad")
+    if resultado["autovalores"]["traza"] != [3, 0]:
+        raise AssertionError("los autovalores no suman 3")
+    if resultado["det_frecuencia"] != 1:
+        raise AssertionError("det N no es 1")
+
+def v219_verificar_cristalografia(bloque, fallos):
+    etiqueta = "cristalografia"
+    if not isinstance(bloque, dict):
+        fallos.append("%s: bloque ausente" % etiqueta)
+        return
+    esperado = v219x_teoria_cristalografia()
+    if bloque != esperado:
+        for clave in sorted(set(esperado) | set(bloque)):
+            if bloque.get(clave) != esperado.get(clave):
+                fallos.append("%s: %s no recomputa" % (etiqueta, clave))
+        return
+    if not all(bloque["leyes"].values()):
+        fallos.append("%s: alguna ley no se cumple" % etiqueta)
+    if bloque["plano"] != [1, 2, 3, 4, 6]:
+        fallos.append("%s: el plano no admite 1,2,3,4,6" % etiqueta)
+    if bloque["cinco"]["grado"] != 4:
+        fallos.append("%s: Phi_5 no tiene grado 4" % etiqueta)
+    if bloque["cinco"]["cabe_en_tres"]:
+        fallos.append("%s: el orden 5 cabe en tres dimensiones" % etiqueta)
+    if not bloque["aureo"]["anula"]:
+        fallos.append("%s: 2cos(72) no anula x^2 + x - 1" % etiqueta)
+    if bloque["contraste"]["ordenes_lista"] != [1, 2, 3, 4, 6]:
+        fallos.append("%s: la familia acotada no da 1,2,3,4,6" % etiqueta)
+
+
+def v219_verificar_gauss_bonnet(bloque, fallos):
+    etiqueta = "gauss_bonnet"
+    if not isinstance(bloque, dict):
+        fallos.append("%s: bloque ausente" % etiqueta)
+        return
+    esperado = v219y_teoria_gauss_bonnet()
+    if bloque != esperado:
+        for clave in sorted(set(esperado) | set(bloque)):
+            if bloque.get(clave) != esperado.get(clave):
+                fallos.append("%s: %s no recomputa" % (etiqueta, clave))
+        return
+    if not all(bloque["leyes"].values()):
+        fallos.append("%s: alguna ley no se cumple" % etiqueta)
+    if [f["F5"] for f in bloque["fullerenos"]] != [12, 12, 0]:
+        fallos.append("%s: los pentagonos no son 12,12,0" % etiqueta)
+    if bloque["seiscientos"]["euler"] != 0:
+        fallos.append("%s: el 600-cell no tiene Euler 0" % etiqueta)
+    if not bloque["homologia"]["torsion"]:
+        fallos.append("%s: la homologacion del toro tiene torsion" % etiqueta)
+    if bloque["homologia"]["b1"] != 2:
+        fallos.append("%s: el toro no tiene b1 = 2" % etiqueta)
+
+
+def v219_verificar_aureo(bloque, fallos):
+    etiqueta = "aureo"
+    if not isinstance(bloque, dict):
+        fallos.append("%s: bloque ausente" % etiqueta)
+        return
+    esperado = v219z_teoria_aureo()
+    if bloque != esperado:
+        for clave in sorted(set(esperado) | set(bloque)):
+            if bloque.get(clave) != esperado.get(clave):
+                fallos.append("%s: %s no recomputa" % (etiqueta, clave))
+        return
+    if not all(bloque["leyes"].values()):
+        fallos.append("%s: alguna ley no se cumple" % etiqueta)
+    if bloque["modulo"]["rango"] != 4:
+        fallos.append("%s: Z[phi]^2 no tiene rango 4" % etiqueta)
+    if bloque["det_n_menos_i"] == 0:
+        fallos.append("%s: N - I es singular" % etiqueta)
+    if bloque["det_frecuencia"] != 1:
+        fallos.append("%s: det N no es 1" % etiqueta)
+    if bloque["autovalores"]["traza"] != [3, 0]:
+        fallos.append("%s: los autovalores no suman 3" % etiqueta)
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv))

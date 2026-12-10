@@ -1491,6 +1491,537 @@
     "p": 101,
     "verificado": true
   },
+  "aureo": {
+    "autovalores": {
+      "determinante": [
+        1,
+        0
+      ],
+      "dominante": [
+        1,
+        1
+      ],
+      "dominante_exacto": true,
+      "inverso": [
+        2,
+        -1
+      ],
+      "inverso_exacto": true,
+      "producto_es_det": true,
+      "suma_es_traza": true,
+      "traza": [
+        3,
+        0
+      ],
+      "vector_dominante": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      ],
+      "vector_inverso": [
+        [
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            -1
+          ]
+        ],
+        [
+          [
+            2,
+            -1
+          ],
+          [
+            1,
+            -1
+          ]
+        ]
+      ]
+    },
+    "campo": "int",
+    "cassini": {
+      "cassini": true,
+      "filas": [
+        {
+          "cumple": true,
+          "esperado": -1,
+          "n": 0,
+          "residuo": -1
+        },
+        {
+          "cumple": true,
+          "esperado": 1,
+          "n": 1,
+          "residuo": 1
+        },
+        {
+          "cumple": true,
+          "esperado": -1,
+          "n": 2,
+          "residuo": -1
+        },
+        {
+          "cumple": true,
+          "esperado": 1,
+          "n": 3,
+          "residuo": 1
+        },
+        {
+          "cumple": true,
+          "esperado": -1,
+          "n": 4,
+          "residuo": -1
+        },
+        {
+          "cumple": true,
+          "esperado": 1,
+          "n": 5,
+          "residuo": 1
+        },
+        {
+          "cumple": true,
+          "esperado": -1,
+          "n": 6,
+          "residuo": -1
+        },
+        {
+          "cumple": true,
+          "esperado": 1,
+          "n": 7,
+          "residuo": 1
+        },
+        {
+          "cumple": true,
+          "esperado": -1,
+          "n": 8,
+          "residuo": -1
+        },
+        {
+          "cumple": true,
+          "esperado": 1,
+          "n": 9,
+          "residuo": 1
+        },
+        {
+          "cumple": true,
+          "esperado": -1,
+          "n": 10,
+          "residuo": -1
+        },
+        {
+          "cumple": true,
+          "esperado": 1,
+          "n": 11,
+          "residuo": 1
+        },
+        {
+          "cumple": true,
+          "esperado": -1,
+          "n": 12,
+          "residuo": -1
+        },
+        {
+          "cumple": true,
+          "esperado": 1,
+          "n": 13,
+          "residuo": 1
+        },
+        {
+          "cumple": true,
+          "esperado": -1,
+          "n": 14,
+          "residuo": -1
+        },
+        {
+          "cumple": true,
+          "esperado": 1,
+          "n": 15,
+          "residuo": 1
+        },
+        {
+          "cumple": true,
+          "esperado": -1,
+          "n": 16,
+          "residuo": -1
+        },
+        {
+          "cumple": true,
+          "esperado": 1,
+          "n": 17,
+          "residuo": 1
+        },
+        {
+          "cumple": true,
+          "esperado": -1,
+          "n": 18,
+          "residuo": -1
+        },
+        {
+          "cumple": true,
+          "esperado": 1,
+          "n": 19,
+          "residuo": 1
+        },
+        {
+          "cumple": true,
+          "esperado": -1,
+          "n": 20,
+          "residuo": -1
+        }
+      ],
+      "potencias": true
+    },
+    "coseno_anula": [
+      0,
+      0
+    ],
+    "det_f_menos_i": -1,
+    "det_fibonacci": -1,
+    "det_frecuencia": 1,
+    "det_n_menos_i": -1,
+    "escision": {
+      "filas": [
+        {
+          "divide": true,
+          "exponente": 4,
+          "orden": 4,
+          "p": 3,
+          "residuo_mod_5": 3,
+          "signo_mod_5": -1,
+          "simbolo": -1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 8,
+          "orden": 8,
+          "p": 7,
+          "residuo_mod_5": 2,
+          "signo_mod_5": -1,
+          "simbolo": -1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 10,
+          "orden": 5,
+          "p": 11,
+          "residuo_mod_5": 1,
+          "signo_mod_5": 1,
+          "simbolo": 1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 14,
+          "orden": 14,
+          "p": 13,
+          "residuo_mod_5": 3,
+          "signo_mod_5": -1,
+          "simbolo": -1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 18,
+          "orden": 18,
+          "p": 17,
+          "residuo_mod_5": 2,
+          "signo_mod_5": -1,
+          "simbolo": -1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 18,
+          "orden": 9,
+          "p": 19,
+          "residuo_mod_5": 4,
+          "signo_mod_5": 1,
+          "simbolo": 1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 24,
+          "orden": 24,
+          "p": 23,
+          "residuo_mod_5": 3,
+          "signo_mod_5": -1,
+          "simbolo": -1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 28,
+          "orden": 7,
+          "p": 29,
+          "residuo_mod_5": 4,
+          "signo_mod_5": 1,
+          "simbolo": 1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 30,
+          "orden": 15,
+          "p": 31,
+          "residuo_mod_5": 1,
+          "signo_mod_5": 1,
+          "simbolo": 1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 38,
+          "orden": 38,
+          "p": 37,
+          "residuo_mod_5": 2,
+          "signo_mod_5": -1,
+          "simbolo": -1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 40,
+          "orden": 20,
+          "p": 41,
+          "residuo_mod_5": 1,
+          "signo_mod_5": 1,
+          "simbolo": 1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 44,
+          "orden": 44,
+          "p": 43,
+          "residuo_mod_5": 3,
+          "signo_mod_5": -1,
+          "simbolo": -1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 48,
+          "orden": 16,
+          "p": 47,
+          "residuo_mod_5": 2,
+          "signo_mod_5": -1,
+          "simbolo": -1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 54,
+          "orden": 54,
+          "p": 53,
+          "residuo_mod_5": 3,
+          "signo_mod_5": -1,
+          "simbolo": -1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 58,
+          "orden": 29,
+          "p": 59,
+          "residuo_mod_5": 4,
+          "signo_mod_5": 1,
+          "simbolo": 1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 60,
+          "orden": 30,
+          "p": 61,
+          "residuo_mod_5": 1,
+          "signo_mod_5": 1,
+          "simbolo": 1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 68,
+          "orden": 68,
+          "p": 67,
+          "residuo_mod_5": 2,
+          "signo_mod_5": -1,
+          "simbolo": -1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 70,
+          "orden": 35,
+          "p": 71,
+          "residuo_mod_5": 1,
+          "signo_mod_5": 1,
+          "simbolo": 1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 74,
+          "orden": 74,
+          "p": 73,
+          "residuo_mod_5": 3,
+          "signo_mod_5": -1,
+          "simbolo": -1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 78,
+          "orden": 39,
+          "p": 79,
+          "residuo_mod_5": 4,
+          "signo_mod_5": 1,
+          "simbolo": 1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 84,
+          "orden": 84,
+          "p": 83,
+          "residuo_mod_5": 3,
+          "signo_mod_5": -1,
+          "simbolo": -1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 88,
+          "orden": 22,
+          "p": 89,
+          "residuo_mod_5": 4,
+          "signo_mod_5": 1,
+          "simbolo": 1,
+          "uno": true
+        },
+        {
+          "divide": true,
+          "exponente": 98,
+          "orden": 98,
+          "p": 97,
+          "residuo_mod_5": 2,
+          "signo_mod_5": -1,
+          "simbolo": -1,
+          "uno": true
+        }
+      ],
+      "simbolo_es_signo": true,
+      "todos_dividen": true,
+      "todos_uno": true
+    },
+    "leyes": {
+      "autovalores_exactos": true,
+      "cassini": true,
+      "coseno_en_z_phi": true,
+      "det_f_menos_uno": true,
+      "det_n_mas_uno": true,
+      "escision_por_cinco": true,
+      "modulo_de_rango_4": true,
+      "no_periodico": true,
+      "norma_de_phi": true,
+      "phi_cumple_su_polinomio": true
+    },
+    "matriz_fibonacci": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "matriz_frecuencia": [
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "metodo": "z_phi_y_criterio_de_euler",
+    "modulo": {
+      "determinante": 1,
+      "dimension": 4,
+      "factores": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "matriz": [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "periodico": false,
+      "rango": 4,
+      "unos": 4
+    },
+    "phi": [
+      0,
+      1
+    ],
+    "phi_cuadrado": [
+      1,
+      1
+    ],
+    "phi_menos_uno": [
+      -1,
+      1
+    ],
+    "verificado": true
+  },
   "autodualidad": {
     "campo": "int",
     "dualidad_tutte": [
@@ -13905,6 +14436,511 @@
       "verificado": true
     }
   ],
+  "cristalografia": {
+    "aureo": {
+      "anula": true,
+      "cos_36_es_phi": [
+        0,
+        1
+      ],
+      "cos_doble_72": [
+        -1,
+        1
+      ],
+      "cuadrado": [
+        2,
+        -1
+      ],
+      "identidad": [
+        0,
+        0
+      ],
+      "norma": -1,
+      "phi_cumple": true
+    },
+    "campo": "int",
+    "cinco": {
+      "cabe_en_cuatro": true,
+      "cabe_en_dos": false,
+      "cabe_en_tres": false,
+      "cinco_en_cuatro": true,
+      "cinco_en_espacio": false,
+      "cinco_en_plano": false,
+      "grado": 4,
+      "orden_companera": 5,
+      "polinomio": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "contraste": {
+      "divisibilidad": true,
+      "ejemplos": [
+        {
+          "charpoly": [
+            -1,
+            0,
+            1
+          ],
+          "matriz": [
+            [
+              -1,
+              -2
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "orden": 2
+        },
+        {
+          "charpoly": [
+            1,
+            0,
+            1
+          ],
+          "matriz": [
+            [
+              -1,
+              -2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "orden": 4
+        },
+        {
+          "charpoly": [
+            1,
+            1,
+            1
+          ],
+          "matriz": [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "orden": 3
+        },
+        {
+          "charpoly": [
+            1,
+            -1,
+            1
+          ],
+          "matriz": [
+            [
+              0,
+              -1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "orden": 6
+        },
+        {
+          "charpoly": [
+            1,
+            -2,
+            1
+          ],
+          "matriz": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "orden": 1
+        }
+      ],
+      "familia": 625,
+      "ordenes": {
+        "1": 1,
+        "2": 21,
+        "3": 4,
+        "4": 10,
+        "6": 4
+      },
+      "ordenes_lista": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "potencia_maxima": 12
+    },
+    "cuatro": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      12
+    ],
+    "dimensiones": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "espacio": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "falsadores": {
+      "orden_12_en_cuatro": true,
+      "orden_12_en_tres": false,
+      "orden_5_en_cuatro": true,
+      "orden_5_en_dos": false,
+      "orden_5_en_tres": false,
+      "orden_8_en_tres": false
+    },
+    "leyes": {
+      "ciclotomicas_exactas": true,
+      "cinco_exige_cuatro": true,
+      "cinco_vive_en_z_phi": true,
+      "construccion_reciproca": true,
+      "cota_phi_en_la_familia": true,
+      "divisibilidad_en_la_familia": true,
+      "grados_iguales_a_phi": true,
+      "plano_es_clasico": true,
+      "plano_y_espacio_iguales": true
+    },
+    "metodo": "ciclotomica_y_cota_de_euler",
+    "orden_maximo": 30,
+    "plano": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "tabla": [
+      {
+        "admite": [
+          1,
+          2
+        ],
+        "construidos": [
+          1,
+          2
+        ],
+        "d": 1,
+        "grados": {
+          "1": 1,
+          "2": 1
+        }
+      },
+      {
+        "admite": [
+          1,
+          2,
+          3,
+          4,
+          6
+        ],
+        "construidos": [
+          1,
+          2,
+          3,
+          4,
+          6
+        ],
+        "d": 2,
+        "grados": {
+          "1": 1,
+          "2": 1,
+          "3": 2,
+          "4": 2,
+          "6": 2
+        }
+      },
+      {
+        "admite": [
+          1,
+          2,
+          3,
+          4,
+          6
+        ],
+        "construidos": [
+          1,
+          2,
+          3,
+          4,
+          6
+        ],
+        "d": 3,
+        "grados": {
+          "1": 1,
+          "2": 1,
+          "3": 2,
+          "4": 2,
+          "6": 2
+        }
+      },
+      {
+        "admite": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          10,
+          12
+        ],
+        "construidos": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          10,
+          12
+        ],
+        "d": 4,
+        "grados": {
+          "1": 1,
+          "10": 4,
+          "12": 4,
+          "2": 1,
+          "3": 2,
+          "4": 2,
+          "5": 4,
+          "6": 2,
+          "8": 4
+        }
+      },
+      {
+        "admite": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          10,
+          12
+        ],
+        "construidos": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          10,
+          12
+        ],
+        "d": 5,
+        "grados": {
+          "1": 1,
+          "10": 4,
+          "12": 4,
+          "2": 1,
+          "3": 2,
+          "4": 2,
+          "5": 4,
+          "6": 2,
+          "8": 4
+        }
+      },
+      {
+        "admite": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          12,
+          14,
+          18
+        ],
+        "construidos": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          12,
+          14,
+          18
+        ],
+        "d": 6,
+        "grados": {
+          "1": 1,
+          "10": 4,
+          "12": 4,
+          "14": 6,
+          "18": 6,
+          "2": 1,
+          "3": 2,
+          "4": 2,
+          "5": 4,
+          "6": 2,
+          "7": 6,
+          "8": 4,
+          "9": 6
+        }
+      },
+      {
+        "admite": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          12,
+          14,
+          18
+        ],
+        "construidos": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          12,
+          14,
+          18
+        ],
+        "d": 7,
+        "grados": {
+          "1": 1,
+          "10": 4,
+          "12": 4,
+          "14": 6,
+          "18": 6,
+          "2": 1,
+          "3": 2,
+          "4": 2,
+          "5": 4,
+          "6": 2,
+          "7": 6,
+          "8": 4,
+          "9": 6
+        }
+      },
+      {
+        "admite": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          12,
+          14,
+          15,
+          16,
+          18,
+          20,
+          24,
+          30
+        ],
+        "construidos": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          12,
+          14,
+          15,
+          16,
+          18,
+          20,
+          24,
+          30
+        ],
+        "d": 8,
+        "grados": {
+          "1": 1,
+          "10": 4,
+          "12": 4,
+          "14": 6,
+          "15": 8,
+          "16": 8,
+          "18": 6,
+          "2": 1,
+          "20": 8,
+          "24": 8,
+          "3": 2,
+          "30": 8,
+          "4": 2,
+          "5": 4,
+          "6": 2,
+          "7": 6,
+          "8": 4,
+          "9": 6
+        }
+      }
+    ],
+    "verificado": true
+  },
   "dag_r1cs": [
     {
       "descripcion": "Diamante con in = 0: M1 vulnerable, M2 fijado a 1 y la salida admite 0 y 1; el corte minimo es {M1}",
@@ -43268,10 +44304,10 @@
       "salida": 1
     }
   ],
-  "esquema": "auditoria-circuitos-fp/recibo-v218",
+  "esquema": "auditoria-circuitos-fp/recibo-v219",
   "estado_progresivo": {
     "cadena": "sha256",
-    "esquema": "auditoria-circuitos-fp/recibo-v218",
+    "esquema": "auditoria-circuitos-fp/recibo-v219",
     "hitos": [
       {
         "clave_recibo": "r1cs_smith",
@@ -43410,27 +44446,54 @@
       },
       {
         "clave_recibo": "holonomia_red",
-        "hash": "9f08f797205e3710a7c8bcc2b9a506f465549636116b8513976c1b057561df02",
+        "hash": "d51f8f07e536427a67cc9dd8b00b9be9c1577b3ffbb720a88dd2510aec822760",
         "hash_previo": "fdf89349c6307c50e6062b0ce211d1a595e2cfa9e85b445db148824b75b16ddf",
         "hito": "H_ZK_96",
         "indice": 16,
         "seccion": "96",
-        "titulo": "Factorizacion de menores y frontera de Delta_red"
+        "titulo": "Factorizacion de menores y frontera de Delta_ciclo"
       },
       {
         "clave_recibo": "matroide_ortogonal",
-        "hash": "68c54127d57d6bc43152ddcd48dffe84f13508a5d1281ce3b93c29d11fbc8e91",
-        "hash_previo": "9f08f797205e3710a7c8bcc2b9a506f465549636116b8513976c1b057561df02",
+        "hash": "51716395674ab9e9fa8d41ba5b89f4ba2b8d73c60254a1ccbcd7d620841596ea",
+        "hash_previo": "d51f8f07e536427a67cc9dd8b00b9be9c1577b3ffbb720a88dd2510aec822760",
         "hito": "H_ZK_97",
         "indice": 17,
         "seccion": "97",
         "titulo": "Matroide ortogonal explicito y determinante apilada"
+      },
+      {
+        "clave_recibo": "cristalografia",
+        "hash": "291df54332bcecba17b31b7a2ab368db5a7c450447d953682d0688294e14205c",
+        "hash_previo": "51716395674ab9e9fa8d41ba5b89f4ba2b8d73c60254a1ccbcd7d620841596ea",
+        "hito": "H_ZK_98",
+        "indice": 18,
+        "seccion": "98",
+        "titulo": "Restriccion cristalografica phi(n) <= d"
+      },
+      {
+        "clave_recibo": "gauss_bonnet",
+        "hash": "b9854df8379432276492289eb9c621784d0483d05e52238fb08a270b22a581a6",
+        "hash_previo": "291df54332bcecba17b31b7a2ab368db5a7c450447d953682d0688294e14205c",
+        "hito": "H_ZK_99",
+        "indice": 19,
+        "seccion": "99",
+        "titulo": "Gauss-Bonnet discreto y el 12 de los fullerenos"
+      },
+      {
+        "clave_recibo": "aureo",
+        "hash": "b0e28cfb3ac0a8f3ba735505205e5fa40b80e2716ba861fa1a43f6288e1a6ea4",
+        "hash_previo": "b9854df8379432276492289eb9c621784d0483d05e52238fb08a270b22a581a6",
+        "hito": "H_ZK_100",
+        "indice": 20,
+        "seccion": "100",
+        "titulo": "Modulo de frecuencias Z[phi]^2 y escision por 5"
       }
     ],
-    "raiz": "68c54127d57d6bc43152ddcd48dffe84f13508a5d1281ce3b93c29d11fbc8e91",
-    "total": 17,
+    "raiz": "b0e28cfb3ac0a8f3ba735505205e5fa40b80e2716ba861fa1a43f6288e1a6ea4",
+    "total": 20,
     "verificado": true,
-    "version": "2.18.0"
+    "version": "2.19.0"
   },
   "estrella_triangulo": [
     {
@@ -49671,6 +50734,600 @@
       "verificado": true
     }
   ],
+  "gauss_bonnet": {
+    "c60": {
+      "E": 90,
+      "F": 32,
+      "F5": 12,
+      "F6": 20,
+      "V": 60,
+      "euler": true,
+      "lados": true,
+      "tricubico": true
+    },
+    "campo": "int",
+    "duales": [
+      {
+        "E": 30,
+        "F": 12,
+        "V": 20,
+        "caras": [
+          [
+            0,
+            4,
+            8,
+            12,
+            16
+          ],
+          [
+            0,
+            16,
+            19,
+            2,
+            3
+          ],
+          [
+            0,
+            3,
+            6,
+            7,
+            4
+          ],
+          [
+            4,
+            7,
+            10,
+            11,
+            8
+          ],
+          [
+            8,
+            11,
+            14,
+            15,
+            12
+          ],
+          [
+            12,
+            15,
+            18,
+            19,
+            16
+          ],
+          [
+            1,
+            17,
+            13,
+            9,
+            5
+          ],
+          [
+            1,
+            2,
+            19,
+            18,
+            17
+          ],
+          [
+            1,
+            5,
+            6,
+            3,
+            2
+          ],
+          [
+            5,
+            9,
+            10,
+            7,
+            6
+          ],
+          [
+            9,
+            13,
+            14,
+            11,
+            10
+          ],
+          [
+            13,
+            17,
+            18,
+            15,
+            14
+          ]
+        ],
+        "cerrada": true,
+        "chi": 2,
+        "curvatura": 12,
+        "grado_max": 3,
+        "grado_min": 3,
+        "grados": {
+          "0": 3,
+          "1": 3,
+          "10": 3,
+          "11": 3,
+          "12": 3,
+          "13": 3,
+          "14": 3,
+          "15": 3,
+          "16": 3,
+          "17": 3,
+          "18": 3,
+          "19": 3,
+          "2": 3,
+          "3": 3,
+          "4": 3,
+          "5": 3,
+          "6": 3,
+          "7": 3,
+          "8": 3,
+          "9": 3
+        },
+        "nombre": "dodecaedro",
+        "tamanos": [
+          5
+        ],
+        "triangular": false
+      }
+    ],
+    "fullerenos": [
+      {
+        "E": 30,
+        "F": 12,
+        "F5": 12,
+        "F6": 0,
+        "V": 20,
+        "chi": 2,
+        "euler": true,
+        "lados": true,
+        "no_negativo": true,
+        "tricubico": true
+      },
+      {
+        "E": 90,
+        "F": 32,
+        "F5": 12,
+        "F6": 20,
+        "V": 60,
+        "chi": 2,
+        "euler": true,
+        "lados": true,
+        "no_negativo": true,
+        "tricubico": true
+      },
+      {
+        "E": 12,
+        "F": 4,
+        "F5": 0,
+        "F6": 4,
+        "V": 8,
+        "chi": 0,
+        "euler": true,
+        "lados": true,
+        "no_negativo": true,
+        "tricubico": true
+      }
+    ],
+    "homologia": {
+      "b0": 1,
+      "b1": 2,
+      "b2": 1,
+      "borde1": {
+        "forma": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "libre_de_torsion": true,
+        "otros": [],
+        "rango": 6,
+        "unos": 6
+      },
+      "borde2": {
+        "forma": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "libre_de_torsion": true,
+        "otros": [],
+        "rango": 13,
+        "unos": 13
+      },
+      "genero": 1,
+      "torsion": true
+    },
+    "leyes": {
+      "c60_coherente": true,
+      "dodecaedro_es_12": true,
+      "dual_es_6_chi": true,
+      "enlace_es_icosaedro": true,
+      "euler_es_betti": true,
+      "frontera_600": true,
+      "fullerene_es_12": true,
+      "fullerene_es_6_chi": true,
+      "homologia_del_toro": true,
+      "homologia_sin_torsion": true,
+      "primal_es_6_chi": true,
+      "seiscientos_es_3_esfera": true,
+      "superficies_cerradas": true,
+      "toro_da_cero": true,
+      "toro_sin_pentagonos": true
+    },
+    "metodo": "euler_poincare_y_smith",
+    "primales": [
+      {
+        "E": 6,
+        "F": 4,
+        "V": 4,
+        "caras": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "cerrada": true,
+        "chi": 2,
+        "curvatura": 12,
+        "grado_max": 3,
+        "grado_min": 3,
+        "grados": {
+          "0": 3,
+          "1": 3,
+          "2": 3,
+          "3": 3
+        },
+        "nombre": "tetraedro",
+        "tamanos": [
+          3
+        ],
+        "triangular": true
+      },
+      {
+        "E": 12,
+        "F": 8,
+        "V": 6,
+        "caras": [
+          [
+            0,
+            2,
+            4
+          ],
+          [
+            0,
+            2,
+            5
+          ],
+          [
+            0,
+            3,
+            4
+          ],
+          [
+            0,
+            3,
+            5
+          ],
+          [
+            1,
+            2,
+            4
+          ],
+          [
+            1,
+            2,
+            5
+          ],
+          [
+            1,
+            3,
+            4
+          ],
+          [
+            1,
+            3,
+            5
+          ]
+        ],
+        "cerrada": true,
+        "chi": 2,
+        "curvatura": 12,
+        "grado_max": 4,
+        "grado_min": 4,
+        "grados": {
+          "0": 4,
+          "1": 4,
+          "2": 4,
+          "3": 4,
+          "4": 4,
+          "5": 4
+        },
+        "nombre": "octaedro",
+        "tamanos": [
+          3
+        ],
+        "triangular": true
+      },
+      {
+        "E": 30,
+        "F": 20,
+        "V": 12,
+        "caras": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            6,
+            8,
+            7
+          ],
+          [
+            1,
+            7,
+            8
+          ],
+          [
+            1,
+            8,
+            2
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            6,
+            9,
+            8
+          ],
+          [
+            2,
+            8,
+            9
+          ],
+          [
+            2,
+            9,
+            3
+          ],
+          [
+            0,
+            3,
+            4
+          ],
+          [
+            6,
+            10,
+            9
+          ],
+          [
+            3,
+            9,
+            10
+          ],
+          [
+            3,
+            10,
+            4
+          ],
+          [
+            0,
+            4,
+            5
+          ],
+          [
+            6,
+            11,
+            10
+          ],
+          [
+            4,
+            10,
+            11
+          ],
+          [
+            4,
+            11,
+            5
+          ],
+          [
+            0,
+            5,
+            1
+          ],
+          [
+            6,
+            7,
+            11
+          ],
+          [
+            5,
+            11,
+            7
+          ],
+          [
+            5,
+            7,
+            1
+          ]
+        ],
+        "cerrada": true,
+        "chi": 2,
+        "curvatura": 12,
+        "grado_max": 5,
+        "grado_min": 5,
+        "grados": {
+          "0": 5,
+          "1": 5,
+          "10": 5,
+          "11": 5,
+          "2": 5,
+          "3": 5,
+          "4": 5,
+          "5": 5,
+          "6": 5,
+          "7": 5,
+          "8": 5,
+          "9": 5
+        },
+        "nombre": "icosaedro",
+        "tamanos": [
+          3
+        ],
+        "triangular": true
+      },
+      {
+        "E": 21,
+        "F": 14,
+        "V": 7,
+        "caras": [
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            1,
+            5
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            0,
+            2,
+            6
+          ],
+          [
+            0,
+            4,
+            5
+          ],
+          [
+            0,
+            4,
+            6
+          ],
+          [
+            1,
+            2,
+            4
+          ],
+          [
+            1,
+            2,
+            6
+          ],
+          [
+            1,
+            3,
+            4
+          ],
+          [
+            1,
+            5,
+            6
+          ],
+          [
+            2,
+            3,
+            5
+          ],
+          [
+            2,
+            4,
+            5
+          ],
+          [
+            3,
+            4,
+            6
+          ],
+          [
+            3,
+            5,
+            6
+          ]
+        ],
+        "cerrada": true,
+        "chi": 0,
+        "curvatura": 0,
+        "grado_max": 6,
+        "grado_min": 6,
+        "grados": {
+          "0": 6,
+          "1": 6,
+          "2": 6,
+          "3": 6,
+          "4": 6,
+          "5": 6,
+          "6": 6
+        },
+        "nombre": "csaszar",
+        "tamanos": [
+          3
+        ],
+        "triangular": true
+      }
+    ],
+    "seiscientos": {
+      "aristas_en_triangulos": true,
+      "chi_2_esqueleto": 600,
+      "curvatura_2_esqueleto": -720,
+      "enlace": {
+        "E": 30,
+        "F": 20,
+        "V": 12,
+        "chi": 2
+      },
+      "euler": 0,
+      "f_vector": [
+        120,
+        720,
+        1200,
+        600
+      ],
+      "regular": true,
+      "triangulos_en_celdas": true
+    },
+    "verificado": true
+  },
   "hensel": {
     "k": 2,
     "multiple": {
@@ -53417,7 +55074,7 @@
           -1,
           3
         ],
-        "delta_red": [
+        "delta_ciclo": [
           3
         ],
         "grafo": "figura8",
@@ -53446,11 +55103,11 @@
           -2,
           1
         ],
-        "delta_red": 2,
-        "delta_red_distintos": [
+        "delta_ciclo": 2,
+        "delta_ciclo_distintos": [
           2
         ],
-        "delta_red_igual_torsion": true,
+        "delta_ciclo_igual_torsion": true,
         "factorizacion": true,
         "menores_maximos": {
           "completo": true,
@@ -53492,11 +55149,11 @@
           -2,
           1
         ],
-        "delta_red": 18,
-        "delta_red_distintos": [
+        "delta_ciclo": 18,
+        "delta_ciclo_distintos": [
           18
         ],
-        "delta_red_igual_torsion": true,
+        "delta_ciclo_igual_torsion": true,
         "factorizacion": true,
         "menores_maximos": {
           "completo": true,
@@ -53538,11 +55195,11 @@
           2,
           1
         ],
-        "delta_red": 1,
-        "delta_red_distintos": [
+        "delta_ciclo": 1,
+        "delta_ciclo_distintos": [
           1
         ],
-        "delta_red_igual_torsion": true,
+        "delta_ciclo_igual_torsion": true,
         "factorizacion": true,
         "menores_maximos": {
           "completo": true,
@@ -53575,11 +55232,11 @@
           1,
           1
         ],
-        "delta_red": 13,
-        "delta_red_distintos": [
+        "delta_ciclo": 13,
+        "delta_ciclo_distintos": [
           13
         ],
-        "delta_red_igual_torsion": true,
+        "delta_ciclo_igual_torsion": true,
         "factorizacion": true,
         "menores_maximos": {
           "completo": true,
@@ -53615,11 +55272,11 @@
           1,
           1
         ],
-        "delta_red": 35,
-        "delta_red_distintos": [
+        "delta_ciclo": 35,
+        "delta_ciclo_distintos": [
           35
         ],
-        "delta_red_igual_torsion": true,
+        "delta_ciclo_igual_torsion": true,
         "factorizacion": true,
         "menores_maximos": {
           "completo": true,
@@ -53658,11 +55315,11 @@
           1,
           1
         ],
-        "delta_red": 2311,
-        "delta_red_distintos": [
+        "delta_ciclo": 2311,
+        "delta_ciclo_distintos": [
           2311
         ],
-        "delta_red_igual_torsion": true,
+        "delta_ciclo_igual_torsion": true,
         "factorizacion": true,
         "menores_maximos": {
           "completo": true,
@@ -53705,11 +55362,11 @@
         -1,
         3
       ],
-      "delta_red": 6,
-      "delta_red_distintos": [
+      "delta_ciclo": 6,
+      "delta_ciclo_distintos": [
         6
       ],
-      "delta_red_igual_torsion": false,
+      "delta_ciclo_igual_torsion": false,
       "factorizacion": true,
       "menores_maximos": {
         "completo": true,
@@ -53733,21 +55390,494 @@
       "torsion": 12
     },
     "ley_factorizacion": "|det M[T+c]| = |peso colgante| * |defecto|",
-    "ley_menores": "torsion = mcd de los menores V x V",
+    "ley_menores": "si r = V, torsion = mcd de los menores V x V; en general torsion = D_r con r = rango(M)",
     "leyes": {
       "barrido_publica_contraejemplo": true,
       "barrido_tiene_fallas": true,
       "c4_canonico": true,
+      "contraejemplo_C3_plano": true,
       "contraejemplo_explicito": true,
       "contraejemplo_independiente_del_arbol": true,
       "factorizacion_del_menor": true,
       "factorizacion_en_contraejemplo": true,
       "figura8_canonico": true,
+      "rango_holonomia_trivial": true,
       "theta_canonico": true,
+      "torsion_igual_D_r": true,
       "torsion_igual_mcd_menores": true,
       "unicyclicos_sin_colgante": true
     },
     "metodo": "snf_incidencia_ponderada_y_menores_maximales",
+    "rango": {
+      "barrido": {
+        "coinciden_D_r": 720,
+        "coinciden_factor_colgante": 680,
+        "coinciden_holonomia": 720,
+        "desglose": [
+          {
+            "grafo": "figura8",
+            "no_planos": 120,
+            "planos": 0
+          },
+          {
+            "grafo": "theta",
+            "no_planos": 119,
+            "planos": 1
+          },
+          {
+            "grafo": "K4",
+            "no_planos": 120,
+            "planos": 0
+          },
+          {
+            "grafo": "C3",
+            "no_planos": 101,
+            "planos": 19
+          },
+          {
+            "grafo": "C4",
+            "no_planos": 110,
+            "planos": 10
+          },
+          {
+            "grafo": "C5",
+            "no_planos": 110,
+            "planos": 10
+          }
+        ],
+        "fallos_D_r": 0,
+        "fallos_factor_colgante": 0,
+        "fallos_holonomia": 0,
+        "no_planos": 680,
+        "planos": 40,
+        "primer_fallo": null,
+        "total": 720
+      },
+      "campo": "int",
+      "casos": [
+        {
+          "D_V": {
+            "completo": true,
+            "mcd": 2,
+            "no_nulos": 6,
+            "total": 6
+          },
+          "D_r": {
+            "completo": true,
+            "mcd": 2,
+            "no_nulos": 6,
+            "total": 6
+          },
+          "alfa": [
+            2,
+            -1,
+            3,
+            -2,
+            1,
+            2
+          ],
+          "aristas": 6,
+          "beta": [
+            1,
+            2,
+            -1,
+            3,
+            -2,
+            1
+          ],
+          "delta_ciclo": 2,
+          "delta_ciclo_distintos": [
+            2
+          ],
+          "gcd_colgante": 2,
+          "holonomia_trivial": false,
+          "holonomias": [
+            "-3/2",
+            "-1/3"
+          ],
+          "nodos": 5,
+          "nombre": "figura8",
+          "plano": false,
+          "rango": 5,
+          "snf": [
+            1,
+            1,
+            1,
+            1,
+            2
+          ],
+          "torsion": 2
+        },
+        {
+          "D_V": {
+            "completo": true,
+            "mcd": 18,
+            "no_nulos": 4,
+            "total": 6
+          },
+          "D_r": {
+            "completo": true,
+            "mcd": 18,
+            "no_nulos": 4,
+            "total": 6
+          },
+          "alfa": [
+            2,
+            -1,
+            3,
+            -2,
+            1,
+            2
+          ],
+          "aristas": 6,
+          "beta": [
+            1,
+            2,
+            -1,
+            3,
+            -2,
+            1
+          ],
+          "delta_ciclo": 18,
+          "delta_ciclo_distintos": [
+            18
+          ],
+          "gcd_colgante": 18,
+          "holonomia_trivial": false,
+          "holonomias": [
+            "-2",
+            "-1/2",
+            "1"
+          ],
+          "nodos": 5,
+          "nombre": "theta",
+          "plano": false,
+          "rango": 5,
+          "snf": [
+            1,
+            1,
+            1,
+            1,
+            18
+          ],
+          "torsion": 18
+        },
+        {
+          "D_V": {
+            "completo": true,
+            "mcd": 1,
+            "no_nulos": 15,
+            "total": 15
+          },
+          "D_r": {
+            "completo": true,
+            "mcd": 1,
+            "no_nulos": 15,
+            "total": 15
+          },
+          "alfa": [
+            2,
+            -1,
+            3,
+            -2,
+            1,
+            2
+          ],
+          "aristas": 6,
+          "beta": [
+            1,
+            2,
+            -1,
+            3,
+            2,
+            1
+          ],
+          "delta_ciclo": 1,
+          "delta_ciclo_distintos": [
+            1
+          ],
+          "gcd_colgante": 1,
+          "holonomia_trivial": false,
+          "holonomias": [
+            "-8",
+            "-8/3",
+            "-3",
+            "-3/8",
+            "-1",
+            "-1/3",
+            "-1/8",
+            "1/3",
+            "3",
+            "3/8",
+            "8/3",
+            "8/9",
+            "9/8"
+          ],
+          "nodos": 4,
+          "nombre": "K4",
+          "plano": false,
+          "rango": 4,
+          "snf": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "torsion": 1
+        },
+        {
+          "D_V": {
+            "completo": true,
+            "mcd": 13,
+            "no_nulos": 1,
+            "total": 1
+          },
+          "D_r": {
+            "completo": true,
+            "mcd": 13,
+            "no_nulos": 1,
+            "total": 1
+          },
+          "alfa": [
+            2,
+            3,
+            2
+          ],
+          "aristas": 3,
+          "beta": [
+            1,
+            1,
+            1
+          ],
+          "delta_ciclo": 13,
+          "delta_ciclo_distintos": [
+            13
+          ],
+          "gcd_colgante": 13,
+          "holonomia_trivial": false,
+          "holonomias": [
+            "-1/12"
+          ],
+          "nodos": 3,
+          "nombre": "C3",
+          "plano": false,
+          "rango": 3,
+          "snf": [
+            1,
+            1,
+            13
+          ],
+          "torsion": 13
+        },
+        {
+          "D_V": {
+            "completo": true,
+            "mcd": 35,
+            "no_nulos": 1,
+            "total": 1
+          },
+          "D_r": {
+            "completo": true,
+            "mcd": 35,
+            "no_nulos": 1,
+            "total": 1
+          },
+          "alfa": [
+            2,
+            3,
+            2,
+            3
+          ],
+          "aristas": 4,
+          "beta": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "delta_ciclo": 35,
+          "delta_ciclo_distintos": [
+            35
+          ],
+          "gcd_colgante": 35,
+          "holonomia_trivial": false,
+          "holonomias": [
+            "1/36"
+          ],
+          "nodos": 4,
+          "nombre": "C4",
+          "plano": false,
+          "rango": 4,
+          "snf": [
+            1,
+            1,
+            1,
+            35
+          ],
+          "torsion": 35
+        },
+        {
+          "D_V": {
+            "completo": true,
+            "mcd": 2311,
+            "no_nulos": 1,
+            "total": 1
+          },
+          "D_r": {
+            "completo": true,
+            "mcd": 2311,
+            "no_nulos": 1,
+            "total": 1
+          },
+          "alfa": [
+            2,
+            3,
+            5,
+            7,
+            11
+          ],
+          "aristas": 5,
+          "beta": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "delta_ciclo": 2311,
+          "delta_ciclo_distintos": [
+            2311
+          ],
+          "gcd_colgante": 2311,
+          "holonomia_trivial": false,
+          "holonomias": [
+            "-1/2310"
+          ],
+          "nodos": 5,
+          "nombre": "C5",
+          "plano": false,
+          "rango": 5,
+          "snf": [
+            1,
+            1,
+            1,
+            1,
+            2311
+          ],
+          "torsion": 2311
+        }
+      ],
+      "contraejemplo": {
+        "D_V": {
+          "completo": true,
+          "mcd": 0,
+          "no_nulos": 0,
+          "total": 1
+        },
+        "D_r": {
+          "completo": true,
+          "mcd": 1,
+          "no_nulos": 9,
+          "total": 9
+        },
+        "alfa": [
+          1,
+          1,
+          1
+        ],
+        "aristas": 3,
+        "beta": [
+          -1,
+          -1,
+          -1
+        ],
+        "delta_ciclo": 0,
+        "delta_ciclo_distintos": [
+          0
+        ],
+        "gcd_colgante": 0,
+        "holonomia_trivial": true,
+        "holonomias": [
+          "1"
+        ],
+        "nodos": 3,
+        "nombre": "C3_plano",
+        "plano": true,
+        "rango": 2,
+        "snf": [
+          1,
+          1
+        ],
+        "torsion": 1
+      },
+      "contraejemplo_colgante": {
+        "D_V": {
+          "completo": true,
+          "mcd": 12,
+          "no_nulos": 3,
+          "total": 6
+        },
+        "D_r": {
+          "completo": true,
+          "mcd": 12,
+          "no_nulos": 3,
+          "total": 6
+        },
+        "alfa": [
+          -1,
+          3,
+          -1,
+          1,
+          2,
+          3
+        ],
+        "aristas": 6,
+        "beta": [
+          -1,
+          3,
+          3,
+          2,
+          -1,
+          3
+        ],
+        "delta_ciclo": 6,
+        "delta_ciclo_distintos": [
+          6
+        ],
+        "gcd_colgante": 12,
+        "holonomia_trivial": false,
+        "holonomias": [
+          "1",
+          "3"
+        ],
+        "nodos": 5,
+        "nombre": "figura8",
+        "plano": false,
+        "rango": 5,
+        "snf": [
+          1,
+          1,
+          1,
+          1,
+          12
+        ],
+        "torsion": 12
+      },
+      "ley_colgante": "si r = V, torsion = mcd de |peso colgante| * |defecto|",
+      "ley_rango": "rango M = V - 1 <=> toda holonomia dirigida de ciclo vale 1",
+      "ley_torsion": "torsion = D_r = mcd de los menores r x r",
+      "leyes": {
+        "barrido_completo": true,
+        "contraejemplo_C3_plano": true,
+        "factor_colgante_en_contraejemplo": true,
+        "factor_peso_arbol": true,
+        "rango_en_dos_valores": true,
+        "rango_holonomia_trivial": true,
+        "torsion_igual_D_r": true
+      },
+      "metodo": "rango_snf_holonomia_dirigida_y_factor_colgante",
+      "verificado": true
+    },
     "verificado": true
   },
   "implicacion": [
@@ -54315,6 +56445,54 @@
         ]
       }
     ],
+    "cruce_inclusion_exclusion": [
+      {
+        "caso": "sin_punto",
+        "coincide": true,
+        "inclusion_exclusion": 0,
+        "p": 101,
+        "resultante_levanta": false
+      },
+      {
+        "caso": "con_punto",
+        "coincide": true,
+        "inclusion_exclusion": 103,
+        "p": 101,
+        "resultante_levanta": true
+      },
+      {
+        "caso": "p=5",
+        "coincide": true,
+        "enumeracion": 0,
+        "inclusion_exclusion": 0,
+        "p": 5,
+        "resultante_levanta": false
+      },
+      {
+        "caso": "p=5",
+        "coincide": true,
+        "enumeracion": 2,
+        "inclusion_exclusion": 2,
+        "p": 5,
+        "resultante_levanta": true
+      },
+      {
+        "caso": "p=7",
+        "coincide": true,
+        "enumeracion": 0,
+        "inclusion_exclusion": 0,
+        "p": 7,
+        "resultante_levanta": false
+      },
+      {
+        "caso": "p=7",
+        "coincide": true,
+        "enumeracion": 1,
+        "inclusion_exclusion": 1,
+        "p": 7,
+        "resultante_levanta": true
+      }
+    ],
     "diagonalizacion": {
       "A": [
         1,
@@ -54383,6 +56561,7 @@
     },
     "leyes": {
       "coincide_con_la_enumeracion": true,
+      "cruce_resultante_inclusion_exclusion": true,
       "cuatro_puntos_en_dos_pares": true,
       "diagonalizacion_congruente": true,
       "isotropo_por_diagonal": true,
@@ -82756,7 +84935,7 @@
       "salida": 1
     }
   ],
-  "sha256": "b8c113a5a0573c9736acc2fa4f16feabd76d566781c304c30e29fc19e09154db",
+  "sha256": "fd732e22d9654febd62694822445b0bdfd4f3e17064e446edc5012e7f1dd2d86",
   "simanzik_whitney": {
     "r1cs": [
       {
@@ -113245,5 +115424,5 @@
       "verificado": true
     }
   },
-  "version": "2.18.0"
+  "version": "2.19.0"
 }

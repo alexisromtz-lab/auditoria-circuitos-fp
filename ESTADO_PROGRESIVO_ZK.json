@@ -1,6 +1,6 @@
 {
   "cadena": "sha256",
-  "esquema": "auditoria-circuitos-fp/recibo-v218",
+  "esquema": "auditoria-circuitos-fp/recibo-v219",
   "hitos": [
     {
       "clave_recibo": "r1cs_smith",
@@ -139,25 +139,52 @@
     },
     {
       "clave_recibo": "holonomia_red",
-      "hash": "9f08f797205e3710a7c8bcc2b9a506f465549636116b8513976c1b057561df02",
+      "hash": "d51f8f07e536427a67cc9dd8b00b9be9c1577b3ffbb720a88dd2510aec822760",
       "hash_previo": "fdf89349c6307c50e6062b0ce211d1a595e2cfa9e85b445db148824b75b16ddf",
       "hito": "H_ZK_96",
       "indice": 16,
       "seccion": "96",
-      "titulo": "Factorizacion de menores y frontera de Delta_red"
+      "titulo": "Factorizacion de menores y frontera de Delta_ciclo"
     },
     {
       "clave_recibo": "matroide_ortogonal",
-      "hash": "68c54127d57d6bc43152ddcd48dffe84f13508a5d1281ce3b93c29d11fbc8e91",
-      "hash_previo": "9f08f797205e3710a7c8bcc2b9a506f465549636116b8513976c1b057561df02",
+      "hash": "51716395674ab9e9fa8d41ba5b89f4ba2b8d73c60254a1ccbcd7d620841596ea",
+      "hash_previo": "d51f8f07e536427a67cc9dd8b00b9be9c1577b3ffbb720a88dd2510aec822760",
       "hito": "H_ZK_97",
       "indice": 17,
       "seccion": "97",
       "titulo": "Matroide ortogonal explicito y determinante apilada"
+    },
+    {
+      "clave_recibo": "cristalografia",
+      "hash": "291df54332bcecba17b31b7a2ab368db5a7c450447d953682d0688294e14205c",
+      "hash_previo": "51716395674ab9e9fa8d41ba5b89f4ba2b8d73c60254a1ccbcd7d620841596ea",
+      "hito": "H_ZK_98",
+      "indice": 18,
+      "seccion": "98",
+      "titulo": "Restriccion cristalografica phi(n) <= d"
+    },
+    {
+      "clave_recibo": "gauss_bonnet",
+      "hash": "b9854df8379432276492289eb9c621784d0483d05e52238fb08a270b22a581a6",
+      "hash_previo": "291df54332bcecba17b31b7a2ab368db5a7c450447d953682d0688294e14205c",
+      "hito": "H_ZK_99",
+      "indice": 19,
+      "seccion": "99",
+      "titulo": "Gauss-Bonnet discreto y el 12 de los fullerenos"
+    },
+    {
+      "clave_recibo": "aureo",
+      "hash": "b0e28cfb3ac0a8f3ba735505205e5fa40b80e2716ba861fa1a43f6288e1a6ea4",
+      "hash_previo": "b9854df8379432276492289eb9c621784d0483d05e52238fb08a270b22a581a6",
+      "hito": "H_ZK_100",
+      "indice": 20,
+      "seccion": "100",
+      "titulo": "Modulo de frecuencias Z[phi]^2 y escision por 5"
     }
   ],
-  "raiz": "68c54127d57d6bc43152ddcd48dffe84f13508a5d1281ce3b93c29d11fbc8e91",
-  "total": 17,
+  "raiz": "b0e28cfb3ac0a8f3ba735505205e5fa40b80e2716ba861fa1a43f6288e1a6ea4",
+  "total": 20,
   "verificado": true,
-  "version": "2.18.0"
+  "version": "2.19.0"
 }

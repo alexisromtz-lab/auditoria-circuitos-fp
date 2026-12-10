@@ -262,11 +262,11 @@ class TestEstadoProgresivo(unittest.TestCase):
 
     def test_cadena_completa(self):
         self.assertEqual(self.estado["total"], len(HITOS))
-        self.assertEqual(self.estado["total"], 17)
+        self.assertEqual(self.estado["total"], 20)
         self.assertEqual([entrada["hito"] for entrada in self.estado["hitos"]],
                          [hito[0] for hito in HITOS])
         self.assertEqual(self.estado["esquema"],
-                         "auditoria-circuitos-fp/recibo-v218")
+                         "auditoria-circuitos-fp/recibo-v219")
 
     def test_encadenado(self):
         from auditoria_fp.estado_progresivo import (CADENA_INICIAL,
@@ -305,7 +305,7 @@ class TestEstadoProgresivo(unittest.TestCase):
             for nombre in ("README.md", "TEORIA_CIRCUITOS_FP.md"):
                 with open(os.path.join(RAIZ, nombre), "r",
                           encoding="utf-8") as archivo:
-                    texto = archivo.read().replace("2.18.0", "2.13.0")
+                    texto = archivo.read().replace("2.19.0", "2.13.0")
                 with open(os.path.join(temporal, nombre), "w",
                           encoding="utf-8") as archivo:
                     archivo.write(texto)
@@ -343,9 +343,9 @@ class TestCorteV214(unittest.TestCase):
     def test_version_y_esquema(self):
         import auditoria_fp
         from auditoria_fp.recibo import ESQUEMA
-        self.assertEqual(auditoria_fp.__version__, "2.18.0")
-        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v218")
-        self.assertEqual(self.recibo["version"], "2.18.0")
+        self.assertEqual(auditoria_fp.__version__, "2.19.0")
+        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v219")
+        self.assertEqual(self.recibo["version"], "2.19.0")
         self.assertEqual(self.recibo["esquema"], ESQUEMA)
 
     def test_recibo_lleva_los_cuatro_bloques_v214(self):
