@@ -325,9 +325,9 @@ class TestDocumentosV217(unittest.TestCase):
                 "(H_ZK_90)",
                 "## 91. Dualidad de matroides regulares no planares "
                 "(H_ZK_91)",
-                "## 101. Recibo y verificación",
-                "## 102. Hipótesis revisadas",
-                "## 103. Fronteras"):
+                "## 104. Recibo y verificación",
+                "## 105. Hipótesis revisadas",
+                "## 106. Fronteras"):
             self.assertIn(seccion, teoria)
 
     def test_secciones_en_el_readme(self):
@@ -343,8 +343,8 @@ class TestDocumentosV217(unittest.TestCase):
         for nombre, texto in self.textos.items():
             for etiqueta in ("H_ZK_89", "H_ZK_90", "H_ZK_91"):
                 self.assertIn(etiqueta, texto, nombre)
-            self.assertIn("2.19.0", texto)
-            self.assertIn("auditoria-circuitos-fp/recibo-v219", texto)
+            self.assertIn("2.20.0", texto)
+            self.assertIn("auditoria-circuitos-fp/recibo-v220", texto)
 
 
 class TestCorteV217(unittest.TestCase):
@@ -356,9 +356,9 @@ class TestCorteV217(unittest.TestCase):
 
     def test_version_y_esquema(self):
         import auditoria_fp
-        self.assertEqual(auditoria_fp.__version__, "2.19.0")
-        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v219")
-        self.assertEqual(self.recibo["version"], "2.19.0")
+        self.assertEqual(auditoria_fp.__version__, "2.20.0")
+        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v220")
+        self.assertEqual(self.recibo["version"], "2.20.0")
         self.assertEqual(self.recibo["esquema"], ESQUEMA)
 
     def test_bloques_nuevos_en_el_recibo(self):
@@ -371,10 +371,11 @@ class TestCorteV217(unittest.TestCase):
             self.assertIn(clave, self.recibo)
             self.assertEqual(self.recibo[clave], constructor(), clave)
 
-    def test_estado_con_veinte_hitos(self):
+    def test_estado_con_hitos_del_corte(self):
         from auditoria_fp.estado_progresivo import HITOS
-        self.assertEqual(len(HITOS), 20)
-        self.assertEqual(len(self.recibo["estado_progresivo"]["hitos"]), 20)
+        self.assertEqual(len(HITOS), 23)
+        self.assertEqual(
+            len(self.recibo["estado_progresivo"]["hitos"]), 23)
         etiquetas = [hito[0] for hito in HITOS]
         for etiqueta in ("H_ZK_95", "H_ZK_96", "H_ZK_97"):
             self.assertIn(etiqueta, etiquetas)

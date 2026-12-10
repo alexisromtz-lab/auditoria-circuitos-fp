@@ -20,7 +20,7 @@ import os
 from . import __version__
 
 #: Esquema que el estado declara; debe coincidir con el del recibo.
-ESQUEMA_ESTADO = "auditoria-circuitos-fp/recibo-v219"
+ESQUEMA_ESTADO = "auditoria-circuitos-fp/recibo-v220"
 
 #: Nombre del archivo compacto que se escribe junto al recibo.
 NOMBRE_ESTADO = "ESTADO_PROGRESIVO_ZK.json"
@@ -70,6 +70,12 @@ HITOS = (
      "99", "gauss_bonnet"),
     ("H_ZK_100", "Modulo de frecuencias Z[phi]^2 y escision por 5",
      "100", "aureo"),
+    ("H_ZK_101", "Anchura afin y puente de Legendre",
+     "101", "anchura_afin"),
+    ("H_ZK_102", "Conicas afines y muro de genero",
+     "102", "conicas_afines"),
+    ("H_ZK_103", "Canarios de flujo de Tutte",
+     "103", "flujo_tutte"),
 )
 
 

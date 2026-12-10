@@ -1,6 +1,6 @@
 {
   "cadena": "sha256",
-  "esquema": "auditoria-circuitos-fp/recibo-v219",
+  "esquema": "auditoria-circuitos-fp/recibo-v220",
   "hitos": [
     {
       "clave_recibo": "r1cs_smith",
@@ -181,10 +181,37 @@
       "indice": 20,
       "seccion": "100",
       "titulo": "Modulo de frecuencias Z[phi]^2 y escision por 5"
+    },
+    {
+      "clave_recibo": "anchura_afin",
+      "hash": "4d4e9660f18287e9b5a40c89345830dbdaa5fc53aa7224857cfca08cc9a608f4",
+      "hash_previo": "b0e28cfb3ac0a8f3ba735505205e5fa40b80e2716ba861fa1a43f6288e1a6ea4",
+      "hito": "H_ZK_101",
+      "indice": 21,
+      "seccion": "101",
+      "titulo": "Anchura afin y puente de Legendre"
+    },
+    {
+      "clave_recibo": "conicas_afines",
+      "hash": "9eb11a990fb91ead1795223da4d3f63ccb223e7e467130600838488fd8483c41",
+      "hash_previo": "4d4e9660f18287e9b5a40c89345830dbdaa5fc53aa7224857cfca08cc9a608f4",
+      "hito": "H_ZK_102",
+      "indice": 22,
+      "seccion": "102",
+      "titulo": "Conicas afines y muro de genero"
+    },
+    {
+      "clave_recibo": "flujo_tutte",
+      "hash": "1d9074cfe02179c8f7c4657376dcded7bfdc0089bdea5848a87c43eae17b79fa",
+      "hash_previo": "9eb11a990fb91ead1795223da4d3f63ccb223e7e467130600838488fd8483c41",
+      "hito": "H_ZK_103",
+      "indice": 23,
+      "seccion": "103",
+      "titulo": "Canarios de flujo de Tutte"
     }
   ],
-  "raiz": "b0e28cfb3ac0a8f3ba735505205e5fa40b80e2716ba861fa1a43f6288e1a6ea4",
-  "total": 20,
+  "raiz": "1d9074cfe02179c8f7c4657376dcded7bfdc0089bdea5848a87c43eae17b79fa",
+  "total": 23,
   "verificado": true,
-  "version": "2.19.0"
+  "version": "2.20.0"
 }

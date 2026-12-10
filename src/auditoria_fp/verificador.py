@@ -6962,7 +6962,8 @@ def verificar(recibo):
                   ("auditoria-circuitos-fp/recibo-v216", "2.16.0"),
                   ("auditoria-circuitos-fp/recibo-v217", "2.17.0"),
                   ("auditoria-circuitos-fp/recibo-v218", "2.18.0"),
-                  ("auditoria-circuitos-fp/recibo-v219", "2.19.0"))
+                  ("auditoria-circuitos-fp/recibo-v219", "2.19.0"),
+                  ("auditoria-circuitos-fp/recibo-v220", "2.20.0"))
     if (esquema, version) not in admitidos:
         fallos.append("esquema o version desconocidos")
     declarado = recibo.get("sha256")
@@ -7019,7 +7020,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         verificar_algebra(recibo.get("algebra"), fallos)
         verificar_hensel_multivariado(recibo.get("hensel_multivariado"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v3",
@@ -7058,7 +7060,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         verificar_nullstellensatz(recibo.get("nullstellensatz"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v4",
                    "auditoria-circuitos-fp/recibo-v5",
@@ -7095,7 +7098,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         verificar_implicacion(recibo.get("implicacion"), fallos)
         verificar_obstruccion(recibo.get("obstruccion_p_adica"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v5",
@@ -7132,7 +7136,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         verificar_circuitos_binarios(
             recibo.get("circuitos_binarios"), fallos,
             es_v6=(esquema in ("auditoria-circuitos-fp/recibo-v6",
@@ -7168,7 +7173,8 @@ def verificar(recibo):
                               "auditoria-circuitos-fp/recibo-v216",
                               "auditoria-circuitos-fp/recibo-v217",
                               "auditoria-circuitos-fp/recibo-v218",
-                              "auditoria-circuitos-fp/recibo-v219")))
+                              "auditoria-circuitos-fp/recibo-v219",
+                              "auditoria-circuitos-fp/recibo-v220")))
 
     if esquema in ("auditoria-circuitos-fp/recibo-v7",
                    "auditoria-circuitos-fp/recibo-v8",
@@ -7202,7 +7208,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         verificar_stickelberger(recibo.get("stickelberger"), fallos)
         verificar_eliminacion(recibo.get("eliminacion"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v8",
@@ -7236,7 +7243,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         verificar_jacobson(recibo.get("jacobson"), fallos)
         verificar_equivalencia(recibo.get("equivalencia"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v9",
@@ -7269,7 +7277,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         verificar_saturacion(recibo.get("saturacion"), fallos)
         verificar_hilbert(recibo.get("hilbert"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v10",
@@ -7301,7 +7310,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         verificar_radical(recibo.get("radical"), fallos)
         verificar_sizigias(recibo.get("sizigias"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v11",
@@ -7332,7 +7342,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v11_verificar_primaria(recibo.get("primaria"), fallos)
         v11_verificar_resolucion(recibo.get("resolucion"), fallos)
         v11_verificar_poda_binaria(recibo.get("poda_binaria"), fallos)
@@ -7363,7 +7374,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v12_verificar_koszul(recibo.get("koszul"), fallos)
         v12_verificar_fibra_noether(recibo.get("fibra_noether"), fallos)
         v12_verificar_auditoria_binaria(recibo.get("auditoria_binaria"), fallos)
@@ -7393,7 +7405,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v13_verificar_discriminante(recibo.get("discriminante"), fallos)
         v13_verificar_blindaje_r1cs(recibo.get("blindaje_r1cs"), fallos)
         v13_verificar_composicion_r1cs(recibo.get("composicion_r1cs"), fallos)
@@ -7422,7 +7435,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v14_verificar_jacobiana(recibo.get("jacobiana"), fallos)
         v14_verificar_cadena_r1cs(recibo.get("cadena_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v15",
@@ -7449,7 +7463,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v15_verificar_cono_tangente(recibo.get("cono_tangente"), fallos)
         v15_verificar_dag_r1cs(recibo.get("dag_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v16",
@@ -7475,7 +7490,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v16_verificar_energia_red(recibo.get("energia_red"), fallos)
         v16_verificar_energia_r1cs(recibo.get("energia_r1cs"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v17",
@@ -7500,7 +7516,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v17_verificar_thomson_malla(recibo.get("thomson_malla"), fallos)
         v17_verificar_flujo_malla(recibo.get("flujo_malla"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v18",
@@ -7524,7 +7541,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v18_verificar_kron_kennelly(recibo.get("kron_kennelly"), fallos)
         v18_verificar_estrella_triangulo(
             recibo.get("estrella_triangulo"), fallos)
@@ -7548,7 +7566,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v19_verificar_simanzik_whitney(
             recibo.get("simanzik_whitney"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v20",
@@ -7570,7 +7589,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v20_verificar_tutte_y_flujos(
             recibo.get("tutte_y_flujos_fp"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v21",
@@ -7591,7 +7611,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v21_verificar_tutte_coloracion(
             recibo.get("tutte_coloracion"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v22",
@@ -7611,7 +7632,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v22_verificar_tutte_fiabilidad(
             recibo.get("tutte_fiabilidad"), fallos)
         v22_verificar_tutte_conectividad(
@@ -7632,7 +7654,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v23_verificar_tutte_flujos_sin_ceros(
             recibo.get("tutte_flujos_sin_ceros"), fallos)
         v23_verificar_tutte_flujo_sin_ceros_r1cs(
@@ -7652,7 +7675,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v24_verificar_tutte_potts_fk(
             recibo.get("tutte_potts_fk"), fallos)
         v24_verificar_tutte_dag_aciclico_r1cs(
@@ -7675,7 +7699,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v25_verificar_tutte_beta_bipolar(
             recibo.get("tutte_beta_bipolar"), fallos)
         v25_verificar_tutte_bipolar_r1cs(
@@ -7696,7 +7721,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v27_verificar_tutte_flujo_nowhere_zero(
             recibo.get("tutte_flujo_nowhere_zero"), fallos)
         v27_verificar_tutte_flujo_v4_r1cs(
@@ -7712,7 +7738,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v28_verificar_tutte_ciclos_cortes_f2(
             recibo.get("tutte_ciclos_cortes_f2"), fallos)
         v28_verificar_tutte_ciclos_f2_r1cs(
@@ -7727,7 +7754,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v29_verificar_tutte_biciclos_f2(
             recibo.get("tutte_biciclos_f2"), fallos)
         v29_verificar_tutte_biciclos_f2_r1cs(
@@ -7741,7 +7769,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v210_verificar_tutte_orientaciones_aciclicas(
             recibo.get("tutte_orientaciones_aciclicas"), fallos)
         v210_verificar_tutte_aciclico_k4_r1cs(
@@ -7754,7 +7783,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v211_verificar_tutte_jacobiano_grafica(
             recibo.get("tutte_jacobiano_grafica"), fallos)
         v211_verificar_laplaciano_k4_r1cs(
@@ -7778,7 +7808,8 @@ def verificar(recibo):
                    "auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v214_verificar_r1cs_smith(recibo.get("r1cs_smith"), fallos)
         v214_verificar_sandpile_dhar(recibo.get("sandpile_dhar"), fallos)
         v214_verificar_auditoria_externa(
@@ -7791,7 +7822,8 @@ def verificar(recibo):
     if esquema in ("auditoria-circuitos-fp/recibo-v216",
                    "auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v216_verificar_sonoridad_dof(
             recibo.get("sonoridad_dof"), fallos)
         v216_verificar_reticulo_interfaz(
@@ -7802,7 +7834,8 @@ def verificar(recibo):
             recibo.get("hipercubo_sandpile"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v217",
                    "auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v217_verificar_cono_isotropo(
             recibo.get("cono_isotropo"), fallos)
         v217_verificar_holonomia(
@@ -7810,7 +7843,8 @@ def verificar(recibo):
         v217_verificar_matroide_dual(
             recibo.get("matroide_dual"), fallos)
     if esquema in ("auditoria-circuitos-fp/recibo-v218",
-                   "auditoria-circuitos-fp/recibo-v219"):
+                   "auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v218_verificar_interseccion_conicas(
             recibo.get("interseccion_conicas"), fallos)
         v218_verificar_red_gadgets(
@@ -7823,13 +7857,21 @@ def verificar(recibo):
             recibo.get("holonomia_red"), fallos)
         v218_verificar_matroide_ortogonal(
             recibo.get("matroide_ortogonal"), fallos)
-    if esquema == "auditoria-circuitos-fp/recibo-v219":
+    if esquema in ("auditoria-circuitos-fp/recibo-v219",
+                   "auditoria-circuitos-fp/recibo-v220"):
         v219_verificar_cristalografia(
             recibo.get("cristalografia"), fallos)
         v219_verificar_gauss_bonnet(
             recibo.get("gauss_bonnet"), fallos)
         v219_verificar_aureo(
             recibo.get("aureo"), fallos)
+    if esquema == "auditoria-circuitos-fp/recibo-v220":
+        v220_verificar_anchura_afin(
+            recibo.get("anchura_afin"), fallos)
+        v220_verificar_conicas_afines(
+            recibo.get("conicas_afines"), fallos)
+        v220_verificar_flujo_tutte(
+            recibo.get("flujo_tutte"), fallos)
     return fallos
 
 
@@ -22827,7 +22869,7 @@ def v214_verificar_auditoria_externa(bloque, fallos):
                       % etiqueta)
 
 
-V214_ESQUEMA_ESTADO = "auditoria-circuitos-fp/recibo-v219"
+V214_ESQUEMA_ESTADO = "auditoria-circuitos-fp/recibo-v220"
 V214_CADENA_INICIAL = "0" * 64
 V214_HITOS = (
     ("H_ZK_81", "Forma normal de Smith rectangular del jacobiano R1CS",
@@ -22870,6 +22912,12 @@ V214_HITOS = (
      "99", "gauss_bonnet"),
     ("H_ZK_100", "Modulo de frecuencias Z[phi]^2 y escision por 5",
      "100", "aureo"),
+    ("H_ZK_101", "Anchura afin y puente de Legendre",
+     "101", "anchura_afin"),
+    ("H_ZK_102", "Conicas afines y muro de genero",
+     "102", "conicas_afines"),
+    ("H_ZK_103", "Canarios de flujo de Tutte",
+     "103", "flujo_tutte"),
 )
 
 
@@ -22900,7 +22948,7 @@ def v214_teoria_estado_progresivo():
         entradas.append(dict(cuerpo, hash=digest))
         previo = digest
     return {
-        "version": "2.19.0",
+        "version": "2.20.0",
         "esquema": V214_ESQUEMA_ESTADO,
         "cadena": "sha256",
         "total": len(entradas),
@@ -22921,7 +22969,7 @@ def v214_verificar_estado_progresivo(bloque, fallos):
             if bloque.get(clave) != esperado.get(clave):
                 fallos.append("%s: %s no recomputa" % (etiqueta, clave))
         return
-    if bloque["version"] != "2.19.0":
+    if bloque["version"] != "2.20.0":
         fallos.append("%s: version distinta" % etiqueta)
     if bloque["esquema"] != V214_ESQUEMA_ESTADO:
         fallos.append("%s: esquema distinto" % etiqueta)
@@ -28178,6 +28226,900 @@ def v219_verificar_aureo(bloque, fallos):
         fallos.append("%s: det N no es 1" % etiqueta)
     if bloque["autovalores"]["traza"] != [3, 0]:
         fallos.append("%s: los autovalores no suman 3" % etiqueta)
+
+# ---------------------------------------------------------------------------
+# v2.20.0: H_ZK_101 (anchura afin), H_ZK_102 (conicas afines) y
+# H_ZK_103 (canarios de flujo de Tutte).
+# ---------------------------------------------------------------------------
+
+V220_BIBLIOTECA = ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1),
+                   (1, 1, 1, 1))
+V220_COLAPSO = (
+    ([0, 1, 0, 0, 0], [0, 0, 1, 0, 0], [0, 0, 0, 0, 0]),
+    ([1, 0, 0, 0, 0], [0, 0, 0, 1, 0], [0, 0, 0, 0, 0]),
+    ([1, 0, 0, 0, 0], [0, 0, 0, 2, 0], [0, 0, 0, 0, 0]),
+)
+V220_PRIMOS_PUENTE = (3, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53,
+                      59, 61, 67, 71, 73, 79, 83, 89, 97)
+V220_PRIMOS_ZK = (
+    ("BN254", 21888242871839275222246405745257275088548364400416034343698204186575808495617),
+    ("BLS12-381", 52435875175126190479447740508185965837690552500527637822603658699938581184513),
+    ("Mersenne-31", 2 ** 31 - 1),
+    ("Goldilocks", 2 ** 64 - 2 ** 32 + 1),
+    ("BabyBear", 2 ** 31 - 2 ** 27 + 1),
+    ("KoalaBear", 2 ** 31 - 2 ** 24 + 1),
+)
+V220_CENSO_ESPERADO = {
+    5: {
+        "constante_nula": 1, "constante": 4, "recta": 120,
+        "recta_doble": 120, "paralelas_escindidas": 240,
+        "paralelas_conjugadas": 240, "parabola": 2400,
+        "par_rectas": 1500, "cono": 1000,
+        "lisa_escindida": 6000, "lisa_no_escindida": 4000,
+    },
+    7: {
+        "constante_nula": 1, "constante": 6, "recta": 336,
+        "recta_doble": 336, "paralelas_escindidas": 1008,
+        "paralelas_conjugadas": 1008, "parabola": 14112,
+        "par_rectas": 8232, "cono": 6174,
+        "lisa_escindida": 49392, "lisa_no_escindida": 37044,
+    },
+}
+V220_FORMULAS = {
+    "constante_nula": lambda p: p * p,
+    "constante": lambda p: 0,
+    "recta": lambda p: p,
+    "recta_doble": lambda p: p,
+    "paralelas_escindidas": lambda p: 2 * p,
+    "paralelas_conjugadas": lambda p: 0,
+    "parabola": lambda p: p,
+    "par_rectas": lambda p: 2 * p - 1,
+    "cono": lambda p: 1,
+    "lisa_escindida": lambda p: p - 1,
+    "lisa_no_escindida": lambda p: p + 1,
+}
+V220_TESTIGOS = {
+    5: ((1, 0, 0, 1, 1, 0), (1, 0, 1, 0, 0, 2)),
+    7: ((1, 0, 0, 1, 1, 0), (1, 0, 1, 0, 0, 1)),
+}
+V220_ARISTAS = {
+    "K4": [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)],
+    "C3": [(0, 1), (0, 2), (1, 2)],
+    "B3": [(0, 1), (0, 1), (0, 1)],
+    "K13": [(0, 1), (0, 2), (0, 3)],
+    "L3": [(0, 0), (0, 0), (0, 0)],
+    "C4": [(0, 1), (1, 2), (2, 3), (3, 0)],
+    "W": [(0, 1), (0, 2), (1, 2), (1, 3), (2, 3)],
+    "Pata": [(0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (4, 5), (2, 3)],
+}
+V220_NODOS = {"K4": 4, "C3": 3, "B3": 2, "K13": 4, "L3": 1, "C4": 4,
+              "W": 4, "Pata": 6}
+V220_REFERENCIA_P5 = {
+    "B3": 12, "C3": 4, "C4": 4, "K13": 0,
+    "K4": 24, "L3": 64, "Pata": 0, "W": 12,
+}
+V220_PRIMOS_FLUJO = (5, 7, 11, 13)
+V220_LIMITE_BRUTO = 200000
+V220_MATRIZ_FRECUENCIA = ((2, 1), (1, 1))
+
+
+def v220_rref(matriz, p):
+    M = [[x % p for x in fila] for fila in matriz]
+    filas = len(M)
+    columnas = len(M[0]) if filas else 0
+    pivotes = []
+    r = 0
+    for c in range(columnas):
+        pivote = None
+        for i in range(r, filas):
+            if M[i][c] % p:
+                pivote = i
+                break
+        if pivote is None:
+            continue
+        M[r], M[pivote] = M[pivote], M[r]
+        inverso = pow(M[r][c], p - 2, p)
+        M[r] = [(x * inverso) % p for x in M[r]]
+        for i in range(filas):
+            if i != r and M[i][c] % p:
+                factor = M[i][c] % p
+                M[i] = [(a - factor * b) % p for a, b in zip(M[i], M[r])]
+        pivotes.append(c)
+        r += 1
+        if r == filas:
+            break
+    return M, pivotes
+
+
+def v220_rango(matriz, p):
+    if not matriz:
+        return 0
+    return len(v220_rref(matriz, p)[1])
+
+
+def v220_grados_privados(A, B, C, n_pub, p):
+    a_priv = any(x % p for x in A[n_pub:])
+    b_priv = any(x % p for x in B[n_pub:])
+    if a_priv and b_priv:
+        return 2
+    if a_priv or b_priv:
+        return 1
+    return 1 if any(x % p for x in C[n_pub:]) else 0
+
+
+def v220_fila_lineal(A, B, C, n_pub, p):
+    n = len(A) - n_pub
+
+    def evaluar(x):
+        w = [1] + list(x)
+        aw = sum(a * v for a, v in zip(A, w)) % p
+        bw = sum(b * v for b, v in zip(B, w)) % p
+        cw = sum(c * v for c, v in zip(C, w)) % p
+        return (aw * bw - cw) % p
+
+    constante = evaluar([0] * n)
+    coeficientes = []
+    for i in range(n):
+        unitario = [1 if j == i else 0 for j in range(n)]
+        coeficientes.append((evaluar(unitario) - constante) % p)
+    return constante, coeficientes
+
+
+def v220_anchura(restricciones, n_pub, p):
+    grados = [v220_grados_privados(A, B, C, n_pub, p)
+              for A, B, C in restricciones]
+    n_priv = len(restricciones[0][0]) - n_pub
+    m2 = sum(1 for g in grados if g == 2)
+    m1 = sum(1 for g in grados if g == 1)
+    filas = []
+    for (A, B, C), g in zip(restricciones, grados):
+        if g <= 1:
+            _, coeficientes = v220_fila_lineal(A, B, C, n_pub, p)
+            if any(coeficientes):
+                filas.append(coeficientes)
+    rango_lin = v220_rango([list(f) for f in filas], p) if filas else 0
+    delta = 2 * m2 + m1 - n_priv
+    delta_rango = 2 * m2 + rango_lin - n_priv
+    exponente = (-delta_rango + 1) // 2 if delta_rango < 0 else 0
+    return {
+        "n_priv": n_priv, "m2": m2, "m1": m1, "rango_lin": rango_lin,
+        "delta": delta, "delta_rango": delta_rango,
+        "exponente": exponente, "certifica": bool(delta_rango < 0),
+    }
+
+
+def v220_contar_testigos(restricciones, p):
+    from itertools import product
+
+    n_priv = len(restricciones[0][0]) - 1
+    total = 0
+    for x in product(range(p), repeat=n_priv):
+        w = (1,) + x
+        if all((sum(a * v for a, v in zip(A, w))
+                * sum(b * v for b, v in zip(B, w))
+                - sum(c * v for c, v in zip(C, w))) % p == 0
+               for A, B, C in restricciones):
+            total += 1
+    return total
+
+
+def v220_censo_anchura(p):
+    from itertools import product
+
+    total = cero = negativo = negativo_rango = viola = justo = unicos = 0
+    minimo_unico = None
+    for filas in product(V220_BIBLIOTECA, repeat=6):
+        restricciones = [([list(filas[3 * i])], [list(filas[3 * i + 1])],
+                          [list(filas[3 * i + 2])]) for i in range(2)]
+        plano = [(A[0], B[0], C[0]) for A, B, C in restricciones]
+        informe = v220_anchura(plano, 1, p)
+        N = v220_contar_testigos(plano, p)
+        total += 1
+        if N == 0:
+            cero += 1
+            continue
+        if informe["delta"] < 0:
+            negativo += 1
+        if informe["delta_rango"] < 0:
+            negativo_rango += 1
+            if N % p ** informe["exponente"]:
+                viola += 1
+            elif N % p ** (informe["exponente"] + 1):
+                justo += 1
+        if N == 1:
+            unicos += 1
+            if minimo_unico is None or informe["delta_rango"] < minimo_unico:
+                minimo_unico = informe["delta_rango"]
+    return {
+        "p": p, "total": total, "cero": cero,
+        "delta_negativo": negativo, "delta_rango_negativo": negativo_rango,
+        "violaciones": viola, "exponente_ajustado": justo,
+        "unicos": unicos, "minimo_delta_entre_unicos": minimo_unico,
+    }
+
+
+def v220_colapso(p):
+    plano = [(list(A), list(B), list(C)) for A, B, C in V220_COLAPSO]
+    informe = v220_anchura(plano, 1, p)
+    return {"p": p, "delta_ingenuo": informe["delta"],
+            "informe": informe, "testigos": v220_contar_testigos(plano, p)}
+
+
+def v220_simbolo_cinco(p):
+    if p == 5:
+        return 0
+    valor = pow(5, (p - 1) // 2, p)
+    if valor == 1:
+        return 1
+    if valor == p - 1:
+        return -1
+    raise AssertionError("el criterio de Euler no da +-1")
+
+
+def v220_simbolo(a, p):
+    a %= p
+    if a == 0:
+        return 0
+    valor = pow(a, (p - 1) // 2, p)
+    if valor == 1:
+        return 1
+    if valor == p - 1:
+        return -1
+    raise AssertionError("el criterio de Euler no da +-1")
+
+
+def v220_matmul(a, b, p):
+    return [[sum(a[i][k] * b[k][j] for k in range(len(b))) % p
+             for j in range(len(b[0]))] for i in range(len(a))]
+
+
+def v220_potencia_mod(matriz, exponente, p):
+    resultado = [[1 if i == j else 0 for j in range(len(matriz))]
+                 for i in range(len(matriz))]
+    base = [[x % p for x in fila] for fila in matriz]
+    while exponente:
+        if exponente & 1:
+            resultado = v220_matmul(resultado, base, p)
+        base = v220_matmul(base, base, p)
+        exponente >>= 1
+    return resultado
+
+
+def v220_puente(p):
+    N = [[v % p for v in fila] for fila in V220_MATRIZ_FRECUENCIA]
+    mitad = v220_potencia_mod(N, (p + 1) // 2, p)
+    menos = [[(p - 1) % p if i == j else 0 for j in range(2)]
+             for i in range(2)]
+    identidad = [[1, 0], [0, 1]]
+    signo = v220_simbolo_cinco(p)
+    return {
+        "p": p, "simbolo": signo,
+        "soluciones": 1 if signo == -1 else 2 * p - 1,
+        "phi_en_Fp": any((x * x - 5) % p == 0 for x in range(p)),
+        "medio_menos_identidad": mitad == menos,
+        "p_menos_uno_identidad": v220_potencia_mod(N, p - 1, p) == identidad,
+        "p_mas_uno_identidad": v220_potencia_mod(N, p + 1, p) == identidad,
+    }
+
+
+def v220_puente_valido(fila):
+    return bool(
+        fila["soluciones"] in (1, 2 * fila["p"] - 1)
+        and (fila["simbolo"] == -1) == (fila["soluciones"] == 1)
+        and (fila["simbolo"] == -1) == (not fila["phi_en_Fp"])
+        and (fila["simbolo"] == -1) == fila["medio_menos_identidad"]
+        and (fila["simbolo"] == 1) == fila["p_menos_uno_identidad"])
+
+
+def v220_portabilidad():
+    filas = []
+    for nombre, p in V220_PRIMOS_ZK:
+        signo = v220_simbolo(5, p)
+        filas.append({
+            "nombre": nombre, "p_mod4": p % 4, "p_mod5": p % 5,
+            "simbolo_cinco": signo,
+            "simbolo_menos_uno": v220_simbolo(-1, p),
+            "soluciones_cono": 1 if signo == -1 else 2 * p - 1,
+            "unico": bool(signo == -1),
+        })
+    return filas
+
+
+def v220_teoria_anchura_afin():
+    censo = v220_censo_anchura(5)
+    colapsos = [v220_colapso(p) for p in (5, 7)]
+    puentes = [v220_puente(p) for p in V220_PRIMOS_PUENTE]
+    tabla = v220_portabilidad()
+    leyes = {
+        "censo_sin_violaciones": bool(censo["violaciones"] == 0),
+        "censo_con_certificados": bool(censo["delta_negativo"] > 0),
+        "censo_con_certificados_rango": bool(
+            censo["delta_rango_negativo"] >= censo["delta_negativo"]),
+        "exponente_ajustado": bool(censo["exponente_ajustado"] > 0),
+        "unicos_fuera_de_alcance": bool(
+            censo["minimo_delta_entre_unicos"] >= 0),
+        "colapso_gana": bool(
+            all(c["informe"]["delta_rango"] == -1
+                and c["informe"]["delta"] == 0
+                and c["informe"]["certifica"] for c in colapsos)),
+        "colapso_divisible": bool(
+            all(c["testigos"] % c["p"] == 0 for c in colapsos)),
+        "puente_cuatro_columnas": bool(
+            all(v220_puente_valido(f) for f in puentes)),
+        "puente_fuerte_discrimina": bool(
+            all(f["medio_menos_identidad"] == (f["simbolo"] == -1)
+                and f["p_menos_uno_identidad"] == (f["simbolo"] == 1)
+                and (f["simbolo"] != -1 or f["p_mas_uno_identidad"])
+                for f in puentes)),
+        "portabilidad_bn254": bool(
+            next(f["unico"] for f in tabla if f["nombre"] == "BN254")),
+        "portabilidad_goldilocks": bool(
+            not next(f["unico"] for f in tabla
+                     if f["nombre"] == "Goldilocks")),
+    }
+    return {
+        "hito": "H_ZK_101",
+        "esquema": "auditoria-circuitos-fp/recibo-v220",
+        "censo": censo,
+        "colapsos": [{"p": c["p"], "delta": c["informe"]["delta"],
+                      "delta_rango": c["informe"]["delta_rango"],
+                      "exponente": c["informe"]["exponente"],
+                      "testigos": c["testigos"]} for c in colapsos],
+        "puentes": [{k: f[k] for k in ("p", "simbolo", "soluciones",
+                                       "phi_en_Fp",
+                                       "medio_menos_identidad",
+                                       "p_menos_uno_identidad")}
+                    for f in puentes],
+        "portabilidad": tabla,
+        "leyes": leyes,
+        "verificado": all(leyes.values()),
+    }
+
+
+def v220_verificar_anchura_afin(bloque, fallos):
+    etiqueta = "anchura_afin"
+    if not isinstance(bloque, dict):
+        fallos.append("%s: bloque ausente" % etiqueta)
+        return
+    esperado = v220_teoria_anchura_afin()
+    if bloque != esperado:
+        for clave in sorted(set(esperado) | set(bloque)):
+            if bloque.get(clave) != esperado.get(clave):
+                fallos.append("%s: %s no recomputa" % (etiqueta, clave))
+        return
+    if not all(bloque["leyes"].values()):
+        fallos.append("%s: alguna ley no se cumple" % etiqueta)
+    censo = bloque["censo"]
+    if censo["total"] != 15625:
+        fallos.append("%s: el censo no tiene 15 625 circuitos" % etiqueta)
+    if censo["unicos"] != 24 or censo["minimo_delta_entre_unicos"] != 1:
+        fallos.append("%s: la frontera de unicidad cambio" % etiqueta)
+    if len(bloque["puentes"]) != len(V220_PRIMOS_PUENTE):
+        fallos.append("%s: faltan primos del puente" % etiqueta)
+
+
+# --- H_ZK_102: conicas afines ---------------------------------------------
+
+def v220_caracter(a, p):
+    a %= p
+    if a == 0:
+        return 0
+    return 1 if pow(a, (p - 1) // 2, p) == 1 else -1
+
+
+def v220_det3(a, b, c, d, e, f, p):
+    return (2 * a * (4 * c * f - e * e)
+            - b * (2 * b * f - e * d)
+            + d * (b * e - 2 * c * d)) % p
+
+
+def v220_evaluar(p, a, b, c, d, e, f, x, y):
+    return (a * x * x + b * x * y + c * y * y + d * x + e * y + f) % p
+
+
+def v220_ceros(p, a, b, c, d, e, f):
+    return [(x, y) for x in range(p) for y in range(p)
+            if v220_evaluar(p, a, b, c, d, e, f, x, y) == 0]
+
+
+def v220_gradiente(p, a, b, c, d, e, f, x, y):
+    return ((2 * a * x + b * y + d) % p, (b * x + 2 * c * y + e) % p)
+
+
+def v220_rango2(a, b, c, p):
+    if (4 * a * c - b * b) % p:
+        return 2
+    if (2 * a) % p or b % p or (2 * c) % p:
+        return 1
+    return 0
+
+
+def v220_rango3(a, b, c, d, e, f, p):
+    if v220_det3(a, b, c, d, e, f, p):
+        return 3
+    if ((4 * a * c - b * b) % p or (4 * a * f - d * d) % p
+            or (4 * c * f - e * e) % p):
+        return 2
+    if any(v % p for v in (2 * a, b, d, 2 * c, e, 2 * f)):
+        return 1
+    return 0
+
+
+def v220_paralelas(p, a, b, c, d, e, f):
+    if a % p:
+        inverso = pow(2 * a % p, p - 2, p)
+        pendiente = b * inverso % p
+        s, t = a % p, d % p
+        if (e - t * pendiente) % p:
+            raise AssertionError("rama (1, 2) no paralela")
+    else:
+        if b % p:
+            raise AssertionError("rama (1, 2) con a = 0 y b != 0")
+        s, t = c % p, e % p
+        if d % p:
+            raise AssertionError("rama (1, 2) no paralela")
+    m = (f - t * t * pow(4 * s % p, p - 2, p)) % p
+    valor = (-m * pow(s, p - 2, p)) % p
+    if valor == 0:
+        return 1
+    return 1 if v220_caracter(valor, p) == 1 else -1
+
+
+def v220_clasificar(p, a, b, c, d, e, f):
+    r2 = v220_rango2(a, b, c, p)
+    r3 = v220_rango3(a, b, c, d, e, f, p)
+    delta = v220_caracter(b * b - 4 * a * c, p)
+    if r2 == 0:
+        tipo = {0: "constante_nula", 1: "constante", 2: "recta"}[r3]
+    elif r2 == 1:
+        if r3 == 1:
+            tipo = "recta_doble"
+        elif r3 == 2:
+            tipo = ("paralelas_escindidas"
+                    if v220_paralelas(p, a, b, c, d, e, f) == 1
+                    else "paralelas_conjugadas")
+        else:
+            tipo = "parabola"
+    else:
+        if r3 == 2:
+            tipo = "par_rectas" if delta == 1 else "cono"
+        else:
+            tipo = "lisa_escindida" if delta == 1 else "lisa_no_escindida"
+    return tipo, V220_FORMULAS[tipo](p), (r2, r3, delta)
+
+
+def v220_censo_conicas(p, enumerar):
+    from itertools import product
+
+    cuentas = {tipo: 0 for tipo in V220_FORMULAS}
+    discrepancias = []
+    total = 0
+    for a, b, c, d, e, f in product(range(p), repeat=6):
+        tipo, teorico, _ = v220_clasificar(p, a, b, c, d, e, f)
+        if enumerar:
+            if len(v220_ceros(p, a, b, c, d, e, f)) != teorico:
+                discrepancias.append((a, b, c, d, e, f, tipo))
+        cuentas[tipo] += 1
+        total += 1
+    return {"p": p, "total": total, "cuentas": cuentas,
+            "discrepancias": discrepancias[:8],
+            "n_discrepancias": len(discrepancias)}
+
+
+def v220_censo_rebanada(p):
+    from itertools import product
+
+    cuentas = {tipo: 0 for tipo in V220_FORMULAS}
+    discrepancias = 0
+    for b, c, d, e, f in product(range(p), repeat=5):
+        tipo, teorico, _ = v220_clasificar(p, 1, b, c, d, e, f)
+        if len(v220_ceros(p, 1, b, c, d, e, f)) != teorico:
+            discrepancias += 1
+        cuentas[tipo] += 1
+    return {"p": p, "total": p ** 5, "cuentas": cuentas,
+            "n_discrepancias": discrepancias}
+
+
+def v220_unicos(p, fijo_a=False):
+    from itertools import product
+
+    con_un_punto = 0
+    criterio = 0
+    fallos = []
+    if fijo_a:
+        iterador = ((1,) + resto for resto in product(range(p), repeat=5))
+    else:
+        iterador = product(range(p), repeat=6)
+    for a, b, c, d, e, f in iterador:
+        if len(v220_ceros(p, a, b, c, d, e, f)) != 1:
+            continue
+        con_un_punto += 1
+        r2 = v220_rango2(a, b, c, p)
+        delta = v220_caracter(b * b - 4 * a * c, p)
+        det = v220_det3(a, b, c, d, e, f, p)
+        if r2 == 2 and det == 0 and delta == -1:
+            criterio += 1
+        else:
+            fallos.append((a, b, c, d, e, f))
+    return {"p": p, "con_un_punto": con_un_punto,
+            "cumplen_criterio": criterio, "fallos": fallos}
+
+
+def v220_proporcionales(u, v, p):
+    a1, b1, c1 = u
+    a2, b2, c2 = v
+    return ((a1 * b2 - a2 * b1) % p == 0
+            and (a1 * c2 - a2 * c1) % p == 0
+            and (b1 * c2 - b2 * c1) % p == 0)
+
+
+def v220_infinitos(a, b, c, p):
+    puntos = {t for t in range(p) if (a + b * t + c * t * t) % p == 0}
+    if c % p == 0:
+        puntos.add(None)
+    return puntos
+
+
+def v220_par_testigo(p):
+    c1, c2 = V220_TESTIGOS[p]
+    if v220_det3(*c1, p) == 0 or v220_det3(*c2, p) == 0:
+        return None
+    if v220_proporcionales(c1[0:3], c2[0:3], p):
+        return None
+    if v220_infinitos(*c1[0:3], p) & v220_infinitos(*c2[0:3], p):
+        return None
+    comunes = [pt for pt in v220_ceros(p, *c1)
+               if v220_evaluar(p, *c2, *pt) == 0]
+    if len(comunes) != 1:
+        return None
+    x, y = comunes[0]
+    g1 = v220_gradiente(p, *c1, x, y)
+    g2 = v220_gradiente(p, *c2, x, y)
+    tangente = (g1[0] * g2[1] - g1[1] * g2[0]) % p == 0
+    if tangente:
+        return None
+    return {"p": p, "conica1": list(c1), "conica2": list(c2),
+            "punto": [x, y], "tangente": False, "infinito_comun": False}
+
+
+def v220_muro(p):
+    return {"p": p, "desigualdad_entera": (p - 1) ** 2 > 4 * p,
+            "garantiza_dos_puntos": bool((p - 1) ** 2 > 4 * p)}
+
+
+def v220_cubicas(p):
+    from itertools import product
+
+    minimo = None
+    con_uno = 0
+    testigo = None
+    for a, b in product(range(p), repeat=2):
+        if (4 * a * a * a + 27 * b * b) % p == 0:
+            continue
+        n = 0
+        for x in range(p):
+            rhs = (x * x * x + a * x + b) % p
+            for y in range(p):
+                if (y * y - rhs) % p == 0:
+                    n += 1
+        if minimo is None or n < minimo:
+            minimo = n
+        if n == 1:
+            con_uno += 1
+            if testigo is None:
+                testigo = [a, b]
+    return {"p": p, "minimo_afin": minimo, "con_un_punto": con_uno,
+            "testigo_un_punto": testigo}
+
+
+def v220_teoria_conicas_afines():
+    censos = {5: v220_censo_conicas(5, True),
+              7: v220_censo_conicas(7, False)}
+    rebanada = v220_censo_rebanada(7)
+    unicos_5 = v220_unicos(5)
+    unicos_7 = v220_unicos(7, fijo_a=True)
+    testigos = [v220_par_testigo(p) for p in (5, 7)]
+    muros = {p: v220_muro(p) for p in (5, 7, 11, 13)}
+    cubicas = {p: v220_cubicas(p) for p in (5, 7)}
+    leyes = {
+        "censo_5_sin_discrepancias": bool(censos[5]["n_discrepancias"] == 0),
+        "censo_5_cuentas": bool(
+            censos[5]["cuentas"] == V220_CENSO_ESPERADO[5]),
+        "censo_7_cuentas": bool(
+            censos[7]["cuentas"] == V220_CENSO_ESPERADO[7]),
+        "rebanada_7_sin_discrepancias": bool(
+            rebanada["n_discrepancias"] == 0),
+        "lisas_formula": bool(
+            all(len(v220_ceros(p, *V220_TESTIGOS[p][1]))
+                == p - v220_caracter(
+                    V220_TESTIGOS[p][1][1] ** 2
+                    - 4 * V220_TESTIGOS[p][1][0] * V220_TESTIGOS[p][1][2], p)
+                for p in (5, 7))),
+        "unicidad_5": bool(
+            unicos_5["con_un_punto"] == unicos_5["cumplen_criterio"]
+            and unicos_5["con_un_punto"] == V220_CENSO_ESPERADO[5]["cono"]),
+        "unicidad_7_rebanada": bool(
+            unicos_7["con_un_punto"] == unicos_7["cumplen_criterio"]
+            and unicos_7["con_un_punto"] > 0),
+        "cono_7_total": bool(
+            censos[7]["cuentas"]["cono"] == V220_CENSO_ESPERADO[7]["cono"]),
+        "par_unico_existe": bool(
+            all(t is not None and not t["tangente"]
+                and not t["infinito_comun"] for t in testigos)),
+        "muro_5_vacio": bool(not muros[5]["garantiza_dos_puntos"]),
+        "muro_7_lleno": bool(muros[7]["garantiza_dos_puntos"]),
+        "muro_11_lleno": bool(muros[11]["garantiza_dos_puntos"]),
+        "cubica_5_un_punto": bool(cubicas[5]["minimo_afin"] == 1),
+        "cubica_7_dos_puntos": bool(cubicas[7]["minimo_afin"] >= 2),
+    }
+    return {
+        "hito": "H_ZK_102",
+        "esquema": "auditoria-circuitos-fp/recibo-v220",
+        "censo": {str(p): {"total": c["total"], "cuentas": c["cuentas"],
+                           "n_discrepancias": c["n_discrepancias"]}
+                  for p, c in censos.items()},
+        "rebanada_7": rebanada,
+        "unicos": {"5": unicos_5, "7": unicos_7},
+        "testigos": testigos,
+        "muro": {str(p): m for p, m in muros.items()},
+        "cubicas": {str(p): c for p, c in cubicas.items()},
+        "leyes": leyes,
+        "verificado": all(leyes.values()),
+    }
+
+
+def v220_verificar_conicas_afines(bloque, fallos):
+    etiqueta = "conicas_afines"
+    if not isinstance(bloque, dict):
+        fallos.append("%s: bloque ausente" % etiqueta)
+        return
+    esperado = v220_teoria_conicas_afines()
+    if bloque != esperado:
+        for clave in sorted(set(esperado) | set(bloque)):
+            if bloque.get(clave) != esperado.get(clave):
+                fallos.append("%s: %s no recomputa" % (etiqueta, clave))
+        return
+    if not all(bloque["leyes"].values()):
+        fallos.append("%s: alguna ley no se cumple" % etiqueta)
+    if bloque["unicos"]["5"]["con_un_punto"] != 1000:
+        fallos.append("%s: la unicidad en p = 5 cambio" % etiqueta)
+    if bloque["cubicas"]["5"]["minimo_afin"] != 1:
+        fallos.append("%s: la cubica de p = 5 deja de tener un punto"
+                      % etiqueta)
+
+
+# --- H_ZK_103: canarios de flujo de Tutte ---------------------------------
+
+def v220_componentes(nodos, aristas):
+    padre = list(range(nodos))
+
+    def raiz(x):
+        while padre[x] != x:
+            padre[x] = padre[padre[x]]
+            x = padre[x]
+        return x
+
+    for u, v in aristas:
+        ru, rv = raiz(u), raiz(v)
+        if ru != rv:
+            padre[ru] = rv
+    return len({raiz(x) for x in range(nodos)})
+
+
+def v220_puentes(nodos, aristas):
+    salida = []
+    for j, (u, v) in enumerate(aristas):
+        if u == v:
+            continue
+        antes = v220_componentes(nodos, aristas)
+        despues = v220_componentes(
+            nodos, [a for k, a in enumerate(aristas) if k != j])
+        if despues == antes + 1:
+            salida.append(j)
+    return salida
+
+
+def v220_incidencia(nodos, aristas):
+    matriz = [[0] * len(aristas) for _ in range(nodos)]
+    for j, (u, v) in enumerate(aristas):
+        if u == v:
+            continue
+        matriz[u][j] = 1
+        matriz[v][j] = -1
+    return matriz
+
+
+def v220_rango_incidencia(nodos, aristas, p):
+    if not aristas:
+        return 0
+    return v220_rango(v220_incidencia(nodos, aristas), p)
+
+
+def v220_dimension_rango(nodos, aristas, p):
+    fallos = 0
+    total = 0
+    for mascara in range(1 << len(aristas)):
+        F = [aristas[j] for j in range(len(aristas)) if mascara >> j & 1]
+        if v220_rango_incidencia(nodos, F, p) != nodos - v220_componentes(
+                nodos, F):
+            fallos += 1
+        total += 1
+    return {"total": total, "fallos": fallos}
+
+
+def v220_flujos_ie(nodos, aristas, p, complemento=True):
+    total = 0
+    for mascara in range(1 << len(aristas)):
+        S = [j for j in range(len(aristas)) if mascara >> j & 1]
+        if complemento:
+            F = [aristas[j] for j in range(len(aristas))
+                 if not mascara >> j & 1]
+        else:
+            F = [aristas[j] for j in S]
+        total += (-1) ** len(S) * p ** (len(F) - v220_rango_incidencia(
+            nodos, F, p))
+    return total
+
+
+def v220_sumar_pol(a, b):
+    r = dict(a)
+    for m, c in b.items():
+        r[m] = r.get(m, 0) + c
+        if not r[m]:
+            del r[m]
+    return r
+
+
+def v220_desplazar_pol(pol, x=0, y=0):
+    return {(i + x, j + y): c for (i, j), c in pol.items() if c}
+
+
+def v220_contraer(nodos, aristas, indice):
+    u, v = aristas[indice]
+    if u == v:
+        return nodos, list(aristas)
+    mapa = {u: u, v: u}
+    nuevas = []
+    for k, (a, b) in enumerate(aristas):
+        if k == indice:
+            continue
+        nuevas.append((mapa.get(a, a), mapa.get(b, b)))
+    return nodos, nuevas
+
+
+def v220_tutte(nodos, aristas):
+    if not aristas:
+        return {(0, 0): 1}
+    u, v = aristas[0]
+    resto = aristas[1:]
+    if u == v:
+        return v220_desplazar_pol(v220_tutte(nodos, resto), 0, 1)
+    antes = v220_componentes(nodos, aristas)
+    despues = v220_componentes(nodos, resto)
+    if despues == antes + 1:
+        return v220_desplazar_pol(
+            v220_tutte(*v220_contraer(nodos, aristas, 0)), 1, 0)
+    return v220_sumar_pol(v220_tutte(nodos, resto),
+                          v220_tutte(*v220_contraer(nodos, aristas, 0)))
+
+
+def v220_evaluar_tutte(pol, x, y):
+    return sum(c * x ** i * y ** j for (i, j), c in pol.items())
+
+
+def v220_flujos_tutte(nodos, aristas, p):
+    signo = (-1) ** (len(aristas) - nodos + v220_componentes(nodos, aristas))
+    return signo * v220_evaluar_tutte(v220_tutte(nodos, aristas), 0, 1 - p)
+
+
+def v220_flujos_brutos(nodos, aristas, p):
+    from itertools import product
+
+    total = 0
+    for flujo in product(range(p), repeat=len(aristas)):
+        if any(v == 0 for v in flujo):
+            continue
+        residuos = [0] * nodos
+        for (u, v), valor in zip(aristas, flujo):
+            residuos[u] = (residuos[u] + valor) % p
+            residuos[v] = (residuos[v] - valor) % p
+        if all(r == 0 for r in residuos):
+            total += 1
+    return total
+
+
+def v220_teoria_flujo_tutte():
+    grafos = {}
+    for nombre in sorted(V220_ARISTAS):
+        aristas = V220_ARISTAS[nombre]
+        nodos = V220_NODOS[nombre]
+        filas = {}
+        for p in V220_PRIMOS_FLUJO:
+            ie = v220_flujos_ie(nodos, aristas, p)
+            tut = v220_flujos_tutte(nodos, aristas, p)
+            bruto = (v220_flujos_brutos(nodos, aristas, p)
+                     if p ** len(aristas) <= V220_LIMITE_BRUTO else None)
+            filas[str(p)] = {
+                "inclusion_exclusion": ie, "tutte": tut, "bruto": bruto,
+                "coincide": ie == tut and (bruto is None or bruto == ie),
+            }
+        grafos[nombre] = {
+            "nodos": nodos, "aristas": len(aristas),
+            "componentes": v220_componentes(nodos, aristas),
+            "puentes": v220_puentes(nodos, aristas), "flujos": filas,
+        }
+    dimensiones = {
+        nombre: {str(p): v220_dimension_rango(V220_NODOS[nombre],
+                                              V220_ARISTAS[nombre], p)
+                 for p in V220_PRIMOS_FLUJO}
+        for nombre in V220_ARISTAS
+    }
+    ingenuas = {}
+    for nombre in sorted(V220_ARISTAS):
+        nodos = V220_NODOS[nombre]
+        aristas = V220_ARISTAS[nombre]
+        for p in V220_PRIMOS_FLUJO:
+            mal = v220_flujos_ie(nodos, aristas, p, complemento=False)
+            bien = grafos[nombre]["flujos"][str(p)]["inclusion_exclusion"]
+            if mal != bien:
+                ingenuas["%s/%d" % (nombre, p)] = {"ingenua": mal,
+                                                  "correcta": bien}
+    todas = [(nombre, p, fila)
+             for nombre, g in grafos.items()
+             for p, fila in g["flujos"].items()]
+    leyes = {
+        "identidad_tutte": bool(all(
+            f["inclusion_exclusion"] == f["tutte"] for _, _, f in todas)),
+        "brutos_coinciden": bool(all(
+            f["bruto"] is None or f["bruto"] == f["tutte"]
+            for _, _, f in todas)),
+        "dimension_exacta": bool(all(
+            d["fallos"] == 0 for g in dimensiones.values()
+            for d in g.values())),
+        "puente_anula": bool(all(
+            g["flujos"][p]["tutte"] == 0
+            for g in grafos.values() if g["puentes"] for p in g["flujos"])),
+        "sin_puente_positivo": bool(all(
+            g["flujos"][p]["tutte"] > 0
+            for g in grafos.values() if not g["puentes"]
+            for p in g["flujos"])),
+        "referencia_p5": bool(all(
+            grafos[nombre]["flujos"]["5"]["tutte"] == valor
+            for nombre, valor in V220_REFERENCIA_P5.items())),
+        "complemento_necesario": bool(ingenuas),
+    }
+    return {
+        "hito": "H_ZK_103",
+        "esquema": "auditoria-circuitos-fp/recibo-v220",
+        "primos": list(V220_PRIMOS_FLUJO),
+        "grafos": grafos,
+        "dimensiones": dimensiones,
+        "ingenuas_discrepan": ingenuas,
+        "leyes": leyes,
+        "verificado": all(leyes.values()),
+    }
+
+
+def v220_verificar_flujo_tutte(bloque, fallos):
+    etiqueta = "flujo_tutte"
+    if not isinstance(bloque, dict):
+        fallos.append("%s: bloque ausente" % etiqueta)
+        return
+    esperado = v220_teoria_flujo_tutte()
+    if bloque != esperado:
+        for clave in sorted(set(esperado) | set(bloque)):
+            if bloque.get(clave) != esperado.get(clave):
+                fallos.append("%s: %s no recomputa" % (etiqueta, clave))
+        return
+    if not all(bloque["leyes"].values()):
+        fallos.append("%s: alguna ley no se cumple" % etiqueta)
+    if bloque["grafos"]["K4"]["flujos"]["5"]["tutte"] != 24:
+        fallos.append("%s: K4/p=5 ya no da 24 flujos" % etiqueta)
+    if bloque["grafos"]["Pata"]["flujos"]["5"]["tutte"] != 0:
+        fallos.append("%s: la pata deja de anular" % etiqueta)
+    if len(bloque["grafos"]) != len(V220_ARISTAS):
+        fallos.append("%s: faltan grafos del censo" % etiqueta)
+
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv))

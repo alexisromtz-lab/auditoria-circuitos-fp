@@ -78,6 +78,9 @@ from .matroide_ortogonal import auditar_matroide_ortogonal
 from .cristalografia import auditar_cristalografia
 from .gauss_bonnet import auditar_gauss_bonnet
 from .aureo import auditar_aureo
+from .anchura_afin import auditar_anchura_afin
+from .conicas_afines import auditar_conicas_afines
+from .flujo_tutte import auditar_flujo_tutte
 from .sandpile_dhar import auditar_sandpile_dhar
 from .torsion_platonicos import (auditar_dualidad_planar,
                                  auditar_exponente_simetria,
@@ -101,7 +104,7 @@ from .tutte import (auditar_tutte_beta_bipolar,
                     auditar_tutte_potts_fk)
 from .verificador import TEXTO_VERIFICADOR_CIRCUITO
 
-ESQUEMA = "auditoria-circuitos-fp/recibo-v219"
+ESQUEMA = "auditoria-circuitos-fp/recibo-v220"
 NOMBRE_RECIBO = "RECIBO_CIRCUITO_FP.json"
 NOMBRE_VERIFICADOR = "verificar_circuito_autonomo.py"
 
@@ -572,6 +575,21 @@ def construir_aureo():
     return auditar_aureo()
 
 
+def construir_anchura_afin():
+    """H_ZK_101: anchura afin, exponente de Ax-Katz y puente de Legendre."""
+    return auditar_anchura_afin()
+
+
+def construir_conicas_afines():
+    """H_ZK_102: tabla de conicas afines, unicidad y muro de genero."""
+    return auditar_conicas_afines()
+
+
+def construir_flujo_tutte():
+    """H_ZK_103: canarios de flujo, puentes y rango de la incidencia."""
+    return auditar_flujo_tutte()
+
+
 def construir_recibo():
     entradas = []
     for caso in casos():
@@ -674,6 +692,9 @@ def construir_recibo():
         "cristalografia": construir_cristalografia(),
         "gauss_bonnet": construir_gauss_bonnet(),
         "aureo": construir_aureo(),
+        "anchura_afin": construir_anchura_afin(),
+        "conicas_afines": construir_conicas_afines(),
+        "flujo_tutte": construir_flujo_tutte(),
     }
     return sellar(recibo)
 
@@ -925,6 +946,15 @@ def verificar_recibo(recibo):
     if (recibo.get("aureo")
             != construir_aureo()):
         fallos.append("aureo no recomputa")
+    if (recibo.get("anchura_afin")
+            != construir_anchura_afin()):
+        fallos.append("anchura_afin no recomputa")
+    if (recibo.get("conicas_afines")
+            != construir_conicas_afines()):
+        fallos.append("conicas_afines no recomputa")
+    if (recibo.get("flujo_tutte")
+            != construir_flujo_tutte()):
+        fallos.append("flujo_tutte no recomputa")
     return fallos
 
 

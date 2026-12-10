@@ -736,6 +736,293 @@
       }
     }
   ],
+  "anchura_afin": {
+    "censo": {
+      "cero": 96,
+      "delta_negativo": 2185,
+      "delta_rango_negativo": 3465,
+      "exponente_ajustado": 1812,
+      "minimo_delta_entre_unicos": 1,
+      "p": 5,
+      "total": 15625,
+      "unicos": 24,
+      "violaciones": 0
+    },
+    "colapsos": [
+      {
+        "delta": 0,
+        "delta_rango": -1,
+        "exponente": 1,
+        "p": 5,
+        "testigos": 45
+      },
+      {
+        "delta": 0,
+        "delta_rango": -1,
+        "exponente": 1,
+        "p": 7,
+        "testigos": 91
+      }
+    ],
+    "esquema": "auditoria-circuitos-fp/recibo-v220",
+    "hito": "H_ZK_101",
+    "leyes": {
+      "censo_con_certificados": true,
+      "censo_con_certificados_rango": true,
+      "censo_sin_violaciones": true,
+      "colapso_divisible": true,
+      "colapso_gana": true,
+      "exponente_ajustado": true,
+      "portabilidad_bn254": true,
+      "portabilidad_goldilocks": true,
+      "puente_cuatro_columnas": true,
+      "puente_fuerte_discrimina": true,
+      "unicos_fuera_de_alcance": true
+    },
+    "portabilidad": [
+      {
+        "nombre": "BN254",
+        "p_mod4": 1,
+        "p_mod5": 2,
+        "simbolo_cinco": -1,
+        "simbolo_menos_uno": 1,
+        "soluciones_cono": 1,
+        "unico": true
+      },
+      {
+        "nombre": "BLS12-381",
+        "p_mod4": 1,
+        "p_mod5": 3,
+        "simbolo_cinco": -1,
+        "simbolo_menos_uno": 1,
+        "soluciones_cono": 1,
+        "unico": true
+      },
+      {
+        "nombre": "Mersenne-31",
+        "p_mod4": 3,
+        "p_mod5": 2,
+        "simbolo_cinco": -1,
+        "simbolo_menos_uno": -1,
+        "soluciones_cono": 1,
+        "unico": true
+      },
+      {
+        "nombre": "Goldilocks",
+        "p_mod4": 1,
+        "p_mod5": 1,
+        "simbolo_cinco": 1,
+        "simbolo_menos_uno": 1,
+        "soluciones_cono": 36893488138829168641,
+        "unico": false
+      },
+      {
+        "nombre": "BabyBear",
+        "p_mod4": 1,
+        "p_mod5": 1,
+        "simbolo_cinco": 1,
+        "simbolo_menos_uno": 1,
+        "soluciones_cono": 4026531841,
+        "unico": false
+      },
+      {
+        "nombre": "KoalaBear",
+        "p_mod4": 1,
+        "p_mod5": 3,
+        "simbolo_cinco": -1,
+        "simbolo_menos_uno": 1,
+        "soluciones_cono": 1,
+        "unico": true
+      }
+    ],
+    "puentes": [
+      {
+        "medio_menos_identidad": true,
+        "p": 3,
+        "p_menos_uno_identidad": false,
+        "phi_en_Fp": false,
+        "simbolo": -1,
+        "soluciones": 1
+      },
+      {
+        "medio_menos_identidad": true,
+        "p": 7,
+        "p_menos_uno_identidad": false,
+        "phi_en_Fp": false,
+        "simbolo": -1,
+        "soluciones": 1
+      },
+      {
+        "medio_menos_identidad": false,
+        "p": 11,
+        "p_menos_uno_identidad": true,
+        "phi_en_Fp": true,
+        "simbolo": 1,
+        "soluciones": 21
+      },
+      {
+        "medio_menos_identidad": true,
+        "p": 13,
+        "p_menos_uno_identidad": false,
+        "phi_en_Fp": false,
+        "simbolo": -1,
+        "soluciones": 1
+      },
+      {
+        "medio_menos_identidad": true,
+        "p": 17,
+        "p_menos_uno_identidad": false,
+        "phi_en_Fp": false,
+        "simbolo": -1,
+        "soluciones": 1
+      },
+      {
+        "medio_menos_identidad": false,
+        "p": 19,
+        "p_menos_uno_identidad": true,
+        "phi_en_Fp": true,
+        "simbolo": 1,
+        "soluciones": 37
+      },
+      {
+        "medio_menos_identidad": true,
+        "p": 23,
+        "p_menos_uno_identidad": false,
+        "phi_en_Fp": false,
+        "simbolo": -1,
+        "soluciones": 1
+      },
+      {
+        "medio_menos_identidad": false,
+        "p": 29,
+        "p_menos_uno_identidad": true,
+        "phi_en_Fp": true,
+        "simbolo": 1,
+        "soluciones": 57
+      },
+      {
+        "medio_menos_identidad": false,
+        "p": 31,
+        "p_menos_uno_identidad": true,
+        "phi_en_Fp": true,
+        "simbolo": 1,
+        "soluciones": 61
+      },
+      {
+        "medio_menos_identidad": true,
+        "p": 37,
+        "p_menos_uno_identidad": false,
+        "phi_en_Fp": false,
+        "simbolo": -1,
+        "soluciones": 1
+      },
+      {
+        "medio_menos_identidad": false,
+        "p": 41,
+        "p_menos_uno_identidad": true,
+        "phi_en_Fp": true,
+        "simbolo": 1,
+        "soluciones": 81
+      },
+      {
+        "medio_menos_identidad": true,
+        "p": 43,
+        "p_menos_uno_identidad": false,
+        "phi_en_Fp": false,
+        "simbolo": -1,
+        "soluciones": 1
+      },
+      {
+        "medio_menos_identidad": true,
+        "p": 47,
+        "p_menos_uno_identidad": false,
+        "phi_en_Fp": false,
+        "simbolo": -1,
+        "soluciones": 1
+      },
+      {
+        "medio_menos_identidad": true,
+        "p": 53,
+        "p_menos_uno_identidad": false,
+        "phi_en_Fp": false,
+        "simbolo": -1,
+        "soluciones": 1
+      },
+      {
+        "medio_menos_identidad": false,
+        "p": 59,
+        "p_menos_uno_identidad": true,
+        "phi_en_Fp": true,
+        "simbolo": 1,
+        "soluciones": 117
+      },
+      {
+        "medio_menos_identidad": false,
+        "p": 61,
+        "p_menos_uno_identidad": true,
+        "phi_en_Fp": true,
+        "simbolo": 1,
+        "soluciones": 121
+      },
+      {
+        "medio_menos_identidad": true,
+        "p": 67,
+        "p_menos_uno_identidad": false,
+        "phi_en_Fp": false,
+        "simbolo": -1,
+        "soluciones": 1
+      },
+      {
+        "medio_menos_identidad": false,
+        "p": 71,
+        "p_menos_uno_identidad": true,
+        "phi_en_Fp": true,
+        "simbolo": 1,
+        "soluciones": 141
+      },
+      {
+        "medio_menos_identidad": true,
+        "p": 73,
+        "p_menos_uno_identidad": false,
+        "phi_en_Fp": false,
+        "simbolo": -1,
+        "soluciones": 1
+      },
+      {
+        "medio_menos_identidad": false,
+        "p": 79,
+        "p_menos_uno_identidad": true,
+        "phi_en_Fp": true,
+        "simbolo": 1,
+        "soluciones": 157
+      },
+      {
+        "medio_menos_identidad": true,
+        "p": 83,
+        "p_menos_uno_identidad": false,
+        "phi_en_Fp": false,
+        "simbolo": -1,
+        "soluciones": 1
+      },
+      {
+        "medio_menos_identidad": false,
+        "p": 89,
+        "p_menos_uno_identidad": true,
+        "phi_en_Fp": true,
+        "simbolo": 1,
+        "soluciones": 177
+      },
+      {
+        "medio_menos_identidad": true,
+        "p": 97,
+        "p_menos_uno_identidad": false,
+        "phi_en_Fp": false,
+        "simbolo": -1,
+        "soluciones": 1
+      }
+    ],
+    "verificado": true
+  },
   "auditoria_binaria": [
     {
       "blindado": false,
@@ -10997,6 +11284,186 @@
       "verificado": true
     }
   ],
+  "conicas_afines": {
+    "censo": {
+      "5": {
+        "cuentas": {
+          "cono": 1000,
+          "constante": 4,
+          "constante_nula": 1,
+          "lisa_escindida": 6000,
+          "lisa_no_escindida": 4000,
+          "par_rectas": 1500,
+          "parabola": 2400,
+          "paralelas_conjugadas": 240,
+          "paralelas_escindidas": 240,
+          "recta": 120,
+          "recta_doble": 120
+        },
+        "n_discrepancias": 0,
+        "total": 15625
+      },
+      "7": {
+        "cuentas": {
+          "cono": 6174,
+          "constante": 6,
+          "constante_nula": 1,
+          "lisa_escindida": 49392,
+          "lisa_no_escindida": 37044,
+          "par_rectas": 8232,
+          "parabola": 14112,
+          "paralelas_conjugadas": 1008,
+          "paralelas_escindidas": 1008,
+          "recta": 336,
+          "recta_doble": 336
+        },
+        "n_discrepancias": 0,
+        "total": 117649
+      }
+    },
+    "cubicas": {
+      "5": {
+        "con_un_punto": 1,
+        "minimo_afin": 1,
+        "p": 5,
+        "testigo_un_punto": [
+          2,
+          0
+        ]
+      },
+      "7": {
+        "con_un_punto": 0,
+        "minimo_afin": 2,
+        "p": 7,
+        "testigo_un_punto": null
+      }
+    },
+    "esquema": "auditoria-circuitos-fp/recibo-v220",
+    "hito": "H_ZK_102",
+    "leyes": {
+      "censo_5_cuentas": true,
+      "censo_5_sin_discrepancias": true,
+      "censo_7_cuentas": true,
+      "cono_7_total": true,
+      "cubica_5_un_punto": true,
+      "cubica_7_dos_puntos": true,
+      "lisas_formula": true,
+      "muro_11_lleno": true,
+      "muro_5_vacio": true,
+      "muro_7_lleno": true,
+      "par_unico_existe": true,
+      "rebanada_7_sin_discrepancias": true,
+      "unicidad_5": true,
+      "unicidad_7_rebanada": true
+    },
+    "muro": {
+      "11": {
+        "desigualdad_entera": true,
+        "garantiza_dos_puntos": true,
+        "p": 11
+      },
+      "13": {
+        "desigualdad_entera": true,
+        "garantiza_dos_puntos": true,
+        "p": 13
+      },
+      "5": {
+        "desigualdad_entera": false,
+        "garantiza_dos_puntos": false,
+        "p": 5
+      },
+      "7": {
+        "desigualdad_entera": true,
+        "garantiza_dos_puntos": true,
+        "p": 7
+      }
+    },
+    "rebanada_7": {
+      "cuentas": {
+        "cono": 1029,
+        "constante": 0,
+        "constante_nula": 0,
+        "lisa_escindida": 6174,
+        "lisa_no_escindida": 6174,
+        "par_rectas": 1029,
+        "parabola": 2058,
+        "paralelas_conjugadas": 147,
+        "paralelas_escindidas": 147,
+        "recta": 0,
+        "recta_doble": 49
+      },
+      "n_discrepancias": 0,
+      "p": 7,
+      "total": 16807
+    },
+    "testigos": [
+      {
+        "conica1": [
+          1,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "conica2": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          2
+        ],
+        "infinito_comun": false,
+        "p": 5,
+        "punto": [
+          3,
+          3
+        ],
+        "tangente": false
+      },
+      {
+        "conica1": [
+          1,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "conica2": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        "infinito_comun": false,
+        "p": 7,
+        "punto": [
+          3,
+          2
+        ],
+        "tangente": false
+      }
+    ],
+    "unicos": {
+      "5": {
+        "con_un_punto": 1000,
+        "cumplen_criterio": 1000,
+        "fallos": [],
+        "p": 5
+      },
+      "7": {
+        "con_un_punto": 1029,
+        "cumplen_criterio": 1029,
+        "fallos": [],
+        "p": 7
+      }
+    },
+    "verificado": true
+  },
   "cono_cuadratico": {
     "barrido": {
       "coinciden": 540,
@@ -44304,10 +44771,10 @@
       "salida": 1
     }
   ],
-  "esquema": "auditoria-circuitos-fp/recibo-v219",
+  "esquema": "auditoria-circuitos-fp/recibo-v220",
   "estado_progresivo": {
     "cadena": "sha256",
-    "esquema": "auditoria-circuitos-fp/recibo-v219",
+    "esquema": "auditoria-circuitos-fp/recibo-v220",
     "hitos": [
       {
         "clave_recibo": "r1cs_smith",
@@ -44488,12 +44955,39 @@
         "indice": 20,
         "seccion": "100",
         "titulo": "Modulo de frecuencias Z[phi]^2 y escision por 5"
+      },
+      {
+        "clave_recibo": "anchura_afin",
+        "hash": "4d4e9660f18287e9b5a40c89345830dbdaa5fc53aa7224857cfca08cc9a608f4",
+        "hash_previo": "b0e28cfb3ac0a8f3ba735505205e5fa40b80e2716ba861fa1a43f6288e1a6ea4",
+        "hito": "H_ZK_101",
+        "indice": 21,
+        "seccion": "101",
+        "titulo": "Anchura afin y puente de Legendre"
+      },
+      {
+        "clave_recibo": "conicas_afines",
+        "hash": "9eb11a990fb91ead1795223da4d3f63ccb223e7e467130600838488fd8483c41",
+        "hash_previo": "4d4e9660f18287e9b5a40c89345830dbdaa5fc53aa7224857cfca08cc9a608f4",
+        "hito": "H_ZK_102",
+        "indice": 22,
+        "seccion": "102",
+        "titulo": "Conicas afines y muro de genero"
+      },
+      {
+        "clave_recibo": "flujo_tutte",
+        "hash": "1d9074cfe02179c8f7c4657376dcded7bfdc0089bdea5848a87c43eae17b79fa",
+        "hash_previo": "9eb11a990fb91ead1795223da4d3f63ccb223e7e467130600838488fd8483c41",
+        "hito": "H_ZK_103",
+        "indice": 23,
+        "seccion": "103",
+        "titulo": "Canarios de flujo de Tutte"
       }
     ],
-    "raiz": "b0e28cfb3ac0a8f3ba735505205e5fa40b80e2716ba861fa1a43f6288e1a6ea4",
-    "total": 20,
+    "raiz": "1d9074cfe02179c8f7c4657376dcded7bfdc0089bdea5848a87c43eae17b79fa",
+    "total": 23,
     "verificado": true,
-    "version": "2.19.0"
+    "version": "2.20.0"
   },
   "estrella_triangulo": [
     {
@@ -50734,6 +51228,502 @@
       "verificado": true
     }
   ],
+  "flujo_tutte": {
+    "dimensiones": {
+      "B3": {
+        "11": {
+          "fallos": 0,
+          "total": 8
+        },
+        "13": {
+          "fallos": 0,
+          "total": 8
+        },
+        "5": {
+          "fallos": 0,
+          "total": 8
+        },
+        "7": {
+          "fallos": 0,
+          "total": 8
+        }
+      },
+      "C3": {
+        "11": {
+          "fallos": 0,
+          "total": 8
+        },
+        "13": {
+          "fallos": 0,
+          "total": 8
+        },
+        "5": {
+          "fallos": 0,
+          "total": 8
+        },
+        "7": {
+          "fallos": 0,
+          "total": 8
+        }
+      },
+      "C4": {
+        "11": {
+          "fallos": 0,
+          "total": 16
+        },
+        "13": {
+          "fallos": 0,
+          "total": 16
+        },
+        "5": {
+          "fallos": 0,
+          "total": 16
+        },
+        "7": {
+          "fallos": 0,
+          "total": 16
+        }
+      },
+      "K13": {
+        "11": {
+          "fallos": 0,
+          "total": 8
+        },
+        "13": {
+          "fallos": 0,
+          "total": 8
+        },
+        "5": {
+          "fallos": 0,
+          "total": 8
+        },
+        "7": {
+          "fallos": 0,
+          "total": 8
+        }
+      },
+      "K4": {
+        "11": {
+          "fallos": 0,
+          "total": 64
+        },
+        "13": {
+          "fallos": 0,
+          "total": 64
+        },
+        "5": {
+          "fallos": 0,
+          "total": 64
+        },
+        "7": {
+          "fallos": 0,
+          "total": 64
+        }
+      },
+      "L3": {
+        "11": {
+          "fallos": 0,
+          "total": 8
+        },
+        "13": {
+          "fallos": 0,
+          "total": 8
+        },
+        "5": {
+          "fallos": 0,
+          "total": 8
+        },
+        "7": {
+          "fallos": 0,
+          "total": 8
+        }
+      },
+      "Pata": {
+        "11": {
+          "fallos": 0,
+          "total": 128
+        },
+        "13": {
+          "fallos": 0,
+          "total": 128
+        },
+        "5": {
+          "fallos": 0,
+          "total": 128
+        },
+        "7": {
+          "fallos": 0,
+          "total": 128
+        }
+      },
+      "W": {
+        "11": {
+          "fallos": 0,
+          "total": 32
+        },
+        "13": {
+          "fallos": 0,
+          "total": 32
+        },
+        "5": {
+          "fallos": 0,
+          "total": 32
+        },
+        "7": {
+          "fallos": 0,
+          "total": 32
+        }
+      }
+    },
+    "esquema": "auditoria-circuitos-fp/recibo-v220",
+    "grafos": {
+      "B3": {
+        "aristas": 3,
+        "componentes": 1,
+        "flujos": {
+          "11": {
+            "bruto": 90,
+            "coincide": true,
+            "inclusion_exclusion": 90,
+            "tutte": 90
+          },
+          "13": {
+            "bruto": 132,
+            "coincide": true,
+            "inclusion_exclusion": 132,
+            "tutte": 132
+          },
+          "5": {
+            "bruto": 12,
+            "coincide": true,
+            "inclusion_exclusion": 12,
+            "tutte": 12
+          },
+          "7": {
+            "bruto": 30,
+            "coincide": true,
+            "inclusion_exclusion": 30,
+            "tutte": 30
+          }
+        },
+        "nodos": 2,
+        "puentes": []
+      },
+      "C3": {
+        "aristas": 3,
+        "componentes": 1,
+        "flujos": {
+          "11": {
+            "bruto": 10,
+            "coincide": true,
+            "inclusion_exclusion": 10,
+            "tutte": 10
+          },
+          "13": {
+            "bruto": 12,
+            "coincide": true,
+            "inclusion_exclusion": 12,
+            "tutte": 12
+          },
+          "5": {
+            "bruto": 4,
+            "coincide": true,
+            "inclusion_exclusion": 4,
+            "tutte": 4
+          },
+          "7": {
+            "bruto": 6,
+            "coincide": true,
+            "inclusion_exclusion": 6,
+            "tutte": 6
+          }
+        },
+        "nodos": 3,
+        "puentes": []
+      },
+      "C4": {
+        "aristas": 4,
+        "componentes": 1,
+        "flujos": {
+          "11": {
+            "bruto": 10,
+            "coincide": true,
+            "inclusion_exclusion": 10,
+            "tutte": 10
+          },
+          "13": {
+            "bruto": 12,
+            "coincide": true,
+            "inclusion_exclusion": 12,
+            "tutte": 12
+          },
+          "5": {
+            "bruto": 4,
+            "coincide": true,
+            "inclusion_exclusion": 4,
+            "tutte": 4
+          },
+          "7": {
+            "bruto": 6,
+            "coincide": true,
+            "inclusion_exclusion": 6,
+            "tutte": 6
+          }
+        },
+        "nodos": 4,
+        "puentes": []
+      },
+      "K13": {
+        "aristas": 3,
+        "componentes": 1,
+        "flujos": {
+          "11": {
+            "bruto": 0,
+            "coincide": true,
+            "inclusion_exclusion": 0,
+            "tutte": 0
+          },
+          "13": {
+            "bruto": 0,
+            "coincide": true,
+            "inclusion_exclusion": 0,
+            "tutte": 0
+          },
+          "5": {
+            "bruto": 0,
+            "coincide": true,
+            "inclusion_exclusion": 0,
+            "tutte": 0
+          },
+          "7": {
+            "bruto": 0,
+            "coincide": true,
+            "inclusion_exclusion": 0,
+            "tutte": 0
+          }
+        },
+        "nodos": 4,
+        "puentes": [
+          0,
+          1,
+          2
+        ]
+      },
+      "K4": {
+        "aristas": 6,
+        "componentes": 1,
+        "flujos": {
+          "11": {
+            "bruto": null,
+            "coincide": true,
+            "inclusion_exclusion": 720,
+            "tutte": 720
+          },
+          "13": {
+            "bruto": null,
+            "coincide": true,
+            "inclusion_exclusion": 1320,
+            "tutte": 1320
+          },
+          "5": {
+            "bruto": 24,
+            "coincide": true,
+            "inclusion_exclusion": 24,
+            "tutte": 24
+          },
+          "7": {
+            "bruto": 120,
+            "coincide": true,
+            "inclusion_exclusion": 120,
+            "tutte": 120
+          }
+        },
+        "nodos": 4,
+        "puentes": []
+      },
+      "L3": {
+        "aristas": 3,
+        "componentes": 1,
+        "flujos": {
+          "11": {
+            "bruto": 1000,
+            "coincide": true,
+            "inclusion_exclusion": 1000,
+            "tutte": 1000
+          },
+          "13": {
+            "bruto": 1728,
+            "coincide": true,
+            "inclusion_exclusion": 1728,
+            "tutte": 1728
+          },
+          "5": {
+            "bruto": 64,
+            "coincide": true,
+            "inclusion_exclusion": 64,
+            "tutte": 64
+          },
+          "7": {
+            "bruto": 216,
+            "coincide": true,
+            "inclusion_exclusion": 216,
+            "tutte": 216
+          }
+        },
+        "nodos": 1,
+        "puentes": []
+      },
+      "Pata": {
+        "aristas": 7,
+        "componentes": 1,
+        "flujos": {
+          "11": {
+            "bruto": null,
+            "coincide": true,
+            "inclusion_exclusion": 0,
+            "tutte": 0
+          },
+          "13": {
+            "bruto": null,
+            "coincide": true,
+            "inclusion_exclusion": 0,
+            "tutte": 0
+          },
+          "5": {
+            "bruto": 0,
+            "coincide": true,
+            "inclusion_exclusion": 0,
+            "tutte": 0
+          },
+          "7": {
+            "bruto": null,
+            "coincide": true,
+            "inclusion_exclusion": 0,
+            "tutte": 0
+          }
+        },
+        "nodos": 6,
+        "puentes": [
+          6
+        ]
+      },
+      "W": {
+        "aristas": 5,
+        "componentes": 1,
+        "flujos": {
+          "11": {
+            "bruto": 90,
+            "coincide": true,
+            "inclusion_exclusion": 90,
+            "tutte": 90
+          },
+          "13": {
+            "bruto": null,
+            "coincide": true,
+            "inclusion_exclusion": 132,
+            "tutte": 132
+          },
+          "5": {
+            "bruto": 12,
+            "coincide": true,
+            "inclusion_exclusion": 12,
+            "tutte": 12
+          },
+          "7": {
+            "bruto": 30,
+            "coincide": true,
+            "inclusion_exclusion": 30,
+            "tutte": 30
+          }
+        },
+        "nodos": 4,
+        "puentes": []
+      }
+    },
+    "hito": "H_ZK_103",
+    "ingenuas_discrepan": {
+      "B3/11": {
+        "correcta": 90,
+        "ingenua": -90
+      },
+      "B3/13": {
+        "correcta": 132,
+        "ingenua": -132
+      },
+      "B3/5": {
+        "correcta": 12,
+        "ingenua": -12
+      },
+      "B3/7": {
+        "correcta": 30,
+        "ingenua": -30
+      },
+      "C3/11": {
+        "correcta": 10,
+        "ingenua": -10
+      },
+      "C3/13": {
+        "correcta": 12,
+        "ingenua": -12
+      },
+      "C3/5": {
+        "correcta": 4,
+        "ingenua": -4
+      },
+      "C3/7": {
+        "correcta": 6,
+        "ingenua": -6
+      },
+      "L3/11": {
+        "correcta": 1000,
+        "ingenua": -1000
+      },
+      "L3/13": {
+        "correcta": 1728,
+        "ingenua": -1728
+      },
+      "L3/5": {
+        "correcta": 64,
+        "ingenua": -64
+      },
+      "L3/7": {
+        "correcta": 216,
+        "ingenua": -216
+      },
+      "W/11": {
+        "correcta": 90,
+        "ingenua": -90
+      },
+      "W/13": {
+        "correcta": 132,
+        "ingenua": -132
+      },
+      "W/5": {
+        "correcta": 12,
+        "ingenua": -12
+      },
+      "W/7": {
+        "correcta": 30,
+        "ingenua": -30
+      }
+    },
+    "leyes": {
+      "brutos_coinciden": true,
+      "complemento_necesario": true,
+      "dimension_exacta": true,
+      "identidad_tutte": true,
+      "puente_anula": true,
+      "referencia_p5": true,
+      "sin_puente_positivo": true
+    },
+    "primos": [
+      5,
+      7,
+      11,
+      13
+    ],
+    "verificado": true
+  },
   "gauss_bonnet": {
     "c60": {
       "E": 90,
@@ -84935,7 +85925,7 @@
       "salida": 1
     }
   ],
-  "sha256": "fd732e22d9654febd62694822445b0bdfd4f3e17064e446edc5012e7f1dd2d86",
+  "sha256": "e5a96997804d97088e670ccb824c40dec890b3a0d28f795799d8ff28cc6361f5",
   "simanzik_whitney": {
     "r1cs": [
       {
@@ -115424,5 +116414,5 @@
       "verificado": true
     }
   },
-  "version": "2.19.0"
+  "version": "2.20.0"
 }

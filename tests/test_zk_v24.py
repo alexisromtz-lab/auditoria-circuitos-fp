@@ -438,7 +438,7 @@ class TestLoteR1CS(unittest.TestCase):
             lote = json.load(f)
         self.assertEqual(lote["esquema"],
                          "auditoria-circuitos-fp/lote-v211")
-        self.assertEqual(lote["version"], "2.19.0")
+        self.assertEqual(lote["version"], "2.20.0")
         self.assertEqual(lote["metodo"], "auditoria_lote_r1cs")
         self.assertIs(lote["verificado"], True)
         for entrada in lote["fixtures"]:
@@ -531,12 +531,12 @@ class TestReciboV24(unittest.TestCase):
         cls.recibo = recibo_cacheado()
 
     def test_version_global(self):
-        self.assertEqual(__version__, "2.19.0")
+        self.assertEqual(__version__, "2.20.0")
 
     def test_esquema_y_version(self):
-        self.assertEqual(self.recibo["version"], "2.19.0")
+        self.assertEqual(self.recibo["version"], "2.20.0")
         self.assertEqual(self.recibo["esquema"],
-                         "auditoria-circuitos-fp/recibo-v219")
+                         "auditoria-circuitos-fp/recibo-v220")
 
     def test_seccion_potts_presente(self):
         bloque = self.recibo["tutte_potts_fk"]

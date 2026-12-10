@@ -7,7 +7,7 @@ en circuitos aritméticos R1CS sobre \(\mathbb F_p\), con un anexo de
 levantamiento de Hensel univariado y multivariado sobre
 \(\mathbb Z/p^k\mathbb Z\).
 
-Versión `2.19.0`. Solo biblioteca estándar de Python, aritmética entera
+Versión `2.20.0`. Solo biblioteca estándar de Python, aritmética entera
 exacta, cero `float`, cero red y cero reloj en los artefactos.
 
 ## Qué decide y qué no
@@ -2638,10 +2638,10 @@ R1CS en el testigo cuando hace falta y devuelve `clasificacion`,
 `dof_continuos`, `factores_invariantes`, `primos_resonantes` y
 `sha256`. Un documento ilegible o una matriz incompatible da `RC 1`.
 
-**H_ZK_84** publica `ESTADO_PROGRESIVO_ZK.json`, una cadena de veinte
+**H_ZK_84** publica `ESTADO_PROGRESIVO_ZK.json`, una cadena de veintitrés
 entradas con `sha256` encadenado y sin marcas de tiempo, y una guardia
-documental universal que exige la versión `2.19.0`, el esquema
-`auditoria-circuitos-fp/recibo-v219` y las veinte leyes `H_ZK_81`–`H_ZK_100`
+documental universal que exige la versión `2.20.0`, el esquema
+`auditoria-circuitos-fp/recibo-v220` y las veintitrés leyes `H_ZK_81`–`H_ZK_103`
 en `README.md` y `TEORIA_CIRCUITOS_FP.md`.
 
 El verificador autónomo recomputa los cuatro bloques con sus propios
@@ -2912,6 +2912,62 @@ Cassini se verifica hasta \(n=20\). Para los \(23\) primos
 \(p\equiv\pm2\ (5)\), con los órdenes observados (\(p=11\to5\),
 \(p=19\to9\), \(p=3,7,13,17\) divisores de \(p+1\)).
 
+## Anchura afín y puente de Legendre `v2.20.0`: H_ZK_101
+
+**H_ZK_101** sustituye la cuenta clásica de Chevalley–Warning
+\(2m_2+m_1-n_{\mathrm{priv}}\) por la anchura afinada
+\(\delta=2m_2+\operatorname{rango}(M_{\mathrm{lin}})-n_{\mathrm{priv}}\),
+que descuenta las filas lineales redundantes. Si \(\delta<0\), Ax–Katz da
+\(p^{\lceil-\delta/2\rceil}\mid N\). El censo de \(5^6=15\,625\)
+circuitos sobre \(\mathbb F_5\) con \(m=2\) restricciones, \(n_{\mathrm{priv}}=3\)
+da \(96\) casos con \(\delta=0\), \(2\,185\) con \(\delta<0\), \(3\,465\)
+con \(\delta_{\mathrm{rango}}<0\), \(1\,812\) exponentes exactos, \(24\)
+testigos únicos —con mínimo \(\delta_{\mathrm{rango}}=1\)— y \(0\)
+violaciones. Un circuito de colapso con dos lineales dependientes tiene
+\(\delta=0\) clásico y \(\delta_{\mathrm{rango}}=-1\) afinado: \(45\)
+testigos en \(p=5\) y \(91\) en \(p=7\). El puente de Legendre certifica
+las cuatro equivalencias de \(x^2=5y^2\) con \((5/p)\), \(\varphi\) y
+\(N^{(p+1)/2}=-I\) en los \(23\) primos \(3\le p\le97\); la versión
+fuerte descarta divisores propios de \(p+1\). En los primos ZK, BN254,
+BLS12-381, Mersenne-31 y KoalaBear son únicos; Goldilocks y BabyBear no.
+
+## Cónicas afines y muro de género `v2.20.0`: H_ZK_102
+
+**H_ZK_102** clasifica las cónicas afines por los rangos de \(Q_2\) y de
+la matriz ampliada \(M_3\) y por el símbolo de Legendre de
+\(\Delta=b^2-4ac\). En el caso liso vale
+\(\#Z=p-(\Delta/p)\); el cono anisótropo es la única fila con un punto.
+El censo exhaustivo cubre \(5^6=15\,625\) cónicas en \(p=5\) y
+\(7^6=117\,649\) en \(p=7\), con \(0\) discrepancias; en \(p=7\) hay
+\(6\,174\) conos. La rebanada \(a=1\) de \(p=7\) recorre \(7^5=16\,807\)
+polinomios, también sin discrepancias. La unicidad coincide con el
+criterio en \(1\,000\) casos de \(p=5\) y \(1\,029\) de la rebanada, con
+\(0\) fallos. Dos cónicas lisas, no proporcionales y no tangentes pueden
+tener un solo punto común: el testigo \(x^2+x+y=0\),
+\(x^2+y^2+2=0\) en \((3,3)\) para \(p=5\), y \(x^2+y^2+1=0\) en
+\((3,2)\) para \(p=7\), exhiben la estructura de Galois \(1+3\). El muro
+real está en las cúbicas: \((p-1)^2>4p\) garantiza al menos dos puntos
+afines para \(p\ge7\); en \(p=5\) el muro está vacío y
+\(y^2=x^3+2x\) tiene un único punto.
+
+## Canarios de flujo de Tutte `v2.20.0`: H_ZK_103
+
+**H_ZK_103** certifica la identidad
+\(N_G(p)=(-1)^{|E|-|V|+c}T_G(0,1-p)\) para los flujos nulos en ningún
+lugar. La inclusión–exclusión por el complemento,
+\(N_G(p)=\sum_{S\subseteq E}(-1)^{|S|}p^{|E\setminus S|-\operatorname{rango}(B_{E\setminus S})}\),
+se contrasta con la enumeración bruta en los ocho grafos
+\(B_3,C_3,C_4,K_{1,3},K_4,L_3,\text{Pata},W\) y los primos \(5,7,11,13\).
+La versión ingenua que usa \(|S|-\operatorname{rango}(B_S)\) discrepa
+exactamente en \(16\) casos —\(B_3,C_3,L_3,W\) en los cuatro primos—;
+por ejemplo \(B_3/5\): \(-12\) frente a \(12\). El puente anula el flujo:
+\(K_{1,3}\) y la Pata dan \(0\) en todos los primos, y en el censo
+\(N_G(p)>0\) equivale a no tener puentes. La ley
+\(\operatorname{rango}(B_F)=|V|-c(F)\) se comprueba en los \(272\)
+subconjuntos de aristas por primo, con \(0\) fallos. Los recuentos de
+referencia en \(p=5\) son \(K_4=24\), \(K_{1,3}=\text{Pata}=0\),
+\(B_3=12\), \(L_3=64\), \(W=12\), \(C_3=C_4=4\).
+
 ## Uso
 
 ```sh
@@ -2925,7 +2981,7 @@ python3 -B auditoria_fp.py --json
 `--generar` escribe dos artefactos deterministas:
 
 * `RECIBO_CIRCUITO_FP.json`: recibo canónico con `sha256` autorreferente,
-  esquema `auditoria-circuitos-fp/recibo-v219`.
+  esquema `auditoria-circuitos-fp/recibo-v220`.
 * `verificar_circuito_autonomo.py`: verificador independiente que no importa
   el paquete `auditoria_fp`.
 

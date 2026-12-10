@@ -631,8 +631,8 @@ class TestDocumentosV218(unittest.TestCase):
             for etiqueta in ("H_ZK_92", "H_ZK_93", "H_ZK_94",
                              "H_ZK_95", "H_ZK_96", "H_ZK_97"):
                 self.assertIn(etiqueta, texto, nombre)
-            self.assertIn("2.19.0", texto)
-            self.assertIn("auditoria-circuitos-fp/recibo-v219", texto)
+            self.assertIn("2.20.0", texto)
+            self.assertIn("auditoria-circuitos-fp/recibo-v220", texto)
 
 
 class TestCorteV218(unittest.TestCase):
@@ -644,9 +644,9 @@ class TestCorteV218(unittest.TestCase):
 
     def test_version_y_esquema(self):
         import auditoria_fp
-        self.assertEqual(auditoria_fp.__version__, "2.19.0")
-        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v219")
-        self.assertEqual(self.recibo["version"], "2.19.0")
+        self.assertEqual(auditoria_fp.__version__, "2.20.0")
+        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v220")
+        self.assertEqual(self.recibo["version"], "2.20.0")
         self.assertEqual(self.recibo["esquema"], ESQUEMA)
 
     def test_bloques_nuevos_en_el_recibo(self):

@@ -427,9 +427,9 @@ class TestDocumentosV219(unittest.TestCase):
                 "(H_ZK_99)",
                 "## 100. Módulo de frecuencias \\(\\mathbb Z[\\varphi]^2\\) "
                 "y escisión por \\(5\\) (H_ZK_100)",
-                "## 101. Recibo y verificación",
-                "## 102. Hipótesis revisadas",
-                "## 103. Fronteras"):
+                "## 104. Recibo y verificación",
+                "## 105. Hipótesis revisadas",
+                "## 106. Fronteras"):
             self.assertIn(seccion, teoria)
 
     def test_secciones_en_el_readme(self):
@@ -447,8 +447,8 @@ class TestDocumentosV219(unittest.TestCase):
         for nombre, texto in self.textos.items():
             for etiqueta in ("H_ZK_98", "H_ZK_99", "H_ZK_100"):
                 self.assertIn(etiqueta, texto, nombre)
-            self.assertIn("2.19.0", texto)
-            self.assertIn("auditoria-circuitos-fp/recibo-v219", texto)
+            self.assertIn("2.20.0", texto)
+            self.assertIn("auditoria-circuitos-fp/recibo-v220", texto)
 
 
 class TestCorteV219(unittest.TestCase):
@@ -460,9 +460,9 @@ class TestCorteV219(unittest.TestCase):
 
     def test_version_y_esquema(self):
         import auditoria_fp
-        self.assertEqual(auditoria_fp.__version__, "2.19.0")
-        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v219")
-        self.assertEqual(self.recibo["version"], "2.19.0")
+        self.assertEqual(auditoria_fp.__version__, "2.20.0")
+        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v220")
+        self.assertEqual(self.recibo["version"], "2.20.0")
         self.assertEqual(self.recibo["esquema"], ESQUEMA)
 
     def test_bloques_nuevos_en_el_recibo(self):

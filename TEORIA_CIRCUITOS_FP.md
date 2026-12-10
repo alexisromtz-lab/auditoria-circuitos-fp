@@ -1,7 +1,7 @@
 # Teoría de circuitos R1CS sobre \(\mathbb F_p\)
 
 Este documento fija las definiciones, las proposiciones que el código
-certifica y las fronteras que el código no cruza. La versión es `2.19.0`.
+certifica y las fronteras que el código no cruza. La versión es `2.20.0`.
 
 ## 1. Circuito y testigo
 
@@ -4999,7 +4999,207 @@ módulo \(p\) la dinámica de \(N\) se parte en dos regímenes exactos según
 la clase de \(p\) módulo \(5\), que es la misma escisión que gobierna la
 existencia de raíces de \(x^2-x-1\) en \(\mathbb F_p\).
 
-## 101. Recibo y verificación
+## 101. Anchura afín y puente de Legendre (H_ZK_101)
+
+**Anchura afinada.** Chevalley–Warning clásico cuenta \(m_2\) ecuaciones
+cuadráticas y \(m_1\) lineales frente a \(n_{\mathrm{priv}}\) incógnitas
+privadas: si \(2m_2+m_1<n_{\mathrm{priv}}\), el número \(N\) de testigos
+privados es divisible por \(p\). La cuenta no ve que las filas lineales
+pueden ser redundantes. Sea \(M_{\mathrm{lin}}\) el bloque lineal residual
+—tras eliminar las variables públicas y las filas constantes— y sea
+\(r=\operatorname{rango}(M_{\mathrm{lin}})\) su rango exacto sobre
+\(\mathbb F_p\). La **anchura afinada** es
+
+\[
+\delta = 2m_2 + r - n_{\mathrm{priv}} .
+\]
+
+Si \(\delta<0\), Ax–Katz sobre el sistema reducido da
+
+\[
+p^{\lceil-\delta/2\rceil} \mid N ,
+\]
+
+que es estrictamente más fuerte que \(p\mid N\): \(\delta=-3\) ya exige
+\(p^2\). El censo exhaustivo sobre \(\mathbb F_5\) con \(m=2\),
+\(n_{\mathrm{priv}}=3\) y una biblioteca de cinco filas recorre
+\(5^6=15\,625\) circuitos. Hay \(96\) con \(\delta=0\), \(2\,185\) con
+\(\delta<0\), \(3\,465\) con \(\delta_{\mathrm{rango}}<0\), y en \(1\,812\)
+de estos el exponente garantizado es exacto —no se puede subir en uno—.
+Solo \(24\) circuitos tienen un único testigo, y el mínimo
+\(\delta_{\mathrm{rango}}\) entre ellos es \(1\): la unicidad queda fuera
+del alcance de la anchura negativa. Las violaciones de
+\(p^{\lceil-\delta/2\rceil}\mid N\) son \(0\).
+
+El carácter estricto se exhibe con un circuito de una cuadrática y dos
+lineales dependientes con \(n_{\mathrm{priv}}=4\): la cuenta clásica da
+\(\delta=0\), mientras que el rango lineal es \(1\) y la afinada da
+\(\delta_{\mathrm{rango}}=-1\). El circuito ya certifica \(p\mid N\) y
+tiene \(45=5\cdot9\) testigos en \(p=5\) y \(91=7\cdot13\) en \(p=7\).
+
+Los \(24\) circuitos con un único testigo no son un residuo anónimo: los
+\(24\) son, salvo orden, el mismo gadget de inversión
+\(x_ix_j=x_k\), \(x_k(1+x_1+x_2+x_3)=1\). La clasificación exhaustiva
+—\(24/24\) dentro de la familia y \(0\) fuera— y el contraste del censo
+sobre \(p=3,7,11\) están en
+`docs/publicaciones/2026-12-10_unicidad_frontera_r1cs.md`, que no
+modifica este certificado.
+
+**Puente de Legendre.** La forma norma del retículo áureo es
+\(x^2-5y^2\). Contar sus soluciones afines en \(\mathbb F_p\) equivale a
+decidir si \(5\) es un residuo cuadrático:
+
+\[
+\Bigl(\frac5p\Bigr)=-1
+\iff x^2=5y^2 \text{ tiene } 1 \text{ solución}
+\iff \varphi\notin\mathbb F_p
+\iff N^{(p+1)/2}=-I ,
+\]
+
+y simétricamente
+
+\[
+\Bigl(\frac5p\Bigr)=1
+\iff x^2=5y^2 \text{ tiene } 2p-1 \text{ soluciones}
+\iff \varphi\in\mathbb F_p
+\iff N^{p-1}=I ,
+\]
+
+con \(N=F^2\) la matriz de frecuencias. La versión fuerte
+\(N^{(p+1)/2}=-I\) no es un adorno: descarta los divisores propios de
+\(p+1\), que era el hueco de la versión débil \(N^{p+1}=I\). Las cuatro
+equivalencias se comprueban en los \(23\) primos \(3\le p\le97\); por
+ejemplo \(p=11\) da \(21=2\cdot11-1\) soluciones y \(p=19\) da \(37\).
+
+La regla se transporta a los primos de producción ZK. BN254, BLS12-381,
+Mersenne-31 y KoalaBear tienen \((5/p)=-1\), de modo que \(\varphi\) no
+vive en \(\mathbb F_p\) y \(x^2=5y^2\) solo se anula en el origen.
+Goldilocks y BabyBear tienen \((5/p)=1\) y no son únicos. La tabla publica
+\(p\bmod 4\), \(p\bmod 5\), ambos símbolos y el recuento de soluciones,
+sin usar el símbolo como caja negra.
+
+## 102. Cónicas afines y muro de género (H_ZK_102)
+
+Una cónica afín
+
+\[
+f(x,y)=ax^2+bxy+cy^2+dx+ey+f
+\]
+
+se clasifica por el rango de su parte cuadrática \(Q_2\), el rango de la
+matriz simétrica ampliada \(M_3\) de la forma homogeneizada y el carácter
+cuadrático del discriminante \(\Delta=b^2-4ac\). Para \(Q_2\) no
+degenerada y \(\det M_3\neq0\) la cónica es lisa y
+
+\[
+\#Z(\mathbb F_p^2)=p-\Bigl(\frac{\Delta}{p}\Bigr):
+\]
+
+\(p-1\) puntos si es escindida y \(p+1\) si no lo es. Las filas
+degeneradas dan \(p^2\), \(0\), \(p\), \(2p\), \(0\), \(2p-1\) o \(1\)
+según la tabla del módulo. En particular, una sola cónica tiene **un único** punto racional
+exactamente en la fila del cono anisótropo:
+
+\[
+\#Z=1 \iff \operatorname{rango}Q_2=2,\quad
+\det M_3=0,\quad \Bigl(\frac{\Delta}{p}\Bigr)=-1 .
+\]
+
+El censo exhaustivo recorre las \(5^6=15\,625\) cónicas afines sobre
+\(\mathbb F_5\) y las \(7^6=117\,649\) sobre \(\mathbb F_7\), sin una sola
+discrepancia entre la tabla y la enumeración. En \(p=7\) hay \(6\,174\)
+conos. La rebanada \(a=1\) en \(p=7\) cubre \(7^5=16\,807\) polinomios y
+también cierra con \(0\) discrepancias. La unicidad se comprueba por
+enumeración y por criterio: \(1\,000\) casos en \(p=5\) —exactamente el
+recuento de conos— y \(1\,029\) en la rebanada \(a=1\) de \(p=7\), con
+\(0\) fallos.
+
+**Dos cónicas y el muro que no existe.** Para dos cónicas lisas con
+partes cuadráticas no proporcionales, tener un solo punto racional común
+no exige tangencia ni degeneración. Los testigos lo certifican:
+
+* \(p=5\): \(x^2+x+y=0\) y \(x^2+y^2+2=0\), con punto \((3,3)\);
+* \(p=7\): \(x^2+x+y=0\) y \(x^2+y^2+1=0\), con punto \((3,2)\).
+
+Ambos pares son lisos, no proporcionales, no tangentes y sin punto común
+en el infinito. Por Bézout la intersección proyectiva tiene a lo sumo
+\(4\) puntos; el certificado exhibe la estructura \(1+3\): un punto
+racional y tres conjugados bajo un \(S_3\) de Galois. La unicidad es un
+fenómeno de Galois, no un muro de género.
+
+El muro de Hasse real aparece en las **cúbicas** lisas, de género \(1\).
+Para todo primo \(p\ge7\),
+
+\[
+(p-1)^2>4p \implies p-2\sqrt p>1 \implies \#Z_{\mathrm{afin}}\ge2 ,
+\]
+
+y la comprobación es entera, sin raíces. En \(p=5\) el muro está vacío:
+la cúbica \(y^2=x^3+2x\), con \((a,b)=(2,0)\), tiene un único punto afín.
+En \(p=7\) el mínimo sobre las cúbicas lisas es \(2\). La desigualdad se
+verifica además en \(p=11\) y \(p=13\).
+
+## 103. Canarios de flujo de Tutte (H_ZK_103)
+
+Un **flujo nulo en ningún lugar** sobre \(\mathbb F_p\) es una asignación
+\(f:E\to\mathbb F_p\setminus\{0\}\) que satisface la ley de Kirchhoff en
+cada vértice. El polinomio de flujos de Tutte los cuenta:
+
+\[
+N_G(p)=\#\{\text{flujos sin ceros}\}
+=(-1)^{|E|-|V|+c}\,T_G(0,1-p).
+\]
+
+El bloque añade tres certificados. Primero, la **inclusión–exclusión por
+el complemento**. Forzar a cero un conjunto \(S\) de aristas deja un flujo
+sin ceros en \(E\setminus S\) si y solo si el flujo restante es una
+circulación sobre \(E\setminus S\). El número de circulaciones de un
+subgrafo con aristas \(F\) es \(p^{\dim}\), con
+
+\[
+\dim=|F|-\operatorname{rango}(B_F)=|F|-(|V|-c(F)),
+\]
+
+donde \(B_F\) es la matriz de incidencia orientada restringida a \(F\).
+Por tanto
+
+\[
+N_G(p)=\sum_{S\subseteq E}(-1)^{|S|}\,
+p^{\,|E\setminus S|-\operatorname{rango}(B_{E\setminus S})}.
+\]
+
+El error típico es usar \(|S|-\operatorname{rango}(B_S)\); el bloque
+exhibe exactamente \(16\) discrepancias de esa versión ingenua, en los
+grafos \(B_3,C_3,L_3,W\) y los cuatro primos \(5,7,11,13\). Por ejemplo,
+\(B_3\) en \(p=5\) da \(-12\) con la versión ingenua y \(12\) con la
+correcta; \(K_4\) coincide en todos los casos.
+
+Segundo, el **puente como canario**. Si \(G\) tiene un puente, todo flujo
+lo mata: el corte de una sola arista obliga \(f_e=0\), luego \(N_G(p)=0\)
+para todo \(p\). En el censo, \(K_{1,3}\) —aristas \(0,1,2\)— y la Pata
+—dos triángulos unidos por la arista \(6\)— tienen puente y dan \(0\); el
+resto de los ocho grafos no tiene puente y da un recuento positivo.
+Recíprocamente, en el censo finito \(N_G(p)>0\) equivale a no tener
+puentes.
+
+Tercero, la **dimensión del subgrafo**: para todo \(F\subseteq E\),
+
+\[
+\operatorname{rango}(B_F)=|V|-c(F),
+\]
+
+comprobado con eliminación exacta sobre \(\mathbb F_p\) en los \(272\)
+subconjuntos de aristas por primo (sumando los ocho grafos), con \(0\)
+fallos. Esto enlaza el canario de flujo con el rango de la incidencia y
+con la regla \(\dim=|E\setminus S|-\operatorname{rango}(B_{E\setminus S})\)
+que usan los gadgets.
+
+Los recuentos de referencia en \(p=5\) son \(K_4=24\), \(K_{1,3}=0\),
+Pata \(=0\), \(B_3=12\), \(L_3=64\), \(W=12\) y \(C_3=C_4=4\), los mismos
+de `H_ZK_39`. La identidad de Tutte, el recuento bruto por enumeración y
+la inclusión–exclusión coinciden en los \(8\times4=32\) pares grafo–primo.
+
+## 104. Recibo y verificación
 
 El recibo se serializa en JSON canónico:
 
@@ -5375,12 +5575,22 @@ potencias enteras, la curvatura discreta y la homología por forma normal de
 Smith, y la aritmética exacta en \(\mathbb Z[\varphi]\) con la
 exponenciación modular de \(N=F^2\), sin importar el paquete.
 
+En `v2.20.0` (esquema `auditoria-circuitos-fp/recibo-v220`) se añaden tres
+secciones: `anchura_afin` (101), `conicas_afines` (102) y `flujo_tutte`
+(103). El verificador autónomo reimplementa el rango lineal del bloque
+residual y el censo de anchura con su exponente de Ax–Katz, la tabla de
+cónicas afines por rangos y símbolo de Legendre junto con los censos y el
+criterio de unicidad, y la inclusión–exclusión de flujos por el
+complemento con la dimensión \(\operatorname{rango}(B_F)=|V|-c(F)\), sin
+importar el paquete. Las tres reimplementaciones se contrastan por
+igualdad estructural con los módulos del paquete.
+
 Un cambio de un byte en el recibo invalida el hash y produce `RC 1`. Un
 cofactor, una rama, un testigo `.wtns` o una dimensión alterados se detectan
 aunque el recibo se reselle con un `sha256` nuevo, porque las identidades,
 las congruencias y la reparseación se comprueban directamente.
 
-## 102. Hipótesis revisadas
+## 105. Hipótesis revisadas
 
 * **H_ZK_1 (refutada).** “Rango jacobiano completo implica unicidad global.”
   Falso: \(x^2-1\) sobre \(\mathbb F_{101}\) tiene dos raíces y derivada
@@ -5697,7 +5907,7 @@ las congruencias y la reparseación se comprueban directamente.
   de Gröbner de veinte variables, y no se prueba *soundness* del SNARK que
   envuelva el circuito.
 
-## 103. Fronteras
+## 106. Fronteras
 
 No se resuelve el problema general de contar soluciones de un sistema
 polinomial sobre \(\mathbb F_p\). No se prueba *soundness* de un zk-SNARK.
@@ -5901,7 +6111,7 @@ recuento de discrepancias es el de esa familia y no un teorema de densidad.
 No se decide satisfacibilidad de un R1CS real con este certificado ni se
 afirma que las leyes agoten las obstrucciones no lineales del circuito.
 
-Dos fronteras medidas sobre el código de `v2.19.0`. La primera es de método:
+Dos fronteras medidas sobre el código de `v2.19.0`–`v2.20.0`. La primera es de método:
 `decidir` certifica colisiones por direcciones de segundo orden nulo, de modo
 que cubre familias afines; una familia cuadrática genuina como \(x^2=y^2\) en
 \(p=11\), con \(21\) soluciones, se queda en `no_decidido`. No hay falso

@@ -453,8 +453,8 @@ class TestDocumentosV216(unittest.TestCase):
         for nombre, texto in self.textos.items():
             for etiqueta in ("H_ZK_85", "H_ZK_86", "H_ZK_87", "H_ZK_88"):
                 self.assertIn(etiqueta, texto, nombre)
-            self.assertIn("2.19.0", texto)
-            self.assertIn("auditoria-circuitos-fp/recibo-v219", texto)
+            self.assertIn("2.20.0", texto)
+            self.assertIn("auditoria-circuitos-fp/recibo-v220", texto)
 
     def test_secciones_nuevas(self):
         teoria = self.textos["TEORIA_CIRCUITOS_FP.md"]
@@ -463,9 +463,9 @@ class TestDocumentosV216(unittest.TestCase):
                         "## 86. Rétículo de interfaz y frontera",
                         "## 87. Dualidad planar y ley de unos (H_ZK_87)"):
             self.assertIn(seccion, teoria)
-        for seccion in ("## 101. Recibo y verificación",
-                        "## 102. Hipótesis revisadas",
-                        "## 103. Fronteras"):
+        for seccion in ("## 104. Recibo y verificación",
+                        "## 105. Hipótesis revisadas",
+                        "## 106. Fronteras"):
             self.assertIn(seccion, teoria)
 
 
@@ -478,9 +478,9 @@ class TestCorteV216(unittest.TestCase):
 
     def test_version_y_esquema(self):
         import auditoria_fp
-        self.assertEqual(auditoria_fp.__version__, "2.19.0")
-        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v219")
-        self.assertEqual(self.recibo["version"], "2.19.0")
+        self.assertEqual(auditoria_fp.__version__, "2.20.0")
+        self.assertEqual(ESQUEMA, "auditoria-circuitos-fp/recibo-v220")
+        self.assertEqual(self.recibo["version"], "2.20.0")
         self.assertEqual(self.recibo["esquema"], ESQUEMA)
 
     def test_bloque_en_el_recibo(self):
@@ -498,10 +498,11 @@ class TestCorteV216(unittest.TestCase):
             self.assertIn(clave, self.recibo)
             self.assertEqual(self.recibo[clave], constructor(), clave)
 
-    def test_estado_con_veinte_hitos(self):
+    def test_estado_con_hitos_del_corte(self):
         from auditoria_fp.estado_progresivo import HITOS
-        self.assertEqual(len(HITOS), 20)
-        self.assertEqual(len(self.recibo["estado_progresivo"]["hitos"]), 20)
+        self.assertEqual(len(HITOS), 23)
+        self.assertEqual(
+            len(self.recibo["estado_progresivo"]["hitos"]), 23)
 
     def test_sin_float(self):
         self.assertTrue(_sin_float(self.recibo["hipercubo_sandpile"]))
