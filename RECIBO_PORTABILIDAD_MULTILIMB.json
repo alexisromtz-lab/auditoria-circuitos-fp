@@ -1,0 +1,690 @@
+{
+  "esquema": "auditoria-circuitos-fp/h-zk-port-4",
+  "goldilocks_32_resonante": {
+    "bits_a": [
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "bits_b": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "delta": [
+      1,
+      -1,
+      1
+    ],
+    "delta_entero": 18446744069414584321,
+    "delta_es_multiplo_p": true,
+    "es_minima": false,
+    "k_int": 0,
+    "limbs_a": [
+      1,
+      0,
+      1
+    ],
+    "limbs_b": [
+      0,
+      1,
+      0
+    ],
+    "m": 3,
+    "m_crit": 2,
+    "p": 18446744069414584321,
+    "p_hex": "0xffffffff00000001",
+    "pesos": [
+      1,
+      4294967296,
+      4294967295
+    ],
+    "publico": 4294967296,
+    "restricciones": {
+      "booleanas_limbs": 96,
+      "descomposicion_limbs": 3,
+      "ecuacion_global": 1,
+      "k_int": 0,
+      "total": 100
+    },
+    "suma_campo_a": 4294967296,
+    "suma_campo_b": 4294967296,
+    "suma_entera_a": 18446744073709551617,
+    "suma_entera_b": 4294967296,
+    "verificacion": {
+      "delta_entero": 18446744069414584321,
+      "fallos": [],
+      "k_int": 0,
+      "publico": 4294967296,
+      "suma_entera_a": 18446744073709551617,
+      "suma_entera_b": 4294967296,
+      "suma_mod_p_a": 4294967296,
+      "suma_mod_p_b": 4294967296,
+      "valida": true
+    },
+    "w": 32
+  },
+  "matriz": [
+    {
+      "bits_p": 31,
+      "colision": {
+        "colision": true,
+        "delta": [
+          65535,
+          32767
+        ],
+        "delta_entero": 2147483647,
+        "k_int": 0,
+        "limbs_a": [
+          65535,
+          32767
+        ],
+        "limbs_b": [
+          0,
+          0
+        ],
+        "m": 2,
+        "max_abs_delta": 65535,
+        "publico": 0,
+        "suma_entera_a": 2147483647,
+        "suma_entera_b": 0,
+        "suma_mod_p": 0,
+        "verificacion": {
+          "delta_entero": 2147483647,
+          "fallos": [],
+          "k_int": 0,
+          "publico": 0,
+          "suma_entera_a": 2147483647,
+          "suma_entera_b": 0,
+          "suma_mod_p_a": 0,
+          "suma_mod_p_b": 0,
+          "valida": true
+        },
+        "w": 16
+      },
+      "cuerpo": "M31",
+      "m_crit": 2,
+      "n_crit": 30,
+      "nucleo_m_menos_1_trivial": true,
+      "nucleo_m_trivial": false,
+      "p": 2147483647,
+      "p_hex": "0x7fffffff",
+      "w": 16,
+      "w_menor_que_n_crit": true
+    },
+    {
+      "bits_p": 31,
+      "colision": {
+        "colision": true,
+        "delta": [
+          1073741823,
+          1
+        ],
+        "delta_entero": 2147483647,
+        "k_int": 0,
+        "limbs_a": [
+          1073741823,
+          1
+        ],
+        "limbs_b": [
+          0,
+          0
+        ],
+        "m": 2,
+        "max_abs_delta": 1073741823,
+        "publico": 0,
+        "suma_entera_a": 2147483647,
+        "suma_entera_b": 0,
+        "suma_mod_p": 0,
+        "verificacion": {
+          "delta_entero": 2147483647,
+          "fallos": [],
+          "k_int": 0,
+          "publico": 0,
+          "suma_entera_a": 2147483647,
+          "suma_entera_b": 0,
+          "suma_mod_p_a": 0,
+          "suma_mod_p_b": 0,
+          "valida": true
+        },
+        "w": 30
+      },
+      "cuerpo": "M31",
+      "m_crit": 2,
+      "n_crit": 30,
+      "nucleo_m_menos_1_trivial": true,
+      "nucleo_m_trivial": false,
+      "p": 2147483647,
+      "p_hex": "0x7fffffff",
+      "w": 30,
+      "w_menor_que_n_crit": false
+    },
+    {
+      "bits_p": 31,
+      "colision": {
+        "colision": true,
+        "delta": [
+          2147483647
+        ],
+        "delta_entero": 2147483647,
+        "k_int": 0,
+        "limbs_a": [
+          2147483647
+        ],
+        "limbs_b": [
+          0
+        ],
+        "m": 1,
+        "max_abs_delta": 2147483647,
+        "publico": 0,
+        "suma_entera_a": 2147483647,
+        "suma_entera_b": 0,
+        "suma_mod_p": 0,
+        "verificacion": {
+          "delta_entero": 2147483647,
+          "fallos": [],
+          "k_int": 0,
+          "publico": 0,
+          "suma_entera_a": 2147483647,
+          "suma_entera_b": 0,
+          "suma_mod_p_a": 0,
+          "suma_mod_p_b": 0,
+          "valida": true
+        },
+        "w": 31
+      },
+      "cuerpo": "M31",
+      "m_crit": 1,
+      "n_crit": 30,
+      "nucleo_m_menos_1_trivial": true,
+      "nucleo_m_trivial": false,
+      "p": 2147483647,
+      "p_hex": "0x7fffffff",
+      "w": 31,
+      "w_menor_que_n_crit": false
+    },
+    {
+      "bits_p": 31,
+      "colision": {
+        "colision": true,
+        "delta": [
+          1,
+          30720
+        ],
+        "delta_entero": 2013265921,
+        "k_int": 0,
+        "limbs_a": [
+          1,
+          30720
+        ],
+        "limbs_b": [
+          0,
+          0
+        ],
+        "m": 2,
+        "max_abs_delta": 30720,
+        "publico": 0,
+        "suma_entera_a": 2013265921,
+        "suma_entera_b": 0,
+        "suma_mod_p": 0,
+        "verificacion": {
+          "delta_entero": 2013265921,
+          "fallos": [],
+          "k_int": 0,
+          "publico": 0,
+          "suma_entera_a": 2013265921,
+          "suma_entera_b": 0,
+          "suma_mod_p_a": 0,
+          "suma_mod_p_b": 0,
+          "valida": true
+        },
+        "w": 16
+      },
+      "cuerpo": "BabyBear",
+      "m_crit": 2,
+      "n_crit": 30,
+      "nucleo_m_menos_1_trivial": true,
+      "nucleo_m_trivial": false,
+      "p": 2013265921,
+      "p_hex": "0x78000001",
+      "w": 16,
+      "w_menor_que_n_crit": true
+    },
+    {
+      "bits_p": 31,
+      "colision": {
+        "colision": true,
+        "delta": [
+          939524097,
+          1
+        ],
+        "delta_entero": 2013265921,
+        "k_int": 0,
+        "limbs_a": [
+          939524097,
+          1
+        ],
+        "limbs_b": [
+          0,
+          0
+        ],
+        "m": 2,
+        "max_abs_delta": 939524097,
+        "publico": 0,
+        "suma_entera_a": 2013265921,
+        "suma_entera_b": 0,
+        "suma_mod_p": 0,
+        "verificacion": {
+          "delta_entero": 2013265921,
+          "fallos": [],
+          "k_int": 0,
+          "publico": 0,
+          "suma_entera_a": 2013265921,
+          "suma_entera_b": 0,
+          "suma_mod_p_a": 0,
+          "suma_mod_p_b": 0,
+          "valida": true
+        },
+        "w": 30
+      },
+      "cuerpo": "BabyBear",
+      "m_crit": 2,
+      "n_crit": 30,
+      "nucleo_m_menos_1_trivial": true,
+      "nucleo_m_trivial": false,
+      "p": 2013265921,
+      "p_hex": "0x78000001",
+      "w": 30,
+      "w_menor_que_n_crit": false
+    },
+    {
+      "bits_p": 31,
+      "colision": {
+        "colision": true,
+        "delta": [
+          2013265921
+        ],
+        "delta_entero": 2013265921,
+        "k_int": 0,
+        "limbs_a": [
+          2013265921
+        ],
+        "limbs_b": [
+          0
+        ],
+        "m": 1,
+        "max_abs_delta": 2013265921,
+        "publico": 0,
+        "suma_entera_a": 2013265921,
+        "suma_entera_b": 0,
+        "suma_mod_p": 0,
+        "verificacion": {
+          "delta_entero": 2013265921,
+          "fallos": [],
+          "k_int": 0,
+          "publico": 0,
+          "suma_entera_a": 2013265921,
+          "suma_entera_b": 0,
+          "suma_mod_p_a": 0,
+          "suma_mod_p_b": 0,
+          "valida": true
+        },
+        "w": 31
+      },
+      "cuerpo": "BabyBear",
+      "m_crit": 1,
+      "n_crit": 30,
+      "nucleo_m_menos_1_trivial": true,
+      "nucleo_m_trivial": false,
+      "p": 2013265921,
+      "p_hex": "0x78000001",
+      "w": 31,
+      "w_menor_que_n_crit": false
+    },
+    {
+      "bits_p": 64,
+      "colision": {
+        "colision": true,
+        "delta": [
+          1,
+          4294967295
+        ],
+        "delta_entero": 18446744069414584321,
+        "k_int": 0,
+        "limbs_a": [
+          1,
+          4294967295
+        ],
+        "limbs_b": [
+          0,
+          0
+        ],
+        "m": 2,
+        "max_abs_delta": 4294967295,
+        "publico": 0,
+        "suma_entera_a": 18446744069414584321,
+        "suma_entera_b": 0,
+        "suma_mod_p": 0,
+        "verificacion": {
+          "delta_entero": 18446744069414584321,
+          "fallos": [],
+          "k_int": 0,
+          "publico": 0,
+          "suma_entera_a": 18446744069414584321,
+          "suma_entera_b": 0,
+          "suma_mod_p_a": 0,
+          "suma_mod_p_b": 0,
+          "valida": true
+        },
+        "w": 32
+      },
+      "cuerpo": "Goldilocks",
+      "m_crit": 2,
+      "n_crit": 63,
+      "nucleo_m_menos_1_trivial": true,
+      "nucleo_m_trivial": false,
+      "p": 18446744069414584321,
+      "p_hex": "0xffffffff00000001",
+      "w": 32,
+      "w_menor_que_n_crit": true
+    },
+    {
+      "bits_p": 64,
+      "colision": {
+        "colision": true,
+        "delta": [
+          9223372032559808513,
+          1
+        ],
+        "delta_entero": 18446744069414584321,
+        "k_int": 0,
+        "limbs_a": [
+          9223372032559808513,
+          1
+        ],
+        "limbs_b": [
+          0,
+          0
+        ],
+        "m": 2,
+        "max_abs_delta": 9223372032559808513,
+        "publico": 0,
+        "suma_entera_a": 18446744069414584321,
+        "suma_entera_b": 0,
+        "suma_mod_p": 0,
+        "verificacion": {
+          "delta_entero": 18446744069414584321,
+          "fallos": [],
+          "k_int": 0,
+          "publico": 0,
+          "suma_entera_a": 18446744069414584321,
+          "suma_entera_b": 0,
+          "suma_mod_p_a": 0,
+          "suma_mod_p_b": 0,
+          "valida": true
+        },
+        "w": 63
+      },
+      "cuerpo": "Goldilocks",
+      "m_crit": 2,
+      "n_crit": 63,
+      "nucleo_m_menos_1_trivial": true,
+      "nucleo_m_trivial": false,
+      "p": 18446744069414584321,
+      "p_hex": "0xffffffff00000001",
+      "w": 63,
+      "w_menor_que_n_crit": false
+    },
+    {
+      "bits_p": 64,
+      "colision": {
+        "colision": true,
+        "delta": [
+          18446744069414584321
+        ],
+        "delta_entero": 18446744069414584321,
+        "k_int": 0,
+        "limbs_a": [
+          18446744069414584321
+        ],
+        "limbs_b": [
+          0
+        ],
+        "m": 1,
+        "max_abs_delta": 18446744069414584321,
+        "publico": 0,
+        "suma_entera_a": 18446744069414584321,
+        "suma_entera_b": 0,
+        "suma_mod_p": 0,
+        "verificacion": {
+          "delta_entero": 18446744069414584321,
+          "fallos": [],
+          "k_int": 0,
+          "publico": 0,
+          "suma_entera_a": 18446744069414584321,
+          "suma_entera_b": 0,
+          "suma_mod_p_a": 0,
+          "suma_mod_p_b": 0,
+          "valida": true
+        },
+        "w": 64
+      },
+      "cuerpo": "Goldilocks",
+      "m_crit": 1,
+      "n_crit": 63,
+      "nucleo_m_menos_1_trivial": true,
+      "nucleo_m_trivial": false,
+      "p": 18446744069414584321,
+      "p_hex": "0xffffffff00000001",
+      "w": 64,
+      "w_menor_que_n_crit": false
+    }
+  ],
+  "sha256": "876cb791d4a3a8e9fda790482586bbed4aa26e7c91fe8d1747a3dd18e3e97393",
+  "teorema": {
+    "inyectividad": "La representacion de m limbs de w bits es inyectiva mod p si y solo si 2^(w*m) <= p",
+    "m_crit": "m_crit(p,w) = floor(log2(p)/w) + 1",
+    "nucleo": "Lambda_p(w,m) = {Delta in [-(2^w-1), 2^w-1]^m : sum_j 2^(j*w) Delta_j = 0 mod p}; trivial si y solo si 2^(w*m) <= p",
+    "resonancia": "Relaciones como 2^64 = 2^32 - 1 producen colisiones de bajo soporte, pero no bajan el umbral de ancho total",
+    "subconjunto_pm1": "El criterio con coeficientes en {-1,0,1} es necesario pero no suficiente: el nucleo completo admite coeficientes hasta 2^w - 1"
+  },
+  "version": "1.0.0"
+}
