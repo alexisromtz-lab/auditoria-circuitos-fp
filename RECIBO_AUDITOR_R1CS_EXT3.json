@@ -1,0 +1,392 @@
+{
+ "casos": [
+  {
+   "cuerpos": [
+    {
+     "cuerpo": "M31",
+     "falso_positivo_evitado": false,
+     "p": "2147483647",
+     "p_lin_le_p": false,
+     "p_quad_gt_p": true,
+     "veredicto": "DESBORDE_ENVOLVENTE",
+     "veredicto_ingenuo": "DESBORDE_ENVOLVENTE"
+    },
+    {
+     "cuerpo": "BabyBear",
+     "falso_positivo_evitado": false,
+     "p": "2013265921",
+     "p_lin_le_p": false,
+     "p_quad_gt_p": true,
+     "veredicto": "DESBORDE_ENVOLVENTE",
+     "veredicto_ingenuo": "DESBORDE_ENVOLVENTE"
+    },
+    {
+     "cuerpo": "Goldilocks",
+     "falso_positivo_evitado": false,
+     "p": "18446744069414584321",
+     "p_lin_le_p": true,
+     "p_quad_gt_p": true,
+     "veredicto": "DESBORDE_BILINEAL",
+     "veredicto_ingenuo": "DESBORDE_BILINEAL"
+    },
+    {
+     "cuerpo": "BN254",
+     "falso_positivo_evitado": false,
+     "p": "21888242871839275222246405745257275088548364400416034343698204186575808495617",
+     "p_lin_le_p": true,
+     "p_quad_gt_p": false,
+     "veredicto": "SEGURO_EN_CUERPO",
+     "veredicto_ingenuo": "SEGURO_EN_CUERPO"
+    },
+    {
+     "cuerpo": "BLS12-381",
+     "falso_positivo_evitado": false,
+     "p": "52435875175126190479447740508185965837690552500527637822603658699938581184513",
+     "p_lin_le_p": true,
+     "p_quad_gt_p": false,
+     "veredicto": "SEGURO_EN_CUERPO",
+     "veredicto_ingenuo": "SEGURO_EN_CUERPO"
+    }
+   ],
+   "descripcion": "u=x+y, v=x-y, z=u v con x,y in [0,2^32-1]. El propagador ingenuo da amplitud 4(2^32-1)^2; la sustitucion afin la reduce a 2(2^32-1)^2, pero MEDIDO 2(2^32-1)^2+1 > p_Goldilocks, luego el veredicto exacto sigue siendo DESBORDE_BILINEAL: la prediccion SEGURO_EN_CUERPO no se cumple",
+   "dominios_declarados": {
+    "main.x": [
+     "0",
+     "4294967295"
+    ],
+    "main.y": [
+     "0",
+     "4294967295"
+    ]
+   },
+   "dominios_inferidos": {
+    "main.u": [
+     "0",
+     "8589934590"
+    ],
+    "main.v": [
+     "-4294967295",
+     "4294967295"
+    ],
+    "main.z": [
+     "-36893488130239234050",
+     "36893488130239234050"
+    ]
+   },
+   "dominios_sha256": "60908bacc96f3985b579317a68a46528617c0c650cbca7c834b0ea5fb0c0eb0b",
+   "expresiones_afines": {
+    "main.u": {
+     "1": "1",
+     "2": "1"
+    },
+    "main.v": {
+     "1": "1",
+     "2": "-1"
+    }
+   },
+   "falso_positivo_evitado": false,
+   "fila_envolvente_afin": {
+    "exacto": true,
+    "metodo": "vertices_independiente",
+    "producto": [
+     "-18446744065119617025",
+     "18446744065119617025"
+    ],
+    "restriccion": 2,
+    "sustitucion_A": {
+     "1": "1",
+     "2": "1"
+    },
+    "sustitucion_B": {
+     "1": "1",
+     "2": "-1"
+    }
+   },
+   "fila_envolvente_ingenuo": {
+    "restriccion": 2
+   },
+   "inferencia": {
+    "booleanas_inferidas": [],
+    "cables_inferidos": 3,
+    "convergido": true,
+    "declarados": 2,
+    "iteraciones": 2
+   },
+   "limite": "4294967295",
+   "max_abs": "1",
+   "max_envolvente_afin": "36893488130239234050",
+   "max_envolvente_ingenuo": "73786976260478468100",
+   "max_rango_lineal": "8589934590",
+   "n_constraints": 3,
+   "n_pub": 2,
+   "n_wires": 6,
+   "nombre": "correlacion_32bits_medido",
+   "p_fuente": "18446744069414584321",
+   "p_lin_floor": "8589934591",
+   "p_quad_floor_afin": "36893488130239234051",
+   "p_quad_floor_ingenuo": "73786976260478468101",
+   "r1cs_sha256": "79824c65cc718a05f983bba231587892732b1990c3920a29f3b7bb74a3e34f50",
+   "reduccion_envolvente": "2",
+   "sustituciones_no_exactas": 0,
+   "sym_sha256": "ecd06d797a38944b2c066fb48698cf66b8cb876f3bd1ce21717a4624377a1a86",
+   "testigo_sano": {
+    "dof": 1,
+    "publico": [
+     1,
+     4294967295
+    ],
+    "rango": 3,
+    "valido": true
+   },
+   "tipo": "CORRELACION_AFIN",
+   "veredicto_goldilocks_afin": "DESBORDE_BILINEAL",
+   "veredicto_goldilocks_ingenuo": "DESBORDE_BILINEAL"
+  },
+  {
+   "cuerpos": [
+    {
+     "cuerpo": "M31",
+     "falso_positivo_evitado": false,
+     "p": "2147483647",
+     "p_lin_le_p": false,
+     "p_quad_gt_p": true,
+     "veredicto": "DESBORDE_ENVOLVENTE",
+     "veredicto_ingenuo": "DESBORDE_ENVOLVENTE"
+    },
+    {
+     "cuerpo": "BabyBear",
+     "falso_positivo_evitado": false,
+     "p": "2013265921",
+     "p_lin_le_p": false,
+     "p_quad_gt_p": true,
+     "veredicto": "DESBORDE_ENVOLVENTE",
+     "veredicto_ingenuo": "DESBORDE_ENVOLVENTE"
+    },
+    {
+     "cuerpo": "Goldilocks",
+     "falso_positivo_evitado": true,
+     "p": "18446744069414584321",
+     "p_lin_le_p": true,
+     "p_quad_gt_p": false,
+     "veredicto": "SEGURO_EN_CUERPO",
+     "veredicto_ingenuo": "DESBORDE_BILINEAL"
+    },
+    {
+     "cuerpo": "BN254",
+     "falso_positivo_evitado": false,
+     "p": "21888242871839275222246405745257275088548364400416034343698204186575808495617",
+     "p_lin_le_p": true,
+     "p_quad_gt_p": false,
+     "veredicto": "SEGURO_EN_CUERPO",
+     "veredicto_ingenuo": "SEGURO_EN_CUERPO"
+    },
+    {
+     "cuerpo": "BLS12-381",
+     "falso_positivo_evitado": false,
+     "p": "52435875175126190479447740508185965837690552500527637822603658699938581184513",
+     "p_lin_le_p": true,
+     "p_quad_gt_p": false,
+     "veredicto": "SEGURO_EN_CUERPO",
+     "veredicto_ingenuo": "SEGURO_EN_CUERPO"
+    }
+   ],
+   "descripcion": "u=x+y, v=x-y, z=u v con x,y in [0,2^31]. El propagador ingenuo da amplitud 4(2^31)^2 = 2^64 > p_Goldilocks (falso positivo); la sustitucion afin exacta da 2(2^31)^2 = 2^63 < p_Goldilocks y el veredicto pasa a SEGURO_EN_CUERPO: falso positivo eliminado",
+   "dominios_declarados": {
+    "main.x": [
+     "0",
+     "2147483648"
+    ],
+    "main.y": [
+     "0",
+     "2147483648"
+    ]
+   },
+   "dominios_inferidos": {
+    "main.u": [
+     "0",
+     "4294967296"
+    ],
+    "main.v": [
+     "-2147483648",
+     "2147483648"
+    ],
+    "main.z": [
+     "-9223372036854775808",
+     "9223372036854775808"
+    ]
+   },
+   "dominios_sha256": "77fad70d91b2335ddb7909744573a7a5132d99a913b3b24c1bf4166120e9cd0f",
+   "expresiones_afines": {
+    "main.u": {
+     "1": "1",
+     "2": "1"
+    },
+    "main.v": {
+     "1": "1",
+     "2": "-1"
+    }
+   },
+   "falso_positivo_evitado": true,
+   "fila_envolvente_afin": {
+    "exacto": true,
+    "metodo": "vertices_independiente",
+    "producto": [
+     "-4611686018427387904",
+     "4611686018427387904"
+    ],
+    "restriccion": 2,
+    "sustitucion_A": {
+     "1": "1",
+     "2": "1"
+    },
+    "sustitucion_B": {
+     "1": "1",
+     "2": "-1"
+    }
+   },
+   "fila_envolvente_ingenuo": {
+    "restriccion": 2
+   },
+   "inferencia": {
+    "booleanas_inferidas": [],
+    "cables_inferidos": 3,
+    "convergido": true,
+    "declarados": 2,
+    "iteraciones": 2
+   },
+   "limite": "2147483648",
+   "max_abs": "1",
+   "max_envolvente_afin": "9223372036854775808",
+   "max_envolvente_ingenuo": "18446744073709551616",
+   "max_rango_lineal": "4294967296",
+   "n_constraints": 3,
+   "n_pub": 2,
+   "n_wires": 6,
+   "nombre": "control_31bits_falso_positivo_real",
+   "p_fuente": "18446744069414584321",
+   "p_lin_floor": "4294967297",
+   "p_quad_floor_afin": "9223372036854775809",
+   "p_quad_floor_ingenuo": "18446744073709551617",
+   "r1cs_sha256": "79824c65cc718a05f983bba231587892732b1990c3920a29f3b7bb74a3e34f50",
+   "reduccion_envolvente": "2",
+   "sustituciones_no_exactas": 0,
+   "sym_sha256": "ecd06d797a38944b2c066fb48698cf66b8cb876f3bd1ce21717a4624377a1a86",
+   "testigo_sano": {
+    "dof": 1,
+    "publico": [
+     1,
+     2147483648
+    ],
+    "rango": 3,
+    "valido": true
+   },
+   "tipo": "CORRELACION_AFIN",
+   "veredicto_goldilocks_afin": "SEGURO_EN_CUERPO",
+   "veredicto_goldilocks_ingenuo": "DESBORDE_BILINEAL"
+  },
+  {
+   "cables_no_acotados": [
+    "main.aux",
+    "main.y"
+   ],
+   "clases": [
+    {
+     "clase": "CONSTANTE",
+     "nombre": "1",
+     "wire": 0
+    },
+    {
+     "clase": "ACOTADO_EXPLICITO",
+     "nombre": "main.x",
+     "wire": 1
+    },
+    {
+     "clase": "NO_ACOTADO",
+     "nombre": "main.aux",
+     "wire": 2
+    },
+    {
+     "clase": "NO_ACOTADO",
+     "nombre": "main.y",
+     "wire": 3
+    }
+   ],
+   "descripcion": "y = x + aux con x in [0, 2^31-1] y aux libre: el propagador no puede acotar aux ni y; el testigo aux = p_Goldilocks demuestra representantes modulo p no canonicos",
+   "dominios_declarados": {
+    "main.x": [
+     "0",
+     "2147483647"
+    ]
+   },
+   "dominios_sha256": "edd6d6dcfede6a94721110154b914591e727089c3e0a55598dc555b5dbdde5d9",
+   "fuga": true,
+   "n_constraints": 1,
+   "n_pub": 2,
+   "n_wires": 4,
+   "nombre": "fuga_sin_cota_aux_libre",
+   "p_fuente": "18446744069414584321",
+   "r1cs_sha256": "0066059223e6b5c5dac2f557f0d31228189845018a149a5925fca498a93394fb",
+   "sym_sha256": "7c712194c38d754a511bb491b30fe367bed7391fa9ef1fbb498f822ef7d3a602",
+   "testigo_falsificador": {
+    "ambos_validos": true,
+    "dof_a": 1,
+    "dof_b": 1,
+    "k_int": 1,
+    "nota_k_int": "un cable sin cota es un grado de libertad privado: dof=k_int>=1; k_int=0 exigiria testigos aislados, incompatible con la fuga",
+    "p": "18446744069414584321",
+    "publico_a": [
+     1,
+     0
+    ],
+    "publico_b": [
+     1,
+     0
+    ],
+    "publicos_iguales": true,
+    "rango_a": 1,
+    "rango_b": 1,
+    "testigos_distintos": true,
+    "w_a": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "w_b": [
+     1,
+     0,
+     18446744069414584321,
+     0
+    ]
+   },
+   "tipo": "FUGA_SIN_COTA"
+  }
+ ],
+ "cuerpos": [
+  {
+   "nombre": "M31",
+   "p": "2147483647"
+  },
+  {
+   "nombre": "BabyBear",
+   "p": "2013265921"
+  },
+  {
+   "nombre": "Goldilocks",
+   "p": "18446744069414584321"
+  },
+  {
+   "nombre": "BN254",
+   "p": "21888242871839275222246405745257275088548364400416034343698204186575808495617"
+  },
+  {
+   "nombre": "BLS12-381",
+   "p": "52435875175126190479447740508185965837690552500527637822603658699938581184513"
+  }
+ ],
+ "digest": "cddef24676589fa043ef61aa92926b45d6c0c618062d103a0df1779402bf8653",
+ "esquema": "auditoria-fp/auditor-r1cs-ext3-v1",
+ "hipotesis": "H_ZK_EXT_3",
+ "ley_fuga": "un cable no booleano ni afin-determinado por cables acotados queda libre en [0,p-1] y se marca FUGA_SIN_COTA",
+ "ley_sustitucion_afin": "tras resolver w_k = sum alpha_j x_j (alpha en Fraction) se sustituye en las filas bilineales; la envolvente del producto se mide sobre la caja real de los cables base"
+}
