@@ -1,0 +1,196 @@
+{
+  "esquema": "auditoria-circuitos-fp/h-zk-port-12",
+  "parte_a_triangular": {
+    "campos": [
+      {
+        "K_exacto_k0max": 573294,
+        "K_formula": 573300,
+        "ahorro_bits": 50,
+        "bits_triangular": 810,
+        "bits_uniforme": 860,
+        "c": 524287,
+        "cuerpo": "M31",
+        "deficit_formula": 6,
+        "detalle_local": {
+          "K_max_k0": 544629,
+          "k0": 18
+        },
+        "formula_igual": true,
+        "k0_max": 19,
+        "m": 22,
+        "p": 2147483647,
+        "r": 2,
+        "t_cascade_local": 7,
+        "t_jump": 6,
+        "t_loc_formula": 7,
+        "w": 12
+      },
+      {
+        "K_exacto_k0max": 573294,
+        "K_formula": 573300,
+        "ahorro_bits": 50,
+        "bits_triangular": 810,
+        "bits_uniforme": 860,
+        "c": 491520,
+        "cuerpo": "BabyBear",
+        "deficit_formula": 6,
+        "detalle_local": {
+          "K_max_k0": 515964,
+          "k0": 17
+        },
+        "formula_igual": true,
+        "k0_max": 19,
+        "m": 22,
+        "p": 2013265921,
+        "r": 2,
+        "t_cascade_local": 7,
+        "t_jump": 6,
+        "t_loc_formula": 7,
+        "w": 12
+      },
+      {
+        "K_exacto_k0max": 37580963761,
+        "K_formula": 37580963770,
+        "ahorro_bits": 16,
+        "bits_triangular": 596,
+        "bits_uniforme": 612,
+        "c": 34359738360,
+        "cuerpo": "Goldilocks",
+        "deficit_formula": 9,
+        "detalle_local": {
+          "K_max_k0": 37580963761,
+          "k0": 6
+        },
+        "formula_igual": true,
+        "k0_max": 6,
+        "m": 9,
+        "p": 18446744069414584321,
+        "r": 2,
+        "t_cascade_local": 10,
+        "t_jump": 8,
+        "t_loc_formula": 10,
+        "w": 29
+      },
+      {
+        "K_exacto_k0max": 552958846246525003127983737076623343591,
+        "K_formula": 552958846246525003127983737076623343603,
+        "ahorro_bits": 6,
+        "bits_triangular": 644,
+        "bits_uniforme": 650,
+        "c": 514590116905465416334896459881808315113,
+        "cuerpo": "BN254",
+        "deficit_formula": 12,
+        "detalle_local": {
+          "K_max_k0": 552958846246525003127983737076623343591,
+          "k0": 0
+        },
+        "formula_igual": true,
+        "k0_max": 0,
+        "m": 3,
+        "p": 21888242871839275222246405745257275088548364400416034343698204186575808495617,
+        "r": 2,
+        "t_cascade_local": 13,
+        "t_jump": 5,
+        "t_loc_formula": 13,
+        "w": 125
+      },
+      {
+        "K_exacto_k0max": 680564733841876926926749214863536422897,
+        "K_formula": 680564733841876926926749214863536422904,
+        "ahorro_bits": 2,
+        "bits_triangular": 648,
+        "bits_uniforme": 650,
+        "c": 616380750487834625715288618107606097941,
+        "cuerpo": "BLS12-381",
+        "deficit_formula": 7,
+        "detalle_local": {
+          "K_max_k0": 680564733841876926926749214863536422897,
+          "k0": 0
+        },
+        "formula_igual": true,
+        "k0_max": 0,
+        "m": 3,
+        "p": 52435875175126190479447740508185965837690552500527637822603658699938581184513,
+        "r": 2,
+        "t_cascade_local": 8,
+        "t_jump": 3,
+        "t_loc_formula": 8,
+        "w": 126
+      }
+    ],
+    "veredicto": "El perfil triangular no anade filas de rango y reduce el bit-width de K: ahorro positivo en los cinco cuerpos. La formula ceil(c/((m-r)L)) acierta los cinco t_loc, con deficit O(t n_k); la recurrencia exacta certifica. El testigo Goldilocks t=8 queda bloqueado por el perfil: K_max,6(8) < c y t_cascade_local = 10."
+  },
+  "parte_b_bls": {
+    "M0": 53438638232309528389504892708671455233,
+    "M0_bits": 126,
+    "cuerpo": "BLS12-381",
+    "doble_certificacion": true,
+    "k0_max": 0,
+    "linea": {
+      "encontrado": false,
+      "motivo": "intervalo_vacio"
+    },
+    "m": 3,
+    "r": 2,
+    "rhs": [
+      26240002579033987011337588752397631489,
+      20886608376192314654383055102011727893,
+      7,
+      0,
+      0
+    ],
+    "t_certificados": [
+      {
+        "linea_encontrado": false,
+        "linea_motivo": "intervalo_vacio",
+        "t": 3,
+        "triangular_soluciones": 0
+      },
+      {
+        "linea_encontrado": false,
+        "linea_motivo": "intervalo_vacio",
+        "t": 5,
+        "triangular_soluciones": 0
+      },
+      {
+        "linea_encontrado": false,
+        "linea_motivo": "intervalo_vacio",
+        "t": 7,
+        "triangular_soluciones": 0
+      }
+    ],
+    "t_independiente": true,
+    "t_jump": 3,
+    "triangular": {
+      "candidatos_q0": 1,
+      "k0": 0,
+      "motivo": "sin_solucion",
+      "n_soluciones": 0,
+      "ok": true,
+      "rhs": [
+        26240002579033987011337588752397631489,
+        20886608376192314654383055102011727893,
+        7,
+        0,
+        0
+      ],
+      "soluciones": [],
+      "truncado": false
+    },
+    "veredicto": "BLS12-381: M0 tiene 126 bits y rhs0 < M0, luego el unico candidato es Q'=0, R'=p > M. No hay testigo M2 en el patron cascada. El sistema Q'M+R'=p no contiene t: la infactibilidad vale para todo t >= 3. La linea exacta de H_ZK_PORT_11 confirma el mismo resultado.",
+    "w": 126
+  },
+  "parte_c_patrones": {
+    "hnf_ilp_pendiente": true,
+    "motivo": "Con m=3 y r=2 solo cabe una cascada en k0=0; no hay espacio para un segundo residuo sin salir de la ventana R. El despeje triangular agota Q' y demuestra que el patron cascada M2 es infactible para todo t. El HNF+ILP general debe variar el vector de residuos delta_D/delta_K y la descomposicion Q'M+R', no solo Q'.",
+    "patrones_cascada": 1,
+    "ventana_R": {
+      "k0_max": 0,
+      "m": 3,
+      "r": 2,
+      "ventanas": 1
+    }
+  },
+  "sha256": "f0c56f919c41dca34bad307cee83d5680b1928783e57ba02d0b4976d3677f64a",
+  "version": "1.0.0"
+}
