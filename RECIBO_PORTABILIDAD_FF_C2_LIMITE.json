@@ -1,0 +1,872 @@
+{
+  "esquema": "auditoria-circuitos-fp/h-zk-port-10",
+  "parte_a_umbrales": {
+    "campos": [
+      {
+        "B": 256,
+        "cuerpo": "M31",
+        "m": 22,
+        "p": 2147483647,
+        "salto": "2147483647/4096",
+        "salto_floor": 524287,
+        "t_C2": 4,
+        "t_jump_neg": null,
+        "t_jump_pos": 6,
+        "t_max": 4,
+        "tabla": [
+          {
+            "K_max": 90090,
+            "K_max_alcanza_salto": false,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 180181,
+            "rango_menor_salto": true,
+            "t": 1
+          },
+          {
+            "K_max": 180180,
+            "K_max_alcanza_salto": false,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 270271,
+            "rango_menor_salto": true,
+            "t": 2
+          },
+          {
+            "K_max": 270270,
+            "K_max_alcanza_salto": false,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 360361,
+            "rango_menor_salto": true,
+            "t": 3
+          },
+          {
+            "K_max": 360360,
+            "K_max_alcanza_salto": false,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 450451,
+            "rango_menor_salto": true,
+            "t": 4
+          },
+          {
+            "K_max": 450450,
+            "K_max_alcanza_salto": false,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 540541,
+            "rango_menor_salto": false,
+            "t": 5
+          },
+          {
+            "K_max": 540540,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 630631,
+            "rango_menor_salto": false,
+            "t": 6
+          },
+          {
+            "K_max": 630630,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 720721,
+            "rango_menor_salto": false,
+            "t": 7
+          },
+          {
+            "K_max": 720720,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 810811,
+            "rango_menor_salto": false,
+            "t": 8
+          },
+          {
+            "K_max": 810810,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 900901,
+            "rango_menor_salto": false,
+            "t": 9
+          },
+          {
+            "K_max": 900900,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 990991,
+            "rango_menor_salto": false,
+            "t": 10
+          },
+          {
+            "K_max": 990990,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1081081,
+            "rango_menor_salto": false,
+            "t": 11
+          },
+          {
+            "K_max": 1081080,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1171171,
+            "rango_menor_salto": false,
+            "t": 12
+          },
+          {
+            "K_max": 1171170,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1261261,
+            "rango_menor_salto": false,
+            "t": 13
+          },
+          {
+            "K_max": 1261260,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1351351,
+            "rango_menor_salto": false,
+            "t": 14
+          },
+          {
+            "K_max": 1351350,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1441441,
+            "rango_menor_salto": false,
+            "t": 15
+          },
+          {
+            "K_max": 1441440,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1531531,
+            "rango_menor_salto": false,
+            "t": 16
+          }
+        ],
+        "w_ff": 12
+      },
+      {
+        "B": 256,
+        "cuerpo": "BabyBear",
+        "m": 22,
+        "p": 2013265921,
+        "salto": "2013265921/4096",
+        "salto_floor": 491520,
+        "t_C2": 4,
+        "t_jump_neg": null,
+        "t_jump_pos": 6,
+        "t_max": 4,
+        "tabla": [
+          {
+            "K_max": 90090,
+            "K_max_alcanza_salto": false,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 180181,
+            "rango_menor_salto": true,
+            "t": 1
+          },
+          {
+            "K_max": 180180,
+            "K_max_alcanza_salto": false,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 270271,
+            "rango_menor_salto": true,
+            "t": 2
+          },
+          {
+            "K_max": 270270,
+            "K_max_alcanza_salto": false,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 360361,
+            "rango_menor_salto": true,
+            "t": 3
+          },
+          {
+            "K_max": 360360,
+            "K_max_alcanza_salto": false,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 450451,
+            "rango_menor_salto": true,
+            "t": 4
+          },
+          {
+            "K_max": 450450,
+            "K_max_alcanza_salto": false,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 540541,
+            "rango_menor_salto": false,
+            "t": 5
+          },
+          {
+            "K_max": 540540,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 630631,
+            "rango_menor_salto": false,
+            "t": 6
+          },
+          {
+            "K_max": 630630,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 720721,
+            "rango_menor_salto": false,
+            "t": 7
+          },
+          {
+            "K_max": 720720,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 810811,
+            "rango_menor_salto": false,
+            "t": 8
+          },
+          {
+            "K_max": 810810,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 900901,
+            "rango_menor_salto": false,
+            "t": 9
+          },
+          {
+            "K_max": 900900,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 990991,
+            "rango_menor_salto": false,
+            "t": 10
+          },
+          {
+            "K_max": 990990,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1081081,
+            "rango_menor_salto": false,
+            "t": 11
+          },
+          {
+            "K_max": 1081080,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1171171,
+            "rango_menor_salto": false,
+            "t": 12
+          },
+          {
+            "K_max": 1171170,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1261261,
+            "rango_menor_salto": false,
+            "t": 13
+          },
+          {
+            "K_max": 1261260,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1351351,
+            "rango_menor_salto": false,
+            "t": 14
+          },
+          {
+            "K_max": 1351350,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1441441,
+            "rango_menor_salto": false,
+            "t": 15
+          },
+          {
+            "K_max": 1441440,
+            "K_max_alcanza_salto": true,
+            "K_min": -90091,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1531531,
+            "rango_menor_salto": false,
+            "t": 16
+          }
+        ],
+        "w_ff": 12
+      },
+      {
+        "B": 256,
+        "cuerpo": "Goldilocks",
+        "m": 9,
+        "p": 18446744069414584321,
+        "salto": "18446744069414584321/536870912",
+        "salto_floor": 34359738360,
+        "t_C2": 6,
+        "t_jump_neg": null,
+        "t_jump_pos": 8,
+        "t_max": 6,
+        "tabla": [
+          {
+            "K_max": 4831838199,
+            "K_max_alcanza_salto": false,
+            "K_min": -4831838200,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 9663676399,
+            "rango_menor_salto": true,
+            "t": 1
+          },
+          {
+            "K_max": 9663676398,
+            "K_max_alcanza_salto": false,
+            "K_min": -4831838200,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 14495514598,
+            "rango_menor_salto": true,
+            "t": 2
+          },
+          {
+            "K_max": 14495514597,
+            "K_max_alcanza_salto": false,
+            "K_min": -4831838200,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 19327352797,
+            "rango_menor_salto": true,
+            "t": 3
+          },
+          {
+            "K_max": 19327352796,
+            "K_max_alcanza_salto": false,
+            "K_min": -4831838200,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 24159190996,
+            "rango_menor_salto": true,
+            "t": 4
+          },
+          {
+            "K_max": 24159190995,
+            "K_max_alcanza_salto": false,
+            "K_min": -4831838200,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 28991029195,
+            "rango_menor_salto": true,
+            "t": 5
+          },
+          {
+            "K_max": 28991029194,
+            "K_max_alcanza_salto": false,
+            "K_min": -4831838200,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 33822867394,
+            "rango_menor_salto": true,
+            "t": 6
+          },
+          {
+            "K_max": 33822867393,
+            "K_max_alcanza_salto": false,
+            "K_min": -4831838200,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 38654705593,
+            "rango_menor_salto": false,
+            "t": 7
+          },
+          {
+            "K_max": 38654705592,
+            "K_max_alcanza_salto": true,
+            "K_min": -4831838200,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 43486543792,
+            "rango_menor_salto": false,
+            "t": 8
+          },
+          {
+            "K_max": 43486543791,
+            "K_max_alcanza_salto": true,
+            "K_min": -4831838200,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 48318381991,
+            "rango_menor_salto": false,
+            "t": 9
+          },
+          {
+            "K_max": 48318381990,
+            "K_max_alcanza_salto": true,
+            "K_min": -4831838200,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 53150220190,
+            "rango_menor_salto": false,
+            "t": 10
+          },
+          {
+            "K_max": 53150220189,
+            "K_max_alcanza_salto": true,
+            "K_min": -4831838200,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 57982058389,
+            "rango_menor_salto": false,
+            "t": 11
+          },
+          {
+            "K_max": 57982058388,
+            "K_max_alcanza_salto": true,
+            "K_min": -4831838200,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 62813896588,
+            "rango_menor_salto": false,
+            "t": 12
+          },
+          {
+            "K_max": 62813896587,
+            "K_max_alcanza_salto": true,
+            "K_min": -4831838200,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 67645734787,
+            "rango_menor_salto": false,
+            "t": 13
+          },
+          {
+            "K_max": 67645734786,
+            "K_max_alcanza_salto": true,
+            "K_min": -4831838200,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 72477572986,
+            "rango_menor_salto": false,
+            "t": 14
+          },
+          {
+            "K_max": 72477572985,
+            "K_max_alcanza_salto": true,
+            "K_min": -4831838200,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 77309411185,
+            "rango_menor_salto": false,
+            "t": 15
+          },
+          {
+            "K_max": 77309411184,
+            "K_max_alcanza_salto": true,
+            "K_min": -4831838200,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 82141249384,
+            "rango_menor_salto": false,
+            "t": 16
+          },
+          {
+            "K_max": 82141249383,
+            "K_max_alcanza_salto": true,
+            "K_min": -4831838200,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 86973087583,
+            "rango_menor_salto": false,
+            "t": 17
+          },
+          {
+            "K_max": 86973087582,
+            "K_max_alcanza_salto": true,
+            "K_min": -4831838200,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 91804925782,
+            "rango_menor_salto": false,
+            "t": 18
+          }
+        ],
+        "w_ff": 29
+      },
+      {
+        "B": 256,
+        "cuerpo": "BN254",
+        "m": 3,
+        "p": 21888242871839275222246405745257275088548364400416034343698204186575808495617,
+        "salto": "21888242871839275222246405745257275088548364400416034343698204186575808495617/42535295865117307932921825928971026432",
+        "salto_floor": 514590116905465416334896459881808315113,
+        "t_C2": 3,
+        "t_jump_neg": null,
+        "t_jump_pos": 5,
+        "t_max": 3,
+        "tabla": [
+          {
+            "K_max": 127605887595351923798765477786913079293,
+            "K_max_alcanza_salto": false,
+            "K_min": -127605887595351923798765477786913079294,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 255211775190703847597530955573826158587,
+            "rango_menor_salto": true,
+            "t": 1
+          },
+          {
+            "K_max": 255211775190703847597530955573826158586,
+            "K_max_alcanza_salto": false,
+            "K_min": -127605887595351923798765477786913079294,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 382817662786055771396296433360739237880,
+            "rango_menor_salto": true,
+            "t": 2
+          },
+          {
+            "K_max": 382817662786055771396296433360739237879,
+            "K_max_alcanza_salto": false,
+            "K_min": -127605887595351923798765477786913079294,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 510423550381407695195061911147652317173,
+            "rango_menor_salto": true,
+            "t": 3
+          },
+          {
+            "K_max": 510423550381407695195061911147652317172,
+            "K_max_alcanza_salto": false,
+            "K_min": -127605887595351923798765477786913079294,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 638029437976759618993827388934565396466,
+            "rango_menor_salto": false,
+            "t": 4
+          },
+          {
+            "K_max": 638029437976759618993827388934565396465,
+            "K_max_alcanza_salto": true,
+            "K_min": -127605887595351923798765477786913079294,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 765635325572111542792592866721478475759,
+            "rango_menor_salto": false,
+            "t": 5
+          },
+          {
+            "K_max": 765635325572111542792592866721478475758,
+            "K_max_alcanza_salto": true,
+            "K_min": -127605887595351923798765477786913079294,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 893241213167463466591358344508391555052,
+            "rango_menor_salto": false,
+            "t": 6
+          },
+          {
+            "K_max": 893241213167463466591358344508391555051,
+            "K_max_alcanza_salto": true,
+            "K_min": -127605887595351923798765477786913079294,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1020847100762815390390123822295304634345,
+            "rango_menor_salto": false,
+            "t": 7
+          },
+          {
+            "K_max": 1020847100762815390390123822295304634344,
+            "K_max_alcanza_salto": true,
+            "K_min": -127605887595351923798765477786913079294,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1148452988358167314188889300082217713638,
+            "rango_menor_salto": false,
+            "t": 8
+          },
+          {
+            "K_max": 1148452988358167314188889300082217713637,
+            "K_max_alcanza_salto": true,
+            "K_min": -127605887595351923798765477786913079294,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1276058875953519237987654777869130792931,
+            "rango_menor_salto": false,
+            "t": 9
+          },
+          {
+            "K_max": 1276058875953519237987654777869130792930,
+            "K_max_alcanza_salto": true,
+            "K_min": -127605887595351923798765477786913079294,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1403664763548871161786420255656043872224,
+            "rango_menor_salto": false,
+            "t": 10
+          },
+          {
+            "K_max": 1403664763548871161786420255656043872223,
+            "K_max_alcanza_salto": true,
+            "K_min": -127605887595351923798765477786913079294,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1531270651144223085585185733442956951517,
+            "rango_menor_salto": false,
+            "t": 11
+          },
+          {
+            "K_max": 1531270651144223085585185733442956951516,
+            "K_max_alcanza_salto": true,
+            "K_min": -127605887595351923798765477786913079294,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1658876538739575009383951211229870030810,
+            "rango_menor_salto": false,
+            "t": 12
+          },
+          {
+            "K_max": 1658876538739575009383951211229870030809,
+            "K_max_alcanza_salto": true,
+            "K_min": -127605887595351923798765477786913079294,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1786482426334926933182716689016783110103,
+            "rango_menor_salto": false,
+            "t": 13
+          },
+          {
+            "K_max": 1786482426334926933182716689016783110102,
+            "K_max_alcanza_salto": true,
+            "K_min": -127605887595351923798765477786913079294,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1914088313930278856981482166803696189396,
+            "rango_menor_salto": false,
+            "t": 14
+          },
+          {
+            "K_max": 1914088313930278856981482166803696189395,
+            "K_max_alcanza_salto": true,
+            "K_min": -127605887595351923798765477786913079294,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 2041694201525630780780247644590609268689,
+            "rango_menor_salto": false,
+            "t": 15
+          },
+          {
+            "K_max": 2041694201525630780780247644590609268688,
+            "K_max_alcanza_salto": true,
+            "K_min": -127605887595351923798765477786913079294,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 2169300089120982704579013122377522347982,
+            "rango_menor_salto": false,
+            "t": 16
+          }
+        ],
+        "w_ff": 125
+      },
+      {
+        "B": 256,
+        "cuerpo": "BLS12-381",
+        "m": 3,
+        "p": 52435875175126190479447740508185965837690552500527637822603658699938581184513,
+        "salto": "52435875175126190479447740508185965837690552500527637822603658699938581184513/85070591730234615865843651857942052864",
+        "salto_floor": 616380750487834625715288618107606097941,
+        "t_C2": 1,
+        "t_jump_neg": null,
+        "t_jump_pos": 3,
+        "t_max": 1,
+        "tabla": [
+          {
+            "K_max": 255211775190703847597530955573826158589,
+            "K_max_alcanza_salto": false,
+            "K_min": -255211775190703847597530955573826158590,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 510423550381407695195061911147652317179,
+            "rango_menor_salto": true,
+            "t": 1
+          },
+          {
+            "K_max": 510423550381407695195061911147652317178,
+            "K_max_alcanza_salto": false,
+            "K_min": -255211775190703847597530955573826158590,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 765635325572111542792592866721478475768,
+            "rango_menor_salto": false,
+            "t": 2
+          },
+          {
+            "K_max": 765635325572111542792592866721478475767,
+            "K_max_alcanza_salto": true,
+            "K_min": -255211775190703847597530955573826158590,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1020847100762815390390123822295304634357,
+            "rango_menor_salto": false,
+            "t": 3
+          },
+          {
+            "K_max": 1020847100762815390390123822295304634356,
+            "K_max_alcanza_salto": true,
+            "K_min": -255211775190703847597530955573826158590,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1276058875953519237987654777869130792946,
+            "rango_menor_salto": false,
+            "t": 4
+          },
+          {
+            "K_max": 1276058875953519237987654777869130792945,
+            "K_max_alcanza_salto": true,
+            "K_min": -255211775190703847597530955573826158590,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1531270651144223085585185733442956951535,
+            "rango_menor_salto": false,
+            "t": 5
+          },
+          {
+            "K_max": 1531270651144223085585185733442956951534,
+            "K_max_alcanza_salto": true,
+            "K_min": -255211775190703847597530955573826158590,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 1786482426334926933182716689016783110124,
+            "rango_menor_salto": false,
+            "t": 6
+          },
+          {
+            "K_max": 1786482426334926933182716689016783110123,
+            "K_max_alcanza_salto": true,
+            "K_min": -255211775190703847597530955573826158590,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 2041694201525630780780247644590609268713,
+            "rango_menor_salto": false,
+            "t": 7
+          },
+          {
+            "K_max": 2041694201525630780780247644590609268712,
+            "K_max_alcanza_salto": true,
+            "K_min": -255211775190703847597530955573826158590,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 2296905976716334628377778600164435427302,
+            "rango_menor_salto": false,
+            "t": 8
+          },
+          {
+            "K_max": 2296905976716334628377778600164435427301,
+            "K_max_alcanza_salto": true,
+            "K_min": -255211775190703847597530955573826158590,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 2552117751907038475975309555738261585891,
+            "rango_menor_salto": false,
+            "t": 9
+          },
+          {
+            "K_max": 2552117751907038475975309555738261585890,
+            "K_max_alcanza_salto": true,
+            "K_min": -255211775190703847597530955573826158590,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 2807329527097742323572840511312087744480,
+            "rango_menor_salto": false,
+            "t": 10
+          },
+          {
+            "K_max": 2807329527097742323572840511312087744479,
+            "K_max_alcanza_salto": true,
+            "K_min": -255211775190703847597530955573826158590,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 3062541302288446171170371466885913903069,
+            "rango_menor_salto": false,
+            "t": 11
+          },
+          {
+            "K_max": 3062541302288446171170371466885913903068,
+            "K_max_alcanza_salto": true,
+            "K_min": -255211775190703847597530955573826158590,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 3317753077479150018767902422459740061658,
+            "rango_menor_salto": false,
+            "t": 12
+          },
+          {
+            "K_max": 3317753077479150018767902422459740061657,
+            "K_max_alcanza_salto": true,
+            "K_min": -255211775190703847597530955573826158590,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 3572964852669853866365433378033566220247,
+            "rango_menor_salto": false,
+            "t": 13
+          },
+          {
+            "K_max": 3572964852669853866365433378033566220246,
+            "K_max_alcanza_salto": true,
+            "K_min": -255211775190703847597530955573826158590,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 3828176627860557713962964333607392378836,
+            "rango_menor_salto": false,
+            "t": 14
+          },
+          {
+            "K_max": 3828176627860557713962964333607392378835,
+            "K_max_alcanza_salto": true,
+            "K_min": -255211775190703847597530955573826158590,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 4083388403051261561560495289181218537425,
+            "rango_menor_salto": false,
+            "t": 15
+          },
+          {
+            "K_max": 4083388403051261561560495289181218537424,
+            "K_max_alcanza_salto": true,
+            "K_min": -255211775190703847597530955573826158590,
+            "menos_K_min_alcanza_salto": false,
+            "rango": 4338600178241965409158026244755044696014,
+            "rango_menor_salto": false,
+            "t": 16
+          }
+        ],
+        "w_ff": 126
+      }
+    ],
+    "veredicto": "t_max es el umbral de C1; t_C2 el de la anchura del acarreo; t_jump_pos el del salto positivo. Son tres umbrales distintos y el intervalo de acarreo es asimetrico: K_min satura y K_max crece con t."
+  },
+  "parte_b_busqueda": {
+    "casos": [
+      {
+        "K_max": 28991029194,
+        "K_min": -4831838200,
+        "L": 536870911,
+        "c_mayor_que_L": true,
+        "encontrado": false,
+        "motivo": "salto_fuera_de_rango",
+        "salto_floor": 34359738360,
+        "t": 6,
+        "t_C2": 6,
+        "t_jump_pos": 8,
+        "t_max": 6,
+        "trials": 0
+      },
+      {
+        "K_max": 33822867393,
+        "K_min": -4831838200,
+        "L": 536870911,
+        "c_mayor_que_L": true,
+        "encontrado": false,
+        "motivo": "salto_fuera_de_rango",
+        "salto_floor": 34359738360,
+        "t": 7,
+        "t_C2": 6,
+        "t_jump_pos": 8,
+        "t_max": 6,
+        "trials": 0
+      },
+      {
+        "K_max": 38654705592,
+        "K_min": -4831838200,
+        "L": 536870911,
+        "c_mayor_que_L": true,
+        "encontrado": false,
+        "k0_probados": 16,
+        "motivo": "sin_solucion_acotada",
+        "obstruccion": "el resto desplazado exige un limb de tamano c = floor(p/2^w); si c > L no existe punto entero en [0,L]^(2m) para el patron delta_D = {-1, -c} en la linea Q'M + R' = P - delta_D",
+        "salto_floor": 34359738360,
+        "t": 8,
+        "t_C2": 6,
+        "t_jump_pos": 8,
+        "t_max": 6,
+        "trials": 13
+      }
+    ],
+    "veredicto": "t=6: C1 y C2 estrictas, 0 testigos. t=7: C1 falla pero K_max(7) < floor(p/2^w), el salto positivo no cabe. t=8: K_max(8) alcanza el salto, pero el resto desplazado exige un limb c > L y el sistema lineal no tiene solucion acotada; la busqueda Monte Carlo tampoco encuentra testigo. t=8 queda NO CONFIRMADO como testigo realizable, no como imposible."
+  },
+  "sha256": "7117f3fc498c7b3e73068a9f0f582e07edad3c75fb1fea7784a48cd5489419e4",
+  "version": "1.0.0"
+}
