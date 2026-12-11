@@ -1,0 +1,964 @@
+{
+ "cuerpos": [
+  {
+   "nombre": "M31",
+   "p": "2147483647"
+  },
+  {
+   "nombre": "BabyBear",
+   "p": "2013265921"
+  },
+  {
+   "nombre": "Goldilocks",
+   "p": "18446744069414584321"
+  },
+  {
+   "nombre": "BN254",
+   "p": "21888242871839275222246405745257275088548364400416034343698204186575808495617"
+  },
+  {
+   "nombre": "BLS12-381",
+   "p": "52435875175126190479447740508185965837690552500527637822603658699938581184513"
+  }
+ ],
+ "digest": "09e12c6358e75ccde1237aed751077b915c0aa2b0934780db3a2400dd296fc2e",
+ "esquema": "auditoria-fp/auditor-r1cs-ext5-v1",
+ "hipotesis": "H_ZK_EXT_5",
+ "ley_dicotomia": "rango 1: f(x)-f(x')=(x-x')(a(x+x')+b) factoriza, inyectivo mientras 2M<p; rango 2: u v-u' v'=k p no factoriza y produce colisiones reales",
+ "ley_pipeline": "FUGA_SIN_COTA -> SEGURO_EXACTO (p_quad<=p) -> FALSO_POSITIVO_CONSERVADOR / COLISION_REAL_CERTIFICADA",
+ "parte_a": {
+  "banda": [
+   {
+    "M": 4294967296,
+    "amplitud": 18446744073709551616,
+    "colisiones": [],
+    "inyectivo": true,
+    "motivo": "ningun factor lineal se anula mod p",
+    "p_quad": 18446744073709551617,
+    "p_quad_supera_p": true
+   },
+   {
+    "M": 4611686018427387904,
+    "amplitud": 21267647932558653966460912964485513216,
+    "colisiones": [],
+    "inyectivo": true,
+    "motivo": "ningun factor lineal se anula mod p",
+    "p_quad": 21267647932558653966460912964485513217,
+    "p_quad_supera_p": true
+   }
+  ],
+  "cota_inyectividad": 9223372034707292160,
+  "descripcion": "x^2+c es inyectivo en [0,M] mientras 2M<p; la banda [2^32,2^62] es falso positivo conservador.  u v-p no factoriza: 16 pares de Fermat comparten z",
+  "fermat": {
+   "factores_primos": [
+    "3",
+    "5",
+    "17",
+    "257",
+    "65537"
+   ],
+   "incluye_3_y_1431655765": true,
+   "incluye_5_y_858993459": true,
+   "n_pares": 16,
+   "objetivo": 4294967295,
+   "par_maximo": [
+    4294967296,
+    4294967296
+   ],
+   "par_maximo_mismo_residuo": true,
+   "par_maximo_producto": 18446744073709551616,
+   "par_maximo_residuo": 4294967295,
+   "pares": [
+    [
+     1,
+     4294967295
+    ],
+    [
+     3,
+     1431655765
+    ],
+    [
+     5,
+     858993459
+    ],
+    [
+     15,
+     286331153
+    ],
+    [
+     17,
+     252645135
+    ],
+    [
+     51,
+     84215045
+    ],
+    [
+     85,
+     50529027
+    ],
+    [
+     255,
+     16843009
+    ],
+    [
+     257,
+     16711935
+    ],
+    [
+     771,
+     5570645
+    ],
+    [
+     1285,
+     3342387
+    ],
+    [
+     3855,
+     1114129
+    ],
+    [
+     4369,
+     983055
+    ],
+    [
+     13107,
+     327685
+    ],
+    [
+     21845,
+     196611
+    ],
+    [
+     65535,
+     65537
+    ]
+   ],
+   "pares_verificados": [
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      1,
+      4294967295
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      3,
+      1431655765
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      5,
+      858993459
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      15,
+      286331153
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      17,
+      252645135
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      51,
+      84215045
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      85,
+      50529027
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      255,
+      16843009
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      257,
+      16711935
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      771,
+      5570645
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      1285,
+      3342387
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      3855,
+      1114129
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      4369,
+      983055
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      13107,
+      327685
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      21845,
+      196611
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      65535,
+      65537
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    }
+   ],
+   "residuo_compartido": 4294967295,
+   "tau": 32,
+   "todos_en_dominio": true,
+   "todos_mismo_residuo": true
+  },
+  "nombre": "dicotomia_rango_y_fermat",
+  "p_fuente": "18446744069414584321",
+  "todos_inyectivos": true,
+  "todos_sobre_p": true
+ },
+ "parte_b": {
+  "descripcion": "z = u v con u,v descompuestos en 33 bits: 70 cables, 69 restricciones, 1 salida publica; dof=0 y k_int=0 con todos los pares de Fermat",
+  "dof_invariante": true,
+  "dofs": [
+   0
+  ],
+  "dominios_sha256": "403d6993984b34824bde53e9904032abaf92a3bd6a1c48c90f077063a916aed9",
+  "espectro": {
+   "factores_primos": [
+    "3",
+    "5",
+    "17",
+    "257",
+    "65537"
+   ],
+   "incluye_3_y_1431655765": true,
+   "incluye_5_y_858993459": true,
+   "n_pares": 16,
+   "objetivo": 4294967295,
+   "par_maximo": [
+    4294967296,
+    4294967296
+   ],
+   "par_maximo_mismo_residuo": true,
+   "par_maximo_producto": 18446744073709551616,
+   "par_maximo_residuo": 4294967295,
+   "pares": [
+    [
+     1,
+     4294967295
+    ],
+    [
+     3,
+     1431655765
+    ],
+    [
+     5,
+     858993459
+    ],
+    [
+     15,
+     286331153
+    ],
+    [
+     17,
+     252645135
+    ],
+    [
+     51,
+     84215045
+    ],
+    [
+     85,
+     50529027
+    ],
+    [
+     255,
+     16843009
+    ],
+    [
+     257,
+     16711935
+    ],
+    [
+     771,
+     5570645
+    ],
+    [
+     1285,
+     3342387
+    ],
+    [
+     3855,
+     1114129
+    ],
+    [
+     4369,
+     983055
+    ],
+    [
+     13107,
+     327685
+    ],
+    [
+     21845,
+     196611
+    ],
+    [
+     65535,
+     65537
+    ]
+   ],
+   "pares_verificados": [
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      1,
+      4294967295
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      3,
+      1431655765
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      5,
+      858993459
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      15,
+      286331153
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      17,
+      252645135
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      51,
+      84215045
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      85,
+      50529027
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      255,
+      16843009
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      257,
+      16711935
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      771,
+      5570645
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      1285,
+      3342387
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      3855,
+      1114129
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      4369,
+      983055
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      13107,
+      327685
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      21845,
+      196611
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    },
+    {
+     "distinto_del_maximo": true,
+     "en_dominio": true,
+     "par": [
+      65535,
+      65537
+     ],
+     "producto": 4294967295,
+     "residuo": 4294967295,
+     "residuo_igual": true
+    }
+   ],
+   "residuo_compartido": 4294967295,
+   "tau": 32,
+   "todos_en_dominio": true,
+   "todos_mismo_residuo": true
+  },
+  "k_int": 0,
+  "mismo_publico": true,
+  "n_constraints": 69,
+  "n_pares_testigo": 17,
+  "n_prv": 68,
+  "n_pub": 2,
+  "n_wires": 70,
+  "nombre": "colision_testigos_aislados",
+  "p_fuente": "18446744069414584321",
+  "publicos_unicos": [
+   [
+    1,
+    4294967295
+   ]
+  ],
+  "r1cs_sha256": "4e8392a9cd89eb8de134018d8aaf36f9b45d12f135008d66f1a005a1418cac4a",
+  "rangos": [
+   68
+  ],
+  "rank_invariante": true,
+  "sym_sha256": "3f01abf56286a6a3d61dd6268a924dd22d9d5306ce4b4dbc840b3afd2d05e72f",
+  "testigos": [
+   {
+    "dof": 0,
+    "publico": [
+     1,
+     4294967295
+    ],
+    "rango": 68,
+    "u": 4294967296,
+    "v": 4294967296,
+    "valido": true
+   },
+   {
+    "dof": 0,
+    "publico": [
+     1,
+     4294967295
+    ],
+    "rango": 68,
+    "u": 1,
+    "v": 4294967295,
+    "valido": true
+   },
+   {
+    "dof": 0,
+    "publico": [
+     1,
+     4294967295
+    ],
+    "rango": 68,
+    "u": 3,
+    "v": 1431655765,
+    "valido": true
+   },
+   {
+    "dof": 0,
+    "publico": [
+     1,
+     4294967295
+    ],
+    "rango": 68,
+    "u": 5,
+    "v": 858993459,
+    "valido": true
+   },
+   {
+    "dof": 0,
+    "publico": [
+     1,
+     4294967295
+    ],
+    "rango": 68,
+    "u": 15,
+    "v": 286331153,
+    "valido": true
+   },
+   {
+    "dof": 0,
+    "publico": [
+     1,
+     4294967295
+    ],
+    "rango": 68,
+    "u": 17,
+    "v": 252645135,
+    "valido": true
+   },
+   {
+    "dof": 0,
+    "publico": [
+     1,
+     4294967295
+    ],
+    "rango": 68,
+    "u": 51,
+    "v": 84215045,
+    "valido": true
+   },
+   {
+    "dof": 0,
+    "publico": [
+     1,
+     4294967295
+    ],
+    "rango": 68,
+    "u": 85,
+    "v": 50529027,
+    "valido": true
+   },
+   {
+    "dof": 0,
+    "publico": [
+     1,
+     4294967295
+    ],
+    "rango": 68,
+    "u": 255,
+    "v": 16843009,
+    "valido": true
+   },
+   {
+    "dof": 0,
+    "publico": [
+     1,
+     4294967295
+    ],
+    "rango": 68,
+    "u": 257,
+    "v": 16711935,
+    "valido": true
+   },
+   {
+    "dof": 0,
+    "publico": [
+     1,
+     4294967295
+    ],
+    "rango": 68,
+    "u": 771,
+    "v": 5570645,
+    "valido": true
+   },
+   {
+    "dof": 0,
+    "publico": [
+     1,
+     4294967295
+    ],
+    "rango": 68,
+    "u": 1285,
+    "v": 3342387,
+    "valido": true
+   },
+   {
+    "dof": 0,
+    "publico": [
+     1,
+     4294967295
+    ],
+    "rango": 68,
+    "u": 3855,
+    "v": 1114129,
+    "valido": true
+   },
+   {
+    "dof": 0,
+    "publico": [
+     1,
+     4294967295
+    ],
+    "rango": 68,
+    "u": 4369,
+    "v": 983055,
+    "valido": true
+   },
+   {
+    "dof": 0,
+    "publico": [
+     1,
+     4294967295
+    ],
+    "rango": 68,
+    "u": 13107,
+    "v": 327685,
+    "valido": true
+   },
+   {
+    "dof": 0,
+    "publico": [
+     1,
+     4294967295
+    ],
+    "rango": 68,
+    "u": 21845,
+    "v": 196611,
+    "valido": true
+   },
+   {
+    "dof": 0,
+    "publico": [
+     1,
+     4294967295
+    ],
+    "rango": 68,
+    "u": 65535,
+    "v": 65537,
+    "valido": true
+   }
+  ],
+  "tipo": "COLISION_REAL_CERTIFICADA",
+  "todos_validos": true
+ },
+ "parte_c": {
+  "casos": [
+   {
+    "descripcion": "y = x + aux con aux libre y ausente de dominios",
+    "dominios_sha256": "edd6d6dcfede6a94721110154b914591e727089c3e0a55598dc555b5dbdde5d9",
+    "etapa": 1,
+    "n_constraints": 1,
+    "n_wires": 4,
+    "nombre": "fuga_sin_cota",
+    "p_fuente": "18446744069414584321",
+    "r1cs_sha256": "0066059223e6b5c5dac2f557f0d31228189845018a149a5925fca498a93394fb",
+    "resumen": {
+     "cables_no_acotados": [
+      "main.aux",
+      "main.y"
+     ],
+     "clases": [
+      {
+       "clase": "CONSTANTE",
+       "nombre": "1",
+       "wire": 0
+      },
+      {
+       "clase": "ACOTADO_EXPLICITO",
+       "nombre": "main.x",
+       "wire": 1
+      },
+      {
+       "clase": "NO_ACOTADO",
+       "nombre": "main.aux",
+       "wire": 2
+      },
+      {
+       "clase": "NO_ACOTADO",
+       "nombre": "main.y",
+       "wire": 3
+      }
+     ],
+     "etapa": 1,
+     "veredicto": "FUGA_SIN_COTA"
+    },
+    "sym_sha256": "7c712194c38d754a511bb491b30fe367bed7391fa9ef1fbb498f822ef7d3a602",
+    "veredicto": "FUGA_SIN_COTA"
+   },
+   {
+    "descripcion": "z = u v con u,v in [0,2^31]: amplitud 2^62 < p",
+    "dominios_sha256": "509502f5d8c5fd2ad215ecebf105f441c456a761edd0f425313aa164ba38bb8d",
+    "etapa": 2,
+    "n_constraints": 1,
+    "n_wires": 4,
+    "nombre": "seguro_exacto",
+    "p_fuente": "18446744069414584321",
+    "r1cs_sha256": "d98f6c52ce05ad10a230f3b65e72faffcf481e822048d3604c067729dcebaaa6",
+    "resumen": {
+     "etapa": 2,
+     "max_amplitud_zonotopo": 4611686018427387904,
+     "p_lin_floor": 2147483649,
+     "p_quad_zonotopo": 4611686018427387905,
+     "veredicto": "SEGURO_EXACTO"
+    },
+    "sym_sha256": "8138490588d3969bfaa0ec19f3f5219d5249de1d5fafeae3a48bf3b06c00c690",
+    "veredicto": "SEGURO_EXACTO"
+   },
+   {
+    "descripcion": "z = x^2 con x in [0,2^32]: amplitud 2^64 > p pero inyectivo",
+    "dominios_sha256": "14e960f97323362d1332fae7b5bbe24c7d5ad007394c44e4e4fdbd22635c436a",
+    "etapa": 3,
+    "n_constraints": 1,
+    "n_wires": 3,
+    "nombre": "falso_positivo",
+    "p_fuente": "18446744069414584321",
+    "r1cs_sha256": "b4da43ead8965ed129cfca3976a448b4a92f197faa38878436863e8288aa2e77",
+    "resumen": {
+     "decisiones": [
+      {
+       "base": 2,
+       "coef": "1",
+       "colisiones": [],
+       "forma": "cuadrado",
+       "inyectivo": true,
+       "motivo": "ningun factor lineal se anula mod p",
+       "restriccion": 0
+      }
+     ],
+     "etapa": 3,
+     "max_amplitud_zonotopo": 18446744073709551616,
+     "p_lin_floor": 4294967297,
+     "p_quad_zonotopo": 18446744073709551617,
+     "veredicto": "FALSO_POSITIVO_CONSERVADOR"
+    },
+    "sym_sha256": "b94ef836b4a6288b6ef32200ca3bc183e6724a68526a10684a83ac936787380e",
+    "veredicto": "FALSO_POSITIVO_CONSERVADOR"
+   },
+   {
+    "descripcion": "z = u v con u,v in [0,2^32]: colision real certificada",
+    "dominios_sha256": "1ca11fb2a11c63f05135e89743ee9b2e9b4e814a4200b682707e62d9d53839c8",
+    "etapa": 3,
+    "n_constraints": 1,
+    "n_wires": 4,
+    "nombre": "colision_real",
+    "p_fuente": "18446744069414584321",
+    "r1cs_sha256": "d98f6c52ce05ad10a230f3b65e72faffcf481e822048d3604c067729dcebaaa6",
+    "resumen": {
+     "decisiones": [
+      {
+       "amplitud": 18446744073709551616,
+       "bases": [
+        2,
+        3
+       ],
+       "coefs": [
+        "1",
+        "1"
+       ],
+       "colision_real": true,
+       "delta": 18446744069414584321,
+       "delta_es_kp": true,
+       "forma": "producto",
+       "inyectivo": false,
+       "k": 1,
+       "par_a": [
+        4294967296,
+        4294967296
+       ],
+       "par_b": [
+        1,
+        4294967295
+       ],
+       "residuo_a": 4294967295,
+       "residuo_b": 4294967295,
+       "restriccion": 0
+      }
+     ],
+     "etapa": 3,
+     "max_amplitud_zonotopo": 18446744073709551616,
+     "p_lin_floor": 4294967297,
+     "p_quad_zonotopo": 18446744073709551617,
+     "veredicto": "COLISION_REAL_CERTIFICADA"
+    },
+    "sym_sha256": "8138490588d3969bfaa0ec19f3f5219d5249de1d5fafeae3a48bf3b06c00c690",
+    "veredicto": "COLISION_REAL_CERTIFICADA"
+   }
+  ],
+  "conteo": {
+   "COLISION_REAL_CERTIFICADA": 1,
+   "FALSO_POSITIVO_CONSERVADOR": 1,
+   "FUGA_SIN_COTA": 1,
+   "SEGURO_EXACTO": 1
+  },
+  "cuatro_clases": true
+ }
+}
