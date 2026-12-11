@@ -1,0 +1,418 @@
+{
+  "esquema": "auditoria-circuitos-fp/h-zk-port-18",
+  "parte_a_propagacion": {
+    "campos": [
+      {
+        "cuerpo": "M31",
+        "datos": {
+          "exacto": true,
+          "filas": [
+            {
+              "activas": 0,
+              "cerrado_dq": true,
+              "forzadas": 43,
+              "t": 1,
+              "u_rango_max": 0
+            },
+            {
+              "activas": 0,
+              "cerrado_dq": true,
+              "forzadas": 43,
+              "t": 2,
+              "u_rango_max": 0
+            },
+            {
+              "activas": 0,
+              "cerrado_dq": true,
+              "forzadas": 43,
+              "t": 3,
+              "u_rango_max": 0
+            },
+            {
+              "activas": 0,
+              "cerrado_dq": true,
+              "forzadas": 43,
+              "t": 4,
+              "u_rango_max": 0
+            },
+            {
+              "activas": 0,
+              "cerrado_dq": true,
+              "forzadas": 43,
+              "t": 5,
+              "u_rango_max": 0
+            },
+            {
+              "activas": 43,
+              "cerrado_dq": false,
+              "forzadas": 0,
+              "t": 6,
+              "u_rango_max": 1
+            }
+          ],
+          "k0": 19,
+          "residual": null,
+          "t_abiertos": [
+            6
+          ],
+          "t_cerrados": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "t_min_certificado": 6,
+          "t_min_testigo": 6
+        },
+        "m": 22,
+        "p": 2147483647,
+        "w": 12
+      },
+      {
+        "cuerpo": "BabyBear",
+        "datos": {
+          "exacto": true,
+          "filas": [
+            {
+              "activas": 0,
+              "cerrado_dq": true,
+              "forzadas": 43,
+              "t": 1,
+              "u_rango_max": 0
+            },
+            {
+              "activas": 0,
+              "cerrado_dq": true,
+              "forzadas": 43,
+              "t": 2,
+              "u_rango_max": 0
+            },
+            {
+              "activas": 0,
+              "cerrado_dq": true,
+              "forzadas": 43,
+              "t": 3,
+              "u_rango_max": 0
+            },
+            {
+              "activas": 0,
+              "cerrado_dq": true,
+              "forzadas": 43,
+              "t": 4,
+              "u_rango_max": 0
+            },
+            {
+              "activas": 0,
+              "cerrado_dq": true,
+              "forzadas": 43,
+              "t": 5,
+              "u_rango_max": 0
+            },
+            {
+              "activas": 43,
+              "cerrado_dq": false,
+              "forzadas": 0,
+              "t": 6,
+              "u_rango_max": 1
+            }
+          ],
+          "k0": 19,
+          "residual": null,
+          "t_abiertos": [
+            6
+          ],
+          "t_cerrados": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "t_min_certificado": 6,
+          "t_min_testigo": 6
+        },
+        "m": 22,
+        "p": 2013265921,
+        "w": 12
+      },
+      {
+        "cuerpo": "Goldilocks",
+        "datos": {
+          "exacto": false,
+          "filas": [
+            {
+              "activas": 0,
+              "cerrado_dq": true,
+              "forzadas": 17,
+              "t": 1,
+              "u_rango_max": 0
+            },
+            {
+              "activas": 0,
+              "cerrado_dq": true,
+              "forzadas": 17,
+              "t": 2,
+              "u_rango_max": 0
+            },
+            {
+              "activas": 0,
+              "cerrado_dq": true,
+              "forzadas": 17,
+              "t": 3,
+              "u_rango_max": 0
+            },
+            {
+              "activas": 0,
+              "cerrado_dq": true,
+              "forzadas": 17,
+              "t": 4,
+              "u_rango_max": 0
+            },
+            {
+              "activas": 0,
+              "cerrado_dq": true,
+              "forzadas": 17,
+              "t": 5,
+              "u_rango_max": 0
+            },
+            {
+              "activas": 0,
+              "cerrado_dq": true,
+              "forzadas": 17,
+              "t": 6,
+              "u_rango_max": 0
+            },
+            {
+              "activas": 12,
+              "cerrado_dq": false,
+              "forzadas": 5,
+              "t": 7,
+              "u_rango_max": 1
+            },
+            {
+              "activas": 17,
+              "cerrado_dq": false,
+              "forzadas": 0,
+              "t": 8,
+              "u_rango_max": 1
+            }
+          ],
+          "k0": 6,
+          "residual": {
+            "activas": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "forzadas": [
+              0,
+              13,
+              14,
+              15,
+              16
+            ],
+            "t": 7,
+            "u_rango_max": 1
+          },
+          "t_abiertos": [
+            7,
+            8
+          ],
+          "t_cerrados": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "t_min_certificado": 7,
+          "t_min_testigo": 8
+        },
+        "m": 9,
+        "p": 18446744069414584321,
+        "w": 29
+      },
+      {
+        "cuerpo": "BN254",
+        "datos": {
+          "exacto": false,
+          "filas": [
+            {
+              "activas": 0,
+              "cerrado_dq": true,
+              "forzadas": 5,
+              "t": 1,
+              "u_rango_max": 0
+            },
+            {
+              "activas": 0,
+              "cerrado_dq": true,
+              "forzadas": 5,
+              "t": 2,
+              "u_rango_max": 0
+            },
+            {
+              "activas": 0,
+              "cerrado_dq": true,
+              "forzadas": 5,
+              "t": 3,
+              "u_rango_max": 0
+            },
+            {
+              "activas": 4,
+              "cerrado_dq": false,
+              "forzadas": 1,
+              "t": 4,
+              "u_rango_max": 1
+            },
+            {
+              "activas": 5,
+              "cerrado_dq": false,
+              "forzadas": 0,
+              "t": 5,
+              "u_rango_max": 1
+            }
+          ],
+          "k0": 0,
+          "residual": {
+            "activas": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "forzadas": [
+              4
+            ],
+            "t": 4,
+            "u_rango_max": 1
+          },
+          "t_abiertos": [
+            4,
+            5
+          ],
+          "t_cerrados": [
+            1,
+            2,
+            3
+          ],
+          "t_min_certificado": 4,
+          "t_min_testigo": 5
+        },
+        "m": 3,
+        "p": 21888242871839275222246405745257275088548364400416034343698204186575808495617,
+        "w": 125
+      },
+      {
+        "cuerpo": "BLS12-381",
+        "datos": {
+          "exacto": true,
+          "filas": [
+            {
+              "activas": 0,
+              "cerrado_dq": true,
+              "forzadas": 5,
+              "t": 1,
+              "u_rango_max": 0
+            },
+            {
+              "activas": 0,
+              "cerrado_dq": true,
+              "forzadas": 5,
+              "t": 2,
+              "u_rango_max": 0
+            },
+            {
+              "activas": 5,
+              "cerrado_dq": false,
+              "forzadas": 0,
+              "t": 3,
+              "u_rango_max": 1
+            }
+          ],
+          "k0": 0,
+          "residual": null,
+          "t_abiertos": [
+            3
+          ],
+          "t_cerrados": [
+            1,
+            2
+          ],
+          "t_min_certificado": 3,
+          "t_min_testigo": 3
+        },
+        "m": 3,
+        "p": 52435875175126190479447740508185965837690552500527637822603658699938581184513,
+        "w": 126
+      }
+    ],
+    "veredicto": "La cota exacta |Y_k|_max = B Kmax + Kmax + max(Q'*M)_k fuerza u_k=0 en todas las filas de M31/BabyBear para t<=5, de BLS12-381 para t<=2, de Goldilocks para t<=6 y de BN254 para t<=3."
+  },
+  "parte_b_cierre": {
+    "residuales": {
+      "BN254": {
+        "activas": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "forzadas": [
+          4
+        ],
+        "t": 4,
+        "u_rango_max": 1
+      },
+      "Goldilocks": {
+        "activas": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "forzadas": [
+          0,
+          13,
+          14,
+          15,
+          16
+        ],
+        "t": 7,
+        "u_rango_max": 1
+      }
+    },
+    "t_min_exacto": {
+      "BLS12-381": 3,
+      "BabyBear": 6,
+      "M31": 6
+    },
+    "veredicto": "u=0 en todas las filas implica R'+Q'M=0, luego Q'=R'=0 (inyeccion trivial): ΔQ!=0 infactible. t_min exacto: M31=6, BabyBear=6, BLS12-381=3. Goldilocks t_min∈{7,8} y BN254 t_min∈{4,5}, con |u|<=1 en el residual."
+  },
+  "parte_c_veredicto": "La correccion de la cota importa: el termino dominante es max(Q'*M)_k ~ L*sum(M_i), no 2^177. El HNF/LLL + branch-and-bound sobre los residuales (Goldilocks t=7, BN254 t=4) es H_ZK_PORT_19; ambos quedan con |u|<=1 y pocas filas activas.",
+  "refina": {
+    "esquema": "auditoria-circuitos-fp/h-zk-port-17",
+    "sha256": "a713fe21db5a362bfecf2cc6ff7814c2af0bdb4ce1ff39796b673441a0c131ac"
+  },
+  "sha256": "4da6c1a201f97750cb650d8c9a77168a6638e2f7d225cebd2b72b72ba3683edd",
+  "version": "1.0.0"
+}
