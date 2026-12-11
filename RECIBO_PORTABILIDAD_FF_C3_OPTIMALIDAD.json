@@ -1,0 +1,409 @@
+{
+  "esquema": "auditoria-circuitos-fp/h-zk-port-17",
+  "parte_a_sector_dq0": {
+    "campos": {
+      "BLS12-381": {
+        "aplica": false,
+        "exacto": false,
+        "k0": null,
+        "motivo": "p>=M: Q'=0 invalido; umbral por ΔQ!=0",
+        "t_min": null,
+        "t_q0": null
+      },
+      "BN254": {
+        "aplica": false,
+        "exacto": false,
+        "k0": null,
+        "motivo": "p>=M: Q'=0 invalido; umbral por ΔQ!=0",
+        "t_min": null,
+        "t_q0": null
+      },
+      "BabyBear": {
+        "Q_int": 0,
+        "aplica": true,
+        "exacto": true,
+        "k0": 18,
+        "motivo": "Q'=0; |K_k0|>=c",
+        "t_min": 6,
+        "t_q0": 6
+      },
+      "Goldilocks": {
+        "Q_int": 0,
+        "aplica": true,
+        "exacto": true,
+        "k0": 6,
+        "motivo": "Q'=0; |K_k0|>=c",
+        "t_min": 8,
+        "t_q0": 8
+      },
+      "M31": {
+        "Q_int": 0,
+        "aplica": true,
+        "exacto": true,
+        "k0": 18,
+        "motivo": "Q'=0; |K_k0|>=c",
+        "t_min": 6,
+        "t_q0": 6
+      }
+    },
+    "veredicto": "En p<M el sector Q'=0 exige t>=t_q0 y el testigo O=-p lo alcanza: t_min=t_q0 en M31/BabyBear/Goldilocks (6,6,8). En p>=M el sector Q'=0 esta vacio; los umbrales 5 y 3 son ΔQ!=0 (Q'=1 BN254, Q'=2 BLS12-381)."
+  },
+  "parte_b_poliedro": {
+    "campos": {
+      "BLS12-381": {
+        "K_unico": true,
+        "L": 85070591730234615865843651857942052863,
+        "L_menor_p": true,
+        "dim_K": 4,
+        "dim_Q": 3,
+        "dim_efectiva": 7,
+        "restricciones": [
+          "Q' in [0,L]^m",
+          "|K_k| <= K_max(t)",
+          "u_k=floor(Y_k/p), R'_k=Y_k mod p, R'_k<=L",
+          "R'(B)=sum R'_k B^k < M",
+          "K_-1=K_{2m-2}=0"
+        ]
+      },
+      "BN254": {
+        "K_unico": true,
+        "L": 42535295865117307932921825928971026431,
+        "L_menor_p": true,
+        "dim_K": 4,
+        "dim_Q": 3,
+        "dim_efectiva": 7,
+        "restricciones": [
+          "Q' in [0,L]^m",
+          "|K_k| <= K_max(t)",
+          "u_k=floor(Y_k/p), R'_k=Y_k mod p, R'_k<=L",
+          "R'(B)=sum R'_k B^k < M",
+          "K_-1=K_{2m-2}=0"
+        ]
+      },
+      "BabyBear": {
+        "K_unico": true,
+        "L": 4095,
+        "L_menor_p": true,
+        "dim_K": 42,
+        "dim_Q": 22,
+        "dim_efectiva": 64,
+        "restricciones": [
+          "Q' in [0,L]^m",
+          "|K_k| <= K_max(t)",
+          "u_k=floor(Y_k/p), R'_k=Y_k mod p, R'_k<=L",
+          "R'(B)=sum R'_k B^k < M",
+          "K_-1=K_{2m-2}=0"
+        ]
+      },
+      "Goldilocks": {
+        "K_unico": true,
+        "L": 536870911,
+        "L_menor_p": true,
+        "dim_K": 16,
+        "dim_Q": 9,
+        "dim_efectiva": 25,
+        "restricciones": [
+          "Q' in [0,L]^m",
+          "|K_k| <= K_max(t)",
+          "u_k=floor(Y_k/p), R'_k=Y_k mod p, R'_k<=L",
+          "R'(B)=sum R'_k B^k < M",
+          "K_-1=K_{2m-2}=0"
+        ]
+      },
+      "M31": {
+        "K_unico": true,
+        "L": 4095,
+        "L_menor_p": true,
+        "dim_K": 42,
+        "dim_Q": 22,
+        "dim_efectiva": 64,
+        "restricciones": [
+          "Q' in [0,L]^m",
+          "|K_k| <= K_max(t)",
+          "u_k=floor(Y_k/p), R'_k=Y_k mod p, R'_k<=L",
+          "R'(B)=sum R'_k B^k < M",
+          "K_-1=K_{2m-2}=0"
+        ]
+      }
+    },
+    "veredicto": "L<p elimina (u_k,R'_k); la longitud L/B<1 hace unico K_k dado (Q',K_{k-1},u_k). La proyeccion es (Q',K): 3m-2 variables (7 en m=3, 64 en m=22), no las 12 de PORT_13."
+  },
+  "parte_c_barrido": {
+    "campos": {
+      "BLS12-381": {
+        "filas": [
+          {
+            "k0": 0,
+            "t_min": 3
+          },
+          {
+            "k0": 1,
+            "t_min": 3
+          },
+          {
+            "k0": 2,
+            "t_min": 3
+          }
+        ],
+        "invariante": true,
+        "t_min": 3
+      },
+      "BN254": {
+        "filas": [
+          {
+            "k0": 0,
+            "t_min": 5
+          },
+          {
+            "k0": 1,
+            "t_min": 5
+          },
+          {
+            "k0": 2,
+            "t_min": 5
+          }
+        ],
+        "invariante": true,
+        "t_min": 5
+      },
+      "BabyBear": {
+        "filas": [
+          {
+            "k0": 0,
+            "t_min": 6
+          },
+          {
+            "k0": 1,
+            "t_min": 6
+          },
+          {
+            "k0": 2,
+            "t_min": 6
+          },
+          {
+            "k0": 3,
+            "t_min": 6
+          },
+          {
+            "k0": 4,
+            "t_min": 6
+          },
+          {
+            "k0": 5,
+            "t_min": 6
+          },
+          {
+            "k0": 6,
+            "t_min": 6
+          },
+          {
+            "k0": 7,
+            "t_min": 6
+          },
+          {
+            "k0": 8,
+            "t_min": 6
+          },
+          {
+            "k0": 9,
+            "t_min": 6
+          },
+          {
+            "k0": 10,
+            "t_min": 6
+          },
+          {
+            "k0": 11,
+            "t_min": 6
+          },
+          {
+            "k0": 12,
+            "t_min": 6
+          },
+          {
+            "k0": 13,
+            "t_min": 6
+          },
+          {
+            "k0": 14,
+            "t_min": 6
+          },
+          {
+            "k0": 15,
+            "t_min": 6
+          },
+          {
+            "k0": 16,
+            "t_min": 6
+          },
+          {
+            "k0": 17,
+            "t_min": 6
+          },
+          {
+            "k0": 18,
+            "t_min": 6
+          },
+          {
+            "k0": 19,
+            "t_min": 6
+          },
+          {
+            "k0": 20,
+            "t_min": 6
+          },
+          {
+            "k0": 21,
+            "t_min": 6
+          }
+        ],
+        "invariante": true,
+        "t_min": 6
+      },
+      "Goldilocks": {
+        "filas": [
+          {
+            "k0": 0,
+            "t_min": 8
+          },
+          {
+            "k0": 1,
+            "t_min": 8
+          },
+          {
+            "k0": 2,
+            "t_min": 8
+          },
+          {
+            "k0": 3,
+            "t_min": 8
+          },
+          {
+            "k0": 4,
+            "t_min": 8
+          },
+          {
+            "k0": 5,
+            "t_min": 8
+          },
+          {
+            "k0": 6,
+            "t_min": 8
+          },
+          {
+            "k0": 7,
+            "t_min": 8
+          },
+          {
+            "k0": 8,
+            "t_min": 8
+          }
+        ],
+        "invariante": true,
+        "t_min": 8
+      },
+      "M31": {
+        "filas": [
+          {
+            "k0": 0,
+            "t_min": 6
+          },
+          {
+            "k0": 1,
+            "t_min": 6
+          },
+          {
+            "k0": 2,
+            "t_min": 6
+          },
+          {
+            "k0": 3,
+            "t_min": 6
+          },
+          {
+            "k0": 4,
+            "t_min": 6
+          },
+          {
+            "k0": 5,
+            "t_min": 6
+          },
+          {
+            "k0": 6,
+            "t_min": 6
+          },
+          {
+            "k0": 7,
+            "t_min": 6
+          },
+          {
+            "k0": 8,
+            "t_min": 6
+          },
+          {
+            "k0": 9,
+            "t_min": 6
+          },
+          {
+            "k0": 10,
+            "t_min": 6
+          },
+          {
+            "k0": 11,
+            "t_min": 6
+          },
+          {
+            "k0": 12,
+            "t_min": 6
+          },
+          {
+            "k0": 13,
+            "t_min": 6
+          },
+          {
+            "k0": 14,
+            "t_min": 6
+          },
+          {
+            "k0": 15,
+            "t_min": 6
+          },
+          {
+            "k0": 16,
+            "t_min": 6
+          },
+          {
+            "k0": 17,
+            "t_min": 6
+          },
+          {
+            "k0": 18,
+            "t_min": 6
+          },
+          {
+            "k0": 19,
+            "t_min": 6
+          },
+          {
+            "k0": 20,
+            "t_min": 6
+          },
+          {
+            "k0": 21,
+            "t_min": 6
+          }
+        ],
+        "invariante": true,
+        "t_min": 6
+      }
+    },
+    "veredicto": "t_min es invariante en k0 (6,6,8,5,3): el minimo global no esta en un punto de inyeccion oculto."
+  },
+  "parte_d_veredicto": "t_min=(6,6,8,5,3) certificado exacto en ΔQ=0 (los tres p<M) y como familia de inyeccion; falta el HNF/LLL + branch-and-bound (H_ZK_PORT_18) sobre (Q',K) para excluir ΔQ!=0 libre en BN254 t=1..4, BLS12-381 t=1,2 y M31/BabyBear t=5. El claim M=2^{mw} no aplica: M_EXTERNO tiene limbs bajos no nulos.",
+  "refina": {
+    "esquema": "auditoria-circuitos-fp/h-zk-port-16",
+    "sha256": "d88558aa1910374dee5e5e179f818f42056b0ffc47b829d8b76e45975f2ffb60"
+  },
+  "sha256": "a713fe21db5a362bfecf2cc6ff7814c2af0bdb4ce1ff39796b673441a0c131ac",
+  "version": "1.0.0"
+}
