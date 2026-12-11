@@ -1,0 +1,1127 @@
+{
+ "clases": [
+  "FUGA_SIN_COTA",
+  "SEGURO_EXACTO",
+  "FALSO_POSITIVO_CONSERVADOR",
+  "COLISION_REAL_CERTIFICADA",
+  "FALSO_POSITIVO_RETICULAR",
+  "COLISION_BILINEAL_DENSA",
+  "INDETERMINADO_SVP"
+ ],
+ "cuerpos": [
+  {
+   "nombre": "M31",
+   "p": "2147483647"
+  },
+  {
+   "nombre": "BabyBear",
+   "p": "2013265921"
+  },
+  {
+   "nombre": "Goldilocks",
+   "p": "18446744069414584321"
+  },
+  {
+   "nombre": "BN254",
+   "p": "21888242871839275222246405745257275088548364400416034343698204186575808495617"
+  },
+  {
+   "nombre": "BLS12-381",
+   "p": "52435875175126190479447740508185965837690552500527637822603658699938581184513"
+  }
+ ],
+ "digest": "11f2d35f8a96c5d39771cd097f466f68011bd47a6f43d1123061dab6325b3a0e",
+ "esquema": "auditoria-fp/auditor-r1cs-ext7-v1",
+ "hipotesis": "H_ZK_EXT_7",
+ "ley_regimenes": "B unitaria: amp = caja^2 sum|M| < p => 0 colisiones (teorema); A generica: ||vector corto Lambda_p|| ~ p^{1/(2d)} (gaussiana); C radix: w* de PORT como diagnostico",
+ "parte_a": {
+  "caso_indeterminado_svp": {
+   "cota_amplitud": 10908365546521056503250,
+   "escala": {
+    "b_que_contiene": 1,
+    "base": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "coefs": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "det": 1,
+    "dim": 4,
+    "gaussiana_compatible": false,
+    "norma": 1,
+    "norma_sq": 1,
+    "norma_sq_pow_d": 1,
+    "ratio_bits_vs_p": -63
+   },
+   "frontera_inferior_lll": 1,
+   "frontera_superior_amplitud": 10908365546521056503250,
+   "motivo": "amplitud >= p pero sin testigo P1 en la busqueda acotada; no hay prueba de inyectividad (muro SVP)",
+   "septima_clase": true,
+   "veredicto": "INDETERMINADO_SVP"
+  },
+  "clasificacion_referencia_p1": [
+   {
+    "etapa": 1,
+    "nombre": "fuga_sin_cota",
+    "semantica": "P1_inyectividad_reduccion",
+    "veredicto": "FUGA_SIN_COTA"
+   },
+   {
+    "etapa": 2,
+    "nombre": "seguro_exacto",
+    "semantica": "P1_inyectividad_reduccion",
+    "veredicto": "SEGURO_EXACTO"
+   },
+   {
+    "etapa": 3,
+    "nombre": "falso_conservador",
+    "semantica": "P1_inyectividad_reduccion",
+    "veredicto": "FALSO_POSITIVO_CONSERVADOR"
+   },
+   {
+    "etapa": 3,
+    "nombre": "colision_real",
+    "semantica": "P1_inyectividad_reduccion",
+    "veredicto": "COLISION_REAL_CERTIFICADA"
+   },
+   {
+    "etapa": 4,
+    "nombre": "colision_densa",
+    "semantica": "P1_inyectividad_reduccion",
+    "veredicto": "COLISION_BILINEAL_DENSA"
+   },
+   {
+    "etapa": 4,
+    "nombre": "falso_reticular",
+    "semantica": "P1_inyectividad_reduccion",
+    "veredicto": "FALSO_POSITIVO_RETICULAR"
+   }
+  ],
+  "descripcion": "P1 separa preimagenes enteras de colisiones entre clases; INDETERMINADO_SVP es la frontera SVP",
+  "nombre": "semantica_p1_y_septima_clase",
+  "separacion": {
+   "clase_colisionante": 4294967295,
+   "colision_entre_valores": [
+    18446744073709551616,
+    4294967295
+   ],
+   "cota": 4294967296,
+   "delta_entre_valores": 18446744069414584321,
+   "espectro": {
+    "factores_primos": [
+     "3",
+     "5",
+     "17",
+     "257",
+     "65537"
+    ],
+    "incluye_3_y_1431655765": true,
+    "incluye_5_y_858993459": true,
+    "n_pares": 16,
+    "objetivo": 4294967295,
+    "par_maximo": [
+     4294967296,
+     4294967296
+    ],
+    "par_maximo_mismo_residuo": true,
+    "par_maximo_producto": 18446744073709551616,
+    "par_maximo_residuo": 4294967295,
+    "pares": [
+     [
+      1,
+      4294967295
+     ],
+     [
+      3,
+      1431655765
+     ],
+     [
+      5,
+      858993459
+     ],
+     [
+      15,
+      286331153
+     ],
+     [
+      17,
+      252645135
+     ],
+     [
+      51,
+      84215045
+     ],
+     [
+      85,
+      50529027
+     ],
+     [
+      255,
+      16843009
+     ],
+     [
+      257,
+      16711935
+     ],
+     [
+      771,
+      5570645
+     ],
+     [
+      1285,
+      3342387
+     ],
+     [
+      3855,
+      1114129
+     ],
+     [
+      4369,
+      983055
+     ],
+     [
+      13107,
+      327685
+     ],
+     [
+      21845,
+      196611
+     ],
+     [
+      65535,
+      65537
+     ]
+    ],
+    "pares_verificados": [
+     {
+      "distinto_del_maximo": true,
+      "en_dominio": true,
+      "par": [
+       1,
+       4294967295
+      ],
+      "producto": 4294967295,
+      "residuo": 4294967295,
+      "residuo_igual": true
+     },
+     {
+      "distinto_del_maximo": true,
+      "en_dominio": true,
+      "par": [
+       3,
+       1431655765
+      ],
+      "producto": 4294967295,
+      "residuo": 4294967295,
+      "residuo_igual": true
+     },
+     {
+      "distinto_del_maximo": true,
+      "en_dominio": true,
+      "par": [
+       5,
+       858993459
+      ],
+      "producto": 4294967295,
+      "residuo": 4294967295,
+      "residuo_igual": true
+     },
+     {
+      "distinto_del_maximo": true,
+      "en_dominio": true,
+      "par": [
+       15,
+       286331153
+      ],
+      "producto": 4294967295,
+      "residuo": 4294967295,
+      "residuo_igual": true
+     },
+     {
+      "distinto_del_maximo": true,
+      "en_dominio": true,
+      "par": [
+       17,
+       252645135
+      ],
+      "producto": 4294967295,
+      "residuo": 4294967295,
+      "residuo_igual": true
+     },
+     {
+      "distinto_del_maximo": true,
+      "en_dominio": true,
+      "par": [
+       51,
+       84215045
+      ],
+      "producto": 4294967295,
+      "residuo": 4294967295,
+      "residuo_igual": true
+     },
+     {
+      "distinto_del_maximo": true,
+      "en_dominio": true,
+      "par": [
+       85,
+       50529027
+      ],
+      "producto": 4294967295,
+      "residuo": 4294967295,
+      "residuo_igual": true
+     },
+     {
+      "distinto_del_maximo": true,
+      "en_dominio": true,
+      "par": [
+       255,
+       16843009
+      ],
+      "producto": 4294967295,
+      "residuo": 4294967295,
+      "residuo_igual": true
+     },
+     {
+      "distinto_del_maximo": true,
+      "en_dominio": true,
+      "par": [
+       257,
+       16711935
+      ],
+      "producto": 4294967295,
+      "residuo": 4294967295,
+      "residuo_igual": true
+     },
+     {
+      "distinto_del_maximo": true,
+      "en_dominio": true,
+      "par": [
+       771,
+       5570645
+      ],
+      "producto": 4294967295,
+      "residuo": 4294967295,
+      "residuo_igual": true
+     },
+     {
+      "distinto_del_maximo": true,
+      "en_dominio": true,
+      "par": [
+       1285,
+       3342387
+      ],
+      "producto": 4294967295,
+      "residuo": 4294967295,
+      "residuo_igual": true
+     },
+     {
+      "distinto_del_maximo": true,
+      "en_dominio": true,
+      "par": [
+       3855,
+       1114129
+      ],
+      "producto": 4294967295,
+      "residuo": 4294967295,
+      "residuo_igual": true
+     },
+     {
+      "distinto_del_maximo": true,
+      "en_dominio": true,
+      "par": [
+       4369,
+       983055
+      ],
+      "producto": 4294967295,
+      "residuo": 4294967295,
+      "residuo_igual": true
+     },
+     {
+      "distinto_del_maximo": true,
+      "en_dominio": true,
+      "par": [
+       13107,
+       327685
+      ],
+      "producto": 4294967295,
+      "residuo": 4294967295,
+      "residuo_igual": true
+     },
+     {
+      "distinto_del_maximo": true,
+      "en_dominio": true,
+      "par": [
+       21845,
+       196611
+      ],
+      "producto": 4294967295,
+      "residuo": 4294967295,
+      "residuo_igual": true
+     },
+     {
+      "distinto_del_maximo": true,
+      "en_dominio": true,
+      "par": [
+       65535,
+       65537
+      ],
+      "producto": 4294967295,
+      "residuo": 4294967295,
+      "residuo_igual": true
+     }
+    ],
+    "residuo_compartido": 4294967295,
+    "tau": 32,
+    "todos_en_dominio": true,
+    "todos_mismo_residuo": true
+   },
+   "n_preimagenes_enteras": 16,
+   "nota": "las 16 preimagenes comparten el entero 2^32-1; la colision modular real es entre la clase {2^32-1} y la clase {2^64}",
+   "preimagenes_enteras": [
+    [
+     1,
+     4294967295
+    ],
+    [
+     3,
+     1431655765
+    ],
+    [
+     5,
+     858993459
+    ],
+    [
+     15,
+     286331153
+    ],
+    [
+     17,
+     252645135
+    ],
+    [
+     51,
+     84215045
+    ],
+    [
+     85,
+     50529027
+    ],
+    [
+     255,
+     16843009
+    ],
+    [
+     257,
+     16711935
+    ],
+    [
+     771,
+     5570645
+    ],
+    [
+     1285,
+     3342387
+    ],
+    [
+     3855,
+     1114129
+    ],
+    [
+     4369,
+     983055
+    ],
+    [
+     13107,
+     327685
+    ],
+    [
+     21845,
+     196611
+    ],
+    [
+     65535,
+     65537
+    ]
+   ],
+   "producto_preimagenes": 4294967295,
+   "residuos_iguales": true,
+   "tau": 32
+  }
+ },
+ "parte_b": {
+  "caja_critica": 2479700525,
+  "caja_segura_max": 2479700524,
+  "cota_critica": 18446744081055826875,
+  "cota_critica_sobre_p": true,
+  "cota_segura": 18446744066177623728,
+  "cota_segura_bajo_p": true,
+  "d": 2,
+  "escala_lineal_informativa": {
+   "b_que_contiene": 10,
+   "base": [
+    701656991,
+    1859864034,
+    1328128325,
+    1974116216
+   ],
+   "coefs": [
+    3302244541,
+    1974116216,
+    701656991,
+    2561521025
+   ],
+   "det": 18446744069414584321,
+   "dim": 4,
+   "gaussiana_compatible": false,
+   "norma": 609,
+   "norma_sq": 371870,
+   "norma_sq_pow_d": 138287296900,
+   "ratio_bits_vs_p": -26
+  },
+  "frontera_superior_amplitud": 18446744081055826875,
+  "gaussiana_aplica": false,
+  "matriz": [
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    1
+   ]
+  ],
+  "norma_1": 3,
+  "nota": "amp < p en la caja segura (teorema); en la critica no se halla testigo con busqueda acotada => INDETERMINADO_SVP",
+  "testigo_en_critica": false,
+  "veredicto_critica": "INDETERMINADO_SVP"
+ },
+ "parte_c": {
+  "certificado_d1": {
+   "caja": 4294967296,
+   "delta": 18446744069414584321,
+   "delta_es_p": true,
+   "dominios_sha256": "2ad1aca9bef322ff7529e34118447921fc02e28efb84bae203aef34e4bad64c1",
+   "n_bits": 33,
+   "n_constraints": 70,
+   "n_prv": 69,
+   "n_wires": 71,
+   "nombre": "certificado_producto",
+   "publicos_iguales": true,
+   "r1cs_sha256": "45965c73e05fcc0306d66ddaad4fcb659b36368707e84aacae9b037241eea8f4",
+   "sym_sha256": "bfff44ab89e92844cedf5a8118eb16ef606b94d2a3e00497ab78f69b81813172",
+   "testigos": [
+    {
+     "dof": 0,
+     "producto": 18446744073709551616,
+     "publico": [
+      1,
+      4294967295
+     ],
+     "rango": 69,
+     "residuo": 4294967295,
+     "u": 4294967296,
+     "v": 4294967296,
+     "valido": true
+    },
+    {
+     "dof": 0,
+     "producto": 4294967295,
+     "publico": [
+      1,
+      4294967295
+     ],
+     "rango": 69,
+     "residuo": 4294967295,
+     "u": 3,
+     "v": 1431655765,
+     "valido": true
+    }
+   ],
+   "todos_validos": true
+  },
+  "descripcion": "escala del canal lineal Lambda_p frente a la ley gaussiana p^{1/(2d)}",
+  "ley_observada": [
+   {
+    "b_medido": 31,
+    "b_predicho": 32,
+    "d": 1,
+    "desviacion_bits": -1
+   },
+   {
+    "b_medido": 16,
+    "b_predicho": 16,
+    "d": 2,
+    "desviacion_bits": 0
+   },
+   {
+    "b_medido": 11,
+    "b_predicho": 11,
+    "d": 3,
+    "desviacion_bits": 0
+   }
+  ],
+  "resultados": [
+   {
+    "b_max": 32,
+    "b_medido": 31,
+    "b_min": 31,
+    "bases_compatibles": 5,
+    "bases_totales": 5,
+    "caja_chica": 15,
+    "colision_completa_en_caja_chica": false,
+    "d": 1,
+    "desviacion_bits": -1,
+    "escalas": [
+     {
+      "b_que_contiene": 32,
+      "base": [
+       4026997919,
+       3981475748
+      ],
+      "coefs": [
+       16145000439524330848124951752,
+       16329594172431605044971050206
+      ],
+      "det": -18446744069414584321,
+      "dim": 2,
+      "gaussiana_compatible": true,
+      "norma": 4201262941,
+      "norma_sq": 17650610300977027138,
+      "norma_sq_pow_d": 17650610300977027138,
+      "ratio_bits_vs_p": 0
+     },
+     {
+      "b_que_contiene": 31,
+      "base": [
+       1161473023,
+       1079094332
+      ],
+      "coefs": [
+       4375759031856399541807378168,
+       4709807029780419306028595102
+      ],
+      "det": -18446744069414584321,
+      "dim": 2,
+      "gaussiana_compatible": true,
+      "norma": 1585390854,
+      "norma_sq": 2513464160511284753,
+      "norma_sq_pow_d": 2513464160511284753,
+      "ratio_bits_vs_p": -2
+     },
+     {
+      "b_que_contiene": 31,
+      "base": [
+       1971248789,
+       241772664
+      ],
+      "coefs": [
+       980395213635486487451172336,
+       7993471410896763026170680586
+      ],
+      "det": 18446744069414584321,
+      "dim": 2,
+      "gaussiana_compatible": true,
+      "norma": 1986020092,
+      "norma_sq": 3944275809191623417,
+      "norma_sq_pow_d": 3944275809191623417,
+      "ratio_bits_vs_p": -2
+     },
+     {
+      "b_que_contiene": 32,
+      "base": [
+       1786763085,
+       3119932922
+      ],
+      "coefs": [
+       12651419118219988673678395828,
+       7245376493161261199463271290
+      ],
+      "det": 18446744069414584321,
+      "dim": 2,
+      "gaussiana_compatible": true,
+      "norma": 3595344734,
+      "norma_sq": 12926503759698175309,
+      "norma_sq_pow_d": 12926503759698175309,
+      "ratio_bits_vs_p": 0
+     },
+     {
+      "b_que_contiene": 31,
+      "base": [
+       426874739,
+       1782312648
+      ],
+      "coefs": [
+       7227329841148582571838302352,
+       1730989533777472607361210886
+      ],
+      "det": 18446744069414584321,
+      "dim": 2,
+      "gaussiana_compatible": true,
+      "norma": 1832719405,
+      "norma_sq": 3358860418017090025,
+      "norma_sq_pow_d": 3358860418017090025,
+      "ratio_bits_vs_p": -2
+     }
+    ],
+    "gaussiana_confirmada": true,
+    "ley_gaussiana": "norma_sq ~ p^{1/d}, norma ~ p^{1/(2d)}",
+    "matriz": [
+     [
+      4055029205599051874
+     ]
+    ],
+    "norma_max": 4201262941,
+    "norma_min": 1585390854,
+    "norma_sq_max": 17650610300977027138,
+    "norma_sq_min": 2513464160511284753,
+    "prediccion_b": 32,
+    "semilla": 1061109567,
+    "veredicto": "INDETERMINADO_SVP"
+   },
+   {
+    "b_max": 16,
+    "b_medido": 16,
+    "b_min": 16,
+    "bases_compatibles": 5,
+    "bases_totales": 5,
+    "caja_chica": 15,
+    "colision_completa_en_caja_chica": false,
+    "d": 2,
+    "desviacion_bits": 0,
+    "escalas": [
+     {
+      "b_que_contiene": 16,
+      "base": [
+       4026997919,
+       3981475748,
+       1161473023,
+       1079094332
+      ],
+      "coefs": [
+       19512816146184467453497041850,
+       28334545508184613732487352528,
+       62481038339415479777491775726,
+       110112092874651507258443491203
+      ],
+      "det": -18446744069414584321,
+      "dim": 4,
+      "gaussiana_compatible": true,
+      "norma": 57672,
+      "norma_sq": 3326100249,
+      "norma_sq_pow_d": 11062942866397862001,
+      "ratio_bits_vs_p": 0
+     },
+     {
+      "b_que_contiene": 16,
+      "base": [
+       1971248789,
+       241772664,
+       1786763085,
+       3119932922
+      ],
+      "coefs": [
+       50044596280866642335094996548,
+       63707953397544851330984743618,
+       10795989449416522518907347946,
+       30373510706938726009402777637
+      ],
+      "det": 18446744069414584321,
+      "dim": 4,
+      "gaussiana_compatible": true,
+      "norma": 34918,
+      "norma_sq": 1219275911,
+      "norma_sq_pow_d": 1486633747144879921,
+      "ratio_bits_vs_p": -3
+     },
+     {
+      "b_que_contiene": 16,
+      "base": [
+       426874739,
+       1782312648,
+       4010399977,
+       3318255958
+      ],
+      "coefs": [
+       61782102954786435937301499960,
+       92216476039708113982003686982,
+       22390741813720578755302842406,
+       30418382878256061009725581283
+      ],
+      "det": -18446744069414584321,
+      "dim": 4,
+      "gaussiana_compatible": true,
+      "norma": 48674,
+      "norma_sq": 2369181117,
+      "norma_sq_pow_d": 5613019165149367689,
+      "ratio_bits_vs_p": -1
+     },
+     {
+      "b_que_contiene": 16,
+      "base": [
+       900761053,
+       2925521664,
+       175003749,
+       1097095628
+      ],
+      "coefs": [
+       15759596092611581480855471318,
+       17147925866078437348261211992,
+       37563920214035461240872790682,
+       52674015505711993142860862533
+      ],
+      "det": 18446744069414584321,
+      "dim": 4,
+      "gaussiana_compatible": true,
+      "norma": 42874,
+      "norma_sq": 1838258644,
+      "norma_sq_pow_d": 3379194842240718736,
+      "ratio_bits_vs_p": -2
+     },
+     {
+      "b_que_contiene": 16,
+      "base": [
+       1408419529,
+       3914483748,
+       2734053969,
+       2586065316
+      ],
+      "coefs": [
+       46562296091088079370516466630,
+       67331146192819539952927259664,
+       51086085895487269675484292866,
+       73267217018945970211479642493
+      ],
+      "det": -18446744069414584321,
+      "dim": 4,
+      "gaussiana_compatible": true,
+      "norma": 47389,
+      "norma_sq": 2245779613,
+      "norma_sq_pow_d": 5043526070166429769,
+      "ratio_bits_vs_p": -1
+     }
+    ],
+    "gaussiana_confirmada": true,
+    "ley_gaussiana": "norma_sq ~ p^{1/d}, norma ~ p^{1/(2d)}",
+    "matriz": [
+     [
+      4055029205599051874,
+      13717993577973911689
+     ],
+     [
+      11591542203959664740,
+      13781262214358011619
+     ]
+    ],
+    "norma_max": 57672,
+    "norma_min": 34918,
+    "norma_sq_max": 3326100249,
+    "norma_sq_min": 1219275911,
+    "prediccion_b": 16,
+    "semilla": 1061109567,
+    "veredicto": "INDETERMINADO_SVP"
+   },
+   {
+    "b_max": 11,
+    "b_medido": 11,
+    "b_min": 10,
+    "bases_compatibles": 5,
+    "bases_totales": 5,
+    "caja_chica": 15,
+    "colision_completa_en_caja_chica": false,
+    "d": 3,
+    "desviacion_bits": 0,
+    "escalas": [
+     {
+      "b_que_contiene": 11,
+      "base": [
+       4026997919,
+       3981475748,
+       1161473023,
+       1079094332,
+       1971248789,
+       241772664
+      ],
+      "coefs": [
+       34219855298467009525078240149,
+       25031240457092866334790076602,
+       19797408558837496054698079523,
+       85535553653090357320435475186,
+       73203287987614638635648893160,
+       98670770059195818656670879526
+      ],
+      "det": 18446744069414584321,
+      "dim": 6,
+      "gaussiana_compatible": true,
+      "norma": 1426,
+      "norma_sq": 2036165,
+      "norma_sq_pow_d": 8441874743814792125,
+      "ratio_bits_vs_p": -1
+     },
+     {
+      "b_que_contiene": 11,
+      "base": [
+       1786763085,
+       3119932922,
+       426874739,
+       1782312648,
+       4010399977,
+       3318255958
+      ],
+      "coefs": [
+       100705674951438914431191454425,
+       68765159773883129088708815452,
+       81028205519344578381509534395,
+       55510955317728490489984883632,
+       37958609125125389413921721686,
+       53613006870210717919573336452
+      ],
+      "det": 18446744069414584321,
+      "dim": 6,
+      "gaussiana_compatible": true,
+      "norma": 1483,
+      "norma_sq": 2199744,
+      "norma_sq_pow_d": 10644283312520822784,
+      "ratio_bits_vs_p": 0
+     },
+     {
+      "b_que_contiene": 10,
+      "base": [
+       900761053,
+       2925521664,
+       175003749,
+       1097095628,
+       1408419529,
+       3914483748
+      ],
+      "coefs": [
+       69144348438446283279478226873,
+       53532585649409222657649874718,
+       78868736132849229394730697415,
+       46130085409742523503199255122,
+       24674378242295781667257584584,
+       37638324217959982920695326598
+      ],
+      "det": 18446744069414584321,
+      "dim": 6,
+      "gaussiana_compatible": true,
+      "norma": 1004,
+      "norma_sq": 1009856,
+      "norma_sq_pow_d": 1029860379627094016,
+      "ratio_bits_vs_p": -4
+     },
+     {
+      "b_que_contiene": 11,
+      "base": [
+       2734053969,
+       2586065316,
+       1689485401,
+       3450619584,
+       2605828811,
+       3863447464
+      ],
+      "coefs": [
+       94522420416866382431865391555,
+       90490931782055757871498934426,
+       108643237248979587344910574685,
+       67579430029258622579464773126,
+       50384261759722085527535244064,
+       80630669705640957335429779122
+      ],
+      "det": 18446744069414584321,
+      "dim": 6,
+      "gaussiana_compatible": true,
+      "norma": 1214,
+      "norma_sq": 1474235,
+      "norma_sq_pow_d": 3204056404797927875,
+      "ratio_bits_vs_p": -2
+     },
+     {
+      "b_que_contiene": 11,
+      "base": [
+       2012518313,
+       921809782,
+       3717834985,
+       3319251804,
+       621551779,
+       630021490
+      ],
+      "coefs": [
+       29289027009394151738746188027,
+       53557902044223208681967971648,
+       51996077483973326709315822409,
+       66754197563642215191163702380,
+       36238081657801362153197541748,
+       91314190532074360117069437916
+      ],
+      "det": 18446744069414584321,
+      "dim": 6,
+      "gaussiana_compatible": true,
+      "norma": 1426,
+      "norma_sq": 2035428,
+      "norma_sq_pow_d": 8432711326316722752,
+      "ratio_bits_vs_p": -1
+     }
+    ],
+    "gaussiana_confirmada": true,
+    "ley_gaussiana": "norma_sq ~ p^{1/d}, norma ~ p^{1/(2d)}",
+    "matriz": [
+     [
+      4055029205599051874,
+      13717993577973911689,
+      11591542203959664740
+     ],
+     [
+      13781262214358011619,
+      4132879870557174838,
+      8326102879252963533
+     ],
+     [
+      12343117673395632216,
+      1296625399312060615,
+      16222053085731401034
+     ]
+    ],
+    "norma_max": 1483,
+    "norma_min": 1004,
+    "norma_sq_max": 2199744,
+    "norma_sq_min": 1009856,
+    "prediccion_b": 11,
+    "semilla": 1061109567,
+    "veredicto": "INDETERMINADO_SVP"
+   }
+  ]
+ },
+ "parte_d": {
+  "descripcion": "w* de PORT frente a E_ff y la escala LLL del radix",
+  "filas": [
+   {
+    "B": 256,
+    "coincide_w_estrella_y_w_ff": true,
+    "cuerpo": "M31",
+    "e_ff_bajo_p": true,
+    "e_ff_w": 737841195,
+    "escala_lll": null,
+    "lll_omitido": true,
+    "m": 22,
+    "nota": "diagnostico; no modifica PORT",
+    "p": "2147483647",
+    "w_estrella": 12,
+    "w_ff_solido": 12
+   },
+   {
+    "B": 256,
+    "coincide_w_estrella_y_w_ff": true,
+    "cuerpo": "BabyBear",
+    "e_ff_bajo_p": true,
+    "e_ff_w": 737841195,
+    "escala_lll": null,
+    "lll_omitido": true,
+    "m": 22,
+    "nota": "diagnostico; no modifica PORT",
+    "p": "2013265921",
+    "w_estrella": 12,
+    "w_ff_solido": 12
+   },
+   {
+    "B": 256,
+    "coincide_w_estrella_y_w_ff": true,
+    "cuerpo": "Goldilocks",
+    "e_ff_bajo_p": true,
+    "e_ff_w": 5188146751940329489,
+    "escala_lll": null,
+    "lll_omitido": true,
+    "m": 9,
+    "nota": "diagnostico; no modifica PORT",
+    "p": "18446744069414584321",
+    "w_estrella": 29,
+    "w_ff_solido": 29
+   },
+   {
+    "B": 256,
+    "coincide_w_estrella_y_w_ff": false,
+    "cuerpo": "BN254",
+    "e_ff_bajo_p": true,
+    "e_ff_w": 35917864239044270117773757597751594482365259183030277,
+    "escala_lll": {
+     "b_que_contiene": 42,
+     "base": [
+      457542947166229211,
+      5544709601220032418,
+      15221008059783636893,
+      5258665321998097340,
+      16094629430672467503,
+      4961083912286013798
+     ],
+     "coefs": [
+      29698589739999275917354529559063906288902505698083956589913720609348540,
+      17439483167435691343074192849307789024351725158463906813558707133600783522976003387751798323874,
+      113629355114385202232828868989483574789906504443853034455881400480340616952611907890632430360423,
+      91117683512117883575981286697832376477109484236133903991417868643472091,
+      53505749659389422564377590836376911062342308116225438355874672964038338740309754622246895419423,
+      194533090685007648101488602970154842399625446808738385070609962864602418802264697517590852354949
+     ],
+     "det": -21888242871839275222246405745257275088548364400416034343698204186575808495617,
+     "dim": 6,
+     "gaussiana_compatible": true,
+     "norma": 3697263064594,
+     "norma_sq": 13669754168813326868986139,
+     "norma_sq_pow_d": 2554360050868023431443669409608951263886545488874304864727057449200770203619,
+     "ratio_bits_vs_p": -3
+    },
+    "lll_omitido": false,
+    "m": 3,
+    "nota": "diagnostico; no modifica PORT",
+    "p": "21888242871839275222246405745257275088548364400416034343698204186575808495617",
+    "w_estrella": 86,
+    "w_ff_solido": 125
+   },
+   {
+    "B": 256,
+    "coincide_w_estrella_y_w_ff": false,
+    "cuerpo": "BLS12-381",
+    "e_ff_bajo_p": true,
+    "e_ff_w": 35917864239044270117773757597751594482365259183030277,
+    "escala_lll": {
+     "b_que_contiene": 43,
+     "base": [
+      457542947166229211,
+      5544709601220032418,
+      15221008059783636893,
+      5258665321998097340,
+      16094629430672467503,
+      4961083912286013798
+     ],
+     "coefs": [
+      29698589739999275917354529559063906288902505698083956589913720609348540,
+      216706870277294569834363095548171433187768469480606991016194549380966021579297657923970358031568,
+      889025076973829823577015170588442543237334750184070608572410719133310000152508118678945116691680,
+      91117683512117883575981286697832376477109484236133903991417868643472091,
+      664874264862267965000289563379374120977121320371447026101196177587030539710078853471328189072152,
+      812832374253908950808884994060406373144877460483827251069780397685147819502455162317756980737796
+     ],
+     "det": 52435875175126190479447740508185965837690552500527637822603658699938581184513,
+     "dim": 6,
+     "gaussiana_compatible": true,
+     "norma": 5013145634010,
+     "norma_sq": 25131629147796630482011771,
+     "norma_sq_pow_d": 15873106400197132232050387597705376111660128572329481578727551547734633867011,
+     "ratio_bits_vs_p": -1
+    },
+    "lll_omitido": false,
+    "m": 3,
+    "nota": "diagnostico; no modifica PORT",
+    "p": "52435875175126190479447740508185965837690552500527637822603658699938581184513",
+    "w_estrella": 86,
+    "w_ff_solido": 126
+   }
+  ]
+ },
+ "semantica": "P1_inyectividad_reduccion",
+ "septima_clase": "INDETERMINADO_SVP"
+}
