@@ -1,0 +1,67 @@
+{
+  "esquema": "auditoria-circuitos-fp/h-zk-port-19",
+  "parte_a_residuales": {
+    "campos": [
+      {
+        "cuerpo": "Goldilocks",
+        "datos": {
+          "activas": 12,
+          "control_positivo": {
+            "Q_int": 74775088761132069164225206271074534096422114930633577274873843041055211443,
+            "index": 15,
+            "ok": true
+          },
+          "estado": "infactible",
+          "explorados": 265720,
+          "motivo": "sin_testigo",
+          "t_min_final": 8,
+          "t_min_previo": 8,
+          "t_residual": 7,
+          "testigo": null
+        },
+        "m": 9,
+        "p": 18446744069414584321,
+        "w": 29
+      },
+      {
+        "cuerpo": "BN254",
+        "datos": {
+          "activas": 4,
+          "control_positivo": {
+            "Q_int": 1809251394333065553493296640760748560207343510400633813116524750123642650624,
+            "index": 2,
+            "ok": true
+          },
+          "estado": "infactible",
+          "explorados": 40,
+          "motivo": "sin_testigo",
+          "t_min_final": 5,
+          "t_min_previo": 5,
+          "t_residual": 4,
+          "testigo": null
+        },
+        "m": 3,
+        "p": 21888242871839275222246405745257275088548364400416034343698204186575808495617,
+        "w": 125
+      }
+    ],
+    "veredicto": "Cada u fija Q'=floor(-pU/M) y R=(-pU) mod M; los K_k son la recursion de filas. Se enumera el semiespacio completo U<0 (lider -1 en cualquier fila activa, (3^r-1)/2 vectores): 40 en BN254 t=4 y 265720 en Goldilocks t=7. Sin testigo => infactible; el control positivo en t_min si encuentra testigo."
+  },
+  "parte_b_t_min": {
+    "t_min": {
+      "BLS12-381": 3,
+      "BN254": 5,
+      "BabyBear": 6,
+      "Goldilocks": 8,
+      "M31": 6
+    },
+    "veredicto": "t_min final bajo Modelo B: M31=6, BabyBear=6, Goldilocks=8, BN254=5, BLS12-381=3. Los cinco umbrales quedan certificados exactos por agotamiento directo."
+  },
+  "parte_c_veredicto": "El HNF/LLL no es necesario en los residuales: la identidad global y R<M determinan Q',R para cada u, y los K son la recursion de filas. El cierre es exacto y verificado por verificar_poliedro sobre el testigo completo.",
+  "refina": {
+    "esquema": "auditoria-circuitos-fp/h-zk-port-18",
+    "sha256": "4da6c1a201f97750cb650d8c9a77168a6638e2f7d225cebd2b72b72ba3683edd"
+  },
+  "sha256": "672d8fa6fea44627db23e644b6885c3abe68709ed702a08b9bd5a00526846991",
+  "version": "1.0.0"
+}
