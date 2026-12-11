@@ -1,0 +1,323 @@
+{
+ "clases": [
+  "FUGA_SIN_COTA",
+  "SEGURO_EXACTO",
+  "FALSO_POSITIVO_CONSERVADOR",
+  "COLISION_REAL_CERTIFICADA",
+  "FALSO_POSITIVO_RETICULAR",
+  "COLISION_BILINEAL_DENSA",
+  "INDETERMINADO_SVP",
+  "SIN_COLISION_EXACTA_EN_CAJA"
+ ],
+ "cuerpos": [
+  {
+   "nombre": "M31",
+   "p": "2147483647"
+  },
+  {
+   "nombre": "BabyBear",
+   "p": "2013265921"
+  },
+  {
+   "nombre": "Goldilocks",
+   "p": "18446744069414584321"
+  },
+  {
+   "nombre": "BN254",
+   "p": "21888242871839275222246405745257275088548364400416034343698204186575808495617"
+  },
+  {
+   "nombre": "BLS12-381",
+   "p": "52435875175126190479447740508185965837690552500527637822603658699938581184513"
+  }
+ ],
+ "digest": "77b17e476c08a8a9d751214d512de599a4685181dd8fd606c73624d9733880af",
+ "esquema": "auditoria-fp/auditor-r1cs-ext8-v1",
+ "hipotesis": "H_ZK_EXT_8",
+ "ley": "el barrido unilateral exacto cuesta ~sqrt(p) familias; M31/BabyBear resuelven d=2 en segundos, Goldilocks en 2^32 familias, BN254/BLS en 2^127",
+ "octava_clase": "SIN_COLISION_EXACTA_EN_CAJA",
+ "parte_a": {
+  "descripcion": "barrido unilateral exacto (dx^T M) y = k p en la caja p^{1/(2d)}; testigo (dx, y) frente a (0, y)",
+  "filas": [
+   {
+    "barrido": "hasta_testigo",
+    "bits_p": 31,
+    "caja": 215,
+    "cuerpo": "M31",
+    "d": 2,
+    "esperados": "2176782336/2147483647",
+    "esperados_decimal": "1.013643",
+    "familias_barridas": 17261,
+    "familias_totales": 46655,
+    "matriz": [
+     [
+      387886820,
+      800646877
+     ],
+     [
+      2095670536,
+      1739877136
+     ]
+    ],
+    "p": "2147483647",
+    "p_al_menos_uno": "0.637106",
+    "semilla": 3,
+    "testigo": {
+     "delta": 73175505271525,
+     "f_x_prima_y": 0,
+     "f_x_y": 73175505271525,
+     "k_delta": 34075,
+     "x": [
+      79,
+      197
+     ],
+     "x_prima": [
+      0,
+      0
+     ],
+     "y": [
+      100,
+      71
+     ]
+    },
+    "veredicto": "COLISION_BILINEAL_DENSA"
+   },
+   {
+    "barrido": "hasta_testigo",
+    "bits_p": 31,
+    "caja": 211,
+    "cuerpo": "BabyBear",
+    "d": 2,
+    "esperados": "2019963136/2013265921",
+    "esperados_decimal": "1.003327",
+    "familias_barridas": 32581,
+    "familias_totales": 44943,
+    "matriz": [
+     [
+      1233342521,
+      672609774
+     ],
+     [
+      1388914808,
+      1934667513
+     ]
+    ],
+    "p": "2013265921",
+    "p_al_menos_uno": "0.633342",
+    "semilla": 1061109567,
+    "testigo": {
+     "delta": 146924120382738,
+     "f_x_prima_y": 0,
+     "f_x_y": 146924120382738,
+     "k_delta": 72978,
+     "x": [
+      153,
+      145
+     ],
+     "x_prima": [
+      0,
+      0
+     ],
+     "y": [
+      183,
+      197
+     ]
+    },
+    "veredicto": "COLISION_BILINEAL_DENSA"
+   },
+   {
+    "barrido": "pre_registrado_no_ejecutado",
+    "bits_p": 64,
+    "caja": 65535,
+    "cuerpo": "Goldilocks",
+    "d": 2,
+    "esperados": "18446744073709551616/18446744069414584321",
+    "esperados_decimal": "1.000000",
+    "familias_barridas": 0,
+    "familias_totales": 4294967295,
+    "matriz": [
+     [
+      4055029205599051874,
+      13717993577973911689
+     ],
+     [
+      11591542203959664740,
+      13781262214358011619
+     ]
+    ],
+    "motivo": "barrido completo fuera de presupuesto: 4294967295 familias > 1048576",
+    "p": "18446744069414584321",
+    "p_al_menos_uno": "0.632121",
+    "semilla": 1061109567,
+    "testigo": null,
+    "veredicto": "INDETERMINADO_SVP"
+   },
+   {
+    "barrido": "pre_registrado_no_ejecutado",
+    "bits_p": 254,
+    "caja": 12163336585073575896,
+    "cuerpo": "BN254",
+    "d": 2,
+    "esperados": "21888242871839275227804263782389285104488992885920873853536914442767689542881/21888242871839275222246405745257275088548364400416034343698204186575808495617",
+    "esperados_decimal": "1.000000",
+    "familias_barridas": 0,
+    "familias_totales": 147946756881789319024513996902619354608,
+    "matriz": [
+     [
+      4055029205599051874,
+      13717993577973911689
+     ],
+     [
+      11591542203959664740,
+      13781262214358011619
+     ]
+    ],
+    "motivo": "barrido completo fuera de presupuesto: 147946756881789319024513996902619354608 familias > 1048576",
+    "p": "21888242871839275222246405745257275088548364400416034343698204186575808495617",
+    "p_al_menos_uno": "0.632121",
+    "semilla": 1061109567,
+    "testigo": null,
+    "veredicto": "INDETERMINADO_SVP"
+   },
+   {
+    "barrido": "pre_registrado_no_ejecutado",
+    "bits_p": 255,
+    "caja": 15132376222941642751,
+    "cuerpo": "BLS12-381",
+    "d": 2,
+    "esperados": "52435875175126190479447740508185965837919541310680287400668512276898975318016/52435875175126190479447740508185965837690552500527637822603658699938581184513",
+    "esperados_decimal": "1.000000",
+    "familias_barridas": 0,
+    "familias_totales": 228988810152649578064853576960394133503,
+    "matriz": [
+     [
+      4055029205599051874,
+      13717993577973911689
+     ],
+     [
+      11591542203959664740,
+      13781262214358011619
+     ]
+    ],
+    "motivo": "barrido completo fuera de presupuesto: 228988810152649578064853576960394133503 familias > 1048576",
+    "p": "52435875175126190479447740508185965837690552500527637822603658699938581184513",
+    "p_al_menos_uno": "0.632121",
+    "semilla": 1061109567,
+    "testigo": null,
+    "veredicto": "INDETERMINADO_SVP"
+   }
+  ],
+  "ley": "coste ~ (caja+1)^d = p^{1/2} familias, independiente de d; el muro es sqrt(p), no la dimension"
+ },
+ "parte_b": {
+  "descripcion": "w* = ceil(B/m_ff) con m_ff = ceil(B/w_ff); el minimo exacto del coste esta en el piso de representacion del minimo numero de limbs",
+  "filas": [
+   {
+    "B": 256,
+    "coincide": true,
+    "cuerpo": "M31",
+    "e_ff_bajo_p": true,
+    "formula": "ceil(B/m_ff)",
+    "m_ff": 22,
+    "p": "2147483647",
+    "referencia": 12,
+    "w_estrella": 12,
+    "w_ff": 12
+   },
+   {
+    "B": 256,
+    "coincide": true,
+    "cuerpo": "BabyBear",
+    "e_ff_bajo_p": true,
+    "formula": "ceil(B/m_ff)",
+    "m_ff": 22,
+    "p": "2013265921",
+    "referencia": 12,
+    "w_estrella": 12,
+    "w_ff": 12
+   },
+   {
+    "B": 256,
+    "coincide": true,
+    "cuerpo": "Goldilocks",
+    "e_ff_bajo_p": true,
+    "formula": "ceil(B/m_ff)",
+    "m_ff": 9,
+    "p": "18446744069414584321",
+    "referencia": 29,
+    "w_estrella": 29,
+    "w_ff": 29
+   },
+   {
+    "B": 256,
+    "coincide": true,
+    "cuerpo": "BN254",
+    "e_ff_bajo_p": true,
+    "formula": "ceil(B/m_ff)",
+    "m_ff": 3,
+    "p": "21888242871839275222246405745257275088548364400416034343698204186575808495617",
+    "referencia": 86,
+    "w_estrella": 86,
+    "w_ff": 125
+   },
+   {
+    "B": 256,
+    "coincide": true,
+    "cuerpo": "BLS12-381",
+    "e_ff_bajo_p": true,
+    "formula": "ceil(B/m_ff)",
+    "m_ff": 3,
+    "p": "52435875175126190479447740508185965837690552500527637822603658699938581184513",
+    "referencia": 86,
+    "w_estrella": 86,
+    "w_ff": 126
+   }
+  ]
+ },
+ "parte_c": {
+  "caja": 15,
+  "colisiones_p1": 0,
+  "duplicados_enteros": 7490,
+  "entradas": 65536,
+  "matriz": [
+   [
+    9098160460397411210,
+    17628806926561717905
+   ],
+   [
+    16723372171710603212,
+    5031285092534963243
+   ]
+  ],
+  "residuos": 58046,
+  "veredicto": "SIN_COLISION_EXACTA_EN_CAJA"
+ },
+ "parte_d": {
+  "caja": 65535,
+  "cota_caja": 92680,
+  "cuerpo": "Goldilocks",
+  "degeneradas": 0,
+  "esperados": "281470681743360/18446744069414584321",
+  "esperados_decimal": "0.000015",
+  "familias": 65535,
+  "familias_con_punto": 0,
+  "familias_con_testigo": 0,
+  "margen": "2180401/13240",
+  "margen_decimal": "164.68",
+  "matriz": [
+   [
+    4055029205599051874,
+    13717993577973911689
+   ],
+   [
+    11591542203959664740,
+    13781262214358011619
+   ]
+  ],
+  "min_norma": 15262807,
+  "p": "18446744069414584321",
+  "u_minimo": 13140
+ },
+ "semantica": "P1_inyectividad_reduccion",
+ "septima_clase": "INDETERMINADO_SVP"
+}
