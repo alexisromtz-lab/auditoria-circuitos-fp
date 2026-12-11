@@ -1,0 +1,167 @@
+{
+  "esquema": "auditoria-circuitos-fp/h-zk-port-16",
+  "parte_a_modelo_b": {
+    "O_mod_p": "5/5",
+    "campos": [
+      {
+        "cuerpo": "M31",
+        "datos": {
+          "O_mod_p": true,
+          "Q_int": 42,
+          "R_int": 7030512849920857379808602054025467714814481729456759119686936529463316316118,
+          "colapso": {
+            "O_mod_p": false,
+            "S": -2147483647,
+            "modelo_B": false,
+            "ok_libre_t1": true
+          },
+          "h0_m1": -431359146674410236714672241392314090778194310760649159697657763987456,
+          "k0": 19,
+          "modelo_a": {
+            "O_mod_p": false,
+            "digitos_p": 3,
+            "h0_colapso": -1,
+            "h0_m1_negativo": null,
+            "h0_no_negativo": false,
+            "ok_libre_t1": true
+          },
+          "t_min": 6
+        },
+        "m": 22,
+        "p": 2147483647,
+        "w": 12
+      },
+      {
+        "cuerpo": "BabyBear",
+        "datos": {
+          "O_mod_p": true,
+          "Q_int": 39,
+          "R_int": 14799197709498878683582800214797821838452764154273201652351076480549704957913,
+          "colapso": {
+            "O_mod_p": false,
+            "S": -2013265921,
+            "modelo_B": false,
+            "ok_libre_t1": true
+          },
+          "h0_m1": -431359146674410236714672241392314090778194310760649159697657763987456,
+          "k0": 19,
+          "modelo_a": {
+            "O_mod_p": false,
+            "digitos_p": 3,
+            "h0_colapso": -1,
+            "h0_m1_negativo": null,
+            "h0_no_negativo": false,
+            "ok_libre_t1": true
+          },
+          "t_min": 6
+        },
+        "m": 22,
+        "p": 2013265921,
+        "w": 12
+      },
+      {
+        "cuerpo": "Goldilocks",
+        "datos": {
+          "O_mod_p": true,
+          "Q_int": 0,
+          "R_int": 441711766091752047587194240377073568458885739956707328922345607647985664,
+          "colapso": {
+            "O_mod_p": false,
+            "S": -18446744069414584321,
+            "modelo_B": false,
+            "ok_libre_t1": true
+          },
+          "h0_m1": -23945242826029513411849172299223580994042798784118784,
+          "k0": 6,
+          "modelo_a": {
+            "O_mod_p": false,
+            "digitos_p": 3,
+            "h0_colapso": -1,
+            "h0_m1_negativo": null,
+            "h0_no_negativo": false,
+            "ok_libre_t1": true
+          },
+          "t_min": 8
+        },
+        "m": 9,
+        "p": 18446744069414584321,
+        "w": 29
+      },
+      {
+        "cuerpo": "BN254",
+        "datos": {
+          "O_mod_p": true,
+          "Q_int": 1,
+          "R_int": 0,
+          "colapso": {
+            "O_mod_p": false,
+            "S": -21888242871839275222246405745257275088548364400416034343698204186575808495617,
+            "modelo_B": false,
+            "ok_libre_t1": true
+          },
+          "h0_m1": -1,
+          "k0": 0,
+          "modelo_a": {
+            "O_mod_p": false,
+            "digitos_p": 3,
+            "h0_colapso": -1,
+            "h0_m1_negativo": null,
+            "h0_no_negativo": false,
+            "ok_libre_t1": false
+          },
+          "t_min": 5
+        },
+        "m": 3,
+        "p": 21888242871839275222246405745257275088548364400416034343698204186575808495617,
+        "w": 125
+      },
+      {
+        "cuerpo": "BLS12-381",
+        "datos": {
+          "O_mod_p": true,
+          "Q_int": 2,
+          "R_int": 8659389431447640034954929017671415660593823699695569135207250326786964193279,
+          "colapso": {
+            "O_mod_p": false,
+            "S": -52435875175126190479447740508185965837690552500527637822603658699938581184513,
+            "modelo_B": false,
+            "ok_libre_t1": true
+          },
+          "h0_m1": -1,
+          "k0": 0,
+          "modelo_a": {
+            "O_mod_p": false,
+            "digitos_p": 3,
+            "h0_colapso": -1,
+            "h0_m1_negativo": null,
+            "h0_no_negativo": false,
+            "ok_libre_t1": false
+          },
+          "t_min": 3
+        },
+        "m": 3,
+        "p": 52435875175126190479447740508185965837690552500527637822603658699938581184513,
+        "w": 126
+      }
+    ],
+    "colapso_excluido": "5/5",
+    "t_min": {
+      "BLS12-381": 3,
+      "BN254": 5,
+      "BabyBear": 6,
+      "Goldilocks": 8,
+      "M31": 6
+    },
+    "veredicto": "O_k=p*u_k recupera los testigos M1/M2 y excluye el colapso K=0 en los cinco cuerpos."
+  },
+  "parte_b_modelo_a": {
+    "veredicto": "El cociente escalar h0 colapsa con h0=-1 para p<M y no representa el M1 (h0=-B^k0<0); el Modelo B es necesario."
+  },
+  "parte_c_veredicto": "t_min del Modelo B es 6,6,8,5,3; el t_loc libre de PORT_13/14 es 7,7,10,13,8. BLS baja de 8 a 3. El poliedro para PORT_17 es el de las variables u_k, no el de H libre.",
+  "refina": {
+    "esquema": "auditoria-circuitos-fp/h-zk-port-15",
+    "sha256": "ef38c5dc0b611492f277b5dd91af1bb52c8b6b0f151d1aa73ecb7f26a54698e3"
+  },
+  "sha256": "d88558aa1910374dee5e5e179f818f42056b0ffc47b829d8b76e45975f2ffb60",
+  "version": "1.0.0"
+}
