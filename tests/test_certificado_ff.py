@@ -90,6 +90,18 @@ class TestBorde(unittest.TestCase):
         self.assertEqual(r["semillas"]["t_single_q0"], 3)
         self.assertNotEqual(r["testigo"]["Q_int"], 0)
 
+    def test_limb_bits_byte(self):
+        p = 2 ** 31 - 2 ** 27 + 1
+        M = 2 ** 256 - 2 ** 32 - 977
+        r = cf.certificar(p, M, 8, 32, 0, cap=100000)
+        d = r["resultado"]
+        self.assertEqual(d["t_min"], 964)
+        self.assertFalse(d["exacto"])
+        self.assertEqual(d["metodo"], "analitico")
+        self.assertTrue(r["infactibilidad"]["omitido"])
+        self.assertEqual(r["semillas"]["t_single_formula"], 964)
+        self.assertEqual(r["cotas"]["bits_acarreo"], 23)
+
 
 class TestRecibo(unittest.TestCase):
     def _recibo(self):

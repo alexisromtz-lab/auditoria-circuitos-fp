@@ -37,7 +37,6 @@ CASOS_T = lote.CASOS_T
 T_MIN = {"M31": 6, "BabyBear": 6, "Goldilocks": 8,
          "BN254": 5, "BLS12-381": 3}
 CAP = 2_000_000
-TOPE = 64
 
 
 def _param(nombre):
@@ -125,8 +124,8 @@ def verificar(p, M, w, m, t, Q, R, K, H):
             "sector": "Q=0" if Q_int == 0 else "Q>=1"}
 
 
-def resolver_u(p, M, w, m, t, u, ml=None):
-    """Dado u, resuelve (Q,R) por divmod y verifica el testigo en t."""
+def perfil_u(p, M, w, m, u, ml=None):
+    """Resuelve (Q,R) y la recursion de acarreos, sin caja de t."""
     base = 1 << w
     n = 2 * m - 1
     if ml is None:
@@ -157,32 +156,65 @@ def resolver_u(p, M, w, m, t, u, ml=None):
         prev = K[k]
     if K[-1] != 0:
         return None
-    res = verificar(p, M, w, m, t, Q, R, K, H)
+    return {
+        "u_nz": [[k, u[k]] for k in range(n) if u[k]],
+        "Q_int": Q_int,
+        "R_int": R_int,
+        "Q": Q,
+        "R": R,
+        "K": K,
+        "H": H,
+        "sector": "Q=0" if Q_int == 0 else "Q>=1",
+    }
+
+
+def resolver_u(p, M, w, m, t, u, ml=None):
+    """Dado u, resuelve (Q,R) y verifica el testigo en t."""
+    perfil = perfil_u(p, M, w, m, u, ml)
+    if perfil is None:
+        return None
+    res = verificar(p, M, w, m, t, perfil["Q"], perfil["R"],
+                    perfil["K"], perfil["H"])
     if not res.get("ok"):
         return None
     return {
         "t": t,
-        "u_nz": [[k, u[k]] for k in range(n) if u[k]],
-        "Q_int": Q_int,
-        "R_int": R_int,
-        "K": K,
-        "H": H,
+        "u_nz": perfil["u_nz"],
+        "Q_int": perfil["Q_int"],
+        "R_int": perfil["R_int"],
+        "K": perfil["K"],
+        "H": perfil["H"],
         "sector": res["sector"],
         "verifica": True,
     }
 
 
-def t_single(p, M, w, m, k0, tope=TOPE):
-    """Minimo t para el pliegue unico u[k0] = -1."""
+def t_single_analitico(p, M, w, m, k0, ml=None):
+    """Semilla O(m^2): t = ceil(max_k K_k / (m L)) sobre el pliegue unico."""
     n = 2 * m - 1
     u = [0] * n
     u[k0] = -1
-    ml = _digestos(M, w, m)
-    for t in range(1, tope + 1):
-        r = resolver_u(p, M, w, m, t, u, ml)
-        if r is not None:
-            return t, r
-    return None, None
+    perfil = perfil_u(p, M, w, m, u, ml)
+    if perfil is None:
+        return None
+    L = (1 << w) - 1
+    mL = m * L
+    maxK = max(perfil["K"])
+    minK = min(perfil["K"])
+    if minK < -(mL + 1):
+        return {"t": None, "motivo": "piso", "max_K": maxK, "min_K": minK}
+    t = max(1, _ceildiv(maxK, mL)) if maxK > 0 else 1
+    cb = c2.cotas_batch(p, m, w, t)
+    if any(not (cb["K_min"] <= k <= cb["K_max"]) for k in perfil["K"]):
+        return {"t": None, "motivo": "caja", "max_K": maxK, "min_K": minK}
+    chk = verificar(p, M, w, m, t, perfil["Q"], perfil["R"],
+                    perfil["K"], perfil["H"])
+    if not chk.get("ok"):
+        return {"t": None, "motivo": "verificar",
+                "max_K": maxK, "min_K": minK}
+    return {"t": t, "max_K": maxK, "min_K": minK,
+            "sector": chk["sector"], "Q_int": perfil["Q_int"],
+            "perfil": perfil}
 
 
 def _ceildiv(a, b):
@@ -195,13 +227,9 @@ def t_formula(p, w, m):
     return max(1, _ceildiv(p >> w, m * L))
 
 
-def t_kmax(p, w, m, tope=TOPE):
-    """Primer t con K_max(t) >= c; suficiente, no necesaria."""
-    c = p >> w
-    for t in range(1, tope + 1):
-        if c2.cotas_batch(p, m, w, t)["K_max"] >= c:
-            return t
-    return None
+def t_kmax(p, w, m):
+    """Primer t con K_max(t)=tmL >= c; identico a la formula naive."""
+    return t_formula(p, w, m)
 
 
 def espacio(valores, r):
@@ -296,20 +324,21 @@ def enumerar(p, M, w, m, t, cap=CAP):
     return res
 
 
-def certificar(p, M, w, m, t_declarado, tope=TOPE, cap=CAP):
+def certificar(p, M, w, m, t_declarado, cap=CAP):
     """Certificado exacto o cota superior si la enumeracion se omite."""
     if p <= 2 or M <= 0 or w < 1 or m < 1:
         raise ValueError("p>2, M>0, w>=1, m>=1")
-    if M > (1 << (w * m)):
-        raise ValueError("M no cabe en m limbs")
+    if M >= (1 << (w * m)):
+        raise ValueError("M debe ser < B^m; M=2^256 no cabe en 32 bytes")
     singles = []
+    ml = _digestos(M, w, m)
     for k0 in range(m):
-        t, r = t_single(p, M, w, m, k0, tope)
-        if t is not None:
-            singles.append({"k0": k0, "t": t, "sector": r["sector"],
+        r = t_single_analitico(p, M, w, m, k0, ml)
+        if r is not None and r["t"] is not None:
+            singles.append({"k0": k0, "t": r["t"], "sector": r["sector"],
                             "Q_int": r["Q_int"]})
     if not singles:
-        raise ValueError("sin pliegue unico hasta tope=%d" % tope)
+        raise ValueError("sin pliegue unico factible")
     best = min(singles, key=lambda s: (s["t"], s["k0"]))
     t_seed = best["t"]
     testigo = resolver_u(
@@ -352,11 +381,12 @@ def certificar(p, M, w, m, t_declarado, tope=TOPE, cap=CAP):
             "t_single_q1": min(q1) if q1 else None,
             "t_single_formula": t_single_formula,
             "t_formula_naive": t_formula(p, w, m),
-            "t_kmax_naive": t_kmax(p, w, m, tope),
+            "t_kmax_naive": t_kmax(p, w, m),
         },
         "resultado": {
             "t_min": t,
             "exacto": exacto,
+            "metodo": "exhaustivo" if exacto else "analitico",
             "sector": sector,
             "ventaja_multi": ventaja_multi,
             "veredicto": "PASS" if t_declarado >= t else "FAIL",
