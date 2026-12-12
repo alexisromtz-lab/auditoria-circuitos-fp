@@ -1,0 +1,1773 @@
+{
+  "esquema": "auditoria-circuitos-fp/h-zk-port-20",
+  "parte_a_cotas_afiladas": {
+    "campos": [
+      {
+        "condicion_en_rango": true,
+        "cuerpo": "M31",
+        "filas": [
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 1,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 2,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 3,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 6,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 12,
+            "techo_ok": true
+          }
+        ],
+        "m": 22,
+        "m_L": 90090,
+        "p": 2147483647,
+        "piso_exacto": true,
+        "t_probados": [
+          1,
+          2,
+          3,
+          6,
+          12
+        ],
+        "techo_exacto": true,
+        "w": 12
+      },
+      {
+        "condicion_en_rango": true,
+        "cuerpo": "BabyBear",
+        "filas": [
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 1,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 2,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 3,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 6,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 12,
+            "techo_ok": true
+          }
+        ],
+        "m": 22,
+        "m_L": 90090,
+        "p": 2013265921,
+        "piso_exacto": true,
+        "t_probados": [
+          1,
+          2,
+          3,
+          6,
+          12
+        ],
+        "techo_exacto": true,
+        "w": 12
+      },
+      {
+        "condicion_en_rango": true,
+        "cuerpo": "Goldilocks",
+        "filas": [
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 1,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 2,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 3,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 8,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 16,
+            "techo_ok": true
+          }
+        ],
+        "m": 9,
+        "m_L": 4831838199,
+        "p": 18446744069414584321,
+        "piso_exacto": true,
+        "t_probados": [
+          1,
+          2,
+          3,
+          8,
+          16
+        ],
+        "techo_exacto": true,
+        "w": 29
+      },
+      {
+        "condicion_en_rango": true,
+        "cuerpo": "BN254",
+        "filas": [
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 1,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 2,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 3,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 5,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 10,
+            "techo_ok": true
+          }
+        ],
+        "m": 3,
+        "m_L": 127605887595351923798765477786913079293,
+        "p": 21888242871839275222246405745257275088548364400416034343698204186575808495617,
+        "piso_exacto": true,
+        "t_probados": [
+          1,
+          2,
+          3,
+          5,
+          10
+        ],
+        "techo_exacto": true,
+        "w": 125
+      },
+      {
+        "condicion_en_rango": true,
+        "cuerpo": "BLS12-381",
+        "filas": [
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 1,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 2,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 3,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 3,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 6,
+            "techo_ok": true
+          }
+        ],
+        "m": 3,
+        "m_L": 255211775190703847597530955573826158589,
+        "p": 52435875175126190479447740508185965837690552500527637822603658699938581184513,
+        "piso_exacto": true,
+        "t_probados": [
+          1,
+          2,
+          3,
+          3,
+          6
+        ],
+        "techo_exacto": true,
+        "w": 126
+      },
+      {
+        "condicion_en_rango": true,
+        "cuerpo": "Ed25519",
+        "filas": [
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 1,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 2,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 3,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 7,
+            "techo_ok": true
+          },
+          {
+            "condicion_forma": true,
+            "piso_ok": true,
+            "t": 11,
+            "techo_ok": true
+          }
+        ],
+        "m": 4,
+        "m_L": 4722366482869645213692,
+        "p": 57896044618658097711785492504343953926634992332820282019728792003956564819949,
+        "piso_exacto": true,
+        "t_probados": [
+          1,
+          2,
+          3,
+          7,
+          11
+        ],
+        "techo_exacto": true,
+        "w": 70
+      }
+    ],
+    "lema": "K_max(t) = t m L y K_min(t) = -(m L + 1) para todo t, independientes de p; exactos cuando t m L < B^(2m-1).",
+    "veredicto": "El techo escala con t y el piso satura en -(m L + 1): el umbral lo fija solo el maximo acarreo positivo. Las dos identidades se verifican en los cinco cuerpos y en el caso de la anatomia."
+  },
+  "parte_b_anatomia": {
+    "barrido": {
+      "con_desfase": [
+        {
+          "cuerpo": "Ed25519",
+          "m": 4,
+          "w": 70
+        },
+        {
+          "cuerpo": "Ed25519",
+          "m": 4,
+          "w": 76
+        },
+        {
+          "cuerpo": "Ed25519",
+          "m": 4,
+          "w": 80
+        }
+      ],
+      "desfases": [
+        0,
+        1
+      ],
+      "filas": [
+        {
+          "cuerpo": "Ed25519",
+          "desfase": 0,
+          "m": 5,
+          "t_ancla": 8711228593176024672218176322844698561741,
+          "t_single": 8711228593176024672218176322844698561741,
+          "w": 60
+        },
+        {
+          "cuerpo": "Ed25519",
+          "desfase": 0,
+          "m": 4,
+          "t_ancla": 42535295865117307935227668938184720385,
+          "t_single": 42535295865117307935227668938184720385,
+          "w": 64
+        },
+        {
+          "cuerpo": "Ed25519",
+          "desfase": 1,
+          "m": 4,
+          "t_ancla": 10384593717069655257069788751462401,
+          "t_single": 10384593717069655257069788751462400,
+          "w": 70
+        },
+        {
+          "cuerpo": "Ed25519",
+          "desfase": 1,
+          "m": 4,
+          "t_ancla": 2535301200456458802993439965185,
+          "t_single": 2535301200456458802993439965184,
+          "w": 76
+        },
+        {
+          "cuerpo": "Ed25519",
+          "desfase": 1,
+          "m": 4,
+          "t_ancla": 9903520314283042199193001985,
+          "t_single": 9903520314283042199193001984,
+          "w": 80
+        },
+        {
+          "cuerpo": "Ed25519",
+          "desfase": 0,
+          "m": 4,
+          "t_ancla": 9671406556917033397649409,
+          "t_single": 9671406556917033397649409,
+          "w": 85
+        },
+        {
+          "cuerpo": "Ed25519",
+          "desfase": 0,
+          "m": 3,
+          "t_ancla": 3223802185639011132549803,
+          "t_single": 3223802185639011132549803,
+          "w": 86
+        },
+        {
+          "cuerpo": "Ed25519",
+          "desfase": 0,
+          "m": 3,
+          "t_ancla": 12592977287652387236523,
+          "t_single": 12592977287652387236523,
+          "w": 90
+        },
+        {
+          "cuerpo": "Ed25519",
+          "desfase": 0,
+          "m": 3,
+          "t_ancla": 12009599006321323,
+          "t_single": 12009599006321323,
+          "w": 100
+        },
+        {
+          "cuerpo": "Ed25519",
+          "desfase": 0,
+          "m": 3,
+          "t_ancla": 11453246123,
+          "t_single": 11453246123,
+          "w": 110
+        },
+        {
+          "cuerpo": "Ed25519",
+          "desfase": 0,
+          "m": 3,
+          "t_ancla": 10923,
+          "t_single": 10923,
+          "w": 120
+        },
+        {
+          "cuerpo": "Ed25519",
+          "desfase": 0,
+          "m": 3,
+          "t_ancla": 3,
+          "t_single": 3,
+          "w": 126
+        },
+        {
+          "cuerpo": "BN254",
+          "desfase": 0,
+          "m": 5,
+          "t_ancla": 3293376748194978667399886323408566788561,
+          "t_single": 3293376748194978667399886323408566788561,
+          "w": 60
+        },
+        {
+          "cuerpo": "BN254",
+          "desfase": 0,
+          "m": 4,
+          "t_ancla": 16080941153295794261337263938007252514,
+          "t_single": 16080941153295794261337263938007252514,
+          "w": 64
+        },
+        {
+          "cuerpo": "BN254",
+          "desfase": 0,
+          "m": 4,
+          "t_ancla": 3926011023753856020624788930245657,
+          "t_single": 3926011023753856020624788930245657,
+          "w": 70
+        },
+        {
+          "cuerpo": "BN254",
+          "desfase": 0,
+          "m": 4,
+          "t_ancla": 958498785096156255034549665499,
+          "t_single": 958498785096156255034549665499,
+          "w": 76
+        },
+        {
+          "cuerpo": "BN254",
+          "desfase": 0,
+          "m": 4,
+          "t_ancla": 3744135879281860371228663175,
+          "t_single": 3744135879281860371228663175,
+          "w": 80
+        },
+        {
+          "cuerpo": "BN254",
+          "desfase": 0,
+          "m": 4,
+          "t_ancla": 3656382694611191768777989,
+          "t_single": 3656382694611191768777989,
+          "w": 85
+        },
+        {
+          "cuerpo": "BN254",
+          "desfase": 0,
+          "m": 3,
+          "t_ancla": 1218794231537063922925997,
+          "t_single": 1218794231537063922925997,
+          "w": 86
+        },
+        {
+          "cuerpo": "BN254",
+          "desfase": 0,
+          "m": 3,
+          "t_ancla": 4760914966941655948930,
+          "t_single": 4760914966941655948930,
+          "w": 90
+        },
+        {
+          "cuerpo": "BN254",
+          "desfase": 0,
+          "m": 3,
+          "t_ancla": 4540362326566369,
+          "t_single": 4540362326566369,
+          "w": 100
+        },
+        {
+          "cuerpo": "BN254",
+          "desfase": 0,
+          "m": 3,
+          "t_ancla": 4330026939,
+          "t_single": 4330026939,
+          "w": 110
+        },
+        {
+          "cuerpo": "BN254",
+          "desfase": 0,
+          "m": 3,
+          "t_ancla": 4130,
+          "t_single": 4130,
+          "w": 120
+        },
+        {
+          "cuerpo": "BN254",
+          "desfase": 0,
+          "m": 3,
+          "t_ancla": 2,
+          "t_single": 2,
+          "w": 126
+        },
+        {
+          "cuerpo": "BLS12-381",
+          "desfase": 0,
+          "m": 5,
+          "t_ancla": 7889673606244283215998895323050634968907,
+          "t_single": 7889673606244283215998895323050634968907,
+          "w": 60
+        },
+        {
+          "cuerpo": "BLS12-381",
+          "desfase": 0,
+          "m": 4,
+          "t_ancla": 38523796905489664109293917846591493460,
+          "t_single": 38523796905489664109293917846591493460,
+          "w": 64
+        },
+        {
+          "cuerpo": "BLS12-381",
+          "desfase": 0,
+          "m": 4,
+          "t_ancla": 9405223853879312526181193739491618,
+          "t_single": 9405223853879312526181193739491618,
+          "w": 70
+        },
+        {
+          "cuerpo": "BLS12-381",
+          "desfase": 0,
+          "m": 4,
+          "t_ancla": 2296197229951004034710290938016,
+          "t_single": 2296197229951004034710290938016,
+          "w": 76
+        },
+        {
+          "cuerpo": "BLS12-381",
+          "desfase": 0,
+          "m": 4,
+          "t_ancla": 8969520429496109510586962686,
+          "t_single": 8969520429496109510586962686,
+          "w": 80
+        },
+        {
+          "cuerpo": "BLS12-381",
+          "desfase": 0,
+          "m": 4,
+          "t_ancla": 8759297294429794443932574,
+          "t_single": 8759297294429794443932574,
+          "w": 85
+        },
+        {
+          "cuerpo": "BLS12-381",
+          "desfase": 0,
+          "m": 3,
+          "t_ancla": 2919765764809931481310858,
+          "t_single": 2919765764809931481310858,
+          "w": 86
+        },
+        {
+          "cuerpo": "BLS12-381",
+          "desfase": 0,
+          "m": 3,
+          "t_ancla": 11405335018788794848871,
+          "t_single": 11405335018788794848871,
+          "w": 90
+        },
+        {
+          "cuerpo": "BLS12-381",
+          "desfase": 0,
+          "m": 3,
+          "t_ancla": 10876975077427669,
+          "t_single": 10876975077427669,
+          "w": 100
+        },
+        {
+          "cuerpo": "BLS12-381",
+          "desfase": 0,
+          "m": 3,
+          "t_ancla": 10373091772,
+          "t_single": 10373091772,
+          "w": 110
+        },
+        {
+          "cuerpo": "BLS12-381",
+          "desfase": 0,
+          "m": 3,
+          "t_ancla": 9893,
+          "t_single": 9893,
+          "w": 120
+        },
+        {
+          "cuerpo": "BLS12-381",
+          "desfase": 0,
+          "m": 3,
+          "t_ancla": 3,
+          "t_single": 3,
+          "w": 126
+        }
+      ]
+    },
+    "caso": {
+      "B": 1180591620717411303424,
+      "L": 1180591620717411303423,
+      "ancla": {
+        "exceso_es_delta": true,
+        "exceso_sobre_techo_pred": 35184372088831,
+        "k0": 0,
+        "max_K": 49039857307708443467467104868809893875799651909875269631,
+        "t": 10384593717069655257069788751462401
+      },
+      "c": 49039857307708443467467104868809893875799651909875269631,
+      "c_menos_1_mas_delta": true,
+      "congruencias": {
+        "B2_igual_B_mod_mL": true,
+        "delta_desde_congruencia": 35184372088831,
+        "dos_115_igual_2_45_mod_mL": true,
+        "m_divide_B": true
+      },
+      "cuerpo": "Ed25519",
+      "delta": 35184372088831,
+      "delta_2_45_menos_1": true,
+      "desfase_ancla": 1,
+      "desplazada_k1": {
+        "factor_sobre_delta": 11314847,
+        "holgura_bajo_techo_pred": 398105760105244312710,
+        "k0": 1,
+        "max_K": 49039857307708443467467104868809893477693856620258868090,
+        "recupera_al_menos_delta": true,
+        "t": 10384593717069655257069788751462400,
+        "u_nz": [
+          [
+            1,
+            -1
+          ]
+        ]
+      },
+      "exhaustivo": {
+        "caja_cubre": true,
+        "dispara": false,
+        "dominio": 16384,
+        "evaluados": 80,
+        "mejor_u_nz": null,
+        "t_exhaustivo": 10384593717069655257069788751462400,
+        "t_ref": 10384593717069655257069788751462399
+      },
+      "filas": [
+        {
+          "Q_int": 2,
+          "R_int": 14119558874979547267292681013829403749538263531988213332332383630804947828715,
+          "factible": true,
+          "k0": 0,
+          "max_K": 49039857307708443467467104868809893875799651909875269631,
+          "min_K": 0,
+          "pico_menos_techo_pred": 35184372088831,
+          "recupera_delta": false,
+          "t": 10384593717069655257069788751462401
+        },
+        {
+          "Q_int": 3122753413770281307990,
+          "R_int": 1246674195143957909237974175741570868934250277922527385976301824539025125546,
+          "factible": true,
+          "k0": 1,
+          "max_K": 49039857307708443467467104868809893477693856620258868090,
+          "min_K": -205447436163725387685,
+          "pico_menos_techo_pred": -398105760105244312710,
+          "recupera_delta": true,
+          "t": 10384593717069655257069788751462400
+        },
+        {
+          "Q_int": 3686696513863885314100383389257575887943842,
+          "R_int": 5691163362380512073758772016477773813509711736053391529659043435565460866910,
+          "factible": true,
+          "k0": 2,
+          "max_K": 49039857307708443467467104868809893450366020551151713428,
+          "min_K": -240597841804535233385,
+          "pico_menos_techo_pred": -425433596174351467372,
+          "recupera_delta": true,
+          "t": 10384593717069655257069788751462400
+        },
+        {
+          "Q_int": 4352483012395794573807787317854299808085955480206125072378511584,
+          "R_int": 9990172857576867399682343888978463891017221952556763717263702668081508892448,
+          "factible": true,
+          "k0": 3,
+          "max_K": 49039857307708443467467104868809893450366017092538768810,
+          "min_K": -365351510417756214455,
+          "pico_menos_techo_pred": -425433599632964411990,
+          "recupera_delta": true,
+          "t": 10384593717069655257069788751462400
+        }
+      ],
+      "m": 4,
+      "m_L": 4722366482869645213692,
+      "n": 7,
+      "p": 57896044618658097711785492504343953926634992332820282019728792003956564819949,
+      "t_pred": 10384593717069655257069788751462401,
+      "t_single": 10384593717069655257069788751462400,
+      "techo_pred": 49039857307708443467467104868809893875799616725503180800,
+      "w": 70
+    },
+    "veredicto": "En p=2^255-19, m=4, w=70 el pliegue anclado en k0=0 tiene pico c y rebasa K_max(t_pred-1)=c-delta por delta exactamente; el desplazado u_1=-1 baja el pico por debajo de ese techo y ahorra una unidad de t. Medido: el desfase ancla/minimo es 1, la recuperacion del pliegue desplazado supera delta en mas de 1e7 veces, y la enumeracion exhaustiva no halla umbral menor. El desfase no es universal: el barrido lo encuentra solo en Ed25519 con m=4, no en BN254 ni BLS12-381."
+  },
+  "parte_c_malla": {
+    "cuerpos_coinciden": 5,
+    "filas": [
+      {
+        "cuerpo": "M31",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 22,
+        "n": 43,
+        "origen": "cuerpo",
+        "t_por_k0": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "t_single": 6,
+        "w": 12
+      },
+      {
+        "cuerpo": "BabyBear",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 22,
+        "n": 43,
+        "origen": "cuerpo",
+        "t_por_k0": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "t_single": 6,
+        "w": 12
+      },
+      {
+        "cuerpo": "Goldilocks",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 9,
+        "n": 17,
+        "origen": "cuerpo",
+        "t_por_k0": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "t_single": 8,
+        "w": 29
+      },
+      {
+        "cuerpo": "BN254",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 3,
+        "n": 5,
+        "origen": "cuerpo",
+        "t_por_k0": [
+          5,
+          5,
+          5
+        ],
+        "t_single": 5,
+        "w": 125
+      },
+      {
+        "cuerpo": "BLS12-381",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 3,
+        "n": 5,
+        "origen": "cuerpo",
+        "t_por_k0": [
+          3,
+          3,
+          3
+        ],
+        "t_single": 3,
+        "w": 126
+      },
+      {
+        "cuerpo": "P-192",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 3,
+        "n": 5,
+        "origen": "malla",
+        "t_por_k0": [
+          21846,
+          21846,
+          21846
+        ],
+        "t_single": 21846,
+        "w": 88
+      },
+      {
+        "cuerpo": "P-192",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 3,
+        "n": 5,
+        "origen": "malla",
+        "t_por_k0": [
+          342,
+          342,
+          342
+        ],
+        "t_single": 342,
+        "w": 91
+      },
+      {
+        "cuerpo": "P-192",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 2,
+        "n": 3,
+        "origen": "malla",
+        "t_por_k0": [
+          1,
+          1
+        ],
+        "t_single": 1,
+        "w": 130
+      },
+      {
+        "cuerpo": "P-224",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 3,
+        "n": 5,
+        "origen": "malla",
+        "t_por_k0": [
+          21846,
+          21846,
+          21846
+        ],
+        "t_single": 21846,
+        "w": 104
+      },
+      {
+        "cuerpo": "P-224",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 3,
+        "n": 5,
+        "origen": "malla",
+        "t_por_k0": [
+          342,
+          342,
+          342
+        ],
+        "t_single": 342,
+        "w": 107
+      },
+      {
+        "cuerpo": "P-224",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 2,
+        "n": 3,
+        "origen": "malla",
+        "t_por_k0": [
+          1,
+          1
+        ],
+        "t_single": 1,
+        "w": 130
+      },
+      {
+        "cuerpo": "secp224k1",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 3,
+        "n": 5,
+        "origen": "malla",
+        "t_por_k0": [
+          21846,
+          21846,
+          21846
+        ],
+        "t_single": 21846,
+        "w": 104
+      },
+      {
+        "cuerpo": "secp224k1",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 3,
+        "n": 5,
+        "origen": "malla",
+        "t_por_k0": [
+          342,
+          342,
+          342
+        ],
+        "t_single": 342,
+        "w": 107
+      },
+      {
+        "cuerpo": "secp224k1",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 2,
+        "n": 3,
+        "origen": "malla",
+        "t_por_k0": [
+          1,
+          1
+        ],
+        "t_single": 1,
+        "w": 130
+      },
+      {
+        "cuerpo": "BN254",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 3,
+        "n": 5,
+        "origen": "malla",
+        "t_por_k0": [
+          16518,
+          16518,
+          16518
+        ],
+        "t_single": 16518,
+        "w": 119
+      },
+      {
+        "cuerpo": "BN254",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 3,
+        "n": 5,
+        "origen": "malla",
+        "t_por_k0": [
+          259,
+          259,
+          259
+        ],
+        "t_single": 259,
+        "w": 122
+      },
+      {
+        "cuerpo": "BN254",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 2,
+        "n": 3,
+        "origen": "malla",
+        "t_por_k0": [
+          1,
+          1
+        ],
+        "t_single": 1,
+        "w": 130
+      },
+      {
+        "cuerpo": "Ed25519",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 3,
+        "n": 5,
+        "origen": "malla",
+        "t_por_k0": [
+          43691,
+          43691,
+          43691
+        ],
+        "t_single": 43691,
+        "w": 119
+      },
+      {
+        "cuerpo": "Ed25519",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 3,
+        "n": 5,
+        "origen": "malla",
+        "t_por_k0": [
+          683,
+          683,
+          683
+        ],
+        "t_single": 683,
+        "w": 122
+      },
+      {
+        "cuerpo": "Ed25519",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 2,
+        "n": 3,
+        "origen": "malla",
+        "t_por_k0": [
+          1,
+          1
+        ],
+        "t_single": 1,
+        "w": 130
+      },
+      {
+        "cuerpo": "BLS12-381",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 3,
+        "n": 5,
+        "origen": "malla",
+        "t_por_k0": [
+          39571,
+          39571,
+          39571
+        ],
+        "t_single": 39571,
+        "w": 119
+      },
+      {
+        "cuerpo": "BLS12-381",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 3,
+        "n": 5,
+        "origen": "malla",
+        "t_por_k0": [
+          619,
+          619,
+          619
+        ],
+        "t_single": 619,
+        "w": 122
+      },
+      {
+        "cuerpo": "BLS12-381",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 2,
+        "n": 3,
+        "origen": "malla",
+        "t_por_k0": [
+          1,
+          1
+        ],
+        "t_single": 1,
+        "w": 130
+      },
+      {
+        "cuerpo": "P-256",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 3,
+        "n": 5,
+        "origen": "malla",
+        "t_por_k0": [
+          21846,
+          21846,
+          21846
+        ],
+        "t_single": 21846,
+        "w": 120
+      },
+      {
+        "cuerpo": "P-256",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 3,
+        "n": 5,
+        "origen": "malla",
+        "t_por_k0": [
+          342,
+          342,
+          342
+        ],
+        "t_single": 342,
+        "w": 123
+      },
+      {
+        "cuerpo": "P-256",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 2,
+        "n": 3,
+        "origen": "malla",
+        "t_por_k0": [
+          1,
+          1
+        ],
+        "t_single": 1,
+        "w": 130
+      },
+      {
+        "cuerpo": "secp256k1",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 3,
+        "n": 5,
+        "origen": "malla",
+        "t_por_k0": [
+          21846,
+          21846,
+          21846
+        ],
+        "t_single": 21846,
+        "w": 120
+      },
+      {
+        "cuerpo": "secp256k1",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 3,
+        "n": 5,
+        "origen": "malla",
+        "t_por_k0": [
+          342,
+          342,
+          342
+        ],
+        "t_single": 342,
+        "w": 123
+      },
+      {
+        "cuerpo": "secp256k1",
+        "forma_exacta": true,
+        "k0_optimo": 0,
+        "m": 2,
+        "n": 3,
+        "origen": "malla",
+        "t_por_k0": [
+          1,
+          1
+        ],
+        "t_single": 1,
+        "w": 130
+      }
+    ],
+    "puntos": 29,
+    "t_min_port19": {
+      "BLS12-381": 3,
+      "BN254": 5,
+      "BabyBear": 6,
+      "Goldilocks": 8,
+      "M31": 6
+    },
+    "veredicto": "t_single reproduce t_min de H_ZK_PORT_19 en los cinco cuerpos (5/5): 6,6,8,5,3. La malla de 29 puntos fija el umbral sin enumerar u."
+  },
+  "parte_d_pliegue_unico": {
+    "cubo": 18432,
+    "fallos": 0,
+    "formula": "t_single = min_{k0} max(1, ceil(max_k K_k^(k0) / (m L)))",
+    "pre_registro": "Falsificador: enumerar todo u in {-2,-1,0,1} con U<0 en los puntos de m in {2,3} de la malla y comprobar min_u t(u) == t_single. Un multi-pliegue con umbral menor refuta la formula.",
+    "puntos": [
+      {
+        "activas": 4,
+        "caja_cubre": true,
+        "cuerpo": "BN254",
+        "dispara": false,
+        "dominio": 1024,
+        "evaluados": 26,
+        "evaluados_activas": 256,
+        "m": 3,
+        "mejor_u_nz": null,
+        "motivo": "",
+        "n": 5,
+        "p": 21888242871839275222246405745257275088548364400416034343698204186575808495617,
+        "t_exhaustivo": 5,
+        "t_exhaustivo_activas": 5,
+        "t_ref": 4,
+        "t_single": 5,
+        "w": 125
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "BLS12-381",
+        "dispara": false,
+        "dominio": 1024,
+        "evaluados": 26,
+        "evaluados_activas": 1,
+        "m": 3,
+        "mejor_u_nz": null,
+        "motivo": "",
+        "n": 5,
+        "p": 52435875175126190479447740508185965837690552500527637822603658699938581184513,
+        "t_exhaustivo": 3,
+        "t_exhaustivo_activas": 3,
+        "t_ref": 2,
+        "t_single": 3,
+        "w": 126
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "P-192",
+        "dispara": false,
+        "dominio": 1024,
+        "evaluados": 80,
+        "evaluados_activas": 1,
+        "m": 3,
+        "mejor_u_nz": null,
+        "motivo": "",
+        "n": 5,
+        "p": 6277101735386680763835789423207666416083908700390324961279,
+        "t_exhaustivo": 21846,
+        "t_exhaustivo_activas": 21846,
+        "t_ref": 21845,
+        "t_single": 21846,
+        "w": 88
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "P-192",
+        "dispara": false,
+        "dominio": 1024,
+        "evaluados": 80,
+        "evaluados_activas": 1,
+        "m": 3,
+        "mejor_u_nz": null,
+        "motivo": "",
+        "n": 5,
+        "p": 6277101735386680763835789423207666416083908700390324961279,
+        "t_exhaustivo": 342,
+        "t_exhaustivo_activas": 342,
+        "t_ref": 341,
+        "t_single": 342,
+        "w": 91
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "P-192",
+        "dispara": false,
+        "dominio": 0,
+        "evaluados": 0,
+        "evaluados_activas": 0,
+        "m": 2,
+        "mejor_u_nz": null,
+        "motivo": "t_single=1: sin margen inferior",
+        "n": 3,
+        "p": 6277101735386680763835789423207666416083908700390324961279,
+        "t_exhaustivo": 1,
+        "t_exhaustivo_activas": 1,
+        "t_ref": 1,
+        "t_single": 1,
+        "w": 130
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "P-224",
+        "dispara": false,
+        "dominio": 1024,
+        "evaluados": 80,
+        "evaluados_activas": 1,
+        "m": 3,
+        "mejor_u_nz": null,
+        "motivo": "",
+        "n": 5,
+        "p": 26959946667150639794667015087019630673557916260026308143510066298881,
+        "t_exhaustivo": 21846,
+        "t_exhaustivo_activas": 21846,
+        "t_ref": 21845,
+        "t_single": 21846,
+        "w": 104
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "P-224",
+        "dispara": false,
+        "dominio": 1024,
+        "evaluados": 80,
+        "evaluados_activas": 1,
+        "m": 3,
+        "mejor_u_nz": null,
+        "motivo": "",
+        "n": 5,
+        "p": 26959946667150639794667015087019630673557916260026308143510066298881,
+        "t_exhaustivo": 342,
+        "t_exhaustivo_activas": 342,
+        "t_ref": 341,
+        "t_single": 342,
+        "w": 107
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "P-224",
+        "dispara": false,
+        "dominio": 0,
+        "evaluados": 0,
+        "evaluados_activas": 0,
+        "m": 2,
+        "mejor_u_nz": null,
+        "motivo": "t_single=1: sin margen inferior",
+        "n": 3,
+        "p": 26959946667150639794667015087019630673557916260026308143510066298881,
+        "t_exhaustivo": 1,
+        "t_exhaustivo_activas": 1,
+        "t_ref": 1,
+        "t_single": 1,
+        "w": 130
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "secp224k1",
+        "dispara": false,
+        "dominio": 1024,
+        "evaluados": 80,
+        "evaluados_activas": 1,
+        "m": 3,
+        "mejor_u_nz": null,
+        "motivo": "",
+        "n": 5,
+        "p": 26959946667150639794667015087019630673637144422540572481099315275117,
+        "t_exhaustivo": 21846,
+        "t_exhaustivo_activas": 21846,
+        "t_ref": 21845,
+        "t_single": 21846,
+        "w": 104
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "secp224k1",
+        "dispara": false,
+        "dominio": 1024,
+        "evaluados": 80,
+        "evaluados_activas": 1,
+        "m": 3,
+        "mejor_u_nz": null,
+        "motivo": "",
+        "n": 5,
+        "p": 26959946667150639794667015087019630673637144422540572481099315275117,
+        "t_exhaustivo": 342,
+        "t_exhaustivo_activas": 342,
+        "t_ref": 341,
+        "t_single": 342,
+        "w": 107
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "secp224k1",
+        "dispara": false,
+        "dominio": 0,
+        "evaluados": 0,
+        "evaluados_activas": 0,
+        "m": 2,
+        "mejor_u_nz": null,
+        "motivo": "t_single=1: sin margen inferior",
+        "n": 3,
+        "p": 26959946667150639794667015087019630673637144422540572481099315275117,
+        "t_exhaustivo": 1,
+        "t_exhaustivo_activas": 1,
+        "t_ref": 1,
+        "t_single": 1,
+        "w": 130
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "BN254",
+        "dispara": false,
+        "dominio": 1024,
+        "evaluados": 26,
+        "evaluados_activas": 1,
+        "m": 3,
+        "mejor_u_nz": null,
+        "motivo": "",
+        "n": 5,
+        "p": 21888242871839275222246405745257275088548364400416034343698204186575808495617,
+        "t_exhaustivo": 16518,
+        "t_exhaustivo_activas": 16518,
+        "t_ref": 16517,
+        "t_single": 16518,
+        "w": 119
+      },
+      {
+        "activas": 3,
+        "caja_cubre": true,
+        "cuerpo": "BN254",
+        "dispara": false,
+        "dominio": 1024,
+        "evaluados": 26,
+        "evaluados_activas": 64,
+        "m": 3,
+        "mejor_u_nz": null,
+        "motivo": "",
+        "n": 5,
+        "p": 21888242871839275222246405745257275088548364400416034343698204186575808495617,
+        "t_exhaustivo": 259,
+        "t_exhaustivo_activas": 259,
+        "t_ref": 258,
+        "t_single": 259,
+        "w": 122
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "BN254",
+        "dispara": false,
+        "dominio": 0,
+        "evaluados": 0,
+        "evaluados_activas": 0,
+        "m": 2,
+        "mejor_u_nz": null,
+        "motivo": "t_single=1: sin margen inferior",
+        "n": 3,
+        "p": 21888242871839275222246405745257275088548364400416034343698204186575808495617,
+        "t_exhaustivo": 1,
+        "t_exhaustivo_activas": 1,
+        "t_ref": 1,
+        "t_single": 1,
+        "w": 130
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "Ed25519",
+        "dispara": false,
+        "dominio": 1024,
+        "evaluados": 26,
+        "evaluados_activas": 1,
+        "m": 3,
+        "mejor_u_nz": null,
+        "motivo": "",
+        "n": 5,
+        "p": 57896044618658097711785492504343953926634992332820282019728792003956564819949,
+        "t_exhaustivo": 43691,
+        "t_exhaustivo_activas": 43691,
+        "t_ref": 43690,
+        "t_single": 43691,
+        "w": 119
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "Ed25519",
+        "dispara": false,
+        "dominio": 1024,
+        "evaluados": 26,
+        "evaluados_activas": 1,
+        "m": 3,
+        "mejor_u_nz": null,
+        "motivo": "",
+        "n": 5,
+        "p": 57896044618658097711785492504343953926634992332820282019728792003956564819949,
+        "t_exhaustivo": 683,
+        "t_exhaustivo_activas": 683,
+        "t_ref": 682,
+        "t_single": 683,
+        "w": 122
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "Ed25519",
+        "dispara": false,
+        "dominio": 0,
+        "evaluados": 0,
+        "evaluados_activas": 0,
+        "m": 2,
+        "mejor_u_nz": null,
+        "motivo": "t_single=1: sin margen inferior",
+        "n": 3,
+        "p": 57896044618658097711785492504343953926634992332820282019728792003956564819949,
+        "t_exhaustivo": 1,
+        "t_exhaustivo_activas": 1,
+        "t_ref": 1,
+        "t_single": 1,
+        "w": 130
+      },
+      {
+        "activas": 2,
+        "caja_cubre": true,
+        "cuerpo": "BLS12-381",
+        "dispara": false,
+        "dominio": 1024,
+        "evaluados": 26,
+        "evaluados_activas": 16,
+        "m": 3,
+        "mejor_u_nz": null,
+        "motivo": "",
+        "n": 5,
+        "p": 52435875175126190479447740508185965837690552500527637822603658699938581184513,
+        "t_exhaustivo": 39571,
+        "t_exhaustivo_activas": 39571,
+        "t_ref": 39570,
+        "t_single": 39571,
+        "w": 119
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "BLS12-381",
+        "dispara": false,
+        "dominio": 1024,
+        "evaluados": 26,
+        "evaluados_activas": 1,
+        "m": 3,
+        "mejor_u_nz": null,
+        "motivo": "",
+        "n": 5,
+        "p": 52435875175126190479447740508185965837690552500527637822603658699938581184513,
+        "t_exhaustivo": 619,
+        "t_exhaustivo_activas": 619,
+        "t_ref": 618,
+        "t_single": 619,
+        "w": 122
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "BLS12-381",
+        "dispara": false,
+        "dominio": 0,
+        "evaluados": 0,
+        "evaluados_activas": 0,
+        "m": 2,
+        "mejor_u_nz": null,
+        "motivo": "t_single=1: sin margen inferior",
+        "n": 3,
+        "p": 52435875175126190479447740508185965837690552500527637822603658699938581184513,
+        "t_exhaustivo": 1,
+        "t_exhaustivo_activas": 1,
+        "t_ref": 1,
+        "t_single": 1,
+        "w": 130
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "P-256",
+        "dispara": false,
+        "dominio": 1024,
+        "evaluados": 26,
+        "evaluados_activas": 1,
+        "m": 3,
+        "mejor_u_nz": null,
+        "motivo": "",
+        "n": 5,
+        "p": 115792089210356248762697446949407573530086143415290314195533631308867097853951,
+        "t_exhaustivo": 21846,
+        "t_exhaustivo_activas": 21846,
+        "t_ref": 21845,
+        "t_single": 21846,
+        "w": 120
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "P-256",
+        "dispara": false,
+        "dominio": 1024,
+        "evaluados": 26,
+        "evaluados_activas": 1,
+        "m": 3,
+        "mejor_u_nz": null,
+        "motivo": "",
+        "n": 5,
+        "p": 115792089210356248762697446949407573530086143415290314195533631308867097853951,
+        "t_exhaustivo": 342,
+        "t_exhaustivo_activas": 342,
+        "t_ref": 341,
+        "t_single": 342,
+        "w": 123
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "P-256",
+        "dispara": false,
+        "dominio": 0,
+        "evaluados": 0,
+        "evaluados_activas": 0,
+        "m": 2,
+        "mejor_u_nz": null,
+        "motivo": "t_single=1: sin margen inferior",
+        "n": 3,
+        "p": 115792089210356248762697446949407573530086143415290314195533631308867097853951,
+        "t_exhaustivo": 1,
+        "t_exhaustivo_activas": 1,
+        "t_ref": 1,
+        "t_single": 1,
+        "w": 130
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "secp256k1",
+        "dispara": false,
+        "dominio": 1024,
+        "evaluados": 26,
+        "evaluados_activas": 1,
+        "m": 3,
+        "mejor_u_nz": null,
+        "motivo": "",
+        "n": 5,
+        "p": 115792089237316195423570985008687907853269984665640564039457584007908834671663,
+        "t_exhaustivo": 21846,
+        "t_exhaustivo_activas": 21846,
+        "t_ref": 21845,
+        "t_single": 21846,
+        "w": 120
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "secp256k1",
+        "dispara": false,
+        "dominio": 1024,
+        "evaluados": 26,
+        "evaluados_activas": 1,
+        "m": 3,
+        "mejor_u_nz": null,
+        "motivo": "",
+        "n": 5,
+        "p": 115792089237316195423570985008687907853269984665640564039457584007908834671663,
+        "t_exhaustivo": 342,
+        "t_exhaustivo_activas": 342,
+        "t_ref": 341,
+        "t_single": 342,
+        "w": 123
+      },
+      {
+        "activas": 0,
+        "caja_cubre": true,
+        "cuerpo": "secp256k1",
+        "dispara": false,
+        "dominio": 0,
+        "evaluados": 0,
+        "evaluados_activas": 0,
+        "m": 2,
+        "mejor_u_nz": null,
+        "motivo": "t_single=1: sin margen inferior",
+        "n": 3,
+        "p": 115792089237316195423570985008687907853269984665640564039457584007908834671663,
+        "t_exhaustivo": 1,
+        "t_exhaustivo_activas": 1,
+        "t_ref": 1,
+        "t_single": 1,
+        "w": 130
+      }
+    ],
+    "puntos_evaluados": 26,
+    "signo": "El numerador es el maximo acarreo positivo max_k K_k, no |K_k|. Restricciones: min_k K_k >= -(m L + 1), 0 <= Q' < B^m, R' = (-p U) mod M y K_(2m-2) = 0.",
+    "vectores": 792,
+    "veredicto": "El falsificador no dispara en ninguno de los puntos de m in {2,3}: min_u t(u) = t_single. En los puntos de m=2 el umbral es 1 porque p < B^2: no hay margen inferior y el test es trivial ahi. El peso esta en m=3, donde se recorren 18432 vectores del cubo {-2,-1,0,1}^(2m-1) (792 factibles) sin hallar multi-pliegue con umbral menor. La columna 'activas' confirma que el dominio poda de la propagacion suele ser vacio: el umbral lo fija el pliegue unico, no un multi-pliegue."
+  },
+  "parte_e_c1_c2": {
+    "filas": [
+      {
+        "cuerpo": "M31",
+        "m": 22,
+        "t_C2_ancho": 4,
+        "t_jump_pos": 6,
+        "t_max_C1": 4,
+        "t_min_modelo_b": 6,
+        "t_min_sobre_C1": true,
+        "w": 12
+      },
+      {
+        "cuerpo": "BabyBear",
+        "m": 22,
+        "t_C2_ancho": 4,
+        "t_jump_pos": 6,
+        "t_max_C1": 4,
+        "t_min_modelo_b": 6,
+        "t_min_sobre_C1": true,
+        "w": 12
+      },
+      {
+        "cuerpo": "Goldilocks",
+        "m": 9,
+        "t_C2_ancho": 6,
+        "t_jump_pos": 8,
+        "t_max_C1": 6,
+        "t_min_modelo_b": 8,
+        "t_min_sobre_C1": true,
+        "w": 29
+      },
+      {
+        "cuerpo": "BN254",
+        "m": 3,
+        "t_C2_ancho": 3,
+        "t_jump_pos": 5,
+        "t_max_C1": 3,
+        "t_min_modelo_b": 5,
+        "t_min_sobre_C1": true,
+        "w": 125
+      },
+      {
+        "cuerpo": "BLS12-381",
+        "m": 3,
+        "t_C2_ancho": 1,
+        "t_jump_pos": 3,
+        "t_max_C1": 1,
+        "t_min_modelo_b": 3,
+        "t_min_sobre_C1": true,
+        "w": 126
+      }
+    ],
+    "separados": 5,
+    "veredicto": "C1 es no-desbordamiento de circuito (E_ff^(t) < p); C2 es la factibilidad algebraica del poliedro. verificar_poliedro no consulta C1: los cinco cuerpos certifican t_min > t_max(C1) sin contradiccion interna del Modelo B."
+  },
+  "parte_f_veredicto": "H_ZK_PORT_20 refina H_ZK_PORT_19: las cotas de acarreo son afiladas (K_max(t)=t m L, K_min=-(m L+1)), la formula del pliegue unico reproduce t_min=(6,6,8,5,3) y el contraejemplo de p=2^255-19 queda explicado: el ancla en k0=0 sobreestima en exactamente 1 y el desplazamiento u_1=-1 cierra la brecha. C1 y C2 son condiciones independientes.",
+  "refina": {
+    "esquema": "auditoria-circuitos-fp/h-zk-port-19",
+    "sha256": "672d8fa6fea44627db23e644b6885c3abe68709ed702a08b9bd5a00526846991"
+  },
+  "sha256": "3426980dba2658981cd791d417bd09448d6fab11dfe2a40b5f71bf2579c01bdc",
+  "version": "1.0.0"
+}
