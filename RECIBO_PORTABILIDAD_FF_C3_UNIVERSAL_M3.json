@@ -1,0 +1,1862 @@
+{
+  "esquema": "auditoria-circuitos-fp/h-zk-port-31",
+  "parte_a_modelo": {
+    "N_grid": [
+      2,
+      4,
+      8,
+      15,
+      16,
+      32,
+      256
+    ],
+    "R_grid": [
+      0,
+      1,
+      2,
+      5,
+      89,
+      90,
+      417,
+      418
+    ],
+    "S_max": "S_max = (m_qm + k_mul*m_v) L^2 + (k_add+1) L, L=2^w-1",
+    "barrido": {
+      "b": 18,
+      "m": [
+        2,
+        6
+      ],
+      "w": [
+        64,
+        128
+      ]
+    },
+    "contabilidad": {
+      "aditiva": "ceil(N/k_mul_max) + N*floor(r/(r_crit+1))",
+      "compartida": "max(ceil(N/k_mul_max), N*floor(r/(r_crit+1)))"
+    },
+    "curvas": [
+      {
+        "bits_p": 254,
+        "campo": "bn254",
+        "p": 21888242871839275222246405745257275088548364400416034343698204186575808495617
+      },
+      {
+        "bits_p": 255,
+        "campo": "bls12_381",
+        "p": 52435875175126190479447740508185965837690552500527637822603658699938581184513
+      },
+      {
+        "bits_p": 255,
+        "campo": "ed25519",
+        "p": 57896044618658097711785492504343953926634992332820282019728792003956564819949
+      },
+      {
+        "bits_p": 256,
+        "campo": "secp256k1",
+        "p": 115792089237316195423570985008687907853269984665640564039457584007908834671663
+      },
+      {
+        "bits_p": 256,
+        "campo": "p256",
+        "p": 115792089210356248762697446949407573530086143415290314195533631308867097853951
+      }
+    ],
+    "frontera": "Pareto (filas_totales min, k_ops_crit max, margen max)",
+    "regla_canonica": "pass",
+    "restricciones": {
+      "C1": "w * m >= bits_p (cobertura)",
+      "C2_bits": "2 * w <= bits_p (paridad, cota debil)",
+      "C2_primo": "S_max(w, m, k_mul=1, k_add=0) < p (no envolvente modulo p nativo)"
+    },
+    "teorema_m2": "C1 con m=2 => 2w>=bits_p => p<2^{2w}; S_max>=2L^2>=2^{2w}>p para w>=2 => C2_primo falla. Vacio sin excepcion de paridad."
+  },
+  "parte_b_teorema_m2": {
+    "bls12_381": {
+      "bits_p": 255,
+      "p_bits": 255,
+      "teorema_m2": {
+        "S_max_min": 463168356949264781694283940034751631410697962094115686913586713779630141079555,
+        "S_max_min_gt_p": true,
+        "bits_p": 255,
+        "c2_bits_admite": null,
+        "central_min": 231584178474632390847141970017375815705178839863597374225061669586099186434050,
+        "central_min_gt_p": true,
+        "m2_imposible": true,
+        "p": 52435875175126190479447740508185965837690552500527637822603658699938581184513,
+        "p_bits": 255,
+        "paridad": "impar",
+        "w_fallos": [],
+        "w_min_C1": 128
+      }
+    },
+    "bn254": {
+      "bits_p": 254,
+      "p_bits": 254,
+      "teorema_m2": {
+        "S_max_min": 115792089237316195423570985008687907852078996381417279417335772881901940899843,
+        "S_max_min_gt_p": true,
+        "bits_p": 254,
+        "c2_bits_admite": "127x2",
+        "central_min": 57896044618658097711785492504343953925954427598978405092802042789093028397058,
+        "central_min_gt_p": true,
+        "m2_imposible": true,
+        "p": 21888242871839275222246405745257275088548364400416034343698204186575808495617,
+        "p_bits": 254,
+        "paridad": "par",
+        "w_fallos": [],
+        "w_min_C1": 127
+      }
+    },
+    "ed25519": {
+      "bits_p": 255,
+      "p_bits": 255,
+      "teorema_m2": {
+        "S_max_min": 463168356949264781694283940034751631410697962094115686913586713779630141079555,
+        "S_max_min_gt_p": true,
+        "bits_p": 255,
+        "c2_bits_admite": null,
+        "central_min": 231584178474632390847141970017375815705178839863597374225061669586099186434050,
+        "central_min_gt_p": true,
+        "m2_imposible": true,
+        "p": 57896044618658097711785492504343953926634992332820282019728792003956564819949,
+        "p_bits": 255,
+        "paridad": "impar",
+        "w_fallos": [],
+        "w_min_C1": 128
+      }
+    },
+    "p256": {
+      "bits_p": 256,
+      "p_bits": 256,
+      "teorema_m2": {
+        "S_max_min": 463168356949264781694283940034751631410697962094115686913586713779630141079555,
+        "S_max_min_gt_p": true,
+        "bits_p": 256,
+        "c2_bits_admite": "128x2",
+        "central_min": 231584178474632390847141970017375815705178839863597374225061669586099186434050,
+        "central_min_gt_p": true,
+        "m2_imposible": true,
+        "p": 115792089210356248762697446949407573530086143415290314195533631308867097853951,
+        "p_bits": 256,
+        "paridad": "par",
+        "w_fallos": [],
+        "w_min_C1": 128
+      }
+    },
+    "secp256k1": {
+      "bits_p": 256,
+      "p_bits": 256,
+      "teorema_m2": {
+        "S_max_min": 463168356949264781694283940034751631410697962094115686913586713779630141079555,
+        "S_max_min_gt_p": true,
+        "bits_p": 256,
+        "c2_bits_admite": "128x2",
+        "central_min": 231584178474632390847141970017375815705178839863597374225061669586099186434050,
+        "central_min_gt_p": true,
+        "m2_imposible": true,
+        "p": 115792089237316195423570985008687907853269984665640564039457584007908834671663,
+        "p_bits": 256,
+        "paridad": "par",
+        "w_fallos": [],
+        "w_min_C1": 128
+      }
+    }
+  },
+  "parte_c_fronteras": {
+    "bls12_381": [
+      {
+        "b": 18,
+        "bits_signo": 89,
+        "campo": "bls12_381",
+        "filas_totales": 30,
+        "k_mul_max": 1,
+        "k_ops_crit": 2,
+        "m": 3,
+        "margen_signo": 0,
+        "range_bits": 89,
+        "w": 85
+      },
+      {
+        "b": 18,
+        "bits_signo": 68,
+        "campo": "bls12_381",
+        "filas_totales": 32,
+        "k_mul_max": 15,
+        "k_ops_crit": 16,
+        "m": 4,
+        "margen_signo": 3,
+        "range_bits": 71,
+        "w": 64
+      },
+      {
+        "b": 18,
+        "bits_signo": 90,
+        "campo": "bls12_381",
+        "filas_totales": 33,
+        "k_mul_max": 349524,
+        "k_ops_crit": 349525,
+        "m": 3,
+        "margen_signo": 17,
+        "range_bits": 107,
+        "w": 86
+      }
+    ],
+    "bn254": [
+      {
+        "b": 18,
+        "bits_signo": 89,
+        "campo": "bn254",
+        "filas_totales": 30,
+        "k_mul_max": 1,
+        "k_ops_crit": 2,
+        "m": 3,
+        "margen_signo": 0,
+        "range_bits": 89,
+        "w": 85
+      },
+      {
+        "b": 18,
+        "bits_signo": 68,
+        "campo": "bn254",
+        "filas_totales": 32,
+        "k_mul_max": 15,
+        "k_ops_crit": 16,
+        "m": 4,
+        "margen_signo": 3,
+        "range_bits": 71,
+        "w": 64
+      },
+      {
+        "b": 18,
+        "bits_signo": 90,
+        "campo": "bn254",
+        "filas_totales": 33,
+        "k_mul_max": 349524,
+        "k_ops_crit": 349525,
+        "m": 3,
+        "margen_signo": 17,
+        "range_bits": 107,
+        "w": 86
+      }
+    ],
+    "ed25519": [
+      {
+        "b": 18,
+        "bits_signo": 89,
+        "campo": "ed25519",
+        "filas_totales": 30,
+        "k_mul_max": 1,
+        "k_ops_crit": 2,
+        "m": 3,
+        "margen_signo": 0,
+        "range_bits": 89,
+        "w": 85
+      },
+      {
+        "b": 18,
+        "bits_signo": 68,
+        "campo": "ed25519",
+        "filas_totales": 32,
+        "k_mul_max": 15,
+        "k_ops_crit": 16,
+        "m": 4,
+        "margen_signo": 3,
+        "range_bits": 71,
+        "w": 64
+      },
+      {
+        "b": 18,
+        "bits_signo": 90,
+        "campo": "ed25519",
+        "filas_totales": 33,
+        "k_mul_max": 349524,
+        "k_ops_crit": 349525,
+        "m": 3,
+        "margen_signo": 17,
+        "range_bits": 107,
+        "w": 86
+      }
+    ],
+    "p256": [
+      {
+        "b": 18,
+        "bits_signo": 68,
+        "campo": "p256",
+        "filas_totales": 32,
+        "k_mul_max": 15,
+        "k_ops_crit": 16,
+        "m": 4,
+        "margen_signo": 3,
+        "range_bits": 71,
+        "w": 64
+      },
+      {
+        "b": 18,
+        "bits_signo": 90,
+        "campo": "p256",
+        "filas_totales": 33,
+        "k_mul_max": 349524,
+        "k_ops_crit": 349525,
+        "m": 3,
+        "margen_signo": 17,
+        "range_bits": 107,
+        "w": 86
+      }
+    ],
+    "secp256k1": [
+      {
+        "b": 18,
+        "bits_signo": 68,
+        "campo": "secp256k1",
+        "filas_totales": 32,
+        "k_mul_max": 15,
+        "k_ops_crit": 16,
+        "m": 4,
+        "margen_signo": 3,
+        "range_bits": 71,
+        "w": 64
+      },
+      {
+        "b": 18,
+        "bits_signo": 90,
+        "campo": "secp256k1",
+        "filas_totales": 33,
+        "k_mul_max": 349524,
+        "k_ops_crit": 349525,
+        "m": 3,
+        "margen_signo": 17,
+        "range_bits": 107,
+        "w": 86
+      }
+    ]
+  },
+  "parte_d_diagramas": {
+    "bls12_381": {
+      "aditiva": {
+        "filas": [
+          {
+            "N": 2,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 4,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 8,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 15,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 16,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 32,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 256,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          }
+        ],
+        "pares": [
+          "64x4",
+          "85x3",
+          "86x3"
+        ]
+      },
+      "compartida": {
+        "filas": [
+          {
+            "N": 2,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 4,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 8,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 15,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 16,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 32,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 256,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          }
+        ],
+        "pares": [
+          "64x4",
+          "85x3",
+          "86x3"
+        ]
+      }
+    },
+    "bn254": {
+      "aditiva": {
+        "filas": [
+          {
+            "N": 2,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 4,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 8,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 15,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 16,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 32,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 256,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          }
+        ],
+        "pares": [
+          "64x4",
+          "85x3",
+          "86x3"
+        ]
+      },
+      "compartida": {
+        "filas": [
+          {
+            "N": 2,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 4,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 8,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 15,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 16,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 32,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 256,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          }
+        ],
+        "pares": [
+          "64x4",
+          "85x3",
+          "86x3"
+        ]
+      }
+    },
+    "ed25519": {
+      "aditiva": {
+        "filas": [
+          {
+            "N": 2,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 4,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 8,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 15,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 16,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 32,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 256,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          }
+        ],
+        "pares": [
+          "64x4",
+          "85x3",
+          "86x3"
+        ]
+      },
+      "compartida": {
+        "filas": [
+          {
+            "N": 2,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 4,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 8,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 15,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 16,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 32,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 256,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          }
+        ],
+        "pares": [
+          "64x4",
+          "85x3",
+          "86x3"
+        ]
+      }
+    },
+    "p256": {
+      "aditiva": {
+        "filas": [
+          {
+            "N": 2,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 4,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 8,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 15,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 16,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 32,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 256,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          }
+        ],
+        "pares": [
+          "64x4",
+          "86x3"
+        ]
+      },
+      "compartida": {
+        "filas": [
+          {
+            "N": 2,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 4,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 8,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 15,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 16,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 32,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 256,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          }
+        ],
+        "pares": [
+          "64x4",
+          "86x3"
+        ]
+      }
+    },
+    "secp256k1": {
+      "aditiva": {
+        "filas": [
+          {
+            "N": 2,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 4,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 8,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 15,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 16,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 32,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 256,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          }
+        ],
+        "pares": [
+          "64x4",
+          "86x3"
+        ]
+      },
+      "compartida": {
+        "filas": [
+          {
+            "N": 2,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 4,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 8,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 15,
+            "ganadores": [
+              "64x4",
+              "64x4",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 16,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 32,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          },
+          {
+            "N": 256,
+            "ganadores": [
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3",
+              "86x3"
+            ]
+          }
+        ],
+        "pares": [
+          "64x4",
+          "86x3"
+        ]
+      }
+    }
+  },
+  "parte_e_reglas": {
+    "bls12_381": {
+      "double": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          },
+          "compartida": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      },
+      "full_q": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          },
+          "compartida": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      },
+      "m_scaled": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": true,
+            "region_exacta": false,
+            "todo_rect_64x4": false
+          },
+          "compartida": {
+            "64x4_fuera_rect": true,
+            "region_exacta": false,
+            "todo_rect_64x4": false
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      },
+      "min": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": false,
+            "region_exacta": false,
+            "todo_rect_64x4": true
+          },
+          "compartida": {
+            "64x4_fuera_rect": false,
+            "region_exacta": false,
+            "todo_rect_64x4": true
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      },
+      "pass": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          },
+          "compartida": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      }
+    },
+    "bn254": {
+      "double": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          },
+          "compartida": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      },
+      "full_q": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          },
+          "compartida": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      },
+      "m_scaled": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": true,
+            "region_exacta": false,
+            "todo_rect_64x4": false
+          },
+          "compartida": {
+            "64x4_fuera_rect": true,
+            "region_exacta": false,
+            "todo_rect_64x4": false
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      },
+      "min": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": false,
+            "region_exacta": false,
+            "todo_rect_64x4": true
+          },
+          "compartida": {
+            "64x4_fuera_rect": false,
+            "region_exacta": false,
+            "todo_rect_64x4": true
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      },
+      "pass": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          },
+          "compartida": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      }
+    },
+    "ed25519": {
+      "double": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          },
+          "compartida": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      },
+      "full_q": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          },
+          "compartida": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      },
+      "m_scaled": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": true,
+            "region_exacta": false,
+            "todo_rect_64x4": false
+          },
+          "compartida": {
+            "64x4_fuera_rect": true,
+            "region_exacta": false,
+            "todo_rect_64x4": false
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      },
+      "min": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": false,
+            "region_exacta": false,
+            "todo_rect_64x4": true
+          },
+          "compartida": {
+            "64x4_fuera_rect": false,
+            "region_exacta": false,
+            "todo_rect_64x4": true
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      },
+      "pass": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          },
+          "compartida": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      }
+    },
+    "p256": {
+      "double": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          },
+          "compartida": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      },
+      "full_q": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          },
+          "compartida": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      },
+      "m_scaled": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": true,
+            "region_exacta": false,
+            "todo_rect_64x4": false
+          },
+          "compartida": {
+            "64x4_fuera_rect": true,
+            "region_exacta": false,
+            "todo_rect_64x4": false
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      },
+      "min": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": false,
+            "region_exacta": false,
+            "todo_rect_64x4": true
+          },
+          "compartida": {
+            "64x4_fuera_rect": false,
+            "region_exacta": false,
+            "todo_rect_64x4": true
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      },
+      "pass": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          },
+          "compartida": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      }
+    },
+    "secp256k1": {
+      "double": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          },
+          "compartida": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      },
+      "full_q": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          },
+          "compartida": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      },
+      "m_scaled": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": true,
+            "region_exacta": false,
+            "todo_rect_64x4": false
+          },
+          "compartida": {
+            "64x4_fuera_rect": true,
+            "region_exacta": false,
+            "todo_rect_64x4": false
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      },
+      "min": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": false,
+            "region_exacta": false,
+            "todo_rect_64x4": true
+          },
+          "compartida": {
+            "64x4_fuera_rect": false,
+            "region_exacta": false,
+            "todo_rect_64x4": true
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      },
+      "pass": {
+        "64x4_region": {
+          "aditiva": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          },
+          "compartida": {
+            "64x4_fuera_rect": true,
+            "region_exacta": true,
+            "todo_rect_64x4": true
+          }
+        },
+        "86x3_unico_fuera_rect": {
+          "aditiva": true,
+          "compartida": true
+        }
+      }
+    }
+  },
+  "parte_f_predicciones": {
+    "64x4_region_exacta_pas_5": true,
+    "85x3_excluido_en_256": true,
+    "86x3_en_frontera_5": true,
+    "86x3_unico_fuera_rect_5_pas": true,
+    "86x3_unico_fuera_rect_5_todas_reglas": true,
+    "bits_coinciden_5": true,
+    "c2_bits_admite_2limbos": {
+      "bls12_381": null,
+      "bn254": "127x2",
+      "ed25519": null,
+      "p256": "128x2",
+      "secp256k1": "128x2"
+    },
+    "fronteras": {
+      "bls12_381": [
+        "85x3",
+        "64x4",
+        "86x3"
+      ],
+      "bn254": [
+        "85x3",
+        "64x4",
+        "86x3"
+      ],
+      "ed25519": [
+        "85x3",
+        "64x4",
+        "86x3"
+      ],
+      "p256": [
+        "64x4",
+        "86x3"
+      ],
+      "secp256k1": [
+        "64x4",
+        "86x3"
+      ]
+    },
+    "m2_vacio_bits_par_e_impar": true,
+    "m2_vacio_en_5_curvas": true
+  },
+  "parte_g_veredicto": "Bajo C1 & C2_primo, m=2 es vacio para todo primo p>=8: C1 fuerza 2w>=bits_p, luego p<2^{2w}, mientras S_max>=2L^2>=2^{2w} para w>=2. La paridad de bits_p solo gobierna C2_bits (BN254 y las de 256 bits admiten 127x2/128x2; BLS12-381 y Ed25519, impares, ninguno), pero C2_primo excluye a todas. En las cinco curvas 86x3 esta en la frontera, 85x3 desaparece en las de 256 bits (3*85=255<256), 64x4 solo gana en {2<=N<=15}x{0<=r<=1} y 86x3 es el ganador unico fuera de ese rectangulo, con contabilidad aditiva y compartida por igual.",
+  "resumen": {
+    "curvas": 5,
+    "frontera_tamanos": {
+      "bls12_381": 3,
+      "bn254": 3,
+      "ed25519": 3,
+      "p256": 2,
+      "secp256k1": 2
+    },
+    "m2_imposible_5": true,
+    "todas_predicciones_ok": true
+  },
+  "sha256": "5ebf8a8256465922388312f84e4e357e134138908e82fcee4c40140db15fca26",
+  "version": "1.0.0"
+}
