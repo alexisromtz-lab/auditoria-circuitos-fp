@@ -162,6 +162,46 @@ class TestMonotonia(unittest.TestCase):
         self.assertTrue(any(c["t1"] >= 1 for c in alto))
 
 
+class TestCanonicos(unittest.TestCase):
+    """Las parejas (w, m) que se publican quedan cubiertas por el recibo."""
+
+    def test_frontera_y_desfase(self):
+        e = _recibo()["parte_e_canonicos"]
+        filas = e["filas"]
+        self.assertEqual(len(filas), len(ra.CANONICOS))
+        for f in filas:
+            if f["lado"] == "p<=M":
+                self.assertEqual(f["t1"], 0,
+                                 "%s %dx%d" % (f["nombre"], f["w"], f["m"]))
+            self.assertEqual(f["desfase"], 0,
+                             "%s %dx%d" % (f["nombre"], f["w"], f["m"]))
+        self.assertEqual(e["con_desfase"], 0)
+        self.assertGreaterEqual(e["p_mayor_M"], 5)
+        self.assertGreaterEqual(e["con_t1"], 5)
+
+    def test_reproducen_el_t_min_de_eco(self):
+        e = _recibo()["parte_e_canonicos"]
+        eco = [f for f in e["filas"] if f["via"] == "eco"]
+        self.assertEqual(e["eco_totales"], 5)
+        self.assertEqual(e["eco_coinciden"], 5)
+        for f in eco:
+            self.assertTrue(f["coincide_eco"], f["nombre"])
+            self.assertEqual(f["t_min"], f["t_min_eco"], f["nombre"])
+            self.assertEqual(f["t_ancla"], f["t_min"], f["nombre"])
+
+    def test_bls_cruza_en_anchos_publicados(self):
+        """BLS12-381 es el cruce del carril ECO, y no es el unico."""
+        filas = _recibo()["parte_e_canonicos"]["filas"]
+        bls = [f for f in filas if f["nombre"] == "BLS12-381"]
+        self.assertTrue(bls)
+        for f in bls:
+            self.assertEqual(f["lado"], "p>M", "%dx%d" % (f["w"], f["m"]))
+            self.assertEqual(f["t1"], 1, "%dx%d" % (f["w"], f["m"]))
+            self.assertEqual(f["desfase"], 0)
+        eco = [f for f in filas if f["via"] == "eco" and f["lado"] == "p>M"]
+        self.assertEqual(len(eco), 1)
+
+
 class TestRecibo(unittest.TestCase):
     def test_sin_float(self):
         self.assertEqual(_sin_float(_recibo()), [])
@@ -189,6 +229,21 @@ class TestRecibo(unittest.TestCase):
         for f in malo["parte_a_frontera"]["filas"]:
             if f["lado"] == "p<=M":
                 f["con_t1"] = 1
+                break
+        self.assertTrue(any("activa t1 con p<=M" in f
+                            for f in ra.verificar_recibo(malo, rapido=True)))
+
+    def test_rechaza_canonico_con_desfase(self):
+        malo = json.loads(json.dumps(_en_disco()))
+        malo["parte_e_canonicos"]["filas"][0]["desfase"] = 1
+        self.assertTrue(any("con desfase" in f
+                            for f in ra.verificar_recibo(malo, rapido=True)))
+
+    def test_rechaza_canonico_bajo_con_t1(self):
+        malo = json.loads(json.dumps(_en_disco()))
+        for f in malo["parte_e_canonicos"]["filas"]:
+            if f["lado"] == "p<=M":
+                f["t1"] = 1
                 break
         self.assertTrue(any("activa t1 con p<=M" in f
                             for f in ra.verificar_recibo(malo, rapido=True)))

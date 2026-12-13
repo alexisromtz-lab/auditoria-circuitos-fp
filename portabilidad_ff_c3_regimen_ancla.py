@@ -46,15 +46,19 @@ import portabilidad_ff_c3_frontera_m4 as fr
 
 RAIZ_ESQ = "auditoria-circuitos-fp"
 ESQUEMA = RAIZ_ESQ + "/h-zk-port-33"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 RUTA_RECIBO = "RECIBO_PORTABILIDAD_FF_C3_REGIMEN_ANCLA.json"
 RUTA_24 = "RECIBO_PORTABILIDAD_FF_C3_COTA_AFILADA.json"
 RUTA_26 = "RECIBO_PORTABILIDAD_FF_C3_CERTIFICADO_OM2.json"
+RUTA_ECO = "RECIBO_AUDITORIA_ECOSISTEMA_FF.json"
 
 M_EXTERNO = lote.M_EXTERNO
 BN254 = lote.BN254
 BLS12_381 = lote.BLS12_381
 ED25519 = 2 ** 255 - 19
+M31 = 2 ** 31 - 1
+SECP256K1 = fr.SECP256K1
+P256 = fr.P256
 GOLDILOCKS = 2 ** 64 - 2 ** 32 + 1
 BABYBEAR = 15 * 2 ** 27 + 1
 KOALABEAR = 2 ** 31 - 2 ** 24 + 1
@@ -71,6 +75,24 @@ P0_UNO = (
     ("BLS12-381", BLS12_381, 8, 32),
     ("BLS12-381", BLS12_381, 16, 16),
     ("BLS12-381", BLS12_381, 32, 8),
+)
+
+# Parejas (w, m) de las tablas que se publican: el carril de cuerpo de ECO y
+# el carril de columnas.  Aqui la frontera se mide sobre ellas, no sobre una
+# malla generica.
+CANONICOS = (
+    ("eco", "M31", M31, 12, 22),
+    ("eco", "BabyBear", BABYBEAR, 12, 22),
+    ("eco", "Goldilocks", GOLDILOCKS, 29, 9),
+    ("eco", "BN254", BN254, 125, 3),
+    ("eco", "BLS12-381", BLS12_381, 126, 3),
+    ("columnas", "BN254", BN254, 86, 3),
+    ("columnas", "BN254", BN254, 88, 3),
+    ("columnas", "BN254", BN254, 64, 4),
+    ("columnas", "BLS12-381", BLS12_381, 86, 3),
+    ("columnas", "Ed25519", ED25519, 86, 3),
+    ("columnas", "secp256k1", SECP256K1, 86, 3),
+    ("columnas", "P-256", P256, 86, 3),
 )
 
 SEMILLA_RANDOM = 20261213
@@ -197,6 +219,41 @@ def p0_casos():
     return filas
 
 
+def _t_min_eco():
+    with open(RUTA_ECO, encoding="utf-8") as fh:
+        eco = json.load(fh)
+    return {c["cuerpo"]: c["t_min"]
+            for c in eco["parte_a_referencia"]["cuerpos"]}
+
+
+def canonicos():
+    """Frontera del ancla en las parejas ``(w, m)`` que se publican."""
+    referencia = _t_min_eco()
+    filas = []
+    for via, nombre, p, w, m in CANONICOS:
+        a = ancla(p, w, m)
+        per = fr.perfil(p, w, m)
+        if a is None or per is None or per["t_single"] is None:
+            continue
+        fila = {
+            "via": via,
+            "nombre": nombre,
+            "bits": p.bit_length(),
+            "w": w,
+            "m": m,
+            "lado": "p<=M" if a["p_menor_igual_M"] else "p>M",
+            "t1": a["t1"],
+            "t_min": per["t_single"],
+            "t_ancla": per["t_ancla"],
+            "desfase": per["desfase"],
+        }
+        if via == "eco":
+            fila["t_min_eco"] = referencia.get(nombre)
+            fila["coincide_eco"] = fila["t_min_eco"] == fila["t_min"]
+        filas.append(fila)
+    return filas
+
+
 def _primo_cong(B, lo, tope, paso):
     p = lo + ((1 - lo) % B)
     while p < tope:
@@ -310,6 +367,7 @@ def construir_recibo():
     con = construidos()
     ale = aleatorios()
     mal = monotonia_malla()
+    can = canonicos()
     viol = (ale["violaciones"] + mal["violaciones"]
             + sum(1 for c in con if not c["monotona"]))
     total = ale["casos"] + mal["casos"] + len(con)
@@ -383,6 +441,35 @@ def construir_recibo():
                    ale["casos"], ale["violaciones"],
                    ale["pico_por_encima_del_ancla"])),
         },
+        "parte_e_canonicos": {
+            "enunciado": (
+                "La frontera p vs M se mide sobre las parejas (w, m) que se "
+                "publican, en los dos carriles. BLS12-381 cruza p > M por un "
+                "bit en su ancho canonico y en el de columnas, y Ed25519, "
+                "secp256k1 y P-256 lo cruzan tambien en 86x3; en todos ellos "
+                "el desfase es 0 por el ancla P0 = K_0 = c - t_1"),
+            "filas": can,
+            "p_mayor_M": sum(1 for c in can if c["lado"] == "p>M"),
+            "con_t1": sum(1 for c in can if c["t1"] >= 1),
+            "con_desfase": sum(1 for c in can if c["desfase"] != 0),
+            "eco_coinciden": sum(1 for c in can if c.get("coincide_eco")),
+            "eco_totales": sum(1 for c in can if c["via"] == "eco"),
+            "veredicto": (
+                "%d de %d parejas publicadas cruzan p > M con t1 >= 1 (%s) "
+                "y las %d restantes cumplen p <= M con t1 = 0. El desfase es "
+                "0 en las %d: el ancla coincide con el optimo exacto, luego "
+                "el t_min publicado no depende de la eleccion del pliegue. "
+                "El t_min de ECO se reproduce en %d/%d de sus cuerpos."
+                % (sum(1 for c in can if c["lado"] == "p>M"),
+                   len(can),
+                   ", ".join("%s %dx%d t1=%d"
+                             % (c["nombre"], c["w"], c["m"], c["t1"])
+                             for c in can if c["t1"] >= 1),
+                   sum(1 for c in can if c["lado"] == "p<=M"),
+                   len(can),
+                   sum(1 for c in can if c.get("coincide_eco")),
+                   sum(1 for c in can if c["via"] == "eco"))),
+        },
         "parte_d_veredicto": (
             "H_ZK_PORT_33 sustituye la hipotesis del residuo por un teorema: "
             "la activacion de t1 esta gobernada por la frontera p > M, no "
@@ -424,6 +511,14 @@ def _tabla(recibo):
                          "p0" if c["s0_igual_p0"] else str(c["s0"])[:22],
                          c["t1"], c["lado"], c["desfase"]))
     c = recibo["parte_c_monotonia"]
+    e = recibo["parte_e_canonicos"]
+    lineas.append("  parejas publicadas:  via        cuerpo      w   m"
+                  "  lado  t1  t_min  desfase")
+    for fila in e["filas"]:
+        tm = str(fila["t_min"]) if fila["via"] == "eco" else "-"
+        lineas.append("    %-10s %-11s %3d %3d  %-4s %2d %5s %8d"
+                      % (fila["via"], fila["nombre"], fila["w"], fila["m"],
+                         fila["lado"], fila["t1"], tm, fila["desfase"]))
     lineas.append("  monotonia: malla=%d construidos=%d aleatorios=%d "
                   "total=%d violaciones=%d"
                   % (c["malla"]["casos"], c["construidos"],
@@ -477,6 +572,24 @@ def verificar_recibo(recibo, rapido=False):
         fallos.append("C: sin casos construidos con p0 = 1")
     if c.get("aleatorios", {}).get("con_t1", 0) <= 0:
         fallos.append("C: aleatorios sin t1")
+    e = recibo.get("parte_e_canonicos", {})
+    if len(e.get("filas", [])) != len(CANONICOS):
+        fallos.append("E: faltan parejas canonicas")
+    for c in e.get("filas", []):
+        if c["lado"] == "p<=M" and c["t1"] != 0:
+            fallos.append("E: %s %dx%d activa t1 con p<=M"
+                          % (c["nombre"], c["w"], c["m"]))
+        if c["desfase"] != 0:
+            fallos.append("E: %s %dx%d con desfase"
+                          % (c["nombre"], c["w"], c["m"]))
+        if c["via"] == "eco" and not c.get("coincide_eco"):
+            fallos.append("E: %s no reproduce el t_min de ECO" % c["nombre"])
+    if e.get("con_desfase") != 0:
+        fallos.append("E: desfase en parejas publicadas")
+    if e.get("p_mayor_M", 0) <= 0 or e.get("con_t1", 0) <= 0:
+        fallos.append("E: sin cruces de la frontera")
+    if e.get("eco_coinciden") != e.get("eco_totales"):
+        fallos.append("E: deriva con el recibo de ECO")
     if "freno" not in recibo.get("parte_d_veredicto", "").lower():
         fallos.append("D: falta el freno de difusion")
     if not rapido:
