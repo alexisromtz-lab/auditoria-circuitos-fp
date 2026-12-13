@@ -1,0 +1,31 @@
+{
+  "title": "Auditoría exacta de circuitos aritméticos R1CS y umbrales de acarreo para aritmética emulada",
+  "description": "<p>Auditoría exacta y reproducible de grados de libertad, colisiones de testigos, unicidad algebraica, insatisfacibilidad por Nullstellensatz efectivo, pertenencia a ideales y radicales, y obstrucciones p-ádicas en circuitos aritméticos R1CS sobre cuerpos finitos, con un anexo de levantamiento de Hensel univariado y multivariado.</p><p>El repositorio separa niveles de evidencia y no los mezcla: dimensión tangente, colisión exhibida, unicidad algebraica por base de Gröbner reducida, unicidad aritmética en el cuerpo, e insatisfacibilidad certificada por cofactores. Cuando el método no decide, el resultado es <code>no_decidido</code>; el contrato es fail-closed y prefiere <code>INDETERMINADO</code> a un falso positivo.</p><p>Incluye un CLI determinista de auditoría de configuraciones ZK que decide la cobertura de limbos, la no envolvente del primo nativo y el régimen de carga, con certificados de plegadura global anclados en <code>P0 = K_0 = c - t_1</code>. Para aritmética de campo externo demuestra que <code>m = 2</code> es imposible bajo <code>S_max &lt; p</code> en los cinco cuerpos estándar de 254–256 bits, y certifica el umbral exacto de acarreo <code>t_min</code> con testigo explícito e infactibilidad en <code>t_min - 1</code>.</p><p><strong>Reproducibilidad:</strong> solo biblioteca estándar de Python, aritmética entera exacta y <code>fractions.Fraction</code>; sin <code>float</code>, sin red y sin reloj en los artefactos. Cada recibo lleva un <code>sha256</code> canónico y un verificador autónomo. <strong>Código:</strong> MIT.</p>",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "language": "eng",
+  "version": "2.20.0",
+  "creators": [
+    {
+      "name": "Roman Martinez, Jose Alexis",
+      "orcid": "0009-0001-9116-075X",
+      "affiliation": "Platino Labs"
+    }
+  ],
+  "keywords": [
+    "zero-knowledge",
+    "R1CS",
+    "foreign-field arithmetic",
+    "Halo2",
+    "Circom",
+    "BN254",
+    "BLS12-381",
+    "secp256k1",
+    "P-256",
+    "exact arithmetic",
+    "reproducible receipts",
+    "fail-closed"
+  ],
+  "notes": "Artefactos deterministas: solo biblioteca estándar de Python, aritmética entera exacta, sin float, sin red y sin reloj. Contrato fail-closed: INDETERMINADO en lugar de un falso positivo. El tag de GitHub acuña el DOI de Zenodo."
+}

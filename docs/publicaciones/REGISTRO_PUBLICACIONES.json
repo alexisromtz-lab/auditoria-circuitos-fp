@@ -1,0 +1,222 @@
+{
+  "piezas": [
+    {
+      "archivo": "BORRADOR_CORREOS_B2B.md",
+      "audiencia": "prospectos",
+      "canal": "correos",
+      "estado": "borrador_local",
+      "id": "BORRADOR_CORREOS_B2B.md",
+      "ids": {
+        "devto_article_id": null,
+        "postiz_integration_id": null,
+        "postiz_post_id": null
+      },
+      "publicado": null,
+      "rol": "correos B2B",
+      "sha256": "5bb525037b30918a7e248527d4f3e34711500f65e5af2d7cceb691d1bc724e42",
+      "urls": {
+        "devto": null,
+        "doi": null,
+        "publica": null,
+        "repo": null
+      },
+      "utm": {
+        "utm_campaign": "auditoria-circuitos-fp",
+        "utm_medium": "social",
+        "utm_source": "email"
+      }
+    },
+    {
+      "archivo": "BORRADOR_HN.md",
+      "audiencia": "Hacker News",
+      "canal": "hackernews",
+      "estado": "borrador_local",
+      "id": "BORRADOR_HN.md",
+      "ids": {
+        "devto_article_id": null,
+        "postiz_integration_id": null,
+        "postiz_post_id": null
+      },
+      "publicado": null,
+      "rol": "post largo",
+      "sha256": "6fb0228657eec80f3c563535c675f961e9e4672bbf7ae305e4f16d252a405795",
+      "urls": {
+        "devto": null,
+        "doi": null,
+        "publica": null,
+        "repo": null
+      },
+      "utm": {
+        "utm_campaign": "auditoria-circuitos-fp",
+        "utm_medium": "social",
+        "utm_source": "hackernews"
+      }
+    },
+    {
+      "archivo": "BORRADOR_ZENODO.md",
+      "audiencia": "Zenodo / documentacion",
+      "canal": "zenodo",
+      "estado": "borrador_local",
+      "id": "BORRADOR_ZENODO.md",
+      "ids": {
+        "devto_article_id": null,
+        "postiz_integration_id": null,
+        "postiz_post_id": null
+      },
+      "publicado": null,
+      "rol": "informe tecnico largo",
+      "sha256": "a5530870da6660518c3451ba25cbdf721efdf2b732408682547a772d8ef5ccba",
+      "urls": {
+        "devto": null,
+        "doi": null,
+        "publica": null,
+        "repo": null
+      },
+      "utm": {
+        "utm_campaign": "auditoria-circuitos-fp",
+        "utm_medium": "social",
+        "utm_source": "zenodo"
+      }
+    },
+    {
+      "archivo": "h-zk-eco-1/BORRADOR_CORREOS_B2B.md",
+      "audiencia": "prospectos",
+      "canal": "correos",
+      "estado": "borrador_local",
+      "id": "h-zk-eco-1/BORRADOR_CORREOS_B2B.md",
+      "ids": {
+        "devto_article_id": null,
+        "postiz_integration_id": null,
+        "postiz_post_id": null
+      },
+      "publicado": null,
+      "rol": "correos cortos",
+      "sha256": "ee302d9baa8660f29380bf3ed59bdbf9b0fcf734350090cb08c7a2678514a185",
+      "urls": {
+        "devto": null,
+        "doi": null,
+        "publica": null,
+        "repo": null
+      },
+      "utm": {
+        "utm_campaign": "h-zk-eco-1",
+        "utm_medium": "social",
+        "utm_source": "email"
+      }
+    },
+    {
+      "archivo": "h-zk-eco-1/BORRADOR_DEVTO_FF.md",
+      "audiencia": "Dev.to",
+      "canal": "devto",
+      "estado": "borrador_local",
+      "id": "h-zk-eco-1/BORRADOR_DEVTO_FF.md",
+      "ids": {
+        "devto_article_id": null,
+        "postiz_integration_id": null,
+        "postiz_post_id": null
+      },
+      "publicado": null,
+      "rol": "articulo",
+      "sha256": "e2eb32169007820d49513e8e90b5fff749d0ee7b5f4280de651dc756262b72a3",
+      "urls": {
+        "devto": null,
+        "doi": null,
+        "publica": null,
+        "repo": null
+      },
+      "utm": {
+        "utm_campaign": "h-zk-eco-1",
+        "utm_medium": "social",
+        "utm_source": "devto"
+      }
+    },
+    {
+      "archivo": "h-zk-eco-1/BORRADOR_HN.md",
+      "audiencia": "Hacker News",
+      "canal": "hackernews",
+      "estado": "borrador_local",
+      "id": "h-zk-eco-1/BORRADOR_HN.md",
+      "ids": {
+        "devto_article_id": null,
+        "postiz_integration_id": null,
+        "postiz_post_id": null
+      },
+      "publicado": null,
+      "rol": "post corto",
+      "sha256": "ca2be8ed10b51d2cdc38a3c21b34347f7a395284df3da45948aa7837d2038568",
+      "urls": {
+        "devto": null,
+        "doi": null,
+        "publica": null,
+        "repo": null
+      },
+      "utm": {
+        "utm_campaign": "h-zk-eco-1",
+        "utm_medium": "social",
+        "utm_source": "hackernews"
+      }
+    },
+    {
+      "archivo": "h-zk-eco-1/BORRADOR_LINKEDIN_POSTIZ_FF.md",
+      "audiencia": "LinkedIn / Postiz",
+      "canal": "linkedin",
+      "estado": "borrador_local",
+      "id": "h-zk-eco-1/BORRADOR_LINKEDIN_POSTIZ_FF.md",
+      "ids": {
+        "devto_article_id": null,
+        "postiz_integration_id": null,
+        "postiz_post_id": null
+      },
+      "publicado": null,
+      "rol": "post social",
+      "sha256": "778a4938bf4d7d264110b31136a2eef39041649735fdd42d45f157a938c13049",
+      "urls": {
+        "devto": null,
+        "doi": null,
+        "publica": null,
+        "repo": null
+      },
+      "utm": {
+        "utm_campaign": "h-zk-eco-1",
+        "utm_medium": "social",
+        "utm_source": "linkedin"
+      }
+    },
+    {
+      "archivo": "h-zk-eco-1/BORRADOR_ZENODO.md",
+      "audiencia": "Zenodo / referencias",
+      "canal": "zenodo",
+      "estado": "borrador_local",
+      "id": "h-zk-eco-1/BORRADOR_ZENODO.md",
+      "ids": {
+        "devto_article_id": null,
+        "postiz_integration_id": null,
+        "postiz_post_id": null
+      },
+      "publicado": null,
+      "rol": "resumen corto + tabla de lookup",
+      "sha256": "3e2caec4ca4d73ae5d4863af61e8dffd42e6b59af5fd536bb1bc0f25f294f921",
+      "urls": {
+        "devto": null,
+        "doi": null,
+        "publica": null,
+        "repo": null
+      },
+      "utm": {
+        "utm_campaign": "h-zk-eco-1",
+        "utm_medium": "social",
+        "utm_source": "zenodo"
+      }
+    }
+  ],
+  "schema": "auditoria-circuitos-fp/publicaciones",
+  "urls": {
+    "doi": null,
+    "repo": null
+  },
+  "utm": {
+    "utm_campaign": "h-zk-eco-1",
+    "utm_medium": "social"
+  },
+  "version": 1
+}
