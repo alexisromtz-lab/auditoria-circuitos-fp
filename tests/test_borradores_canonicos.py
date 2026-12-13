@@ -88,5 +88,47 @@ class TestShaCitado(unittest.TestCase):
                         % (p, citado, actual[:16]))
 
 
+_COCIENTE = re.compile(r"cociente|k_cociente|k\{cociente\}", re.IGNORECASE)
+_OCHENTA_Y_SEIS = re.compile(r"86\s*[x×]\s*3")
+_DOS_EXCEPCIONES = re.compile(r"secp256k1|P-256")
+_DISCLAIMER = re.compile(
+    r"desbord|overflow|258|259|88\s*[x×]\s*3|m\s*=\s*4|no admite|"
+    r"\bnot\b|only as|solo como|requiere|need", re.IGNORECASE)
+
+
+class TestCotaDeCociente(unittest.TestCase):
+    """El tope de caja no es el tope real: Q crece con k (H_ZK_CADENA_34)."""
+
+    def test_indice_declara_la_regla(self):
+        texto = (DIR / "INDICE_BORRADORES.md").read_text(encoding="utf-8")
+        self.assertIn("k_cociente", texto)
+        self.assertIn("CADENA_34", texto)
+        self.assertIn("68d1d423", texto)
+
+    def test_borradores_que_citan_k_ops_crit_declaran_la_cota(self):
+        for p in _docs():
+            texto = p.read_text(encoding="utf-8")
+            if "k_ops_crit" not in texto and "349525" not in texto \
+                    and "349 525" not in texto:
+                continue
+            self.assertTrue(
+                _COCIENTE.search(texto),
+                "%s cita k_ops_crit sin declarar la cota de cociente" % p)
+
+    def test_86x3_con_secp_o_p256_lleva_aviso(self):
+        for p in _docs():
+            lineas = p.read_text(encoding="utf-8").splitlines()
+            for i, linea in enumerate(lineas):
+                if not _OCHENTA_Y_SEIS.search(linea):
+                    continue
+                if not _DOS_EXCEPCIONES.search(linea):
+                    continue
+                ventana = " ".join(lineas[i:i + 10])
+                self.assertTrue(
+                    _DISCLAIMER.search(ventana),
+                    "%s:%d afirma 86x3 cerca de secp256k1/P-256 sin aviso"
+                    % (p.name, i + 1))
+
+
 if __name__ == "__main__":
     unittest.main()
