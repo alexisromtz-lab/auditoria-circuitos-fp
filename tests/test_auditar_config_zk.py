@@ -132,6 +132,32 @@ class TestArchivos(unittest.TestCase):
         self.assertIn("414 Num2Bits", out)
         self.assertIn("88x3 -> 86x3", out)
 
+    def test_leer_gnark(self):
+        caso = az.leer_archivo(RAIZ / "ejemplos"
+                               / "gnark_emparams_bls12_381.go")
+        self.assertEqual(caso["fuente"], "gnark")
+        self.assertEqual(caso["campo"], "bls12_381")
+        self.assertEqual((caso["w"], caso["m"], caso["b"]), (64, 6, 18))
+        r = az.auditar_config(caso)
+        self.assertTrue(r["confirmado"])
+
+    def test_cli_gnark_plegadura_rc0(self):
+        rc, out = _silencioso(
+            az.main, ["--archivo",
+                      str(RAIZ / "ejemplos" / "gnark_emparams_bls12_381.go"),
+                      "--plegadura"])
+        self.assertEqual(rc, 0)
+        self.assertIn("plegadura: desfase=", out)
+
+    def test_cli_sp1_spec_plegadura_rc0(self):
+        rc, out = _silencioso(
+            az.main, ["--spec",
+                      str(RAIZ / "ejemplos" / "sp1_byte_limbs_8x32.json"),
+                      "--plegadura"])
+        self.assertEqual(rc, 0)
+        self.assertIn("8x32", out)
+        self.assertIn("plegadura: desfase=", out)
+
     def test_cli_indeterminado_rc2(self):
         with tempfile.TemporaryDirectory() as d:
             ruta = Path(d) / "sin_anotacion.rs"
@@ -197,6 +223,48 @@ class TestPlegadura(unittest.TestCase):
                 az.main, ["--archivo", str(ruta), "--plegadura"])
             self.assertEqual(rc, 2)
             self.assertIn("INDETERMINADO", out)
+
+
+class TestInforme(unittest.TestCase):
+    def test_invariante_signo(self):
+        r = az.auditar_config(_caller("halo2_bn254_88x3"))
+        met = r["metricas"]
+        self.assertEqual(az._margen_sin_signo(met), met["delta_margen"] + 1)
+        self.assertEqual(met["delta_margen"], 15)
+        self.assertEqual(az._margen_sin_signo(met), 16)
+
+    def test_informe_contiene(self):
+        md = az.render_informe(az.construir_recibo())
+        self.assertIn("Resumen ejecutivo", md)
+        self.assertIn("margen con signo", md)
+        self.assertIn("margen sin signo", md)
+        self.assertIn("P0 = K_0 = c - t_1", md)
+        self.assertIn("277/1781", md)
+        self.assertIn("414 Num2Bits", md)
+        self.assertIn("--verificar", md)
+
+    def test_informe_determinista(self):
+        r = az.construir_recibo()
+        self.assertEqual(az.render_informe(r), az.render_informe(r))
+
+    def test_cli_informe_rc0(self):
+        if not az.RUTA_RECIBO.exists():
+            self.skipTest("recibo no generado")
+        rc, out = _silencioso(az.main, ["--informe-md"])
+        self.assertEqual(rc, 0)
+        self.assertIn("# Informe de auditoria ZK", out)
+        self.assertIn("sha256", out)
+
+    def test_cli_informe_tampered_rc1(self):
+        rb = az.construir_recibo()
+        rb["resumen"]["casos"] = 999
+        with tempfile.TemporaryDirectory() as d:
+            ruta = Path(d) / "alterado.json"
+            ruta.write_text(json.dumps(rb), encoding="utf-8")
+            rc, out = _silencioso(
+                az.main, ["--informe-md", "--recibo", str(ruta)])
+            self.assertEqual(rc, 1)
+            self.assertIn("no verificado", out)
 
 
 class TestRecibo(unittest.TestCase):

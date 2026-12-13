@@ -57,6 +57,11 @@ Entradas
     (fail-closed si falta).  En ``.circom`` ademas se leen los
     ``CheckCarryToZero`` literales.
   * Sin entradas: emite el recibo reproducible de los casos integrados.
+  * ``--informe-md [--recibo R] [--salida-md F]``: renderiza un informe
+    Markdown a partir del recibo **re-verificado** (RC 1 si el ``sha256`` no
+    coincide), con resumen ejecutivo, tabla de margenes con y sin signo,
+    recomendaciones cuantificadas, bloque de plegadura y comando de
+    verificacion.
 """
 
 from __future__ import annotations
@@ -78,7 +83,7 @@ from portabilidad_multilimb import sha256_canonico
 
 RAIZ = Path(__file__).resolve().parent
 ESQUEMA = "auditoria-circuitos-fp/h-zk-port-32"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 RUTA_RECIBO = RAIZ / "RECIBO_AUDITORIA_CONFIG_ZK.json"
 
 CAMPOS = {
@@ -310,7 +315,7 @@ def auditar_config(caso, incluir_plegadura=False):
                 "motivo": motivo,
                 "ganancia": _delta(best, pt, N, r),
             })
-    elif caso.get("fuente") != "circom":
+    elif caso.get("fuente") in ("halo2", "manual", None):
         fr = _frontera(campo, bits_p, p)
         best, best_cost = _mejor(fr, N, r, REGLA, "aditiva")
         if best is not None and (best["w"], best["m"]) != (w, m):
@@ -521,6 +526,121 @@ def verificar_recibo(recibo):
     return fallos
 
 
+def _margen_sin_signo(met):
+    return met["range_bits"] - (met["bits_signo"] - 1)
+
+
+def cargar_recibo_verificado(ruta):
+    p = Path(ruta)
+    if not p.exists():
+        return None, ["recibo inexistente"]
+    recibo = json.loads(p.read_text(encoding="utf-8"))
+    return recibo, verificar_recibo(recibo)
+
+
+def render_informe(recibo):
+    """Informe Markdown derivado exclusivamente de un recibo verificado."""
+    r = recibo
+    out = []
+    add = out.append
+    add("# Informe de auditoria ZK (derivado del recibo)")
+    add("")
+    add("`%s` v%s — recibo `sha256 %s`."
+        % (r["esquema"], r["version"], r["sha256"]))
+    add("")
+    add("## Resumen ejecutivo")
+    add("")
+    rs = r["resumen"]
+    add("- Casos auditados: **%d** (confirmados %d, indeterminados %d, "
+        "inadmisibles %d)."
+        % (rs["casos"], rs["confirmados"], rs["indeterminados"],
+           rs["inadmisibles"]))
+    add("- Plegadura global (PORT_26): **%d** certificados; "
+        "`desfase in {0,1}`: **%s**."
+        % (rs.get("plegadura_confirmados", 0),
+           rs.get("plegadura_desfase_ok")))
+    add("- Contrato: `confirmado` = datos suficientes; `admisible` = "
+        "`C1 & C2_primo & check factible`.")
+    add("")
+    add("## Configuraciones por columnas")
+    add("")
+    add("| id | campo | config | C1 | C2_primo | admisible | "
+        "margen con signo | margen sin signo | k_ops_crit | r_crit | filas |")
+    add("|---|---|---|:--:|:--:|:--:|---:|---:|---:|---:|---:|")
+    for c in r["parte_b_auditorias"]:
+        if not c.get("confirmado"):
+            add("| %s | - | - | - | - | INDETERMINADO | - | - | - | - | - |"
+                % c["id"])
+            continue
+        met = c["metricas"]
+        restr = c["restricciones"]
+        cfg = c["config"]
+        add("| %s | %s | %dx%d | %s | %s | %s | %+d | %+d | %d | %d | %d |"
+            % (c["id"], c["campo"], cfg["w"], cfg["m"],
+               "si" if restr["C1_cobertura"] else "no",
+               "si" if restr["C2_primo"] else "no",
+               "si" if restr["admisible"] else "no",
+               met["delta_margen"], _margen_sin_signo(met),
+               met["k_ops_crit"], met["r_crit"], met["filas_totales"]))
+    add("")
+    add("`margen con signo = range_bits - bits_signo`. "
+        "`margen sin signo = range_bits - (bits_signo - 1)`.")
+    add("La caja con signo ocupa un bit mas: "
+        "`margen_con_signo = margen_sin_signo - 1` para toda fila.")
+    add("No se restan entre si: son metricas distintas.")
+    add("")
+    add("## Recomendaciones cuantificadas")
+    add("")
+    hay = False
+    for c in r["parte_b_auditorias"]:
+        for rec in c.get("recomendaciones", []):
+            hay = True
+            if rec["tipo"] == "circom_desacople":
+                add("- **%s** (%s): desacoplar `CheckCarryToZero` ahorra "
+                    "**%d Num2Bits**."
+                    % (c["id"], c["campo"], rec["ahorro_num2bits"]))
+            else:
+                g = rec["ganancia"]
+                add("- **%s** (%s): `%s -> %s` (%s); dFilas=%+d, "
+                    "dk_ops=%+d, dMargen=%+d, dCoste(N,r)=%+d."
+                    % (c["id"], c["campo"], rec["de"], rec["a"],
+                       rec["motivo"], g["filas_totales"], g["k_ops_crit"],
+                       g["margen_signo"], g["coste_Nr"]))
+    if not hay:
+        add("- Sin recomendaciones registradas.")
+    add("")
+    add("## Plegadura global (PORT_21/24/26)")
+    add("")
+    add("Ancla: `P0 = K_0 = c - t_1`, con `t_1` el acarreo bajo. "
+        "NO es `delta = c mod (m L)`;")
+    add("ambos coinciden solo si `t_1 = 0` y divergen en 277/1781 casos "
+        "de la malla nueva.")
+    add("")
+    add("| id | campo | w x m | estado | desfase | no_mejora | "
+        "forma_cerrada | holgura |")
+    add("|---|---|---|:--:|---:|:--:|:--:|---:|")
+    for b in r.get("parte_d_plegadura", []):
+        if not b["confirmado"]:
+            add("| %s | %s | %dx%d | INDETERMINADO (%s) | - | - | - | - |"
+                % (b["id"], b["campo"], b["w"], b["m"], b["motivo"]))
+            continue
+        add("| %s | %s | %dx%d | OK | %d | %s | %s | %+d |"
+            % (b["id"], b["campo"], b["w"], b["m"], b["desfase"],
+               b["no_mejora"], b["forma_cerrada"], b["holgura"]))
+    add("")
+    add("## Verificacion")
+    add("")
+    add("```")
+    add("python3 auditar_config_zk.py --verificar "
+        "RECIBO_AUDITORIA_CONFIG_ZK.json")
+    add("```")
+    add("")
+    add("El informe se deriva **exclusivamente** del recibo verificado; si "
+        "el `sha256`")
+    add("no coincide, el CLI devuelve RC 1 y no emite informe.")
+    return "\n".join(out) + "\n"
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--spec")
@@ -531,7 +651,27 @@ def main(argv=None):
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--plegadura", action="store_true",
                         help="incluye el carril de plegadura global (PORT_26)")
+    parser.add_argument("--informe-md", action="store_true",
+                        help="emite un informe Markdown del recibo verificado")
+    parser.add_argument("--recibo", default=str(RUTA_RECIBO))
+    parser.add_argument("--salida-md")
     args = parser.parse_args(argv)
+
+    if args.informe_md:
+        recibo, fallos = cargar_recibo_verificado(args.recibo)
+        if fallos:
+            print("RC 1: recibo no verificado; no se emite informe")
+            for f in fallos:
+                print(" - %s" % f)
+            return 1
+        md = render_informe(recibo)
+        if args.salida_md:
+            Path(args.salida_md).write_text(md, encoding="utf-8")
+            print("informe escrito %s (recibo sha256 %s)"
+                  % (args.salida_md, recibo["sha256"][:16]))
+        else:
+            sys.stdout.write(md)
+        return 0
 
     if args.verificar:
         recibo = json.loads(Path(args.verificar).read_text(encoding="utf-8"))

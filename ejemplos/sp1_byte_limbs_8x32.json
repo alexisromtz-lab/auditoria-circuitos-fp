@@ -1,0 +1,14 @@
+{
+  "casos": [
+    {
+      "id": "sp1_byte_limbs_8x32",
+      "fuente": "sp1",
+      "campo": "secp256k1",
+      "w": 8,
+      "m": 32,
+      "b": 18,
+      "N": 16,
+      "r": 0
+    }
+  ]
+}
