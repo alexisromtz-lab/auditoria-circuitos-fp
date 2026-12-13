@@ -1,0 +1,4332 @@
+{
+  "esquema": "auditoria-circuitos-fp/h-zk-port-28",
+  "parte_a_modelo": {
+    "N_fases": 60,
+    "formula_amortizada": "filas_op + C_red/k",
+    "formula_finita": "N*filas_op + ceil(N/k)*C_red",
+    "nota_reglas": "Escenarios, no medicion de halo2-lib. Ninguna regla produce C64-C86=8.",
+    "perfiles_nota": "(N,r) explicitos; r es escenario de sumas por multiplicacion, no derivado de 3M+4S.",
+    "reglas": {
+      "double": "2*filas_totales (Q*M+R+carry)",
+      "full_q": "filas_totales + filas_limb (R+carry+Q)",
+      "m_scaled": "m*filas_totales (cota superior)",
+      "min": "m*ceil(w/b)",
+      "pass": "filas_totales (R+carry)"
+    }
+  },
+  "parte_b_reglas": {
+    "bls12_381": {
+      "double": {
+        "C_red": {
+          "64x4": 64,
+          "85x3": 60,
+          "86x3": 66
+        },
+        "amortizado_libre": {
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste_amortizado": "90",
+              "filas_op": 30,
+              "k_mul_max": 1
+            },
+            {
+              "C_red": 64,
+              "config": "64x4",
+              "coste_amortizado": "544/15",
+              "filas_op": 32,
+              "k_mul_max": 15
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste_amortizado": "1922393/58254",
+              "filas_op": 33,
+              "k_mul_max": 349524
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ]
+        },
+        "amortizado_limb": {
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste_amortizado": "90",
+              "filas_op": 30,
+              "k_mul_max": 1
+            },
+            {
+              "C_red": 64,
+              "config": "64x4",
+              "coste_amortizado": "544/15",
+              "filas_op": 32,
+              "k_mul_max": 15
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste_amortizado": "1922393/58254",
+              "filas_op": 33,
+              "k_mul_max": 349524
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ]
+        },
+        "mapa_fases_libre": {
+          "cambio_en_8_9": false,
+          "primer_cambio_64_86": 16,
+          "runs": [
+            {
+              "desde": 1,
+              "ganador": "85x3",
+              "hasta": 1
+            },
+            {
+              "desde": 2,
+              "ganador": "64x4",
+              "hasta": 15
+            },
+            {
+              "desde": 16,
+              "ganador": "86x3",
+              "hasta": 60
+            }
+          ],
+          "vuelve_64": false
+        },
+        "mapa_fases_limb": {
+          "cambio_en_8_9": false,
+          "primer_cambio_64_86": 16,
+          "runs": [
+            {
+              "desde": 1,
+              "ganador": "85x3",
+              "hasta": 1
+            },
+            {
+              "desde": 2,
+              "ganador": "64x4",
+              "hasta": 15
+            },
+            {
+              "desde": 16,
+              "ganador": "86x3",
+              "hasta": 60
+            }
+          ],
+          "vuelve_64": false
+        },
+        "umbral_amortizado": {
+          "C_86x3": 66,
+          "C_retador": 64,
+          "delta_para_cruce": "951427/19418",
+          "retador": "64x4",
+          "retador_gana_amortizado": false,
+          "umbral_C_retador": "291325/19418"
+        }
+      },
+      "full_q": {
+        "C_red": {
+          "64x4": 48,
+          "85x3": 45,
+          "86x3": 48
+        },
+        "amortizado_libre": {
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste_amortizado": "75",
+              "filas_op": 30,
+              "k_mul_max": 1
+            },
+            {
+              "C_red": 48,
+              "config": "64x4",
+              "coste_amortizado": "176/5",
+              "filas_op": 32,
+              "k_mul_max": 15
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste_amortizado": "961195/29127",
+              "filas_op": 33,
+              "k_mul_max": 349524
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ]
+        },
+        "amortizado_limb": {
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste_amortizado": "75",
+              "filas_op": 30,
+              "k_mul_max": 1
+            },
+            {
+              "C_red": 48,
+              "config": "64x4",
+              "coste_amortizado": "176/5",
+              "filas_op": 32,
+              "k_mul_max": 15
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste_amortizado": "961195/29127",
+              "filas_op": 33,
+              "k_mul_max": 349524
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ]
+        },
+        "mapa_fases_libre": {
+          "cambio_en_8_9": false,
+          "primer_cambio_64_86": 16,
+          "runs": [
+            {
+              "desde": 1,
+              "ganador": "85x3",
+              "hasta": 1
+            },
+            {
+              "desde": 2,
+              "ganador": "64x4",
+              "hasta": 15
+            },
+            {
+              "desde": 16,
+              "ganador": "86x3",
+              "hasta": 60
+            }
+          ],
+          "vuelve_64": false
+        },
+        "mapa_fases_limb": {
+          "cambio_en_8_9": false,
+          "primer_cambio_64_86": 16,
+          "runs": [
+            {
+              "desde": 1,
+              "ganador": "85x3",
+              "hasta": 1
+            },
+            {
+              "desde": 2,
+              "ganador": "64x4",
+              "hasta": 15
+            },
+            {
+              "desde": 16,
+              "ganador": "86x3",
+              "hasta": 60
+            }
+          ],
+          "vuelve_64": false
+        },
+        "umbral_amortizado": {
+          "C_86x3": 48,
+          "C_retador": 48,
+          "delta_para_cruce": "320377/9709",
+          "retador": "64x4",
+          "retador_gana_amortizado": false,
+          "umbral_C_retador": "145655/9709"
+        }
+      },
+      "m_scaled": {
+        "C_red": {
+          "64x4": 128,
+          "85x3": 90,
+          "86x3": 99
+        },
+        "amortizado_libre": {
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste_amortizado": "120",
+              "filas_op": 30,
+              "k_mul_max": 1
+            },
+            {
+              "C_red": 128,
+              "config": "64x4",
+              "coste_amortizado": "608/15",
+              "filas_op": 32,
+              "k_mul_max": 15
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste_amortizado": "1281599/38836",
+              "filas_op": 33,
+              "k_mul_max": 349524
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ]
+        },
+        "amortizado_limb": {
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste_amortizado": "120",
+              "filas_op": 30,
+              "k_mul_max": 1
+            },
+            {
+              "C_red": 128,
+              "config": "64x4",
+              "coste_amortizado": "608/15",
+              "filas_op": 32,
+              "k_mul_max": 15
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste_amortizado": "1281599/38836",
+              "filas_op": 33,
+              "k_mul_max": 349524
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ]
+        },
+        "mapa_fases_libre": {
+          "cambio_en_8_9": false,
+          "primer_cambio_64_86": null,
+          "runs": [
+            {
+              "desde": 1,
+              "ganador": "85x3",
+              "hasta": 1
+            },
+            {
+              "desde": 2,
+              "ganador": "86x3",
+              "hasta": 60
+            }
+          ],
+          "vuelve_64": false
+        },
+        "mapa_fases_limb": {
+          "cambio_en_8_9": false,
+          "primer_cambio_64_86": null,
+          "runs": [
+            {
+              "desde": 1,
+              "ganador": "85x3",
+              "hasta": 1
+            },
+            {
+              "desde": 2,
+              "ganador": "86x3",
+              "hasta": 60
+            }
+          ],
+          "vuelve_64": false
+        },
+        "umbral_amortizado": {
+          "C_86x3": 99,
+          "C_retador": 128,
+          "delta_para_cruce": "4388303/38836",
+          "retador": "64x4",
+          "retador_gana_amortizado": false,
+          "umbral_C_retador": "582705/38836"
+        }
+      },
+      "min": {
+        "C_red": {
+          "64x4": 16,
+          "85x3": 15,
+          "86x3": 15
+        },
+        "amortizado_libre": {
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste_amortizado": "45",
+              "filas_op": 30,
+              "k_mul_max": 1
+            },
+            {
+              "C_red": 16,
+              "config": "64x4",
+              "coste_amortizado": "496/15",
+              "filas_op": 32,
+              "k_mul_max": 15
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste_amortizado": "3844769/116508",
+              "filas_op": 33,
+              "k_mul_max": 349524
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ]
+        },
+        "amortizado_limb": {
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste_amortizado": "45",
+              "filas_op": 30,
+              "k_mul_max": 1
+            },
+            {
+              "C_red": 16,
+              "config": "64x4",
+              "coste_amortizado": "496/15",
+              "filas_op": 32,
+              "k_mul_max": 15
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste_amortizado": "3844769/116508",
+              "filas_op": 33,
+              "k_mul_max": 349524
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ]
+        },
+        "mapa_fases_libre": {
+          "cambio_en_8_9": false,
+          "primer_cambio_64_86": 16,
+          "runs": [
+            {
+              "desde": 1,
+              "ganador": "85x3",
+              "hasta": 1
+            },
+            {
+              "desde": 2,
+              "ganador": "64x4",
+              "hasta": 15
+            },
+            {
+              "desde": 16,
+              "ganador": "86x3",
+              "hasta": 16
+            },
+            {
+              "desde": 17,
+              "ganador": "64x4",
+              "hasta": 30
+            },
+            {
+              "desde": 31,
+              "ganador": "86x3",
+              "hasta": 32
+            },
+            {
+              "desde": 33,
+              "ganador": "64x4",
+              "hasta": 45
+            },
+            {
+              "desde": 46,
+              "ganador": "86x3",
+              "hasta": 48
+            },
+            {
+              "desde": 49,
+              "ganador": "64x4",
+              "hasta": 60
+            }
+          ],
+          "vuelve_64": true
+        },
+        "mapa_fases_limb": {
+          "cambio_en_8_9": false,
+          "primer_cambio_64_86": 16,
+          "runs": [
+            {
+              "desde": 1,
+              "ganador": "85x3",
+              "hasta": 1
+            },
+            {
+              "desde": 2,
+              "ganador": "64x4",
+              "hasta": 15
+            },
+            {
+              "desde": 16,
+              "ganador": "86x3",
+              "hasta": 16
+            },
+            {
+              "desde": 17,
+              "ganador": "64x4",
+              "hasta": 30
+            },
+            {
+              "desde": 31,
+              "ganador": "86x3",
+              "hasta": 32
+            },
+            {
+              "desde": 33,
+              "ganador": "64x4",
+              "hasta": 45
+            },
+            {
+              "desde": 46,
+              "ganador": "86x3",
+              "hasta": 48
+            },
+            {
+              "desde": 49,
+              "ganador": "64x4",
+              "hasta": 60
+            }
+          ],
+          "vuelve_64": true
+        },
+        "umbral_amortizado": {
+          "C_86x3": 15,
+          "C_retador": 16,
+          "delta_para_cruce": "38811/38836",
+          "retador": "64x4",
+          "retador_gana_amortizado": false,
+          "umbral_C_retador": "582565/38836"
+        }
+      },
+      "pass": {
+        "C_red": {
+          "64x4": 32,
+          "85x3": 30,
+          "86x3": 33
+        },
+        "amortizado_libre": {
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste_amortizado": "60",
+              "filas_op": 30,
+              "k_mul_max": 1
+            },
+            {
+              "C_red": 32,
+              "config": "64x4",
+              "coste_amortizado": "512/15",
+              "filas_op": 32,
+              "k_mul_max": 15
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste_amortizado": "3844775/116508",
+              "filas_op": 33,
+              "k_mul_max": 349524
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ]
+        },
+        "amortizado_limb": {
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste_amortizado": "60",
+              "filas_op": 30,
+              "k_mul_max": 1
+            },
+            {
+              "C_red": 32,
+              "config": "64x4",
+              "coste_amortizado": "512/15",
+              "filas_op": 32,
+              "k_mul_max": 15
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste_amortizado": "3844775/116508",
+              "filas_op": 33,
+              "k_mul_max": 349524
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ]
+        },
+        "mapa_fases_libre": {
+          "cambio_en_8_9": false,
+          "primer_cambio_64_86": 16,
+          "runs": [
+            {
+              "desde": 1,
+              "ganador": "85x3",
+              "hasta": 1
+            },
+            {
+              "desde": 2,
+              "ganador": "64x4",
+              "hasta": 15
+            },
+            {
+              "desde": 16,
+              "ganador": "86x3",
+              "hasta": 60
+            }
+          ],
+          "vuelve_64": false
+        },
+        "mapa_fases_limb": {
+          "cambio_en_8_9": false,
+          "primer_cambio_64_86": 16,
+          "runs": [
+            {
+              "desde": 1,
+              "ganador": "85x3",
+              "hasta": 1
+            },
+            {
+              "desde": 2,
+              "ganador": "64x4",
+              "hasta": 15
+            },
+            {
+              "desde": 16,
+              "ganador": "86x3",
+              "hasta": 60
+            }
+          ],
+          "vuelve_64": false
+        },
+        "umbral_amortizado": {
+          "C_86x3": 33,
+          "C_retador": 32,
+          "delta_para_cruce": "660157/38836",
+          "retador": "64x4",
+          "retador_gana_amortizado": false,
+          "umbral_C_retador": "582595/38836"
+        }
+      }
+    },
+    "bn254": {
+      "double": {
+        "C_red": {
+          "127x2": 64,
+          "85x3": 60,
+          "86x3": 66
+        },
+        "amortizado_libre": {
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste_amortizado": "90",
+              "filas_op": 30,
+              "k_mul_max": 1
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste_amortizado": "524320/16383",
+              "filas_op": 32,
+              "k_mul_max": 16383
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste_amortizado": "1922393/58254",
+              "filas_op": 33,
+              "k_mul_max": 349524
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ]
+        },
+        "amortizado_limb": {
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste_amortizado": "90",
+              "filas_op": 30,
+              "k_mul_max": 1
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste_amortizado": "524320/16383",
+              "filas_op": 32,
+              "k_mul_max": 16383
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste_amortizado": "1922393/58254",
+              "filas_op": 33,
+              "k_mul_max": 349524
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ]
+        },
+        "mapa_fases_libre": {
+          "cambio_en_8_9": false,
+          "primer_cambio_64_86": null,
+          "runs": [
+            {
+              "desde": 1,
+              "ganador": "85x3",
+              "hasta": 1
+            },
+            {
+              "desde": 2,
+              "ganador": "127x2",
+              "hasta": 60
+            }
+          ],
+          "vuelve_64": false
+        },
+        "mapa_fases_limb": {
+          "cambio_en_8_9": false,
+          "primer_cambio_64_86": null,
+          "runs": [
+            {
+              "desde": 1,
+              "ganador": "85x3",
+              "hasta": 1
+            },
+            {
+              "desde": 2,
+              "ganador": "127x2",
+              "hasta": 60
+            }
+          ],
+          "vuelve_64": false
+        },
+        "umbral_amortizado": {
+          "C_86x3": 66,
+          "C_retador": 64,
+          "delta_para_cruce": "-316942413/19418",
+          "retador": "127x2",
+          "retador_gana_amortizado": true,
+          "umbral_C_retador": "318185165/19418"
+        }
+      },
+      "full_q": {
+        "C_red": {
+          "127x2": 48,
+          "85x3": 45,
+          "86x3": 48
+        },
+        "amortizado_libre": {
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste_amortizado": "75",
+              "filas_op": 30,
+              "k_mul_max": 1
+            },
+            {
+              "C_red": 48,
+              "config": "127x2",
+              "coste_amortizado": "174768/5461",
+              "filas_op": 32,
+              "k_mul_max": 16383
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste_amortizado": "961195/29127",
+              "filas_op": 33,
+              "k_mul_max": 349524
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ]
+        },
+        "amortizado_limb": {
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste_amortizado": "75",
+              "filas_op": 30,
+              "k_mul_max": 1
+            },
+            {
+              "C_red": 48,
+              "config": "127x2",
+              "coste_amortizado": "174768/5461",
+              "filas_op": 32,
+              "k_mul_max": 16383
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste_amortizado": "961195/29127",
+              "filas_op": 33,
+              "k_mul_max": 349524
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ]
+        },
+        "mapa_fases_libre": {
+          "cambio_en_8_9": false,
+          "primer_cambio_64_86": null,
+          "runs": [
+            {
+              "desde": 1,
+              "ganador": "85x3",
+              "hasta": 1
+            },
+            {
+              "desde": 2,
+              "ganador": "127x2",
+              "hasta": 60
+            }
+          ],
+          "vuelve_64": false
+        },
+        "mapa_fases_limb": {
+          "cambio_en_8_9": false,
+          "primer_cambio_64_86": null,
+          "runs": [
+            {
+              "desde": 1,
+              "ganador": "85x3",
+              "hasta": 1
+            },
+            {
+              "desde": 2,
+              "ganador": "127x2",
+              "hasta": 60
+            }
+          ],
+          "vuelve_64": false
+        },
+        "umbral_amortizado": {
+          "C_86x3": 48,
+          "C_retador": 48,
+          "delta_para_cruce": "-158618359/9709",
+          "retador": "127x2",
+          "retador_gana_amortizado": true,
+          "umbral_C_retador": "159084391/9709"
+        }
+      },
+      "m_scaled": {
+        "C_red": {
+          "127x2": 64,
+          "85x3": 90,
+          "86x3": 99
+        },
+        "amortizado_libre": {
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste_amortizado": "120",
+              "filas_op": 30,
+              "k_mul_max": 1
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste_amortizado": "524320/16383",
+              "filas_op": 32,
+              "k_mul_max": 16383
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste_amortizado": "1281599/38836",
+              "filas_op": 33,
+              "k_mul_max": 349524
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ]
+        },
+        "amortizado_limb": {
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste_amortizado": "120",
+              "filas_op": 30,
+              "k_mul_max": 1
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste_amortizado": "524320/16383",
+              "filas_op": 32,
+              "k_mul_max": 16383
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste_amortizado": "1281599/38836",
+              "filas_op": 33,
+              "k_mul_max": 349524
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ]
+        },
+        "mapa_fases_libre": {
+          "cambio_en_8_9": false,
+          "primer_cambio_64_86": null,
+          "runs": [
+            {
+              "desde": 1,
+              "ganador": "127x2",
+              "hasta": 60
+            }
+          ],
+          "vuelve_64": false
+        },
+        "mapa_fases_limb": {
+          "cambio_en_8_9": false,
+          "primer_cambio_64_86": null,
+          "runs": [
+            {
+              "desde": 1,
+              "ganador": "127x2",
+              "hasta": 60
+            }
+          ],
+          "vuelve_64": false
+        },
+        "umbral_amortizado": {
+          "C_86x3": 99,
+          "C_retador": 64,
+          "delta_para_cruce": "-633944897/38836",
+          "retador": "127x2",
+          "retador_gana_amortizado": true,
+          "umbral_C_retador": "636430401/38836"
+        }
+      },
+      "min": {
+        "C_red": {
+          "127x2": 16,
+          "85x3": 15,
+          "86x3": 15
+        },
+        "amortizado_libre": {
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste_amortizado": "45",
+              "filas_op": 30,
+              "k_mul_max": 1
+            },
+            {
+              "C_red": 16,
+              "config": "127x2",
+              "coste_amortizado": "524272/16383",
+              "filas_op": 32,
+              "k_mul_max": 16383
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste_amortizado": "3844769/116508",
+              "filas_op": 33,
+              "k_mul_max": 349524
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ]
+        },
+        "amortizado_limb": {
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste_amortizado": "45",
+              "filas_op": 30,
+              "k_mul_max": 1
+            },
+            {
+              "C_red": 16,
+              "config": "127x2",
+              "coste_amortizado": "524272/16383",
+              "filas_op": 32,
+              "k_mul_max": 16383
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste_amortizado": "3844769/116508",
+              "filas_op": 33,
+              "k_mul_max": 349524
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ]
+        },
+        "mapa_fases_libre": {
+          "cambio_en_8_9": false,
+          "primer_cambio_64_86": null,
+          "runs": [
+            {
+              "desde": 1,
+              "ganador": "85x3",
+              "hasta": 1
+            },
+            {
+              "desde": 2,
+              "ganador": "127x2",
+              "hasta": 60
+            }
+          ],
+          "vuelve_64": false
+        },
+        "mapa_fases_limb": {
+          "cambio_en_8_9": false,
+          "primer_cambio_64_86": null,
+          "runs": [
+            {
+              "desde": 1,
+              "ganador": "85x3",
+              "hasta": 1
+            },
+            {
+              "desde": 2,
+              "ganador": "127x2",
+              "hasta": 60
+            }
+          ],
+          "vuelve_64": false
+        },
+        "umbral_amortizado": {
+          "C_86x3": 15,
+          "C_retador": 16,
+          "delta_para_cruce": "-635656117/38836",
+          "retador": "127x2",
+          "retador_gana_amortizado": true,
+          "umbral_C_retador": "636277493/38836"
+        }
+      },
+      "pass": {
+        "C_red": {
+          "127x2": 32,
+          "85x3": 30,
+          "86x3": 33
+        },
+        "amortizado_libre": {
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste_amortizado": "60",
+              "filas_op": 30,
+              "k_mul_max": 1
+            },
+            {
+              "C_red": 32,
+              "config": "127x2",
+              "coste_amortizado": "524288/16383",
+              "filas_op": 32,
+              "k_mul_max": 16383
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste_amortizado": "3844775/116508",
+              "filas_op": 33,
+              "k_mul_max": 349524
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ]
+        },
+        "amortizado_limb": {
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste_amortizado": "60",
+              "filas_op": 30,
+              "k_mul_max": 1
+            },
+            {
+              "C_red": 32,
+              "config": "127x2",
+              "coste_amortizado": "524288/16383",
+              "filas_op": 32,
+              "k_mul_max": 16383
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste_amortizado": "3844775/116508",
+              "filas_op": 33,
+              "k_mul_max": 349524
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ]
+        },
+        "mapa_fases_libre": {
+          "cambio_en_8_9": false,
+          "primer_cambio_64_86": null,
+          "runs": [
+            {
+              "desde": 1,
+              "ganador": "85x3",
+              "hasta": 1
+            },
+            {
+              "desde": 2,
+              "ganador": "127x2",
+              "hasta": 60
+            }
+          ],
+          "vuelve_64": false
+        },
+        "mapa_fases_limb": {
+          "cambio_en_8_9": false,
+          "primer_cambio_64_86": null,
+          "runs": [
+            {
+              "desde": 1,
+              "ganador": "85x3",
+              "hasta": 1
+            },
+            {
+              "desde": 2,
+              "ganador": "127x2",
+              "hasta": 60
+            }
+          ],
+          "vuelve_64": false
+        },
+        "umbral_amortizado": {
+          "C_86x3": 33,
+          "C_retador": 32,
+          "delta_para_cruce": "-635067507/38836",
+          "retador": "127x2",
+          "retador_gana_amortizado": true,
+          "umbral_C_retador": "636310259/38836"
+        }
+      }
+    }
+  },
+  "parte_c_perfiles": {
+    "bls12_381": {
+      "double": {
+        "libre": [
+          {
+            "N": 7,
+            "costes": [
+              {
+                "C_red": 60,
+                "config": "85x3",
+                "coste": 630,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 7
+              },
+              {
+                "C_red": 64,
+                "config": "64x4",
+                "coste": 288,
+                "filas_op": 32,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 66,
+                "config": "86x3",
+                "coste": 297,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+            "ganador": "64x4",
+            "ganadores": [
+              "64x4"
+            ],
+            "perfil": "duplicacion_jacobiana",
+            "r": 5
+          },
+          {
+            "N": 11,
+            "costes": [
+              {
+                "C_red": 60,
+                "config": "85x3",
+                "coste": 990,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 11
+              },
+              {
+                "C_red": 64,
+                "config": "64x4",
+                "coste": 416,
+                "filas_op": 32,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 66,
+                "config": "86x3",
+                "coste": 429,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+            "ganador": "64x4",
+            "ganadores": [
+              "64x4"
+            ],
+            "perfil": "suma_mixta_jacobiana",
+            "r": 4
+          },
+          {
+            "N": 3,
+            "costes": [
+              {
+                "C_red": 60,
+                "config": "85x3",
+                "coste": 270,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 3
+              },
+              {
+                "C_red": 64,
+                "config": "64x4",
+                "coste": 160,
+                "filas_op": 32,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 66,
+                "config": "86x3",
+                "coste": 165,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+            "ganador": "64x4",
+            "ganadores": [
+              "64x4"
+            ],
+            "perfil": "fp2_karatsuba",
+            "r": 5
+          },
+          {
+            "N": 3200,
+            "costes": [
+              {
+                "C_red": 60,
+                "config": "85x3",
+                "coste": 288000,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 3200
+              },
+              {
+                "C_red": 64,
+                "config": "64x4",
+                "coste": 116096,
+                "filas_op": 32,
+                "k_mul_max": 15,
+                "reducciones": 214
+              },
+              {
+                "C_red": 66,
+                "config": "86x3",
+                "coste": 105666,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "escalar_256",
+            "r": 5
+          }
+        ],
+        "limb": [
+          {
+            "N": 7,
+            "costes": [
+              {
+                "C_red": 60,
+                "config": "85x3",
+                "coste": 1155,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 7
+              },
+              {
+                "C_red": 64,
+                "config": "64x4",
+                "coste": 848,
+                "filas_op": 112,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 66,
+                "config": "86x3",
+                "coste": 822,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "duplicacion_jacobiana",
+            "r": 5
+          },
+          {
+            "N": 11,
+            "costes": [
+              {
+                "C_red": 60,
+                "config": "85x3",
+                "coste": 1650,
+                "filas_op": 90,
+                "k_mul_max": 1,
+                "reducciones": 11
+              },
+              {
+                "C_red": 64,
+                "config": "64x4",
+                "coste": 1120,
+                "filas_op": 96,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 66,
+                "config": "86x3",
+                "coste": 1089,
+                "filas_op": 93,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "suma_mixta_jacobiana",
+            "r": 4
+          },
+          {
+            "N": 3,
+            "costes": [
+              {
+                "C_red": 60,
+                "config": "85x3",
+                "coste": 495,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 3
+              },
+              {
+                "C_red": 64,
+                "config": "64x4",
+                "coste": 400,
+                "filas_op": 112,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 66,
+                "config": "86x3",
+                "coste": 390,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "fp2_karatsuba",
+            "r": 5
+          },
+          {
+            "N": 3200,
+            "costes": [
+              {
+                "C_red": 60,
+                "config": "85x3",
+                "coste": 528000,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 3200
+              },
+              {
+                "C_red": 64,
+                "config": "64x4",
+                "coste": 372096,
+                "filas_op": 112,
+                "k_mul_max": 15,
+                "reducciones": 214
+              },
+              {
+                "C_red": 66,
+                "config": "86x3",
+                "coste": 345666,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "escalar_256",
+            "r": 5
+          }
+        ]
+      },
+      "full_q": {
+        "libre": [
+          {
+            "N": 7,
+            "costes": [
+              {
+                "C_red": 45,
+                "config": "85x3",
+                "coste": 525,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 7
+              },
+              {
+                "C_red": 48,
+                "config": "64x4",
+                "coste": 272,
+                "filas_op": 32,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 48,
+                "config": "86x3",
+                "coste": 279,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+            "ganador": "64x4",
+            "ganadores": [
+              "64x4"
+            ],
+            "perfil": "duplicacion_jacobiana",
+            "r": 5
+          },
+          {
+            "N": 11,
+            "costes": [
+              {
+                "C_red": 45,
+                "config": "85x3",
+                "coste": 825,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 11
+              },
+              {
+                "C_red": 48,
+                "config": "64x4",
+                "coste": 400,
+                "filas_op": 32,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 48,
+                "config": "86x3",
+                "coste": 411,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+            "ganador": "64x4",
+            "ganadores": [
+              "64x4"
+            ],
+            "perfil": "suma_mixta_jacobiana",
+            "r": 4
+          },
+          {
+            "N": 3,
+            "costes": [
+              {
+                "C_red": 45,
+                "config": "85x3",
+                "coste": 225,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 3
+              },
+              {
+                "C_red": 48,
+                "config": "64x4",
+                "coste": 144,
+                "filas_op": 32,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 48,
+                "config": "86x3",
+                "coste": 147,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+            "ganador": "64x4",
+            "ganadores": [
+              "64x4"
+            ],
+            "perfil": "fp2_karatsuba",
+            "r": 5
+          },
+          {
+            "N": 3200,
+            "costes": [
+              {
+                "C_red": 45,
+                "config": "85x3",
+                "coste": 240000,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 3200
+              },
+              {
+                "C_red": 48,
+                "config": "64x4",
+                "coste": 112672,
+                "filas_op": 32,
+                "k_mul_max": 15,
+                "reducciones": 214
+              },
+              {
+                "C_red": 48,
+                "config": "86x3",
+                "coste": 105648,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "escalar_256",
+            "r": 5
+          }
+        ],
+        "limb": [
+          {
+            "N": 7,
+            "costes": [
+              {
+                "C_red": 45,
+                "config": "85x3",
+                "coste": 1050,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 7
+              },
+              {
+                "C_red": 48,
+                "config": "64x4",
+                "coste": 832,
+                "filas_op": 112,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 48,
+                "config": "86x3",
+                "coste": 804,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "duplicacion_jacobiana",
+            "r": 5
+          },
+          {
+            "N": 11,
+            "costes": [
+              {
+                "C_red": 45,
+                "config": "85x3",
+                "coste": 1485,
+                "filas_op": 90,
+                "k_mul_max": 1,
+                "reducciones": 11
+              },
+              {
+                "C_red": 48,
+                "config": "64x4",
+                "coste": 1104,
+                "filas_op": 96,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 48,
+                "config": "86x3",
+                "coste": 1071,
+                "filas_op": 93,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "suma_mixta_jacobiana",
+            "r": 4
+          },
+          {
+            "N": 3,
+            "costes": [
+              {
+                "C_red": 45,
+                "config": "85x3",
+                "coste": 450,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 3
+              },
+              {
+                "C_red": 48,
+                "config": "64x4",
+                "coste": 384,
+                "filas_op": 112,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 48,
+                "config": "86x3",
+                "coste": 372,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "fp2_karatsuba",
+            "r": 5
+          },
+          {
+            "N": 3200,
+            "costes": [
+              {
+                "C_red": 45,
+                "config": "85x3",
+                "coste": 480000,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 3200
+              },
+              {
+                "C_red": 48,
+                "config": "64x4",
+                "coste": 368672,
+                "filas_op": 112,
+                "k_mul_max": 15,
+                "reducciones": 214
+              },
+              {
+                "C_red": 48,
+                "config": "86x3",
+                "coste": 345648,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "escalar_256",
+            "r": 5
+          }
+        ]
+      },
+      "m_scaled": {
+        "libre": [
+          {
+            "N": 7,
+            "costes": [
+              {
+                "C_red": 90,
+                "config": "85x3",
+                "coste": 840,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 7
+              },
+              {
+                "C_red": 128,
+                "config": "64x4",
+                "coste": 352,
+                "filas_op": 32,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 99,
+                "config": "86x3",
+                "coste": 330,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "duplicacion_jacobiana",
+            "r": 5
+          },
+          {
+            "N": 11,
+            "costes": [
+              {
+                "C_red": 90,
+                "config": "85x3",
+                "coste": 1320,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 11
+              },
+              {
+                "C_red": 128,
+                "config": "64x4",
+                "coste": 480,
+                "filas_op": 32,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 99,
+                "config": "86x3",
+                "coste": 462,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "suma_mixta_jacobiana",
+            "r": 4
+          },
+          {
+            "N": 3,
+            "costes": [
+              {
+                "C_red": 90,
+                "config": "85x3",
+                "coste": 360,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 3
+              },
+              {
+                "C_red": 128,
+                "config": "64x4",
+                "coste": 224,
+                "filas_op": 32,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 99,
+                "config": "86x3",
+                "coste": 198,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "fp2_karatsuba",
+            "r": 5
+          },
+          {
+            "N": 3200,
+            "costes": [
+              {
+                "C_red": 90,
+                "config": "85x3",
+                "coste": 384000,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 3200
+              },
+              {
+                "C_red": 128,
+                "config": "64x4",
+                "coste": 129792,
+                "filas_op": 32,
+                "k_mul_max": 15,
+                "reducciones": 214
+              },
+              {
+                "C_red": 99,
+                "config": "86x3",
+                "coste": 105699,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "escalar_256",
+            "r": 5
+          }
+        ],
+        "limb": [
+          {
+            "N": 7,
+            "costes": [
+              {
+                "C_red": 90,
+                "config": "85x3",
+                "coste": 1365,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 7
+              },
+              {
+                "C_red": 128,
+                "config": "64x4",
+                "coste": 912,
+                "filas_op": 112,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 99,
+                "config": "86x3",
+                "coste": 855,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "duplicacion_jacobiana",
+            "r": 5
+          },
+          {
+            "N": 11,
+            "costes": [
+              {
+                "C_red": 90,
+                "config": "85x3",
+                "coste": 1980,
+                "filas_op": 90,
+                "k_mul_max": 1,
+                "reducciones": 11
+              },
+              {
+                "C_red": 128,
+                "config": "64x4",
+                "coste": 1184,
+                "filas_op": 96,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 99,
+                "config": "86x3",
+                "coste": 1122,
+                "filas_op": 93,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "suma_mixta_jacobiana",
+            "r": 4
+          },
+          {
+            "N": 3,
+            "costes": [
+              {
+                "C_red": 90,
+                "config": "85x3",
+                "coste": 585,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 3
+              },
+              {
+                "C_red": 128,
+                "config": "64x4",
+                "coste": 464,
+                "filas_op": 112,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 99,
+                "config": "86x3",
+                "coste": 423,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "fp2_karatsuba",
+            "r": 5
+          },
+          {
+            "N": 3200,
+            "costes": [
+              {
+                "C_red": 90,
+                "config": "85x3",
+                "coste": 624000,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 3200
+              },
+              {
+                "C_red": 128,
+                "config": "64x4",
+                "coste": 385792,
+                "filas_op": 112,
+                "k_mul_max": 15,
+                "reducciones": 214
+              },
+              {
+                "C_red": 99,
+                "config": "86x3",
+                "coste": 345699,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "escalar_256",
+            "r": 5
+          }
+        ]
+      },
+      "min": {
+        "libre": [
+          {
+            "N": 7,
+            "costes": [
+              {
+                "C_red": 15,
+                "config": "85x3",
+                "coste": 315,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 7
+              },
+              {
+                "C_red": 16,
+                "config": "64x4",
+                "coste": 240,
+                "filas_op": 32,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 15,
+                "config": "86x3",
+                "coste": 246,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+            "ganador": "64x4",
+            "ganadores": [
+              "64x4"
+            ],
+            "perfil": "duplicacion_jacobiana",
+            "r": 5
+          },
+          {
+            "N": 11,
+            "costes": [
+              {
+                "C_red": 15,
+                "config": "85x3",
+                "coste": 495,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 11
+              },
+              {
+                "C_red": 16,
+                "config": "64x4",
+                "coste": 368,
+                "filas_op": 32,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 15,
+                "config": "86x3",
+                "coste": 378,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+            "ganador": "64x4",
+            "ganadores": [
+              "64x4"
+            ],
+            "perfil": "suma_mixta_jacobiana",
+            "r": 4
+          },
+          {
+            "N": 3,
+            "costes": [
+              {
+                "C_red": 15,
+                "config": "85x3",
+                "coste": 135,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 3
+              },
+              {
+                "C_red": 16,
+                "config": "64x4",
+                "coste": 112,
+                "filas_op": 32,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 15,
+                "config": "86x3",
+                "coste": 114,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+            "ganador": "64x4",
+            "ganadores": [
+              "64x4"
+            ],
+            "perfil": "fp2_karatsuba",
+            "r": 5
+          },
+          {
+            "N": 3200,
+            "costes": [
+              {
+                "C_red": 15,
+                "config": "85x3",
+                "coste": 144000,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 3200
+              },
+              {
+                "C_red": 16,
+                "config": "64x4",
+                "coste": 105824,
+                "filas_op": 32,
+                "k_mul_max": 15,
+                "reducciones": 214
+              },
+              {
+                "C_red": 15,
+                "config": "86x3",
+                "coste": 105615,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "escalar_256",
+            "r": 5
+          }
+        ],
+        "limb": [
+          {
+            "N": 7,
+            "costes": [
+              {
+                "C_red": 15,
+                "config": "85x3",
+                "coste": 840,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 7
+              },
+              {
+                "C_red": 16,
+                "config": "64x4",
+                "coste": 800,
+                "filas_op": 112,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 15,
+                "config": "86x3",
+                "coste": 771,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "duplicacion_jacobiana",
+            "r": 5
+          },
+          {
+            "N": 11,
+            "costes": [
+              {
+                "C_red": 15,
+                "config": "85x3",
+                "coste": 1155,
+                "filas_op": 90,
+                "k_mul_max": 1,
+                "reducciones": 11
+              },
+              {
+                "C_red": 16,
+                "config": "64x4",
+                "coste": 1072,
+                "filas_op": 96,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 15,
+                "config": "86x3",
+                "coste": 1038,
+                "filas_op": 93,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "suma_mixta_jacobiana",
+            "r": 4
+          },
+          {
+            "N": 3,
+            "costes": [
+              {
+                "C_red": 15,
+                "config": "85x3",
+                "coste": 360,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 3
+              },
+              {
+                "C_red": 16,
+                "config": "64x4",
+                "coste": 352,
+                "filas_op": 112,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 15,
+                "config": "86x3",
+                "coste": 339,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "fp2_karatsuba",
+            "r": 5
+          },
+          {
+            "N": 3200,
+            "costes": [
+              {
+                "C_red": 15,
+                "config": "85x3",
+                "coste": 384000,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 3200
+              },
+              {
+                "C_red": 16,
+                "config": "64x4",
+                "coste": 361824,
+                "filas_op": 112,
+                "k_mul_max": 15,
+                "reducciones": 214
+              },
+              {
+                "C_red": 15,
+                "config": "86x3",
+                "coste": 345615,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "escalar_256",
+            "r": 5
+          }
+        ]
+      },
+      "pass": {
+        "libre": [
+          {
+            "N": 7,
+            "costes": [
+              {
+                "C_red": 30,
+                "config": "85x3",
+                "coste": 420,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 7
+              },
+              {
+                "C_red": 32,
+                "config": "64x4",
+                "coste": 256,
+                "filas_op": 32,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 33,
+                "config": "86x3",
+                "coste": 264,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+            "ganador": "64x4",
+            "ganadores": [
+              "64x4"
+            ],
+            "perfil": "duplicacion_jacobiana",
+            "r": 5
+          },
+          {
+            "N": 11,
+            "costes": [
+              {
+                "C_red": 30,
+                "config": "85x3",
+                "coste": 660,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 11
+              },
+              {
+                "C_red": 32,
+                "config": "64x4",
+                "coste": 384,
+                "filas_op": 32,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 33,
+                "config": "86x3",
+                "coste": 396,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+            "ganador": "64x4",
+            "ganadores": [
+              "64x4"
+            ],
+            "perfil": "suma_mixta_jacobiana",
+            "r": 4
+          },
+          {
+            "N": 3,
+            "costes": [
+              {
+                "C_red": 30,
+                "config": "85x3",
+                "coste": 180,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 3
+              },
+              {
+                "C_red": 32,
+                "config": "64x4",
+                "coste": 128,
+                "filas_op": 32,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 33,
+                "config": "86x3",
+                "coste": 132,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+            "ganador": "64x4",
+            "ganadores": [
+              "64x4"
+            ],
+            "perfil": "fp2_karatsuba",
+            "r": 5
+          },
+          {
+            "N": 3200,
+            "costes": [
+              {
+                "C_red": 30,
+                "config": "85x3",
+                "coste": 192000,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 3200
+              },
+              {
+                "C_red": 32,
+                "config": "64x4",
+                "coste": 109248,
+                "filas_op": 32,
+                "k_mul_max": 15,
+                "reducciones": 214
+              },
+              {
+                "C_red": 33,
+                "config": "86x3",
+                "coste": 105633,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "escalar_256",
+            "r": 5
+          }
+        ],
+        "limb": [
+          {
+            "N": 7,
+            "costes": [
+              {
+                "C_red": 30,
+                "config": "85x3",
+                "coste": 945,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 7
+              },
+              {
+                "C_red": 32,
+                "config": "64x4",
+                "coste": 816,
+                "filas_op": 112,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 33,
+                "config": "86x3",
+                "coste": 789,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "duplicacion_jacobiana",
+            "r": 5
+          },
+          {
+            "N": 11,
+            "costes": [
+              {
+                "C_red": 30,
+                "config": "85x3",
+                "coste": 1320,
+                "filas_op": 90,
+                "k_mul_max": 1,
+                "reducciones": 11
+              },
+              {
+                "C_red": 32,
+                "config": "64x4",
+                "coste": 1088,
+                "filas_op": 96,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 33,
+                "config": "86x3",
+                "coste": 1056,
+                "filas_op": 93,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "suma_mixta_jacobiana",
+            "r": 4
+          },
+          {
+            "N": 3,
+            "costes": [
+              {
+                "C_red": 30,
+                "config": "85x3",
+                "coste": 405,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 3
+              },
+              {
+                "C_red": 32,
+                "config": "64x4",
+                "coste": 368,
+                "filas_op": 112,
+                "k_mul_max": 15,
+                "reducciones": 1
+              },
+              {
+                "C_red": 33,
+                "config": "86x3",
+                "coste": 357,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "fp2_karatsuba",
+            "r": 5
+          },
+          {
+            "N": 3200,
+            "costes": [
+              {
+                "C_red": 30,
+                "config": "85x3",
+                "coste": 432000,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 3200
+              },
+              {
+                "C_red": 32,
+                "config": "64x4",
+                "coste": 365248,
+                "filas_op": 112,
+                "k_mul_max": 15,
+                "reducciones": 214
+              },
+              {
+                "C_red": 33,
+                "config": "86x3",
+                "coste": 345633,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "escalar_256",
+            "r": 5
+          }
+        ]
+      }
+    },
+    "bn254": {
+      "double": {
+        "libre": [
+          {
+            "N": 7,
+            "costes": [
+              {
+                "C_red": 60,
+                "config": "85x3",
+                "coste": 630,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 7
+              },
+              {
+                "C_red": 64,
+                "config": "127x2",
+                "coste": 288,
+                "filas_op": 32,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 66,
+                "config": "86x3",
+                "coste": 297,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "duplicacion_jacobiana",
+            "r": 5
+          },
+          {
+            "N": 11,
+            "costes": [
+              {
+                "C_red": 60,
+                "config": "85x3",
+                "coste": 990,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 11
+              },
+              {
+                "C_red": 64,
+                "config": "127x2",
+                "coste": 416,
+                "filas_op": 32,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 66,
+                "config": "86x3",
+                "coste": 429,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "suma_mixta_jacobiana",
+            "r": 4
+          },
+          {
+            "N": 3,
+            "costes": [
+              {
+                "C_red": 60,
+                "config": "85x3",
+                "coste": 270,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 3
+              },
+              {
+                "C_red": 64,
+                "config": "127x2",
+                "coste": 160,
+                "filas_op": 32,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 66,
+                "config": "86x3",
+                "coste": 165,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "fp2_karatsuba",
+            "r": 5
+          },
+          {
+            "N": 3200,
+            "costes": [
+              {
+                "C_red": 60,
+                "config": "85x3",
+                "coste": 288000,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 3200
+              },
+              {
+                "C_red": 64,
+                "config": "127x2",
+                "coste": 102464,
+                "filas_op": 32,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 66,
+                "config": "86x3",
+                "coste": 105666,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "escalar_256",
+            "r": 5
+          }
+        ],
+        "limb": [
+          {
+            "N": 7,
+            "costes": [
+              {
+                "C_red": 60,
+                "config": "85x3",
+                "coste": 1155,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 7
+              },
+              {
+                "C_red": 64,
+                "config": "127x2",
+                "coste": 848,
+                "filas_op": 112,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 66,
+                "config": "86x3",
+                "coste": 822,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "duplicacion_jacobiana",
+            "r": 5
+          },
+          {
+            "N": 11,
+            "costes": [
+              {
+                "C_red": 60,
+                "config": "85x3",
+                "coste": 1650,
+                "filas_op": 90,
+                "k_mul_max": 1,
+                "reducciones": 11
+              },
+              {
+                "C_red": 64,
+                "config": "127x2",
+                "coste": 1120,
+                "filas_op": 96,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 66,
+                "config": "86x3",
+                "coste": 1089,
+                "filas_op": 93,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "suma_mixta_jacobiana",
+            "r": 4
+          },
+          {
+            "N": 3,
+            "costes": [
+              {
+                "C_red": 60,
+                "config": "85x3",
+                "coste": 495,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 3
+              },
+              {
+                "C_red": 64,
+                "config": "127x2",
+                "coste": 400,
+                "filas_op": 112,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 66,
+                "config": "86x3",
+                "coste": 390,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "fp2_karatsuba",
+            "r": 5
+          },
+          {
+            "N": 3200,
+            "costes": [
+              {
+                "C_red": 60,
+                "config": "85x3",
+                "coste": 528000,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 3200
+              },
+              {
+                "C_red": 64,
+                "config": "127x2",
+                "coste": 358464,
+                "filas_op": 112,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 66,
+                "config": "86x3",
+                "coste": 345666,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "escalar_256",
+            "r": 5
+          }
+        ]
+      },
+      "full_q": {
+        "libre": [
+          {
+            "N": 7,
+            "costes": [
+              {
+                "C_red": 45,
+                "config": "85x3",
+                "coste": 525,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 7
+              },
+              {
+                "C_red": 48,
+                "config": "127x2",
+                "coste": 272,
+                "filas_op": 32,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 48,
+                "config": "86x3",
+                "coste": 279,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "duplicacion_jacobiana",
+            "r": 5
+          },
+          {
+            "N": 11,
+            "costes": [
+              {
+                "C_red": 45,
+                "config": "85x3",
+                "coste": 825,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 11
+              },
+              {
+                "C_red": 48,
+                "config": "127x2",
+                "coste": 400,
+                "filas_op": 32,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 48,
+                "config": "86x3",
+                "coste": 411,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "suma_mixta_jacobiana",
+            "r": 4
+          },
+          {
+            "N": 3,
+            "costes": [
+              {
+                "C_red": 45,
+                "config": "85x3",
+                "coste": 225,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 3
+              },
+              {
+                "C_red": 48,
+                "config": "127x2",
+                "coste": 144,
+                "filas_op": 32,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 48,
+                "config": "86x3",
+                "coste": 147,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "fp2_karatsuba",
+            "r": 5
+          },
+          {
+            "N": 3200,
+            "costes": [
+              {
+                "C_red": 45,
+                "config": "85x3",
+                "coste": 240000,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 3200
+              },
+              {
+                "C_red": 48,
+                "config": "127x2",
+                "coste": 102448,
+                "filas_op": 32,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 48,
+                "config": "86x3",
+                "coste": 105648,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "escalar_256",
+            "r": 5
+          }
+        ],
+        "limb": [
+          {
+            "N": 7,
+            "costes": [
+              {
+                "C_red": 45,
+                "config": "85x3",
+                "coste": 1050,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 7
+              },
+              {
+                "C_red": 48,
+                "config": "127x2",
+                "coste": 832,
+                "filas_op": 112,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 48,
+                "config": "86x3",
+                "coste": 804,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "duplicacion_jacobiana",
+            "r": 5
+          },
+          {
+            "N": 11,
+            "costes": [
+              {
+                "C_red": 45,
+                "config": "85x3",
+                "coste": 1485,
+                "filas_op": 90,
+                "k_mul_max": 1,
+                "reducciones": 11
+              },
+              {
+                "C_red": 48,
+                "config": "127x2",
+                "coste": 1104,
+                "filas_op": 96,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 48,
+                "config": "86x3",
+                "coste": 1071,
+                "filas_op": 93,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "suma_mixta_jacobiana",
+            "r": 4
+          },
+          {
+            "N": 3,
+            "costes": [
+              {
+                "C_red": 45,
+                "config": "85x3",
+                "coste": 450,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 3
+              },
+              {
+                "C_red": 48,
+                "config": "127x2",
+                "coste": 384,
+                "filas_op": 112,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 48,
+                "config": "86x3",
+                "coste": 372,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "fp2_karatsuba",
+            "r": 5
+          },
+          {
+            "N": 3200,
+            "costes": [
+              {
+                "C_red": 45,
+                "config": "85x3",
+                "coste": 480000,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 3200
+              },
+              {
+                "C_red": 48,
+                "config": "127x2",
+                "coste": 358448,
+                "filas_op": 112,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 48,
+                "config": "86x3",
+                "coste": 345648,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "escalar_256",
+            "r": 5
+          }
+        ]
+      },
+      "m_scaled": {
+        "libre": [
+          {
+            "N": 7,
+            "costes": [
+              {
+                "C_red": 90,
+                "config": "85x3",
+                "coste": 840,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 7
+              },
+              {
+                "C_red": 64,
+                "config": "127x2",
+                "coste": 288,
+                "filas_op": 32,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 99,
+                "config": "86x3",
+                "coste": 330,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "duplicacion_jacobiana",
+            "r": 5
+          },
+          {
+            "N": 11,
+            "costes": [
+              {
+                "C_red": 90,
+                "config": "85x3",
+                "coste": 1320,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 11
+              },
+              {
+                "C_red": 64,
+                "config": "127x2",
+                "coste": 416,
+                "filas_op": 32,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 99,
+                "config": "86x3",
+                "coste": 462,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "suma_mixta_jacobiana",
+            "r": 4
+          },
+          {
+            "N": 3,
+            "costes": [
+              {
+                "C_red": 90,
+                "config": "85x3",
+                "coste": 360,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 3
+              },
+              {
+                "C_red": 64,
+                "config": "127x2",
+                "coste": 160,
+                "filas_op": 32,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 99,
+                "config": "86x3",
+                "coste": 198,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "fp2_karatsuba",
+            "r": 5
+          },
+          {
+            "N": 3200,
+            "costes": [
+              {
+                "C_red": 90,
+                "config": "85x3",
+                "coste": 384000,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 3200
+              },
+              {
+                "C_red": 64,
+                "config": "127x2",
+                "coste": 102464,
+                "filas_op": 32,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 99,
+                "config": "86x3",
+                "coste": 105699,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "escalar_256",
+            "r": 5
+          }
+        ],
+        "limb": [
+          {
+            "N": 7,
+            "costes": [
+              {
+                "C_red": 90,
+                "config": "85x3",
+                "coste": 1365,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 7
+              },
+              {
+                "C_red": 64,
+                "config": "127x2",
+                "coste": 848,
+                "filas_op": 112,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 99,
+                "config": "86x3",
+                "coste": 855,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "duplicacion_jacobiana",
+            "r": 5
+          },
+          {
+            "N": 11,
+            "costes": [
+              {
+                "C_red": 90,
+                "config": "85x3",
+                "coste": 1980,
+                "filas_op": 90,
+                "k_mul_max": 1,
+                "reducciones": 11
+              },
+              {
+                "C_red": 64,
+                "config": "127x2",
+                "coste": 1120,
+                "filas_op": 96,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 99,
+                "config": "86x3",
+                "coste": 1122,
+                "filas_op": 93,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "suma_mixta_jacobiana",
+            "r": 4
+          },
+          {
+            "N": 3,
+            "costes": [
+              {
+                "C_red": 90,
+                "config": "85x3",
+                "coste": 585,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 3
+              },
+              {
+                "C_red": 64,
+                "config": "127x2",
+                "coste": 400,
+                "filas_op": 112,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 99,
+                "config": "86x3",
+                "coste": 423,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "fp2_karatsuba",
+            "r": 5
+          },
+          {
+            "N": 3200,
+            "costes": [
+              {
+                "C_red": 90,
+                "config": "85x3",
+                "coste": 624000,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 3200
+              },
+              {
+                "C_red": 64,
+                "config": "127x2",
+                "coste": 358464,
+                "filas_op": 112,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 99,
+                "config": "86x3",
+                "coste": 345699,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "escalar_256",
+            "r": 5
+          }
+        ]
+      },
+      "min": {
+        "libre": [
+          {
+            "N": 7,
+            "costes": [
+              {
+                "C_red": 15,
+                "config": "85x3",
+                "coste": 315,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 7
+              },
+              {
+                "C_red": 16,
+                "config": "127x2",
+                "coste": 240,
+                "filas_op": 32,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 15,
+                "config": "86x3",
+                "coste": 246,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "duplicacion_jacobiana",
+            "r": 5
+          },
+          {
+            "N": 11,
+            "costes": [
+              {
+                "C_red": 15,
+                "config": "85x3",
+                "coste": 495,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 11
+              },
+              {
+                "C_red": 16,
+                "config": "127x2",
+                "coste": 368,
+                "filas_op": 32,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 15,
+                "config": "86x3",
+                "coste": 378,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "suma_mixta_jacobiana",
+            "r": 4
+          },
+          {
+            "N": 3,
+            "costes": [
+              {
+                "C_red": 15,
+                "config": "85x3",
+                "coste": 135,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 3
+              },
+              {
+                "C_red": 16,
+                "config": "127x2",
+                "coste": 112,
+                "filas_op": 32,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 15,
+                "config": "86x3",
+                "coste": 114,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "fp2_karatsuba",
+            "r": 5
+          },
+          {
+            "N": 3200,
+            "costes": [
+              {
+                "C_red": 15,
+                "config": "85x3",
+                "coste": 144000,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 3200
+              },
+              {
+                "C_red": 16,
+                "config": "127x2",
+                "coste": 102416,
+                "filas_op": 32,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 15,
+                "config": "86x3",
+                "coste": 105615,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "escalar_256",
+            "r": 5
+          }
+        ],
+        "limb": [
+          {
+            "N": 7,
+            "costes": [
+              {
+                "C_red": 15,
+                "config": "85x3",
+                "coste": 840,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 7
+              },
+              {
+                "C_red": 16,
+                "config": "127x2",
+                "coste": 800,
+                "filas_op": 112,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 15,
+                "config": "86x3",
+                "coste": 771,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "duplicacion_jacobiana",
+            "r": 5
+          },
+          {
+            "N": 11,
+            "costes": [
+              {
+                "C_red": 15,
+                "config": "85x3",
+                "coste": 1155,
+                "filas_op": 90,
+                "k_mul_max": 1,
+                "reducciones": 11
+              },
+              {
+                "C_red": 16,
+                "config": "127x2",
+                "coste": 1072,
+                "filas_op": 96,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 15,
+                "config": "86x3",
+                "coste": 1038,
+                "filas_op": 93,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "suma_mixta_jacobiana",
+            "r": 4
+          },
+          {
+            "N": 3,
+            "costes": [
+              {
+                "C_red": 15,
+                "config": "85x3",
+                "coste": 360,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 3
+              },
+              {
+                "C_red": 16,
+                "config": "127x2",
+                "coste": 352,
+                "filas_op": 112,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 15,
+                "config": "86x3",
+                "coste": 339,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "fp2_karatsuba",
+            "r": 5
+          },
+          {
+            "N": 3200,
+            "costes": [
+              {
+                "C_red": 15,
+                "config": "85x3",
+                "coste": 384000,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 3200
+              },
+              {
+                "C_red": 16,
+                "config": "127x2",
+                "coste": 358416,
+                "filas_op": 112,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 15,
+                "config": "86x3",
+                "coste": 345615,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "escalar_256",
+            "r": 5
+          }
+        ]
+      },
+      "pass": {
+        "libre": [
+          {
+            "N": 7,
+            "costes": [
+              {
+                "C_red": 30,
+                "config": "85x3",
+                "coste": 420,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 7
+              },
+              {
+                "C_red": 32,
+                "config": "127x2",
+                "coste": 256,
+                "filas_op": 32,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 33,
+                "config": "86x3",
+                "coste": 264,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "duplicacion_jacobiana",
+            "r": 5
+          },
+          {
+            "N": 11,
+            "costes": [
+              {
+                "C_red": 30,
+                "config": "85x3",
+                "coste": 660,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 11
+              },
+              {
+                "C_red": 32,
+                "config": "127x2",
+                "coste": 384,
+                "filas_op": 32,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 33,
+                "config": "86x3",
+                "coste": 396,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "suma_mixta_jacobiana",
+            "r": 4
+          },
+          {
+            "N": 3,
+            "costes": [
+              {
+                "C_red": 30,
+                "config": "85x3",
+                "coste": 180,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 3
+              },
+              {
+                "C_red": 32,
+                "config": "127x2",
+                "coste": 128,
+                "filas_op": 32,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 33,
+                "config": "86x3",
+                "coste": 132,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "fp2_karatsuba",
+            "r": 5
+          },
+          {
+            "N": 3200,
+            "costes": [
+              {
+                "C_red": 30,
+                "config": "85x3",
+                "coste": 192000,
+                "filas_op": 30,
+                "k_mul_max": 1,
+                "reducciones": 3200
+              },
+              {
+                "C_red": 32,
+                "config": "127x2",
+                "coste": 102432,
+                "filas_op": 32,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 33,
+                "config": "86x3",
+                "coste": 105633,
+                "filas_op": 33,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+            "ganador": "127x2",
+            "ganadores": [
+              "127x2"
+            ],
+            "perfil": "escalar_256",
+            "r": 5
+          }
+        ],
+        "limb": [
+          {
+            "N": 7,
+            "costes": [
+              {
+                "C_red": 30,
+                "config": "85x3",
+                "coste": 945,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 7
+              },
+              {
+                "C_red": 32,
+                "config": "127x2",
+                "coste": 816,
+                "filas_op": 112,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 33,
+                "config": "86x3",
+                "coste": 789,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "duplicacion_jacobiana",
+            "r": 5
+          },
+          {
+            "N": 11,
+            "costes": [
+              {
+                "C_red": 30,
+                "config": "85x3",
+                "coste": 1320,
+                "filas_op": 90,
+                "k_mul_max": 1,
+                "reducciones": 11
+              },
+              {
+                "C_red": 32,
+                "config": "127x2",
+                "coste": 1088,
+                "filas_op": 96,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 33,
+                "config": "86x3",
+                "coste": 1056,
+                "filas_op": 93,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "suma_mixta_jacobiana",
+            "r": 4
+          },
+          {
+            "N": 3,
+            "costes": [
+              {
+                "C_red": 30,
+                "config": "85x3",
+                "coste": 405,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 3
+              },
+              {
+                "C_red": 32,
+                "config": "127x2",
+                "coste": 368,
+                "filas_op": 112,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 33,
+                "config": "86x3",
+                "coste": 357,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "fp2_karatsuba",
+            "r": 5
+          },
+          {
+            "N": 3200,
+            "costes": [
+              {
+                "C_red": 30,
+                "config": "85x3",
+                "coste": 432000,
+                "filas_op": 105,
+                "k_mul_max": 1,
+                "reducciones": 3200
+              },
+              {
+                "C_red": 32,
+                "config": "127x2",
+                "coste": 358432,
+                "filas_op": 112,
+                "k_mul_max": 16383,
+                "reducciones": 1
+              },
+              {
+                "C_red": 33,
+                "config": "86x3",
+                "coste": 345633,
+                "filas_op": 108,
+                "k_mul_max": 349524,
+                "reducciones": 1
+              }
+            ],
+            "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+            "ganador": "86x3",
+            "ganadores": [
+              "86x3"
+            ],
+            "perfil": "escalar_256",
+            "r": 5
+          }
+        ]
+      }
+    }
+  },
+  "parte_d_circom": {
+    "ahorro_desacople_total": 414,
+    "casos": [
+      {
+        "ahorro_desacople": 0,
+        "ahorro_hasta_caja": 696,
+        "ahorro_hasta_caja_ancho": 702,
+        "ancho_aislado": 185,
+        "ancho_compartido": 185,
+        "bits_signo": 68,
+        "capacidad_aislada": 184,
+        "capacidad_compartida": 184,
+        "columnas": 6,
+        "coste_aislado": 1110,
+        "coste_compartido": 1110,
+        "id": "circom_cubic_200",
+        "m_carry_aislado": 246,
+        "m_carry_compartido": 246,
+        "margen_aislado": 116,
+        "margen_compartido": 116
+      },
+      {
+        "ahorro_desacople": 6,
+        "ahorro_hasta_caja": 696,
+        "ahorro_hasta_caja_ancho": 702,
+        "ancho_aislado": 184,
+        "ancho_compartido": 185,
+        "bits_signo": 68,
+        "capacidad_aislada": 183,
+        "capacidad_compartida": 184,
+        "columnas": 6,
+        "coste_aislado": 1104,
+        "coste_compartido": 1110,
+        "id": "circom_cubic_199",
+        "m_carry_aislado": 245,
+        "m_carry_compartido": 246,
+        "margen_aislado": 115,
+        "margen_compartido": 116
+      },
+      {
+        "ahorro_desacople": 18,
+        "ahorro_hasta_caja": 696,
+        "ahorro_hasta_caja_ancho": 702,
+        "ancho_aislado": 182,
+        "ancho_compartido": 185,
+        "bits_signo": 68,
+        "capacidad_aislada": 181,
+        "capacidad_compartida": 184,
+        "columnas": 6,
+        "coste_aislado": 1092,
+        "coste_compartido": 1110,
+        "id": "circom_cubic_197",
+        "m_carry_aislado": 243,
+        "m_carry_compartido": 246,
+        "margen_aislado": 113,
+        "margen_compartido": 116
+      },
+      {
+        "ahorro_desacople": 390,
+        "ahorro_hasta_caja": 580,
+        "ahorro_hasta_caja_ancho": 585,
+        "ancho_aislado": 107,
+        "ancho_compartido": 185,
+        "bits_signo": 68,
+        "capacidad_aislada": 106,
+        "capacidad_compartida": 184,
+        "columnas": 5,
+        "coste_aislado": 535,
+        "coste_compartido": 925,
+        "id": "circom_quadratic_132",
+        "m_carry_aislado": 168,
+        "m_carry_compartido": 246,
+        "margen_aislado": 38,
+        "margen_compartido": 116
+      }
+    ],
+    "cuadratico_132": {
+      "ahorro_desacople": 390,
+      "ahorro_hasta_caja": 580,
+      "margen_aislado": 38,
+      "margen_compartido": 116
+    },
+    "nota": "Desacoplar el 132 ahorra 5x78=390 y conserva margen +38. El 5x116=580 exige capacidad 68, margen 0/1; no conserva el +38. Desacoplar cambia el margen de +116 a +38.",
+    "sistema": {
+      "ancho": 185,
+      "capacidad": 184,
+      "m_carry": 246,
+      "regla": "max sobre llamadores instanciados; desacoplar por grado usa el m_carry propio de cada plantilla."
+    }
+  },
+  "parte_e_predicciones": {
+    "amortizado_86_bls12_381_double": true,
+    "amortizado_86_bls12_381_full_q": true,
+    "amortizado_86_bls12_381_m_scaled": true,
+    "amortizado_86_bls12_381_min": true,
+    "amortizado_86_bls12_381_pass": true,
+    "amortizado_86_bn254_double": false,
+    "amortizado_86_bn254_full_q": false,
+    "amortizado_86_bn254_m_scaled": false,
+    "amortizado_86_bn254_min": false,
+    "amortizado_86_bn254_pass": false,
+    "circom_desacople_132": 390,
+    "circom_desacople_total": 414,
+    "circom_hasta_caja_132": 580,
+    "cruce_16_bls12_381_double": true,
+    "cruce_16_bls12_381_full_q": true,
+    "cruce_16_bls12_381_m_scaled": false,
+    "cruce_16_bls12_381_min": true,
+    "cruce_16_bls12_381_pass": true,
+    "cruce_16_bn254_double": false,
+    "cruce_16_bn254_full_q": false,
+    "cruce_16_bn254_m_scaled": false,
+    "cruce_16_bn254_min": false,
+    "cruce_16_bn254_pass": false,
+    "cruce_8_9_bls12_381_double": false,
+    "cruce_8_9_bls12_381_full_q": false,
+    "cruce_8_9_bls12_381_m_scaled": false,
+    "cruce_8_9_bls12_381_min": false,
+    "cruce_8_9_bls12_381_pass": false,
+    "cruce_8_9_bn254_double": false,
+    "cruce_8_9_bn254_full_q": false,
+    "cruce_8_9_bn254_m_scaled": false,
+    "cruce_8_9_bn254_min": false,
+    "cruce_8_9_bn254_pass": false,
+    "margen_aislado_132": 38,
+    "margen_compartido_132": 116,
+    "perfiles_libre_bls12_381_double": [
+      "64x4",
+      "86x3"
+    ],
+    "perfiles_libre_bls12_381_full_q": [
+      "64x4",
+      "86x3"
+    ],
+    "perfiles_libre_bls12_381_m_scaled": [
+      "86x3"
+    ],
+    "perfiles_libre_bls12_381_min": [
+      "64x4",
+      "86x3"
+    ],
+    "perfiles_libre_bls12_381_pass": [
+      "64x4",
+      "86x3"
+    ],
+    "perfiles_libre_bn254_double": [
+      "127x2"
+    ],
+    "perfiles_libre_bn254_full_q": [
+      "127x2"
+    ],
+    "perfiles_libre_bn254_m_scaled": [
+      "127x2"
+    ],
+    "perfiles_libre_bn254_min": [
+      "127x2"
+    ],
+    "perfiles_libre_bn254_pass": [
+      "127x2"
+    ],
+    "perfiles_limb_bls12_381_double": [
+      "86x3"
+    ],
+    "perfiles_limb_bls12_381_full_q": [
+      "86x3"
+    ],
+    "perfiles_limb_bls12_381_m_scaled": [
+      "86x3"
+    ],
+    "perfiles_limb_bls12_381_min": [
+      "86x3"
+    ],
+    "perfiles_limb_bls12_381_pass": [
+      "86x3"
+    ],
+    "perfiles_limb_bn254_double": [
+      "86x3"
+    ],
+    "perfiles_limb_bn254_full_q": [
+      "86x3"
+    ],
+    "perfiles_limb_bn254_m_scaled": [
+      "127x2",
+      "86x3"
+    ],
+    "perfiles_limb_bn254_min": [
+      "86x3"
+    ],
+    "perfiles_limb_bn254_pass": [
+      "86x3"
+    ],
+    "serrucho_bls12_381_double": false,
+    "serrucho_bls12_381_full_q": false,
+    "serrucho_bls12_381_m_scaled": false,
+    "serrucho_bls12_381_min": true,
+    "serrucho_bls12_381_pass": false,
+    "serrucho_bn254_double": false,
+    "serrucho_bn254_full_q": false,
+    "serrucho_bn254_m_scaled": false,
+    "serrucho_bn254_min": false,
+    "serrucho_bn254_pass": false
+  },
+  "parte_f_veredicto": "No hay N_crit=8-9. En BLS, con pass (64x4:32, 86x3:33) el primer cambio 64x4->86x3 es N=16; con min el ganador oscila (64x4 en 2-15, 86x3 en 16, 64x4 en 17-30, ...); con m_scaled 64x4 desaparece. Para 8-9 haria falta C64-C86=8; ninguna regla lo produce. Amortizado, 86x3 gana en BLS en todas las reglas porque C64/15 > 1. En BN254, 127x2 gana con sumas gratis; 86x3 gana si cada suma paga limb y r>=4. Los perfiles ECC confirman dominancia condicional, no universal. Circom: 390 por el 132 (no 580), 414 total, margen +38 aislado frente a +116 compartido; 580 exige margen 0/1.",
+  "resumen": {
+    "campos": 2,
+    "circom_total": 414,
+    "cruce_16_verdadero": 4,
+    "cruce_8_9_verdadero": 0,
+    "perfiles": 4,
+    "reglas": 5
+  },
+  "sha256": "8d02be79b7a63290667512b40ff0f50062a25404e2c548cda9f8cf1da6d74974",
+  "version": "1.0.0"
+}
