@@ -223,8 +223,12 @@ class TestBorradores(unittest.TestCase):
             self.assertIn("DOI pendiente", texto)
 
     def test_markdown_sin_rst(self):
+        """Sin literales RST; los cercados de codigo son markdown valido."""
         for nombre in os.listdir(self.dir):
-            self.assertNotIn("``", self._leer(nombre))
+            for linea in self._leer(nombre).splitlines():
+                if linea.strip().startswith("```"):
+                    continue
+                self.assertNotIn("``", linea, "%s: %s" % (nombre, linea))
 
     def test_tabla_certificada(self):
         for nombre in os.listdir(self.dir):
@@ -271,15 +275,6 @@ class TestBorradores(unittest.TestCase):
         finally:
             shutil.rmtree(otro, ignore_errors=True)
 
-    def test_en_disco_no_deriva(self):
-        destino = os.path.join(RAIZ, eco.RUTA_BORRADORES)
-        for nombre in os.listdir(self.dir):
-            ruta = os.path.join(destino, nombre)
-            self.assertTrue(os.path.exists(ruta),
-                            "%s no esta en el repo" % nombre)
-            with open(ruta, encoding="utf-8") as fh:
-                self.assertEqual(fh.read(), self._leer(nombre))
-
     def test_carpeta_propia_sin_colision(self):
         """Los borradores van a una subcarpeta: no pisan a otra sesion."""
         padre = os.path.join("docs", "publicaciones", "borradores")
@@ -287,6 +282,7 @@ class TestBorradores(unittest.TestCase):
         self.assertTrue(eco.RUTA_BORRADORES.endswith("h-zk-eco-1"))
 
     def test_no_toca_la_carpeta_padre(self):
+        """Generar no escribe en el repo: solo en un destino explicito."""
         padre = os.path.join(RAIZ, "docs", "publicaciones", "borradores")
         antes = {}
         for nombre in os.listdir(padre):
@@ -294,7 +290,12 @@ class TestBorradores(unittest.TestCase):
             if os.path.isfile(ruta):
                 with open(ruta, "rb") as fh:
                     antes[nombre] = fh.read()
-        eco.generar_borradores(_recibo()["parte_a_referencia"]["cuerpos"])
+        otro = tempfile.mkdtemp(prefix="padre-")
+        try:
+            eco.generar_borradores(
+                _recibo()["parte_a_referencia"]["cuerpos"], otro)
+        finally:
+            shutil.rmtree(otro, ignore_errors=True)
         for nombre, contenido in antes.items():
             with open(os.path.join(padre, nombre), "rb") as fh:
                 self.assertEqual(fh.read(), contenido,

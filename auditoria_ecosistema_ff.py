@@ -588,11 +588,12 @@ ni a `t_min=3`.
 ## Dos resultados sobre el ancla
 
 El umbral se puede calcular con un solo pliegue en `k0 = 0`, pero esa
-eleccion puede sobreestimar `t` en exactamente una unidad. El criterio es
-`delta <= Delta_max` con `delta = c mod (m L)`, y el dano esta acotado:
-`Delta(k0) <= m L + 1` para todo pliegue factible, luego el ancla
-sobreestima `t` en a lo sumo una unidad en el corpus medido (312 casos) y en
-a lo sumo dos por teorema.
+eleccion puede sobreestimar `t` en exactamente una unidad. El criterio
+correcto es el pico del ancla `P0 = K_0 = c - t_1` (`t_1` = acarreo bajo),
+no `delta = c mod (m L)`: ambos coinciden solo si `t_1 = 0` y divergen en
+277/1781 casos de la malla nueva (`PORT_21 v1.1.0`, `sha256 548a46e5`). El
+desfase esta acotado por `1`, luego el ancla sobreestima `t` en a lo sumo
+una unidad en el corpus medido (312 casos).
 
 ## Que no afirma este trabajo
 
@@ -634,10 +635,12 @@ entero de coste `O(m^2)`, con testigo en `t_min` e infactibilidad en
 ## Un contraejemplo que conviene conocer
 
 Para `p = 2^255 - 19` con `m=4` y `w=70`, anclar el pliegue en `k0=0`
-sobreestima `t` en exactamente una unidad: el residuo
-`delta = c mod (m L) = 2^45 - 1` mide justo el exceso del pico sobre el techo
-`K_max(t-1)`, y desplazar el pliegue a `k0=1` lo salva. El desfase no es
-exotico: aparece en 57 de 312 casos barridos, en `m=3`, `m=4` y `m=5`.
+sobreestima `t` en exactamente una unidad: el pico del ancla
+`P0 = K_0 = c - t_1` (con `t_1` el acarreo bajo; coincide con
+`c mod (m L)` solo si `t_1 = 0`) supera el techo `K_max(t-1)` en `2^45 - 1`,
+y desplazar el pliegue a `k0=1` lo salva. El desfase no es
+exotico: aparece en 57 de 312 casos barridos, en `m=3`, `m=4` y `m=5`
+(`PORT_21 v1.1.0`, `sha256 548a46e5`).
 
 ## Reproducibilidad
 
@@ -706,7 +709,14 @@ traslada el umbral de un ancho a otro (`w=86` no hereda `t_min=5` ni `3`).
 
 
 def generar_borradores(filas, destino=RUTA_BORRADORES):
-    """Escribe los tres borradores locales (no publica nada)."""
+    """Escribe los tres borradores locales (no publica nada).
+
+    Los borradores canonicos del repo viven en ``RUTA_BORRADORES`` y los
+    mantiene ``tests/test_borradores_canonicos.py``; esta funcion es la
+    version de referencia del carril, no la fuente de esos ficheros.  Llamar
+    sin ``destino`` reescribe el repo, asi que las pruebas siempre pasan un
+    directorio temporal.
+    """
     os.makedirs(destino, exist_ok=True)
     piezas = {
         "BORRADOR_ZENODO.md": borrador_zenodo(filas),
