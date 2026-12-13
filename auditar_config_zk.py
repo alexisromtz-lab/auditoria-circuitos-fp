@@ -39,6 +39,15 @@ Recomendaciones
     grado de llamador: ``sum(columnas*(m_sys - m_local))`` (el conjunto
     real de circom-ecdsa da 414).
 
+Carril de plegadura global (opcional)
+-------------------------------------
+Con ``--plegadura`` el CLI anade, por configuracion, el certificado del
+carril de plegadura global (PORT_21/24/26) anclado en ``P0 = K_0 = c - t1``
+via ``portabilidad_ff_c3_certificado_om2.certificado``, reportando
+``desfase``, ``no_mejora``, ``forma_cerrada`` y ``holgura``.  Si ``C1``
+falla (``p`` no cabe en ``m`` palabras de ``w`` bits) o no hay certificado,
+el bloque queda ``INDETERMINADO`` y el CLI devuelve RC 2 con ``--plegadura``.
+
 Entradas
 --------
   * ``--spec archivo.json``: caso o lista de casos con claves
@@ -63,12 +72,13 @@ import portabilidad_ff_c3_fanin_aditivo as fa
 import portabilidad_ff_c3_pareto_limbs as pl
 import portabilidad_ff_c3_perfiles_ecc as pe
 import portabilidad_ff_c3_signo_lookup as sl
+import portabilidad_ff_c3_certificado_om2 as om
 import portabilidad_ff_c3_universal_m3 as u3
 from portabilidad_multilimb import sha256_canonico
 
 RAIZ = Path(__file__).resolve().parent
 ESQUEMA = "auditoria-circuitos-fp/h-zk-port-32"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 RUTA_RECIBO = RAIZ / "RECIBO_AUDITORIA_CONFIG_ZK.json"
 
 CAMPOS = {
@@ -113,6 +123,14 @@ CASOS = (
         "campo": "bn254",
         "w": 127, "m": 2, "b": 18, "N": 16, "r": 0,
     },
+)
+
+# Casos del carril de plegadura global (PORT_21/24/26): limbos estrechos,
+# m hasta 32.  Se certifican con portabilidad_ff_c3_certificado_om2.
+PLEGADURA_CASOS = (
+    {"id": "bn254_byte_8x32", "campo": "bn254", "w": 8, "m": 32},
+    {"id": "bls12_381_half_16x16", "campo": "bls12_381", "w": 16, "m": 16},
+    {"id": "bn254_w86x3", "campo": "bn254", "w": 86, "m": 3},
 )
 
 _FRONTERA_CACHE = {}
@@ -207,7 +225,32 @@ def analizar_circom(callers):
             "ahorro_total_num2bits": total, "confirmado": True}
 
 
-def auditar_config(caso):
+def auditar_plegadura(p, w, m, c1):
+    """Carril de plegadura global (PORT_26), anclado en P0 = K_0 = c - t1."""
+    if not c1:
+        return {"confirmado": False, "estado": "INDETERMINADO",
+                "motivo": "C1: p no cabe en m palabras de w bits"}
+    try:
+        c = om.certificado(p, w, m)
+    except (ValueError, ArithmeticError):
+        c = None
+    if c is None:
+        return {"confirmado": False, "estado": "INDETERMINADO",
+                "motivo": "certificado no disponible"}
+    return {
+        "confirmado": True,
+        "estado": "CONFIRMADO",
+        "P0": c["P0"],
+        "desfase": c["desfase"],
+        "t_single": c["t_single"],
+        "no_mejora": c["no_mejora"],
+        "forma_cerrada": c["forma_cerrada"],
+        "holgura": c["holgura"],
+        "identidad_pico": c["identidad_pico"],
+    }
+
+
+def auditar_config(caso, incluir_plegadura=False):
     faltantes = []
     nombre, bits_p, p = _resolver_campo(caso)
     if nombre is None:
@@ -290,7 +333,7 @@ def auditar_config(caso):
             "ahorro_num2bits": circom["ahorro_total_num2bits"],
         })
 
-    return {
+    resultado = {
         "id": caso.get("id"),
         "fuente": caso.get("fuente", "manual"),
         "confirmado": True,
@@ -325,6 +368,9 @@ def auditar_config(caso):
         "recomendaciones": recomendaciones,
         "circom": circom,
     }
+    if incluir_plegadura:
+        resultado["plegadura"] = auditar_plegadura(p, w, m, c1)
+    return resultado
 
 
 def leer_archivo(ruta):
@@ -384,10 +430,43 @@ def _tabla_resultados(resultados):
                       % (rec["tipo"], rec["de"], rec["a"], rec["motivo"],
                          g["filas_totales"], g["k_ops_crit"],
                          g["margen_signo"], g["coste_Nr"]))
+        plg = res.get("plegadura")
+        if plg:
+            if plg["confirmado"]:
+                print("    -> plegadura: desfase=%d no_mejora=%s "
+                      "forma_cerrada=%s holgura=%+d"
+                      % (plg["desfase"], plg["no_mejora"],
+                         plg["forma_cerrada"], plg["holgura"]))
+            else:
+                print("    -> plegadura: INDETERMINADO (%s)" % plg["motivo"])
+
+
+def _plegadura_casos():
+    out = []
+    for caso in PLEGADURA_CASOS:
+        nombre, bits_p, p = _resolver_campo(caso)
+        w, m = int(caso["w"]), int(caso["m"])
+        bloque = auditar_plegadura(p, w, m, w * m >= bits_p)
+        out.append({"id": caso["id"], "campo": nombre,
+                    "w": w, "m": m, "bits_p": bits_p, **bloque})
+    return out
+
+
+def _tabla_plegadura(pleg):
+    print("  plegadura global (PORT_26, ancla P0 = K_0 = c - t1):")
+    for b in pleg:
+        if not b["confirmado"]:
+            print("    %-20s INDETERMINADO (%s)" % (b["id"], b["motivo"]))
+            continue
+        print("    %-20s %-8s %dx%d: OK desfase=%d no_mejora=%s "
+              "forma_cerrada=%s holgura=%+d"
+              % (b["id"], b["campo"], b["w"], b["m"], b["desfase"],
+                 b["no_mejora"], b["forma_cerrada"], b["holgura"]))
 
 
 def construir_recibo():
     resultados = [auditar_config(caso) for caso in CASOS]
+    plegadura = _plegadura_casos()
     recibo = {
         "esquema": ESQUEMA,
         "version": VERSION,
@@ -413,6 +492,7 @@ def construir_recibo():
             r["id"]: r["recomendaciones"]
             for r in resultados if r.get("recomendaciones")
         },
+        "parte_d_plegadura": plegadura,
         "resumen": {
             "casos": len(resultados),
             "confirmados": sum(1 for r in resultados if r["confirmado"]),
@@ -421,6 +501,11 @@ def construir_recibo():
             "inadmisibles": sum(1 for r in resultados
                                 if r.get("restricciones")
                                 and not r["restricciones"]["admisible"]),
+            "plegadura_confirmados": sum(1 for b in plegadura
+                                         if b["confirmado"]),
+            "plegadura_desfase_ok": all(b["desfase"] in (0, 1)
+                                        for b in plegadura
+                                        if b["confirmado"]),
         },
     }
     recibo["sha256"] = sha256_canonico(recibo)
@@ -444,6 +529,8 @@ def main(argv=None):
     parser.add_argument("--verificar")
     parser.add_argument("--ruta", default=str(RUTA_RECIBO))
     parser.add_argument("--strict", action="store_true")
+    parser.add_argument("--plegadura", action="store_true",
+                        help="incluye el carril de plegadura global (PORT_26)")
     args = parser.parse_args(argv)
 
     if args.verificar:
@@ -468,6 +555,7 @@ def main(argv=None):
     if not casos:
         recibo = construir_recibo()
         _tabla_resultados(recibo["parte_b_auditorias"])
+        _tabla_plegadura(recibo["parte_d_plegadura"])
         print("  resumen: %s" % recibo["resumen"])
         if args.json:
             Path(args.ruta).write_text(
@@ -477,12 +565,16 @@ def main(argv=None):
                   % (args.ruta, recibo["sha256"][:16]))
         return 0
 
-    resultados = [auditar_config(caso) for caso in casos]
+    resultados = [auditar_config(caso, incluir_plegadura=args.plegadura)
+                  for caso in casos]
     _tabla_resultados(resultados)
     if args.json:
         print(json.dumps(resultados, ensure_ascii=False, sort_keys=True,
                          indent=2))
     if any(not r["confirmado"] for r in resultados):
+        return 2
+    if args.plegadura and any(not r.get("plegadura", {}).get("confirmado")
+                              for r in resultados):
         return 2
     if args.strict and any(not r["restricciones"]["admisible"]
                            for r in resultados):

@@ -377,12 +377,64 @@
       }
     ]
   },
+  "parte_d_plegadura": [
+    {
+      "P0": 85500948718122168836900022442411230814642048439125134155071110103811751936,
+      "bits_p": 254,
+      "campo": "bn254",
+      "confirmado": true,
+      "desfase": 0,
+      "estado": "CONFIRMADO",
+      "forma_cerrada": true,
+      "holgura": 4416,
+      "id": "bn254_byte_8x32",
+      "identidad_pico": true,
+      "m": 32,
+      "no_mejora": true,
+      "t_single": 10478057440946344220208336083628827305715937308716315460180283100957323,
+      "w": 8
+    },
+    {
+      "P0": 800107958604830787345088813906646207240151252754633145486506022643105791,
+      "bits_p": 255,
+      "campo": "bls12_381",
+      "confirmado": true,
+      "desfase": 0,
+      "estado": "CONFIRMADO",
+      "forma_cerrada": true,
+      "holgura": 632886,
+      "id": "bls12_381_half_16x16",
+      "identidad_pico": true,
+      "m": 16,
+      "no_mejora": true,
+      "t_single": 763054053754511699230457783919514579270763001406341216035807223853,
+      "w": 16
+    },
+    {
+      "P0": 282898908538085207912627773278533470560294208086502,
+      "bits_p": 254,
+      "campo": "bn254",
+      "confirmado": true,
+      "desfase": 0,
+      "estado": "CONFIRMADO",
+      "forma_cerrada": true,
+      "holgura": 31282337687582335483815658,
+      "id": "bn254_w86x3",
+      "identidad_pico": true,
+      "m": 3,
+      "no_mejora": true,
+      "t_single": 1218794231537063922925997,
+      "w": 86
+    }
+  ],
   "resumen": {
     "casos": 4,
     "confirmados": 4,
     "inadmisibles": 1,
-    "indeterminados": 0
+    "indeterminados": 0,
+    "plegadura_confirmados": 3,
+    "plegadura_desfase_ok": true
   },
-  "sha256": "020de52fe67e562c473d8bb3285aae50784583d794f8fa1d987149fe45444452",
-  "version": "1.0.0"
+  "sha256": "96ff1a98b346d826e56ccc37df935849df68dd68c5a4cc9b83e126a80fa5bcda",
+  "version": "1.1.0"
 }

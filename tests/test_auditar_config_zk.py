@@ -153,6 +153,52 @@ class TestArchivos(unittest.TestCase):
             self.assertEqual(rc_estricto, 2)
 
 
+class TestPlegadura(unittest.TestCase):
+    def test_per_config_86x3(self):
+        caso = {"id": "p", "fuente": "manual", "campo": "bn254",
+                "w": 86, "m": 3, "b": 18, "N": 16, "r": 0}
+        r = az.auditar_config(caso, incluir_plegadura=True)
+        p = r["plegadura"]
+        self.assertTrue(p["confirmado"])
+        self.assertIn(p["desfase"], (0, 1))
+        self.assertTrue(p["no_mejora"])
+        self.assertTrue(p["forma_cerrada"])
+
+    def test_c1_falla_indeterminado(self):
+        caso = {"id": "q", "campo": "bn254", "w": 64, "m": 2, "b": 18}
+        r = az.auditar_config(caso, incluir_plegadura=True)
+        self.assertFalse(r["plegadura"]["confirmado"])
+        self.assertIn("C1", r["plegadura"]["motivo"])
+
+    def test_recibo_plegadura(self):
+        rb = az.construir_recibo()
+        ple = rb["parte_d_plegadura"]
+        self.assertEqual(len(ple), 3)
+        self.assertTrue(all(b["confirmado"] for b in ple))
+        self.assertTrue(all(b["desfase"] in (0, 1) for b in ple))
+        self.assertEqual(rb["resumen"]["plegadura_confirmados"], 3)
+        self.assertTrue(rb["resumen"]["plegadura_desfase_ok"])
+
+    def test_cli_plegadura_rc0(self):
+        rc, out = _silencioso(
+            az.main, ["--archivo",
+                      str(RAIZ / "ejemplos" / "halo2_ecdsa_bn254.rs"),
+                      "--plegadura"])
+        self.assertEqual(rc, 0)
+        self.assertIn("plegadura: desfase=", out)
+
+    def test_cli_plegadura_indeterminado_rc2(self):
+        with tempfile.TemporaryDirectory() as d:
+            ruta = Path(d) / "nolimb.rs"
+            ruta.write_text(
+                "// @zk-audit fuente=halo2 campo=bn254 w=64 m=2 b=18 "
+                "N=16 r=0\n", encoding="utf-8")
+            rc, out = _silencioso(
+                az.main, ["--archivo", str(ruta), "--plegadura"])
+            self.assertEqual(rc, 2)
+            self.assertIn("INDETERMINADO", out)
+
+
 class TestRecibo(unittest.TestCase):
     def test_resumen(self):
         r = az.construir_recibo()
