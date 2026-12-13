@@ -1,0 +1,299 @@
+{
+ "esquema": "auditoria-circuitos-fp/h-zk-eco-1",
+ "parte_a_referencia": {
+  "cuerpos": [
+   {
+    "bits_min": 20,
+    "coincide_port19": true,
+    "cuerpo": "M31",
+    "k0": 0,
+    "m": 22,
+    "m_L": 90090,
+    "p_bits": 31,
+    "separado_C1_C2": true,
+    "t_max_C1": 4,
+    "t_min": 6,
+    "t_min_port19": 6,
+    "w": 12
+   },
+   {
+    "bits_min": 20,
+    "coincide_port19": true,
+    "cuerpo": "BabyBear",
+    "k0": 0,
+    "m": 22,
+    "m_L": 90090,
+    "p_bits": 31,
+    "separado_C1_C2": true,
+    "t_max_C1": 4,
+    "t_min": 6,
+    "t_min_port19": 6,
+    "w": 12
+   },
+   {
+    "bits_min": 36,
+    "coincide_port19": true,
+    "cuerpo": "Goldilocks",
+    "k0": 0,
+    "m": 9,
+    "m_L": 4831838199,
+    "p_bits": 64,
+    "separado_C1_C2": true,
+    "t_max_C1": 6,
+    "t_min": 8,
+    "t_min_port19": 8,
+    "w": 29
+   },
+   {
+    "bits_min": 129,
+    "coincide_port19": true,
+    "cuerpo": "BN254",
+    "k0": 0,
+    "m": 3,
+    "m_L": 127605887595351923798765477786913079293,
+    "p_bits": 254,
+    "separado_C1_C2": true,
+    "t_max_C1": 3,
+    "t_min": 5,
+    "t_min_port19": 5,
+    "w": 125
+   },
+   {
+    "bits_min": 130,
+    "coincide_port19": true,
+    "cuerpo": "BLS12-381",
+    "k0": 0,
+    "m": 3,
+    "m_L": 255211775190703847597530955573826158589,
+    "p_bits": 255,
+    "separado_C1_C2": true,
+    "t_max_C1": 1,
+    "t_min": 3,
+    "t_min_port19": 3,
+    "w": 126
+   }
+  ],
+  "veredicto": "Los cinco cuerpos reproducen t_min de H_ZK_PORT_19 (5/5) recomputando con el resolutor general (M=BN254): M31=6, BabyBear=6, Goldilocks=8, BN254=5, BLS12-381=3."
+ },
+ "parte_b_traduccion": {
+  "adaptadores": [
+   {
+    "campos_confirmados": false,
+    "campos_nativos": {
+     "bits_check": "NbBits + MaxOverflow",
+     "m": "NbLimbs",
+     "w": "NbBits"
+    },
+    "clave": "gnark",
+    "estado": "INDETERMINADO",
+    "formula": "bits_check = w + maxOverflow",
+    "libreria": "consensys/gnark (std/math/emulated)",
+    "parametros": null,
+    "requiere": [
+     "M",
+     "bits_check",
+     "m",
+     "objetivo",
+     "w"
+    ],
+    "supuesto": "MaxOverflow acota los bits de crecimiento de una limb antes de Reduce; el lote admisible es el que la cota de acarreo sostiene."
+   },
+   {
+    "campos_confirmados": false,
+    "campos_nativos": {
+     "bits_check": "argumento de LessThan(2n + log2 k)",
+     "m": "k",
+     "w": "n"
+    },
+    "clave": "circom-ecdsa",
+    "estado": "INDETERMINADO",
+    "formula": "bits_check = ancho declarado del range-check de acarreo",
+    "libreria": "0xPARC/circom-ecdsa (bigint.circom)",
+    "parametros": null,
+    "requiere": [
+     "M",
+     "bits_check",
+     "m",
+     "objetivo",
+     "w"
+    ],
+    "supuesto": "El range-check acota directamente el acarreo del lote; se compara su ancho con el que exige la caja certificada."
+   },
+   {
+    "campos_confirmados": false,
+    "campos_nativos": {
+     "bits_check": "max_limb_bits",
+     "m": "num_limbs",
+     "w": "limb_bits"
+    },
+    "clave": "halo2-lib",
+    "estado": "INDETERMINADO",
+    "formula": "bits_check = max_limb_bits",
+    "libreria": "axiom-crypto/halo2-lib (CRTInteger / OverflowInteger)",
+    "parametros": null,
+    "requiere": [
+     "M",
+     "bits_check",
+     "m",
+     "objetivo",
+     "w"
+    ],
+    "supuesto": "La rama entera modulo 2^T acota el acarreo acumulado; la rama congruencial modulo p se audita aparte."
+   },
+   {
+    "campos_confirmados": false,
+    "campos_nativos": {
+     "M": "campo nativo del circuito",
+     "bits_check": "ancho del range-check de carry",
+     "m": "num_limbs",
+     "w": "limb_bits"
+    },
+    "clave": "plonky3-sp1",
+    "estado": "INDETERMINADO",
+    "formula": "bits_check = ancho del range-check de carry",
+    "libreria": "Plonky3 / succinctlabs/sp1 (precompilados 256-bit)",
+    "parametros": null,
+    "requiere": [
+     "M",
+     "bits_check",
+     "m",
+     "objetivo",
+     "w"
+    ],
+    "supuesto": "El campo nativo no es necesariamente BN254: M se declara en los parametros y el certificado se recalcula con ese M."
+   }
+  ],
+  "semantica": "t_equiv = (2^bits_check - 1) // (m L) es el mayor lote que la cota declarada admite; t_min es el menor lote con testigo. t_equiv < t_min implica caja insatisfacible.",
+  "veredicto": "Cuatro contratos de traduccion declarados. Ninguno lleva cifras: sin parametros confirmados el estado es INDETERMINADO y el recibo no atribuye numeros a ninguna libreria."
+ },
+ "parte_c_verificador": {
+  "casos": [
+   {
+    "bits_min": 20,
+    "cuerpo": "M31",
+    "motivo_menos_1": "K_rango",
+    "poliedro_t_min": true,
+    "poliedro_t_min_menos_1": false,
+    "t_min": 6,
+    "u": [
+     [
+      0,
+      -1
+     ]
+    ]
+   },
+   {
+    "bits_min": 20,
+    "cuerpo": "BabyBear",
+    "motivo_menos_1": "K_rango",
+    "poliedro_t_min": true,
+    "poliedro_t_min_menos_1": false,
+    "t_min": 6,
+    "u": [
+     [
+      0,
+      -1
+     ]
+    ]
+   },
+   {
+    "bits_min": 36,
+    "cuerpo": "Goldilocks",
+    "motivo_menos_1": "K_rango",
+    "poliedro_t_min": true,
+    "poliedro_t_min_menos_1": false,
+    "t_min": 8,
+    "u": [
+     [
+      0,
+      -1
+     ]
+    ]
+   },
+   {
+    "bits_min": 129,
+    "cuerpo": "BN254",
+    "motivo_menos_1": "K_rango",
+    "poliedro_t_min": true,
+    "poliedro_t_min_menos_1": false,
+    "t_min": 5,
+    "u": [
+     [
+      0,
+      -1
+     ]
+    ]
+   },
+   {
+    "bits_min": 130,
+    "cuerpo": "BLS12-381",
+    "motivo_menos_1": "K_rango",
+    "poliedro_t_min": true,
+    "poliedro_t_min_menos_1": false,
+    "t_min": 3,
+    "u": [
+     [
+      0,
+      -1
+     ]
+    ]
+   }
+  ],
+  "veredicto": "Certificado PASS/FAIL autocontenido en los cinco cuerpos: el poliedro acepta el testigo en t_min y lo rechaza en t_min-1 (5/5)."
+ },
+ "parte_d_afirmaciones": {
+  "certificado": [
+   "t_min exacto y testigo explicito en los cinco cuerpos",
+   "infactibilidad en t_min-1 para el pliegue unico",
+   "K_max(t) = t m L y K_min(t) = -(m L + 1)",
+   "el ancla k0=0 sobreestima t en a lo sumo 1 (corpus)"
+  ],
+  "holgura_certificada": [
+   {
+    "bits_min": 20,
+    "cuerpo": "M31",
+    "overflow_minimo": 8,
+    "w": 12
+   },
+   {
+    "bits_min": 20,
+    "cuerpo": "BabyBear",
+    "overflow_minimo": 8,
+    "w": 12
+   },
+   {
+    "bits_min": 36,
+    "cuerpo": "Goldilocks",
+    "overflow_minimo": 7,
+    "w": 29
+   },
+   {
+    "bits_min": 129,
+    "cuerpo": "BN254",
+    "overflow_minimo": 4,
+    "w": 125
+   },
+   {
+    "bits_min": 130,
+    "cuerpo": "BLS12-381",
+    "overflow_minimo": 4,
+    "w": 126
+   }
+  ],
+  "no_afirmado": [
+   "ningun parametro de gnark, circom-ecdsa, halo2-lib ni plonky3/sp1 se toma por verificado",
+   "ningun veredicto PASS/FALLA se emite sin confirmado: true",
+   "la traduccion bits_check es una hipotesis declarada",
+   "una discrepancia en anchos fuera del regimen certificado es diferencia de modelo, no bug de la libreria"
+  ],
+  "supuesto_modelo": "La comparacion t_equiv vs t_min solo se pronuncia dentro del Modelo B: supone que la cota declarada es la cota de la caja de acarreo. Si el ancho declarado queda fuera del regimen certificado, una discrepancia es una diferencia de modelo, no un bug de la libreria: se reporta y se detiene ahi."
+ },
+ "parte_e_veredicto": "H_ZK_ECO_1 separa lo certificado de lo declarado: la tabla de los cinco cuerpos y el verificador PASS/FAIL son exactos y se reproducen; para las cuatro familias el auditor entrega el contrato de traduccion y exige los parametros confirmados antes de pronunciarse. Freno de difusion activo: borradores locales, sin publicar ni enviar, DOI pendiente.",
+ "refina": {
+  "h-zk-port-19": "672d8fa6fea44627db23e644b6885c3abe68709ed702a08b9bd5a00526846991",
+  "h-zk-port-20": "3426980dba2658981cd791d417bd09448d6fab11dfe2a40b5f71bf2579c01bdc",
+  "h-zk-port-21": "eadb0af09527e803ccb9ff46eb0054a57f52d39bbf2137aaf8a0edbc40d9395e"
+ },
+ "sha256": "c801bbdb2c1e8635514c2a89a92673a23a41905e9f2ca2afbb056a2cd73f02e6",
+ "version": "1.0.0"
+}
