@@ -1,0 +1,2127 @@
+{
+ "esquema": "auditoria-circuitos-fp/h-zk-cadena-34",
+ "parte_a_modelo": {
+  "cota_cociente": "es la que muerde en la mayoria de las arquitecturas: con p ~ M, Q ~ k p exige k < 2^(w m) / p, es decir solo unos pocos productos cuando w m apenas supera los bits de p",
+  "crecimiento": "el rango de acarreo crece como k m L, luego cada bit extra de caja duplica k_max; la dependencia es afina en k, no logaritmica",
+  "desfase": null,
+  "enunciado": "En el carril de lotes t = len(pares) es la profundidad de encadenamiento. Reducir tras cada producto es t = 1; no reducir k productos es t = k. Hay dos restricciones exactas: C1, E_ff_t(k,m,w) = (k+1) m L^2 + L < p; la caja de acarreo C2, bits(cotas_batch(k)) <= b; y el cociente, Q = floor(k (p-1)^2 / M) < 2^(w m), porque al encadenar Q crece como k p y deja de caber en m limbos",
+  "k_max": "min(k_C1, k_caja, k_cociente)",
+  "motivo_desfase": "el carril de lotes tiene Q y R unicos: no hay selector de pliegue que elegir, asi que el desfase no aplica. Su cota desfase <= 1 vive en el carril de pliegue unico y no depende de k"
+ },
+ "parte_b_canonicos": {
+  "filas": [
+   {
+    "bits_caja_k1": 18,
+    "cuerpo": "M31",
+    "k_C1": 4,
+    "k_cociente": 140692201033016404308828999722137400975809545938799877407734083962105820385320887001648214022026122270257421265942475525226658576983854959,
+    "m": 22,
+    "w": 12
+   },
+   {
+    "bits_caja_k1": 18,
+    "cuerpo": "BabyBear",
+    "k_C1": 4,
+    "k_cociente": 160076459543844134277217148401973120747723751988579322762545220340467576665573481970649855211481524611927988174961599562254050942839780656,
+    "m": 22,
+    "w": 12
+   },
+   {
+    "bits_caja_k1": 34,
+    "cuerpo": "Goldilocks",
+    "k_C1": 6,
+    "k_cociente": 238341859060421076181467116602081766795986448557893761303843260918239268746076171627377441473666206242969786113813014,
+    "m": 9,
+    "w": 29
+   },
+   {
+    "bits_caja_k1": 128,
+    "cuerpo": "BN254",
+    "k_C1": 3,
+    "k_cociente": 3515907777656445802784331692941261184,
+    "m": 3,
+    "w": 125
+   },
+   {
+    "bits_caja_k1": 129,
+    "cuerpo": "BLS12-381",
+    "k_C1": 1,
+    "k_cociente": 4901084813820826752880949871850356238,
+    "m": 3,
+    "w": 126
+   },
+   {
+    "bits_caja_k1": 89,
+    "cuerpo": "BN254",
+    "k_C1": 1218794231537063922925995,
+    "k_cociente": 21,
+    "m": 3,
+    "w": 86
+   },
+   {
+    "bits_caja_k1": 89,
+    "cuerpo": "BLS12-381",
+    "k_C1": 2919765764809931481310856,
+    "k_cociente": 3,
+    "m": 3,
+    "w": 86
+   },
+   {
+    "bits_caja_k1": 89,
+    "cuerpo": "secp256k1",
+    "k_C1": 6447604371278022265099604,
+    "k_cociente": 0,
+    "m": 3,
+    "w": 86
+   },
+   {
+    "bits_caja_k1": 89,
+    "cuerpo": "Ed25519",
+    "k_C1": 3223802185639011132549801,
+    "k_cociente": 3,
+    "m": 3,
+    "w": 86
+   },
+   {
+    "bits_caja_k1": 89,
+    "cuerpo": "P-256",
+    "k_C1": 6447604369776822389658964,
+    "k_cociente": 0,
+    "m": 3,
+    "w": 86
+   }
+  ],
+  "veredicto": "C1 muerde ya en los anchos canonicos: con BN254 en 125x3 solo admite k <= 3 y con BLS12-381 en 126x3 k <= 1, de modo que en esa arquitectura reducir tras cada producto no es una eleccion sino la unica opcion valida. En 86x3 la envolvente sobra y mandan la caja y el cociente"
+ },
+ "parte_c_tabla": {
+  "casos": 90,
+  "con_k": 42,
+  "filas": [
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 89,
+    "b_relativo": 0,
+    "bits_caja_k1": 89,
+    "cuerpo": "BN254",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 1218794231537063922925995,
+    "k_caja": 1,
+    "k_cociente": 21,
+    "k_max": 1,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 254,
+    "w": 86
+   },
+   {
+    "ahorro_den": 4,
+    "ahorro_num": 3,
+    "b": 90,
+    "b_relativo": 1,
+    "bits_caja_k1": 89,
+    "cuerpo": "BN254",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 1218794231537063922925995,
+    "k_caja": 4,
+    "k_cociente": 21,
+    "k_max": 4,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 254,
+    "w": 86
+   },
+   {
+    "ahorro_den": 9,
+    "ahorro_num": 8,
+    "b": 91,
+    "b_relativo": 2,
+    "bits_caja_k1": 89,
+    "cuerpo": "BN254",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 1218794231537063922925995,
+    "k_caja": 9,
+    "k_cociente": 21,
+    "k_max": 9,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 254,
+    "w": 86
+   },
+   {
+    "ahorro_den": 21,
+    "ahorro_num": 20,
+    "b": 93,
+    "b_relativo": 4,
+    "bits_caja_k1": 89,
+    "cuerpo": "BN254",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 1218794231537063922925995,
+    "k_caja": 41,
+    "k_cociente": 21,
+    "k_max": 21,
+    "limite": "cociente",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 254,
+    "w": 86
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 91,
+    "b_relativo": 0,
+    "bits_caja_k1": 91,
+    "cuerpo": "BN254",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 76174639471066495182873,
+    "k_caja": 1,
+    "k_cociente": 1354,
+    "k_max": 1,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 254,
+    "w": 88
+   },
+   {
+    "ahorro_den": 4,
+    "ahorro_num": 3,
+    "b": 92,
+    "b_relativo": 1,
+    "bits_caja_k1": 91,
+    "cuerpo": "BN254",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 76174639471066495182873,
+    "k_caja": 4,
+    "k_cociente": 1354,
+    "k_max": 4,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 254,
+    "w": 88
+   },
+   {
+    "ahorro_den": 9,
+    "ahorro_num": 8,
+    "b": 93,
+    "b_relativo": 2,
+    "bits_caja_k1": 91,
+    "cuerpo": "BN254",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 76174639471066495182873,
+    "k_caja": 9,
+    "k_cociente": 1354,
+    "k_max": 9,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 254,
+    "w": 88
+   },
+   {
+    "ahorro_den": 41,
+    "ahorro_num": 40,
+    "b": 95,
+    "b_relativo": 4,
+    "bits_caja_k1": 91,
+    "cuerpo": "BN254",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 76174639471066495182873,
+    "k_caja": 41,
+    "k_cociente": 1354,
+    "k_max": 41,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 254,
+    "w": 88
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 67,
+    "b_relativo": 0,
+    "bits_caja_k1": 67,
+    "cuerpo": "BN254",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 16080941153295794262209013504707995179,
+    "k_caja": 1,
+    "k_cociente": 5,
+    "k_max": 1,
+    "limite": "caja",
+    "m": 4,
+    "ok_max": true,
+    "p_bits": 254,
+    "w": 64
+   },
+   {
+    "ahorro_den": 3,
+    "ahorro_num": 2,
+    "b": 68,
+    "b_relativo": 1,
+    "bits_caja_k1": 67,
+    "cuerpo": "BN254",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 16080941153295794262209013504707995179,
+    "k_caja": 3,
+    "k_cociente": 5,
+    "k_max": 3,
+    "limite": "caja",
+    "m": 4,
+    "ok_max": true,
+    "p_bits": 254,
+    "w": 64
+   },
+   {
+    "ahorro_den": 5,
+    "ahorro_num": 4,
+    "b": 69,
+    "b_relativo": 2,
+    "bits_caja_k1": 67,
+    "cuerpo": "BN254",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 16080941153295794262209013504707995179,
+    "k_caja": 7,
+    "k_cociente": 5,
+    "k_max": 5,
+    "limite": "cociente",
+    "m": 4,
+    "ok_max": true,
+    "p_bits": 254,
+    "w": 64
+   },
+   {
+    "ahorro_den": 5,
+    "ahorro_num": 4,
+    "b": 71,
+    "b_relativo": 4,
+    "bits_caja_k1": 67,
+    "cuerpo": "BN254",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 16080941153295794262209013504707995179,
+    "k_caja": 31,
+    "k_cociente": 5,
+    "k_max": 5,
+    "limite": "cociente",
+    "m": 4,
+    "ok_max": true,
+    "p_bits": 254,
+    "w": 64
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 14,
+    "b_relativo": 0,
+    "bits_caja_k1": 14,
+    "cuerpo": "BN254",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 10519147862283388707346407989839136432405019415809320618847656760176762,
+    "k_caja": 1,
+    "k_cociente": 5,
+    "k_max": 1,
+    "limite": "caja",
+    "m": 32,
+    "ok_max": true,
+    "p_bits": 254,
+    "w": 8
+   },
+   {
+    "ahorro_den": 3,
+    "ahorro_num": 2,
+    "b": 15,
+    "b_relativo": 1,
+    "bits_caja_k1": 14,
+    "cuerpo": "BN254",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 10519147862283388707346407989839136432405019415809320618847656760176762,
+    "k_caja": 3,
+    "k_cociente": 5,
+    "k_max": 3,
+    "limite": "caja",
+    "m": 32,
+    "ok_max": true,
+    "p_bits": 254,
+    "w": 8
+   },
+   {
+    "ahorro_den": 5,
+    "ahorro_num": 4,
+    "b": 16,
+    "b_relativo": 2,
+    "bits_caja_k1": 14,
+    "cuerpo": "BN254",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 10519147862283388707346407989839136432405019415809320618847656760176762,
+    "k_caja": 7,
+    "k_cociente": 5,
+    "k_max": 5,
+    "limite": "cociente",
+    "m": 32,
+    "ok_max": true,
+    "p_bits": 254,
+    "w": 8
+   },
+   {
+    "ahorro_den": 5,
+    "ahorro_num": 4,
+    "b": 17,
+    "b_relativo": 3,
+    "bits_caja_k1": 14,
+    "cuerpo": "BN254",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 10519147862283388707346407989839136432405019415809320618847656760176762,
+    "k_caja": 15,
+    "k_cociente": 5,
+    "k_max": 5,
+    "limite": "cociente",
+    "m": 32,
+    "ok_max": true,
+    "p_bits": 254,
+    "w": 8
+   },
+   {
+    "ahorro_den": 5,
+    "ahorro_num": 4,
+    "b": 18,
+    "b_relativo": 4,
+    "bits_caja_k1": 14,
+    "cuerpo": "BN254",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 10519147862283388707346407989839136432405019415809320618847656760176762,
+    "k_caja": 31,
+    "k_cociente": 5,
+    "k_max": 5,
+    "limite": "cociente",
+    "m": 32,
+    "ok_max": true,
+    "p_bits": 254,
+    "w": 8
+   },
+   {
+    "ahorro_den": 5,
+    "ahorro_num": 4,
+    "b": 20,
+    "b_relativo": 6,
+    "bits_caja_k1": 14,
+    "cuerpo": "BN254",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 10519147862283388707346407989839136432405019415809320618847656760176762,
+    "k_caja": 127,
+    "k_cociente": 5,
+    "k_max": 5,
+    "limite": "cociente",
+    "m": 32,
+    "ok_max": true,
+    "p_bits": 254,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 89,
+    "b_relativo": 0,
+    "bits_caja_k1": 89,
+    "cuerpo": "BLS12-381",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 2919765764809931481310856,
+    "k_caja": 1,
+    "k_cociente": 3,
+    "k_max": 1,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 255,
+    "w": 86
+   },
+   {
+    "ahorro_den": 3,
+    "ahorro_num": 2,
+    "b": 90,
+    "b_relativo": 1,
+    "bits_caja_k1": 89,
+    "cuerpo": "BLS12-381",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 2919765764809931481310856,
+    "k_caja": 4,
+    "k_cociente": 3,
+    "k_max": 3,
+    "limite": "cociente",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 255,
+    "w": 86
+   },
+   {
+    "ahorro_den": 3,
+    "ahorro_num": 2,
+    "b": 91,
+    "b_relativo": 2,
+    "bits_caja_k1": 89,
+    "cuerpo": "BLS12-381",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 2919765764809931481310856,
+    "k_caja": 9,
+    "k_cociente": 3,
+    "k_max": 3,
+    "limite": "cociente",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 255,
+    "w": 86
+   },
+   {
+    "ahorro_den": 3,
+    "ahorro_num": 2,
+    "b": 93,
+    "b_relativo": 4,
+    "bits_caja_k1": 89,
+    "cuerpo": "BLS12-381",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 2919765764809931481310856,
+    "k_caja": 41,
+    "k_cociente": 3,
+    "k_max": 3,
+    "limite": "cociente",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 255,
+    "w": 86
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 91,
+    "b_relativo": 0,
+    "bits_caja_k1": 91,
+    "cuerpo": "BLS12-381",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 182485360300620717581927,
+    "k_caja": 1,
+    "k_cociente": 235,
+    "k_max": 1,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 255,
+    "w": 88
+   },
+   {
+    "ahorro_den": 4,
+    "ahorro_num": 3,
+    "b": 92,
+    "b_relativo": 1,
+    "bits_caja_k1": 91,
+    "cuerpo": "BLS12-381",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 182485360300620717581927,
+    "k_caja": 4,
+    "k_cociente": 235,
+    "k_max": 4,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 255,
+    "w": 88
+   },
+   {
+    "ahorro_den": 9,
+    "ahorro_num": 8,
+    "b": 93,
+    "b_relativo": 2,
+    "bits_caja_k1": 91,
+    "cuerpo": "BLS12-381",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 182485360300620717581927,
+    "k_caja": 9,
+    "k_cociente": 235,
+    "k_max": 9,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 255,
+    "w": 88
+   },
+   {
+    "ahorro_den": 41,
+    "ahorro_num": 40,
+    "b": 95,
+    "b_relativo": 4,
+    "bits_caja_k1": 91,
+    "cuerpo": "BLS12-381",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 182485360300620717581927,
+    "k_caja": 41,
+    "k_cociente": 235,
+    "k_max": 41,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 255,
+    "w": 88
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 67,
+    "b_relativo": 0,
+    "bits_caja_k1": 67,
+    "cuerpo": "BLS12-381",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 38523796905489664111382297061457605796,
+    "k_caja": 1,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 4,
+    "ok_max": null,
+    "p_bits": 255,
+    "w": 64
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 68,
+    "b_relativo": 1,
+    "bits_caja_k1": 67,
+    "cuerpo": "BLS12-381",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 38523796905489664111382297061457605796,
+    "k_caja": 3,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 4,
+    "ok_max": null,
+    "p_bits": 255,
+    "w": 64
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 69,
+    "b_relativo": 2,
+    "bits_caja_k1": 67,
+    "cuerpo": "BLS12-381",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 38523796905489664111382297061457605796,
+    "k_caja": 7,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 4,
+    "ok_max": null,
+    "p_bits": 255,
+    "w": 64
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 71,
+    "b_relativo": 4,
+    "bits_caja_k1": 67,
+    "cuerpo": "BLS12-381",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 38523796905489664111382297061457605796,
+    "k_caja": 31,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 4,
+    "ok_max": null,
+    "p_bits": 255,
+    "w": 64
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 14,
+    "b_relativo": 0,
+    "bits_caja_k1": 14,
+    "cuerpo": "BLS12-381",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 25199863117611587120072924119658768664787847222475796723665733708159640,
+    "k_caja": 1,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 255,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 15,
+    "b_relativo": 1,
+    "bits_caja_k1": 14,
+    "cuerpo": "BLS12-381",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 25199863117611587120072924119658768664787847222475796723665733708159640,
+    "k_caja": 3,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 255,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 16,
+    "b_relativo": 2,
+    "bits_caja_k1": 14,
+    "cuerpo": "BLS12-381",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 25199863117611587120072924119658768664787847222475796723665733708159640,
+    "k_caja": 7,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 255,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 17,
+    "b_relativo": 3,
+    "bits_caja_k1": 14,
+    "cuerpo": "BLS12-381",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 25199863117611587120072924119658768664787847222475796723665733708159640,
+    "k_caja": 15,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 255,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 18,
+    "b_relativo": 4,
+    "bits_caja_k1": 14,
+    "cuerpo": "BLS12-381",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 25199863117611587120072924119658768664787847222475796723665733708159640,
+    "k_caja": 31,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 255,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 20,
+    "b_relativo": 6,
+    "bits_caja_k1": 14,
+    "cuerpo": "BLS12-381",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 25199863117611587120072924119658768664787847222475796723665733708159640,
+    "k_caja": 127,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 255,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 89,
+    "b_relativo": 0,
+    "bits_caja_k1": 89,
+    "cuerpo": "secp256k1",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 6447604371278022265099604,
+    "k_caja": 1,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 3,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 86
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 90,
+    "b_relativo": 1,
+    "bits_caja_k1": 89,
+    "cuerpo": "secp256k1",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 6447604371278022265099604,
+    "k_caja": 4,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 3,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 86
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 91,
+    "b_relativo": 2,
+    "bits_caja_k1": 89,
+    "cuerpo": "secp256k1",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 6447604371278022265099604,
+    "k_caja": 9,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 3,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 86
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 93,
+    "b_relativo": 4,
+    "bits_caja_k1": 89,
+    "cuerpo": "secp256k1",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 6447604371278022265099604,
+    "k_caja": 41,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 3,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 86
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 91,
+    "b_relativo": 0,
+    "bits_caja_k1": 91,
+    "cuerpo": "secp256k1",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 402975273204876391568724,
+    "k_caja": 1,
+    "k_cociente": 48,
+    "k_max": 1,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 256,
+    "w": 88
+   },
+   {
+    "ahorro_den": 4,
+    "ahorro_num": 3,
+    "b": 92,
+    "b_relativo": 1,
+    "bits_caja_k1": 91,
+    "cuerpo": "secp256k1",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 402975273204876391568724,
+    "k_caja": 4,
+    "k_cociente": 48,
+    "k_max": 4,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 256,
+    "w": 88
+   },
+   {
+    "ahorro_den": 9,
+    "ahorro_num": 8,
+    "b": 93,
+    "b_relativo": 2,
+    "bits_caja_k1": 91,
+    "cuerpo": "secp256k1",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 402975273204876391568724,
+    "k_caja": 9,
+    "k_cociente": 48,
+    "k_max": 9,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 256,
+    "w": 88
+   },
+   {
+    "ahorro_den": 41,
+    "ahorro_num": 40,
+    "b": 95,
+    "b_relativo": 4,
+    "bits_caja_k1": 91,
+    "cuerpo": "secp256k1",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 402975273204876391568724,
+    "k_caja": 41,
+    "k_cociente": 48,
+    "k_max": 41,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 256,
+    "w": 88
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 67,
+    "b_relativo": 0,
+    "bits_caja_k1": 67,
+    "cuerpo": "secp256k1",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 85070591730234615875067023894796828671,
+    "k_caja": 1,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 4,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 64
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 68,
+    "b_relativo": 1,
+    "bits_caja_k1": 67,
+    "cuerpo": "secp256k1",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 85070591730234615875067023894796828671,
+    "k_caja": 3,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 4,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 64
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 69,
+    "b_relativo": 2,
+    "bits_caja_k1": 67,
+    "cuerpo": "secp256k1",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 85070591730234615875067023894796828671,
+    "k_caja": 7,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 4,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 64
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 71,
+    "b_relativo": 4,
+    "bits_caja_k1": 67,
+    "cuerpo": "secp256k1",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 85070591730234615875067023894796828671,
+    "k_caja": 31,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 4,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 64
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 14,
+    "b_relativo": 0,
+    "bits_caja_k1": 14,
+    "cuerpo": "secp256k1",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 55647870644615626405022580261768506273197801165724992329612449061855455,
+    "k_caja": 1,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 15,
+    "b_relativo": 1,
+    "bits_caja_k1": 14,
+    "cuerpo": "secp256k1",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 55647870644615626405022580261768506273197801165724992329612449061855455,
+    "k_caja": 3,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 16,
+    "b_relativo": 2,
+    "bits_caja_k1": 14,
+    "cuerpo": "secp256k1",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 55647870644615626405022580261768506273197801165724992329612449061855455,
+    "k_caja": 7,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 17,
+    "b_relativo": 3,
+    "bits_caja_k1": 14,
+    "cuerpo": "secp256k1",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 55647870644615626405022580261768506273197801165724992329612449061855455,
+    "k_caja": 15,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 18,
+    "b_relativo": 4,
+    "bits_caja_k1": 14,
+    "cuerpo": "secp256k1",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 55647870644615626405022580261768506273197801165724992329612449061855455,
+    "k_caja": 31,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 20,
+    "b_relativo": 6,
+    "bits_caja_k1": 14,
+    "cuerpo": "secp256k1",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 55647870644615626405022580261768506273197801165724992329612449061855455,
+    "k_caja": 127,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 89,
+    "b_relativo": 0,
+    "bits_caja_k1": 89,
+    "cuerpo": "Ed25519",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 3223802185639011132549801,
+    "k_caja": 1,
+    "k_cociente": 3,
+    "k_max": 1,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 255,
+    "w": 86
+   },
+   {
+    "ahorro_den": 3,
+    "ahorro_num": 2,
+    "b": 90,
+    "b_relativo": 1,
+    "bits_caja_k1": 89,
+    "cuerpo": "Ed25519",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 3223802185639011132549801,
+    "k_caja": 4,
+    "k_cociente": 3,
+    "k_max": 3,
+    "limite": "cociente",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 255,
+    "w": 86
+   },
+   {
+    "ahorro_den": 3,
+    "ahorro_num": 2,
+    "b": 91,
+    "b_relativo": 2,
+    "bits_caja_k1": 89,
+    "cuerpo": "Ed25519",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 3223802185639011132549801,
+    "k_caja": 9,
+    "k_cociente": 3,
+    "k_max": 3,
+    "limite": "cociente",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 255,
+    "w": 86
+   },
+   {
+    "ahorro_den": 3,
+    "ahorro_num": 2,
+    "b": 93,
+    "b_relativo": 4,
+    "bits_caja_k1": 89,
+    "cuerpo": "Ed25519",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 3223802185639011132549801,
+    "k_caja": 41,
+    "k_cociente": 3,
+    "k_max": 3,
+    "limite": "cociente",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 255,
+    "w": 86
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 91,
+    "b_relativo": 0,
+    "bits_caja_k1": 91,
+    "cuerpo": "Ed25519",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 201487636602438195784361,
+    "k_caja": 1,
+    "k_cociente": 193,
+    "k_max": 1,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 255,
+    "w": 88
+   },
+   {
+    "ahorro_den": 4,
+    "ahorro_num": 3,
+    "b": 92,
+    "b_relativo": 1,
+    "bits_caja_k1": 91,
+    "cuerpo": "Ed25519",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 201487636602438195784361,
+    "k_caja": 4,
+    "k_cociente": 193,
+    "k_max": 4,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 255,
+    "w": 88
+   },
+   {
+    "ahorro_den": 9,
+    "ahorro_num": 8,
+    "b": 93,
+    "b_relativo": 2,
+    "bits_caja_k1": 91,
+    "cuerpo": "Ed25519",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 201487636602438195784361,
+    "k_caja": 9,
+    "k_cociente": 193,
+    "k_max": 9,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 255,
+    "w": 88
+   },
+   {
+    "ahorro_den": 41,
+    "ahorro_num": 40,
+    "b": 95,
+    "b_relativo": 4,
+    "bits_caja_k1": 91,
+    "cuerpo": "Ed25519",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 201487636602438195784361,
+    "k_caja": 41,
+    "k_cociente": 193,
+    "k_max": 41,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 255,
+    "w": 88
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 67,
+    "b_relativo": 0,
+    "bits_caja_k1": 67,
+    "cuerpo": "Ed25519",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 42535295865117307937533511947398414335,
+    "k_caja": 1,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 4,
+    "ok_max": null,
+    "p_bits": 255,
+    "w": 64
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 68,
+    "b_relativo": 1,
+    "bits_caja_k1": 67,
+    "cuerpo": "Ed25519",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 42535295865117307937533511947398414335,
+    "k_caja": 3,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 4,
+    "ok_max": null,
+    "p_bits": 255,
+    "w": 64
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 69,
+    "b_relativo": 2,
+    "bits_caja_k1": 67,
+    "cuerpo": "Ed25519",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 42535295865117307937533511947398414335,
+    "k_caja": 7,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 4,
+    "ok_max": null,
+    "p_bits": 255,
+    "w": 64
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 71,
+    "b_relativo": 4,
+    "bits_caja_k1": 67,
+    "cuerpo": "Ed25519",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 42535295865117307937533511947398414335,
+    "k_caja": 31,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 4,
+    "ok_max": null,
+    "p_bits": 255,
+    "w": 64
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 14,
+    "b_relativo": 0,
+    "bits_caja_k1": 14,
+    "cuerpo": "Ed25519",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 27823935322307813202511290130884253136598900582862496164806224530928759,
+    "k_caja": 1,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 255,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 15,
+    "b_relativo": 1,
+    "bits_caja_k1": 14,
+    "cuerpo": "Ed25519",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 27823935322307813202511290130884253136598900582862496164806224530928759,
+    "k_caja": 3,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 255,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 16,
+    "b_relativo": 2,
+    "bits_caja_k1": 14,
+    "cuerpo": "Ed25519",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 27823935322307813202511290130884253136598900582862496164806224530928759,
+    "k_caja": 7,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 255,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 17,
+    "b_relativo": 3,
+    "bits_caja_k1": 14,
+    "cuerpo": "Ed25519",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 27823935322307813202511290130884253136598900582862496164806224530928759,
+    "k_caja": 15,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 255,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 18,
+    "b_relativo": 4,
+    "bits_caja_k1": 14,
+    "cuerpo": "Ed25519",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 27823935322307813202511290130884253136598900582862496164806224530928759,
+    "k_caja": 31,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 255,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 20,
+    "b_relativo": 6,
+    "bits_caja_k1": 14,
+    "cuerpo": "Ed25519",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 27823935322307813202511290130884253136598900582862496164806224530928759,
+    "k_caja": 127,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 255,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 89,
+    "b_relativo": 0,
+    "bits_caja_k1": 89,
+    "cuerpo": "P-256",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 6447604369776822389658964,
+    "k_caja": 1,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 3,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 86
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 90,
+    "b_relativo": 1,
+    "bits_caja_k1": 89,
+    "cuerpo": "P-256",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 6447604369776822389658964,
+    "k_caja": 4,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 3,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 86
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 91,
+    "b_relativo": 2,
+    "bits_caja_k1": 89,
+    "cuerpo": "P-256",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 6447604369776822389658964,
+    "k_caja": 9,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 3,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 86
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 93,
+    "b_relativo": 4,
+    "bits_caja_k1": 89,
+    "cuerpo": "P-256",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 6447604369776822389658964,
+    "k_caja": 41,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 3,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 86
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 91,
+    "b_relativo": 0,
+    "bits_caja_k1": 91,
+    "cuerpo": "P-256",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 402975273111051399353684,
+    "k_caja": 1,
+    "k_cociente": 48,
+    "k_max": 1,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 256,
+    "w": 88
+   },
+   {
+    "ahorro_den": 4,
+    "ahorro_num": 3,
+    "b": 92,
+    "b_relativo": 1,
+    "bits_caja_k1": 91,
+    "cuerpo": "P-256",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 402975273111051399353684,
+    "k_caja": 4,
+    "k_cociente": 48,
+    "k_max": 4,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 256,
+    "w": 88
+   },
+   {
+    "ahorro_den": 9,
+    "ahorro_num": 8,
+    "b": 93,
+    "b_relativo": 2,
+    "bits_caja_k1": 91,
+    "cuerpo": "P-256",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 402975273111051399353684,
+    "k_caja": 9,
+    "k_cociente": 48,
+    "k_max": 9,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 256,
+    "w": 88
+   },
+   {
+    "ahorro_den": 41,
+    "ahorro_num": 40,
+    "b": 95,
+    "b_relativo": 4,
+    "bits_caja_k1": 91,
+    "cuerpo": "P-256",
+    "fallos_max_mas_1": [
+     "FALLA_C2"
+    ],
+    "k_c1": 402975273111051399353684,
+    "k_caja": 41,
+    "k_cociente": 48,
+    "k_max": 41,
+    "limite": "caja",
+    "m": 3,
+    "ok_max": true,
+    "p_bits": 256,
+    "w": 88
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 67,
+    "b_relativo": 0,
+    "bits_caja_k1": 67,
+    "cuerpo": "P-256",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 85070591710427575251112625512690745344,
+    "k_caja": 1,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 4,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 64
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 68,
+    "b_relativo": 1,
+    "bits_caja_k1": 67,
+    "cuerpo": "P-256",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 85070591710427575251112625512690745344,
+    "k_caja": 3,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 4,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 64
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 69,
+    "b_relativo": 2,
+    "bits_caja_k1": 67,
+    "cuerpo": "P-256",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 85070591710427575251112625512690745344,
+    "k_caja": 7,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 4,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 64
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 71,
+    "b_relativo": 4,
+    "bits_caja_k1": 67,
+    "cuerpo": "P-256",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 85070591710427575251112625512690745344,
+    "k_caja": 31,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 4,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 64
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 14,
+    "b_relativo": 0,
+    "bits_caja_k1": 14,
+    "cuerpo": "P-256",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 55647870631659096867886124062575727378934132744756975295815855108067616,
+    "k_caja": 1,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 15,
+    "b_relativo": 1,
+    "bits_caja_k1": 14,
+    "cuerpo": "P-256",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 55647870631659096867886124062575727378934132744756975295815855108067616,
+    "k_caja": 3,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 16,
+    "b_relativo": 2,
+    "bits_caja_k1": 14,
+    "cuerpo": "P-256",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 55647870631659096867886124062575727378934132744756975295815855108067616,
+    "k_caja": 7,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 17,
+    "b_relativo": 3,
+    "bits_caja_k1": 14,
+    "cuerpo": "P-256",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 55647870631659096867886124062575727378934132744756975295815855108067616,
+    "k_caja": 15,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 18,
+    "b_relativo": 4,
+    "bits_caja_k1": 14,
+    "cuerpo": "P-256",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 55647870631659096867886124062575727378934132744756975295815855108067616,
+    "k_caja": 31,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 8
+   },
+   {
+    "ahorro_den": 1,
+    "ahorro_num": 0,
+    "b": 20,
+    "b_relativo": 6,
+    "bits_caja_k1": 14,
+    "cuerpo": "P-256",
+    "fallos_max_mas_1": [
+     "FALLA_COCIENTE"
+    ],
+    "k_c1": 55647870631659096867886124062575727378934132744756975295815855108067616,
+    "k_caja": 127,
+    "k_cociente": 0,
+    "k_max": 0,
+    "limite": "cociente_insuficiente",
+    "m": 32,
+    "ok_max": null,
+    "p_bits": 256,
+    "w": 8
+   }
+  ],
+  "limites": {
+   "caja": 29,
+   "cociente": 13
+  },
+  "sin_k": 48,
+  "sin_k_por_cociente": 48,
+  "veredicto": "90 parejas medidas; 42 admiten encadenar al menos un producto y se reparten asi: caja=29, cociente=13. Las otras 48 no admiten ninguno, 48 de ellas porque el cociente de un solo producto ya no cabe en m limbos"
+ },
+ "parte_d_certificado": {
+  "aceptados": 42,
+  "fallos": [],
+  "fallos_en_k_max": 0,
+  "rechazos_en_k_max_mas_1": 42,
+  "testigos_en_k_max": 42,
+  "veredicto": "Fail-closed: 42 de 42 testigos en k_max pasan las cuatro comprobaciones y 42 de 42 fallan en k_max + 1, de modo que el umbral esta pinzado por arriba y por abajo"
+ },
+ "parte_e_crecimiento": {
+  "grupos": [
+   {
+    "cuerpo": "BN254",
+    "dobla_en_todos": true,
+    "m": 3,
+    "pasos": [
+     {
+      "b": 89,
+      "dobla": true,
+      "k": 1,
+      "k_siguiente": 4
+     },
+     {
+      "b": 90,
+      "dobla": true,
+      "k": 4,
+      "k_siguiente": 9
+     }
+    ],
+    "tope_cociente": 21,
+    "w": 86
+   },
+   {
+    "cuerpo": "BN254",
+    "dobla_en_todos": true,
+    "m": 3,
+    "pasos": [
+     {
+      "b": 91,
+      "dobla": true,
+      "k": 1,
+      "k_siguiente": 4
+     },
+     {
+      "b": 92,
+      "dobla": true,
+      "k": 4,
+      "k_siguiente": 9
+     }
+    ],
+    "tope_cociente": 1354,
+    "w": 88
+   },
+   {
+    "cuerpo": "BN254",
+    "dobla_en_todos": false,
+    "m": 4,
+    "pasos": [
+     {
+      "b": 67,
+      "dobla": true,
+      "k": 1,
+      "k_siguiente": 3
+     },
+     {
+      "b": 68,
+      "dobla": false,
+      "k": 3,
+      "k_siguiente": 5
+     }
+    ],
+    "tope_cociente": 5,
+    "w": 64
+   },
+   {
+    "cuerpo": "BN254",
+    "dobla_en_todos": false,
+    "m": 32,
+    "pasos": [
+     {
+      "b": 14,
+      "dobla": true,
+      "k": 1,
+      "k_siguiente": 3
+     },
+     {
+      "b": 15,
+      "dobla": false,
+      "k": 3,
+      "k_siguiente": 5
+     }
+    ],
+    "tope_cociente": 5,
+    "w": 8
+   },
+   {
+    "cuerpo": "BLS12-381",
+    "dobla_en_todos": true,
+    "m": 3,
+    "pasos": [
+     {
+      "b": 89,
+      "dobla": true,
+      "k": 1,
+      "k_siguiente": 3
+     }
+    ],
+    "tope_cociente": 3,
+    "w": 86
+   },
+   {
+    "cuerpo": "BLS12-381",
+    "dobla_en_todos": true,
+    "m": 3,
+    "pasos": [
+     {
+      "b": 91,
+      "dobla": true,
+      "k": 1,
+      "k_siguiente": 4
+     },
+     {
+      "b": 92,
+      "dobla": true,
+      "k": 4,
+      "k_siguiente": 9
+     }
+    ],
+    "tope_cociente": 235,
+    "w": 88
+   },
+   {
+    "cuerpo": "secp256k1",
+    "dobla_en_todos": true,
+    "m": 3,
+    "pasos": [
+     {
+      "b": 91,
+      "dobla": true,
+      "k": 1,
+      "k_siguiente": 4
+     },
+     {
+      "b": 92,
+      "dobla": true,
+      "k": 4,
+      "k_siguiente": 9
+     }
+    ],
+    "tope_cociente": 48,
+    "w": 88
+   },
+   {
+    "cuerpo": "Ed25519",
+    "dobla_en_todos": true,
+    "m": 3,
+    "pasos": [
+     {
+      "b": 89,
+      "dobla": true,
+      "k": 1,
+      "k_siguiente": 3
+     }
+    ],
+    "tope_cociente": 3,
+    "w": 86
+   },
+   {
+    "cuerpo": "Ed25519",
+    "dobla_en_todos": true,
+    "m": 3,
+    "pasos": [
+     {
+      "b": 91,
+      "dobla": true,
+      "k": 1,
+      "k_siguiente": 4
+     },
+     {
+      "b": 92,
+      "dobla": true,
+      "k": 4,
+      "k_siguiente": 9
+     }
+    ],
+    "tope_cociente": 193,
+    "w": 88
+   },
+   {
+    "cuerpo": "P-256",
+    "dobla_en_todos": true,
+    "m": 3,
+    "pasos": [
+     {
+      "b": 91,
+      "dobla": true,
+      "k": 1,
+      "k_siguiente": 4
+     },
+     {
+      "b": 92,
+      "dobla": true,
+      "k": 4,
+      "k_siguiente": 9
+     }
+    ],
+    "tope_cociente": 48,
+    "w": 88
+   }
+  ],
+  "grupos_que_duplican": 8,
+  "veredicto": "Mientras manda la caja, cada bit extra al menos duplica k_max: ocurre en 8 de 10 grupos medidos. Donde el cociente corta antes, k_max se aplana en su tope. No aparece ninguna ley logaritmica"
+ },
+ "parte_f_veredicto": "H_ZK_CADENA_34 corrige tres premisas. Primera: el coste de encadenar es afino en k, no logaritmico, y cada bit de caja duplica k_max mientras la caja manda. Segunda: hay una tercera restriccion que la hipotesis no contemplaba, el cociente Q, que crece como k p y agota los m limbos: es la que elimina 48 de las 90 parejas medidas. Tercera: las cajas de 16 a 20 bits no son viables en los anchos canonicos, que piden 67 bits o mas para un solo producto; solo en 8x32 con BN254 llegan a k_max = 5. El ahorro es medible y el certificado lo pinza: 42 de 42 testigos pasan en k_max y 42 de 42 fallan en k_max + 1. Freno de difusion activo: sin push, sin publicacion y sin deposito.",
+ "refina": {
+  "h-zk-port-33": "59f0d10c437f396109e6bc24900fbcbdc63765cb8cb93d9decf4be7d7a48206b"
+ },
+ "sha256": "68d1d423a37d5a2a4e32632aeb54a5eb01e8da15264ddd7122372d89d2b6f6e1",
+ "version": "1.0.0"
+}
