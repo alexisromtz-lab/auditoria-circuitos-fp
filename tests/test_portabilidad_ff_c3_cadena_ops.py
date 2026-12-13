@@ -62,14 +62,24 @@ class TestModelo(unittest.TestCase):
                                     (nombre, w, m))
 
     def test_k_cociente_coincide_con_la_identidad(self):
-        for nombre, p, w, m in co.CANONICOS:
-            k = co.k_cociente(p, w, m)
+        M = co.M_EXTERNO
+        for nombre, _p, w, m in co.CANONICOS:
+            k = co.k_cociente(M, w, m)
             if k < 1:
                 continue
             tope = 1 << (w * m)
-            self.assertLess(k * (p - 1) ** 2 // co.M_EXTERNO, tope)
-            self.assertGreaterEqual((k + 1) * (p - 1) ** 2 // co.M_EXTERNO,
-                                    tope)
+            self.assertLess(k * (M - 1) ** 2 // M, tope)
+            self.assertGreaterEqual((k + 1) * (M - 1) ** 2 // M, tope)
+
+    def test_cociente_no_depende_del_cuerpo_nativo(self):
+        """El cociente se divide por el modulo descompuesto M, no por p."""
+        valores = {co.k_cociente(co.M_EXTERNO, 86, 3) for _ in co.CUERPOS}
+        self.assertEqual(valores, {21})
+        self.assertEqual(co.k_cociente(co.M_EXTERNO, 88, 3), 1354)
+        self.assertEqual(co.k_cociente(co.M_EXTERNO, 64, 4), 5)
+        for nombre, p in co.CUERPOS:
+            self.assertGreater(p.bit_length(), co.M_EXTERNO.bit_length() - 1,
+                               nombre)
 
     def test_k_caja_coincide_con_cotas_batch(self):
         for nombre, p in co.CUERPOS[:2]:
@@ -113,13 +123,16 @@ class TestTabla(unittest.TestCase):
             for a, b in zip(fs, fs[1:]):
                 self.assertLessEqual(a["k_max"], b["k_max"], clave)
 
-    def test_nulos_son_de_cociente(self):
+    def test_ningun_nulo_es_por_cociente_con_M_de_254_bits(self):
+        """Con un solo producto Q ~ M cabe en estos anchos: solo corta la caja."""
         filas = _recibo()["parte_c_tabla"]["filas"]
-        nulos = [f for f in filas if f["k_max"] == 0]
-        self.assertTrue(nulos)
-        for f in nulos:
-            self.assertLess(f["k_cociente"], 1, (f["cuerpo"], f["w"], f["m"]))
-            self.assertEqual(f["limite"], "cociente_insuficiente")
+        for f in filas:
+            self.assertGreaterEqual(f["k_cociente"], 1,
+                                    (f["cuerpo"], f["w"], f["m"]))
+        for f in filas:
+            if f["k_max"] == 0:
+                self.assertEqual(f["limite"], "caja_insuficiente",
+                                 (f["cuerpo"], f["w"], f["m"]))
 
 
 class TestCertificado(unittest.TestCase):

@@ -159,8 +159,6 @@ class TestRecibo(unittest.TestCase):
     def test_predicciones(self):
         r = pl.construir_recibo()
         p = r["parte_e_predicciones"]
-        self.assertTrue(p["127x2_domina_64x4_bn254_b18"])
-        self.assertTrue(p["86x3_domina_88x3_bn254_b18"])
         self.assertTrue(p["127x2_excluido_bls12_381_b18"])
         self.assertTrue(p["85x3_factible_bls12_381_b18"])
         self.assertTrue(p["sin_carry_menor_18_con_k_87381_bn254_b18"])
@@ -168,6 +166,26 @@ class TestRecibo(unittest.TestCase):
         self.assertEqual(p["64x4_b18_filas_carry"], 16)
         self.assertEqual(p["64x4_b17_filas_carry"], 20)
         self.assertEqual(p["min_filas_carry_con_k_87381_bn254_b18"], 18)
+
+    def test_cota_de_cociente_corrige_el_eje_k(self):
+        p = pl.construir_recibo()["parte_e_predicciones"]
+        self.assertEqual(p["86x3_k_ops_crit_caja_bn254_b18"], 349525)
+        self.assertEqual(p["86x3_k_cociente_bn254_b18"], 21)
+        self.assertEqual(p["86x3_k_ops_crit_efectivo_bn254_b18"], 22)
+        self.assertEqual(p["86x3_acotado_por_bn254_b18"], "cociente")
+        self.assertEqual(p["88x3_k_cociente_bn254_b18"], 1354)
+        self.assertEqual(p["88x3_k_ops_crit_efectivo_bn254_b18"], 1355)
+        self.assertEqual(p["64x4_k_ops_crit_efectivo_bn254_b18"], 6)
+        self.assertGreater(p["puntos_donde_el_cociente_muerde_bn254_b18"],
+                           0)
+        self.assertEqual(p["cociente_86x3_igual_en_los_campos"], [4, 8, 21])
+        self.assertGreater(p["puntos_con_cociente_mandando_bn254_b18"], 0)
+
+    def test_ninguna_config_domina_por_el_eje_de_caja(self):
+        p = pl.construir_recibo()["parte_e_predicciones"]
+        self.assertFalse(p["86x3_domina_88x3_bn254_b18"])
+        self.assertFalse(p["88x3_domina_86x3_bn254_b18"])
+        self.assertFalse(p["127x2_domina_64x4_bn254_b18"])
 
     def test_sha256(self):
         r = pl.construir_recibo()

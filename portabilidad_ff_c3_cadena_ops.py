@@ -16,7 +16,11 @@ reducir equivale a ``t = k``.  Este recibo mide hasta donde se puede llevar
    **cada bit extra duplica la profundidad**, no la aumenta en
    ``log2(k)``: la cota es afina en ``k``, no logaritmica.
 
-``k_max = min(k_C1, k_caja)``.  El certificado es fail-closed: en ``k_max``
+``k_max = min(k_C1, k_caja, k_cociente)``.
+
+El cociente depende del modulo **descompuesto** ``M``, no del cuerpo nativo
+``p``: los operandos son limbos de ``M``, luego ``Q ~ k M``. Esa distincion
+es la correccion de la version 1.1.0.  El certificado es fail-closed: en ``k_max``
 existe testigo y las cuatro comprobaciones pasan; en ``k_max + 1`` falla
 ``C1`` o ``C2`` y se registra cual.
 
@@ -38,7 +42,7 @@ import portabilidad_ff_c3_frontera_m4 as fr
 
 RAIZ_ESQ = "auditoria-circuitos-fp"
 ESQUEMA = RAIZ_ESQ + "/h-zk-cadena-34"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 RUTA_RECIBO = "RECIBO_PORTABILIDAD_FF_C3_CADENA_OPS.json"
 RUTA_33 = "RECIBO_PORTABILIDAD_FF_C3_REGIMEN_ANCLA.json"
 
@@ -97,33 +101,40 @@ def k_caja(p, m, w, b):
     return k
 
 
-def k_cociente(p, w, m):
-    """Mayor ``k`` con ``Q = floor(k (p-1)^2 / M)`` dentro de ``m`` limbos.
+def k_cociente(M, w, m):
+    """Mayor ``k`` con ``Q = floor(k (M-1)^2 / M)`` dentro de ``m`` limbos.
 
-    Al encadenar, el cociente crece con el numero de productos: ``Q`` vale
-    aproximadamente ``k p``, de modo que este limite aparece antes que la
-    envolvente y que la caja.
+    ``M`` es el modulo de los valores que se descomponen y se reducen (los
+    operandos son limbos de ``M``), **no** el cuerpo nativo ``p``, que solo
+    entra en ``C1`` por el no-envolvente modulo ``p``.  Con ``Q ~ k M`` el
+    limite llega cuando ``k M >= 2^(w m)``, antes que la envolvente y que
+    la caja.
     """
     tope = 1 << (w * m)
-    cuadrado = (p - 1) * (p - 1)
-    if cuadrado // M_EXTERNO >= tope:
+    cuadrado = (M - 1) * (M - 1)
+    if cuadrado // M >= tope:
         return 0
     k = 1
     paso = 1
-    while (k + paso) * cuadrado // M_EXTERNO < tope:
+    while (k + paso) * cuadrado // M < tope:
         k += paso
         paso *= 2
     while paso > 1:
         paso //= 2
-        if (k + paso) * cuadrado // M_EXTERNO < tope:
+        if (k + paso) * cuadrado // M < tope:
             k += paso
     return k
 
 
 def testigo(p, w, m, k, b):
-    """Testigo exacto del peor caso: ``k`` pares ``(p-1, p-1)``."""
+    """Testigo exacto del peor caso: ``k`` pares ``(M-1, M-1)``.
+
+    Los operandos son limbos de ``M`` (igual que el valor por defecto de
+    ``compilar_r1cs_ff``), no del cuerpo nativo ``p``: con pares ``p-1`` el
+    cociente sale ``p^2/M``, que es una cantidad sin significado.
+    """
     m_limbs = lote._digestos(M_EXTERNO, w, m)
-    pares = [(p - 1, p - 1)] * k
+    pares = [(M_EXTERNO - 1, M_EXTERNO - 1)] * k
     try:
         tst = lote.testigo_honesto(pares, w, m, m_limbs)
     except ValueError:
@@ -150,9 +161,10 @@ def fila(p, w, m, b):
     """Una pareja (cuerpo, arquitectura, caja) cerrada por certificado."""
     c1 = k_c1(p, m, w)
     caja = k_caja(p, m, w, b)
-    coc = k_cociente(p, w, m)
+    coc = k_cociente(M_EXTERNO, w, m)
     base = {"w": w, "m": m, "b": b, "k_c1": c1 or 0, "k_caja": caja,
-            "k_cociente": coc, "bits_caja_k1": bits_caja(p, m, w, 1)}
+            "k_cociente": coc, "M_bits": M_EXTERNO.bit_length(),
+            "bits_caja_k1": bits_caja(p, m, w, 1)}
     if coc < 1:
         base.update({"k_max": 0, "limite": "cociente_insuficiente",
                      "ok_max": None,
@@ -252,7 +264,8 @@ def construir_recibo():
             continue
         canonicos.append({
             "cuerpo": nombre, "w": w, "m": m, "k_C1": c1,
-            "k_cociente": k_cociente(p, w, m),
+            "k_cociente": k_cociente(M_EXTERNO, w, m),
+            "M_bits": M_EXTERNO.bit_length(),
             "bits_caja_k1": bits_caja(p, m, w, 1),
         })
     recibo = {
@@ -266,8 +279,10 @@ def construir_recibo():
                 "reducir k productos es t = k. Hay dos restricciones exactas: "
                 "C1, E_ff_t(k,m,w) = (k+1) m L^2 + L < p; la caja de "
                 "acarreo C2, bits(cotas_batch(k)) <= b; y el cociente, "
-                "Q = floor(k (p-1)^2 / M) < 2^(w m), porque al encadenar Q "
-                "crece como k p y deja de caber en m limbos"),
+                "Q = floor(k (M-1)^2 / M) < 2^(w m), porque al encadenar Q "
+                "crece como k M y deja de caber en m limbos. M es el "
+                "modulo descompuesto (254 bits en este carril), no el "
+                "cuerpo nativo, que solo entra en C1"),
             "k_max": "min(k_C1, k_caja, k_cociente)",
             "desfase": None,
             "motivo_desfase": (
@@ -280,9 +295,11 @@ def construir_recibo():
                 "de caja duplica k_max; la dependencia es afina en k, no "
                 "logaritmica"),
             "cota_cociente": (
-                "es la que muerde en la mayoria de las arquitecturas: con "
-                "p ~ M, Q ~ k p exige k < 2^(w m) / p, es decir solo unos "
-                "pocos productos cuando w m apenas supera los bits de p"),
+                "es la que muerde en la mayoria de las arquitecturas: Q ~ "
+                "k M exige k < 2^(w m) / M, es decir solo unos pocos "
+                "productos cuando w m apenas supera los bits de M. Con "
+                "M de 254 bits da k <= 21 en 86x3, k <= 1354 en 88x3 y "
+                "k <= 5 en 64x4, iguales para los cinco cuerpos nativos"),
         },
         "parte_b_canonicos": {
             "filas": canonicos,

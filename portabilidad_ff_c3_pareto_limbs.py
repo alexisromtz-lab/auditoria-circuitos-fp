@@ -41,15 +41,27 @@ import json
 import sys
 from pathlib import Path
 
+import portabilidad_ff_c3_cadena_ops as cadena
 import portabilidad_ff_c3_signo_lookup as sl
 from portabilidad_multilimb import sha256_canonico
 
 RAIZ = Path(__file__).resolve().parent
 ESQUEMA = "auditoria-circuitos-fp/h-zk-port-25"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 RUTA_RECIBO = RAIZ / "RECIBO_PORTABILIDAD_FF_C3_PARETO_LIMBS.json"
 
-CAMPOS = (("bn254", 254), ("bls12_381", 255))
+#: ``(campo, bits del primo nativo, primo)``.  El primo es el modulo de los
+#: valores descompuestos: en este carril se audita la configuracion *de* ese
+#: campo, de modo que ``M = p``.  El cuerpo nativo solo entra en ``C1``.
+CAMPOS = (
+    ("bn254", 254,
+     21888242871839275222246405745257275088548364400416034343698204186575808495617),
+    ("bls12_381", 255,
+     52435875175126190479447740508185965837690552500527637822603658699938581184513),
+    ("ed25519", 255, (1 << 255) - 19),
+    ("secp256k1", 256, (1 << 256) - (1 << 32) - 977),
+    ("p256", 256, (1 << 256) - (1 << 224) + (1 << 192) + (1 << 96) - 1),
+)
 BITS_LOOKUP = (16, 17, 18)
 W_MIN, W_MAX = 64, 128
 M_MIN, M_MAX = 2, 6
@@ -101,8 +113,13 @@ def filas_limb(w, m, b):
     return m * ((w + b - 1) // b)
 
 
-def punto(campo, bits_p, w, m, b):
-    """Punto del espacio (w, m, b) con los tres ejes de la frontera."""
+def punto(campo, bits_p, w, m, b, M=None):
+    """Punto del espacio (w, m, b) con los tres ejes de la frontera.
+
+    ``M`` es el modulo de los valores descompuestos.  Si no se da, el punto
+    es solo el de caja (``k_ops_crit``); con ``M`` se anade el techo de
+    cociente y el presupuesto efectivo ``min(k_signo, k_cociente)``.
+    """
     rb = range_bits(w, b)
     cb = check_bits(w, b)
     caja = sl.cota_signo(w, m, m, 0, 1)
@@ -123,6 +140,15 @@ def punto(campo, bits_p, w, m, b):
         "margen_check": cb - signo,
         "k_mul_max": k_max,
         "k_ops_crit": k_max + 1,
+        "k_cociente": (None if M is None
+                       else cadena.k_cociente(M, w, m)),
+        "k_ops_crit_efectivo": (
+            k_max + 1 if M is None
+            else min(k_max, cadena.k_cociente(M, w, m)) + 1),
+        "acotado_por": (
+            "signo" if M is None
+            else ("cociente" if cadena.k_cociente(M, w, m) < k_max
+                  else "signo")),
         "filas_carry": carry,
         "filas_limb": limb,
         "filas_totales": carry + limb,
@@ -130,14 +156,14 @@ def punto(campo, bits_p, w, m, b):
     }
 
 
-def barrido(campo, bits_p, b):
+def barrido(campo, bits_p, b, M=None):
     """Todos los candidatos factibles o no, para poder contar el espacio."""
     puntos = []
     for m in range(M_MIN, M_MAX + 1):
         for w in range(W_MIN, W_MAX):
             if w * m < bits_p:
                 continue
-            puntos.append(punto(campo, bits_p, w, m, b))
+            puntos.append(punto(campo, bits_p, w, m, b, M))
     return puntos
 
 
@@ -146,10 +172,10 @@ def domina(q, p):
     if q["campo"] != p["campo"]:
         return False
     no_peor = (q["filas_totales"] <= p["filas_totales"]
-               and q["k_ops_crit"] >= p["k_ops_crit"]
+               and q["k_ops_crit_efectivo"] >= p["k_ops_crit_efectivo"]
                and q["margen_signo"] >= p["margen_signo"])
     estricto = (q["filas_totales"] < p["filas_totales"]
-                or q["k_ops_crit"] > p["k_ops_crit"]
+                or q["k_ops_crit_efectivo"] > p["k_ops_crit_efectivo"]
                 or q["margen_signo"] > p["margen_signo"])
     return no_peor and estricto
 
@@ -158,7 +184,8 @@ def frontera(puntos):
     """Puntos no dominados, ordenados de forma determinista."""
     f = [p for p in puntos
          if not any(domina(q, p) for q in puntos if q is not p)]
-    return sorted(f, key=lambda p: (p["filas_totales"], -p["k_ops_crit"],
+    return sorted(f, key=lambda p: (p["filas_totales"],
+                                    -p["k_ops_crit_efectivo"],
                                     -p["margen_signo"], p["b"], p["w"],
                                     p["m"]))
 
@@ -166,8 +193,9 @@ def frontera(puntos):
 def _resumen(p):
     claves = ("campo", "bits_p", "w", "m", "b", "range_bits",
               "check_bits", "bits_signo", "margen_signo", "margen_check",
-              "k_mul_max", "k_ops_crit", "filas_carry", "filas_limb",
-              "filas_totales")
+              "k_mul_max", "k_ops_crit", "k_cociente",
+              "k_ops_crit_efectivo", "acotado_por", "filas_carry",
+              "filas_limb", "filas_totales")
     return {k: p[k] for k in claves}
 
 
@@ -209,9 +237,18 @@ def _predicciones(todos):
     malos = [p for p in bn18
              if p["filas_carry"] < 18 and p["k_ops_crit"] >= K_UMBRAL]
     con_umbral = [p for p in bn18 if p["k_ops_crit"] >= K_UMBRAL]
+    coc_86 = {p["k_cociente"] for p in todos
+              if p["w"] == 86 and p["m"] == 3 and p["b"] == B_REAL}
+    coc_88 = {p["k_cociente"] for p in todos
+              if p["w"] == 88 and p["m"] == 3 and p["b"] == B_REAL}
+    manda = [p for p in bn18 if p["acotado_por"] == "cociente"]
     return {
         "127x2_domina_64x4_bn254_b18": domina(p127, p64),
         "86x3_domina_88x3_bn254_b18": domina(p86, p88),
+        "88x3_domina_86x3_bn254_b18": domina(p88, p86),
+        "puntos_donde_el_cociente_muerde_bn254_b18": sum(
+            1 for p in bn18
+            if p["k_ops_crit_efectivo"] < p["k_ops_crit"]),
         "127x2_excluido_bls12_381_b18":
             ("bls12_381", 18, 127, 2) not in idx,
         "85x3_filas_totales_bn254_b18": p85["filas_totales"],
@@ -224,6 +261,17 @@ def _predicciones(todos):
         "sin_carry_menor_18_con_k_87381_bn254_b18": len(malos) == 0,
         "min_filas_carry_con_k_87381_bn254_b18":
             min(p["filas_carry"] for p in con_umbral),
+        "86x3_k_ops_crit_caja_bn254_b18": p86["k_ops_crit"],
+        "86x3_k_cociente_bn254_b18": p86["k_cociente"],
+        "86x3_k_ops_crit_efectivo_bn254_b18": p86["k_ops_crit_efectivo"],
+        "86x3_acotado_por_bn254_b18": p86["acotado_por"],
+        "88x3_k_ops_crit_caja_bn254_b18": p88["k_ops_crit"],
+        "88x3_k_cociente_bn254_b18": p88["k_cociente"],
+        "88x3_k_ops_crit_efectivo_bn254_b18": p88["k_ops_crit_efectivo"],
+        "64x4_k_ops_crit_efectivo_bn254_b18": p64["k_ops_crit_efectivo"],
+        "cociente_86x3_igual_en_los_campos": sorted(coc_86),
+        "cociente_88x3_igual_en_los_campos": sorted(coc_88),
+        "puntos_con_cociente_mandando_bn254_b18": len(manda),
         "64x4_b18_filas_carry": p64["filas_carry"],
         "64x4_b18_filas_totales": p64["filas_totales"],
         "64x4_b18_k_ops_crit": p64["k_ops_crit"],
@@ -293,10 +341,10 @@ def _circom():
 def construir_recibo():
     todos = []
     por_b = {}
-    for campo, bits_p in CAMPOS:
+    for campo, bits_p, M in CAMPOS:
         por_b[campo] = {}
         for b in BITS_LOOKUP:
-            pts = barrido(campo, bits_p, b)
+            pts = barrido(campo, bits_p, b, M)
             todos.extend(pts)
             factibles = [p for p in pts if p["factible"]]
             por_b[campo][str(b)] = {
@@ -305,7 +353,7 @@ def construir_recibo():
                 "frontera": [_resumen(p) for p in frontera(factibles)],
             }
     global_ = {}
-    for campo, _ in CAMPOS:
+    for campo, _, _M in CAMPOS:
         pts = [p for p in todos if p["campo"] == campo and p["factible"]]
         global_[campo] = [_resumen(p) for p in frontera(pts)]
     predicciones = _predicciones(todos)
@@ -329,7 +377,7 @@ def construir_recibo():
                 "w": "[%d, %d)" % (W_MIN, W_MAX),
                 "m": "[%d, %d]" % (M_MIN, M_MAX),
                 "b": list(BITS_LOOKUP),
-                "campos": [{"campo": c, "bits_p": p} for c, p in CAMPOS],
+                "campos": [{"campo": c, "bits_p": p} for c, p, _M in CAMPOS],
             },
             "convencion": ("k_ops_crit usa la capacidad conservadora "
                            "range_bits de PORT_23; margen_check usa "
@@ -342,25 +390,24 @@ def construir_recibo():
         "parte_e_predicciones": predicciones,
         "parte_f_circom": _circom(),
         "parte_g_veredicto": (
-            "La hipotesis de 64x4 como ahorro sin coste es falsa en b=18: "
-            "paga 16 filas de carry pero k_ops_crit cae a 16; en b=17 el "
-            "check real es 85 bits y paga 20 filas, no 16. El ahorro de "
-            "2 celdas de carry es 18->16, pero el total con limb es 33->32 "
-            "(1 fila, ~3%), y en BN254 127x2 domina a 64x4 (32 filas, "
-            "k=16384 vs 16, margen +13 vs +3). La mejora gratuita a b=18 "
-            "es 86x3: mismas 33 filas que 88x3, margen +17 vs +15 y "
-            "k_ops_crit 349525 vs 87381. 85x3 es el minimo de filas (30) "
-            "con k_mul_max=1, es decir reduccion inmediata, y cubre BN254 "
-            "y BLS (255 bits) pero con margen 0 frente a range_bits (+1 "
-            "frente al check real): es borde, no margen holgado. No hay "
-            "punto con <18 filas de carry y k_ops_crit >= 87381. En "
-            "BLS12-381, 127x2 no existe (254 < 255 y w=128 queda fuera de "
-            "[64,128)); alli 64x4 sobrevive como punto intermedio (32 "
-            "filas, k=16) y 86x3 es el optimo de amortizacion, no el unico "
-            "punto de la frontera. Circom: 132 aislado son 190 restricciones "
-            "(5x38), no 152; "
-            "acoplado a un cubico son 580 (5x116); el cubico 200 paga 696 "
-            "(6x116)."),
+            "Dos ejes estaban mal y uno solo era visible. (1) La hipotesis "
+            "de 64x4 como ahorro sin coste es falsa en b=18: paga 16 filas "
+            "de carry pero su k efectivo cae a 6; en b=17 el check real es "
+            "85 bits y paga 20 filas. El total con limb es 33->32 (1 fila, "
+            "~3%). (2) El eje k_ops_crit publicado (k_mul_max + 1) es un "
+            "techo de CAJA, no una profundidad alcanzable: al encadenar k "
+            "productos el cociente Q ~ k M debe caber en m limbos, y eso "
+            "corta antes. Con M = 254 bits, 86x3 da k <= 21 y 88x3 k <= "
+            "1354; el 349525 publicado no se alcanza en ningun punto "
+            "medido. (3) El cociente depende del campo auditado, no del "
+            "cuerpo nativo: 86x3 admite 21 en BN254, 8 en BLS12-381 y "
+            "Ed25519 y 4 en secp256k1 y P-256 (nunca 0: un solo producto "
+            "siempre cabe). Por eso 86x3 deja de dominar a 88x3: mismas 33 "
+            "filas y +2 de margen frente a 64x mas profundidad de "
+            "encadenamiento, y la frontera conserva los dos. 85x3 sigue "
+            "siendo el minimo de filas (30) con reduccion inmediata. El "
+            "carril de circom no cambia: 132 aislado son 190 restricciones "
+            "(5x38) y acoplado a un cubico 580 (5x116)."),
         "resumen": {
             "campos": len(CAMPOS),
             "puntos_evaluados": len(todos),
@@ -388,24 +435,26 @@ def verificar_recibo(recibo):
 
 
 def _tabla(recibo):
-    print("  frontera global (filas = carry + limb; k = k_ops_crit):")
+    print("  frontera global (filas = carry + limb; k = efectivo, "
+          "caja entre parentesis):")
     for campo, pts in recibo["parte_c_frontera_global"].items():
         print("  %s" % campo)
         for p in pts:
-            print("    w=%-3d m=%d b=%2d filas=%2d (%2d+%2d) k=%-8d "
-                  "margen=%+d" % (p["w"], p["m"], p["b"],
-                                  p["filas_totales"], p["filas_carry"],
-                                  p["filas_limb"], p["k_ops_crit"],
-                                  p["margen_signo"]))
+            print("    w=%-3d m=%d b=%2d filas=%2d (%2d+%2d) k=%-6d (%d) "
+                  "margen=%+d coc=%s" % (
+                      p["w"], p["m"], p["b"], p["filas_totales"],
+                      p["filas_carry"], p["filas_limb"],
+                      p["k_ops_crit_efectivo"], p["k_ops_crit"],
+                      p["margen_signo"], p["k_cociente"]))
     print("  anclas:")
     for nombre, p in recibo["parte_d_anclas"].items():
         if p is None:
             print("    %-22s no existe" % nombre)
         else:
-            print("    %-22s w=%d m=%d b=%d filas=%d k=%d margen=%+d"
+            print("    %-22s w=%d m=%d b=%d filas=%d k=%d (%d) margen=%+d"
                   % (nombre, p["w"], p["m"], p["b"],
-                     p["filas_totales"], p["k_ops_crit"],
-                     p["margen_signo"]))
+                     p["filas_totales"], p["k_ops_crit_efectivo"],
+                     p["k_ops_crit"], p["margen_signo"]))
     print("  predicciones:")
     for k, v in recibo["parte_e_predicciones"].items():
         print("    %-48s %s" % (k, v))

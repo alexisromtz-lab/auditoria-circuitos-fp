@@ -89,6 +89,9 @@ class TestShaCitado(unittest.TestCase):
 
 
 _COCIENTE = re.compile(r"cociente|k_cociente|k\{cociente\}", re.IGNORECASE)
+_TECHO = re.compile(r"349\s*525|87\s*381|16\s*384|131\s*072")
+_AVISO_TECHO = re.compile(
+    r"techo|ceiling|caja|box|no alcanz|inalcanz|unreachable", re.IGNORECASE)
 _OCHENTA_Y_SEIS = re.compile(r"86\s*[x×]\s*3")
 _DOS_EXCEPCIONES = re.compile(r"secp256k1|P-256")
 _DISCLAIMER = re.compile(
@@ -103,7 +106,9 @@ class TestCotaDeCociente(unittest.TestCase):
         texto = (DIR / "INDICE_BORRADORES.md").read_text(encoding="utf-8")
         self.assertIn("k_cociente", texto)
         self.assertIn("CADENA_34", texto)
-        self.assertIn("68d1d423", texto)
+        recibo = json.loads((RAIZ / "RECIBO_PORTABILIDAD_FF_C3_CADENA_OPS.json")
+                            .read_text(encoding="utf-8"))
+        self.assertIn(recibo["sha256"][:8], texto)
 
     def test_borradores_que_citan_k_ops_crit_declaran_la_cota(self):
         for p in _docs():
@@ -115,18 +120,17 @@ class TestCotaDeCociente(unittest.TestCase):
                 _COCIENTE.search(texto),
                 "%s cita k_ops_crit sin declarar la cota de cociente" % p)
 
-    def test_86x3_con_secp_o_p256_lleva_aviso(self):
+    def test_k_ops_crit_de_caja_no_se_presenta_como_alcanzable(self):
+        """349525 y 87381 son techos de caja, no profundidades."""
         for p in _docs():
             lineas = p.read_text(encoding="utf-8").splitlines()
             for i, linea in enumerate(lineas):
-                if not _OCHENTA_Y_SEIS.search(linea):
+                if not _TECHO.search(linea):
                     continue
-                if not _DOS_EXCEPCIONES.search(linea):
-                    continue
-                ventana = " ".join(lineas[i:i + 10])
+                ventana = " ".join(lineas[max(0, i - 10):i + 11])
                 self.assertTrue(
-                    _DISCLAIMER.search(ventana),
-                    "%s:%d afirma 86x3 cerca de secp256k1/P-256 sin aviso"
+                    _AVISO_TECHO.search(ventana),
+                    "%s:%d cita un techo de caja como profundidad alcanzable"
                     % (p.name, i + 1))
 
 
