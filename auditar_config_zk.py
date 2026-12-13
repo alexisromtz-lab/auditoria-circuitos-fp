@@ -1,0 +1,494 @@
+#!/usr/bin/env python3
+"""H_ZK_PORT_32: auditor determinista de configuraciones ZK (CLI de producto).
+
+Lee una especificacion JSON o un archivo fuente real y audita la
+descomposicion en limbos de la aritmetica de campo externo (FF) de un
+circuito ZK.  Es un producto autocontenido: solo biblioteca estandar, sin
+float, sin red, sin dependencias externas.
+
+Contrato fail-closed
+--------------------
+``confirmado`` significa *datos suficientes para decidir*, no "config
+valida".  Si falta el primo ``p``, la descomposicion ``(w, m)`` o el ancho
+de lookup ``b``, el resultado es ``INDETERMINADO`` (``confirmado: false``)
+y el CLI devuelve RC 2.  ``admisible`` es el veredicto de sonido:
+``C1`` (cobertura ``w*m >= bits_p``) y ``C2_primo`` (no envolvente
+``S_max < p``) y el check estatico factible.
+
+Que calcula
+-----------
+Para cada configuracion:
+
+  * ``C1``: ``w*m >= bits_p`` (cobertura).
+  * ``C2_bits``: ``2w <= bits_p`` (cota debil de paridad; informativa).
+  * ``C2_primo``: ``S_max(w, m, k_mul=1, k_add=0) < p`` (no envolvente
+    modulo ``p`` nativo).
+  * ``Delta = range_bits - bits_signo`` (margen de caja), ``k_ops_crit``
+    (productos encadenados antes de reducir) y ``r_crit`` (fan-in aditivo
+    sin pre-reducir).
+  * regimen de carga ``(N, r)`` con contabilidad aditiva y compartida.
+
+Recomendaciones
+---------------
+  * Halo2-lib / manual: si la config no es admisible (p. ej. ``m=2``) o
+    esta dominada por un punto de la frontera de Pareto, recomienda el
+    punto ganador para ``(N, r)`` con ganancia cuantificada
+    (``filas_totales``, ``k_ops_crit``, ``Delta``, coste).
+  * Circom: a partir de ``CheckCarryToZero(maxBits, m_carry, columnas)``
+    calcula el ahorro exacto de Num2Bits al desacoplar ``m_carry`` por
+    grado de llamador: ``sum(columnas*(m_sys - m_local))`` (el conjunto
+    real de circom-ecdsa da 414).
+
+Entradas
+--------
+  * ``--spec archivo.json``: caso o lista de casos con claves
+    ``id, fuente, campo|p+bits_p, w, m, b, N, r, circom``.
+  * ``--archivo fuente.(circom|rs|go)``: anotacion
+    ``// @zk-audit fuente=... campo=... w=... m=... b=... N=... r=...``
+    (fail-closed si falta).  En ``.circom`` ademas se leen los
+    ``CheckCarryToZero`` literales.
+  * Sin entradas: emite el recibo reproducible de los casos integrados.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+import portabilidad_ff_c3_costo_amortizado as ca
+import portabilidad_ff_c3_fanin_aditivo as fa
+import portabilidad_ff_c3_pareto_limbs as pl
+import portabilidad_ff_c3_perfiles_ecc as pe
+import portabilidad_ff_c3_signo_lookup as sl
+import portabilidad_ff_c3_universal_m3 as u3
+from portabilidad_multilimb import sha256_canonico
+
+RAIZ = Path(__file__).resolve().parent
+ESQUEMA = "auditoria-circuitos-fp/h-zk-port-32"
+VERSION = "1.0.0"
+RUTA_RECIBO = RAIZ / "RECIBO_AUDITORIA_CONFIG_ZK.json"
+
+CAMPOS = {
+    "bn254": (254, 21888242871839275222246405745257275088548364400416034343698204186575808495617),
+    "bls12_381": (255, 52435875175126190479447740508185965837690552500527637822603658699938581184513),
+    "ed25519": (255, 57896044618658097711785492504343953926634992332820282019728792003956564819949),
+    "secp256k1": (256, 115792089237316195423570985008687907853269984665640564039457584007908834671663),
+    "p256": (256, 115792089210356248762697446949407573530086143415290314195533631308867097853951),
+}
+
+REGLAS = pe.REGLAS
+REGLA = "pass"
+
+_ANOT = re.compile(r"@zk-audit\s+(.*)")
+_KV = re.compile(r"(\w+)=([^\s]+)")
+_CARRY = re.compile(r"CheckCarryToZero\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)")
+
+
+CASOS = (
+    {
+        "id": "halo2_bn254_88x3",
+        "fuente": "halo2",
+        "campo": "bn254",
+        "w": 88, "m": 3, "b": 18, "N": 16, "r": 0,
+    },
+    {
+        "id": "halo2_secp256k1_86x3",
+        "fuente": "halo2",
+        "campo": "secp256k1",
+        "w": 86, "m": 3, "b": 18, "N": 16, "r": 0,
+    },
+    {
+        "id": "circom_ecdsa_secp256k1",
+        "fuente": "circom",
+        "campo": "secp256k1",
+        "w": 64, "m": 4, "b": 18, "N": 16, "r": 0,
+        "circom": ((64, 246, 6), (64, 245, 6), (64, 243, 6), (64, 168, 5)),
+    },
+    {
+        "id": "bn254_127x2_ilegal",
+        "fuente": "manual",
+        "campo": "bn254",
+        "w": 127, "m": 2, "b": 18, "N": 16, "r": 0,
+    },
+)
+
+_FRONTERA_CACHE = {}
+
+
+def _resolver_campo(caso):
+    if "p" in caso and "bits_p" in caso:
+        nombre = caso.get("campo") or "custom"
+        return nombre, int(caso["bits_p"]), int(caso["p"])
+    nombre = caso.get("campo")
+    if nombre in CAMPOS:
+        bits_p, p = CAMPOS[nombre]
+        return nombre, bits_p, p
+    return None, None, None
+
+
+def _campo_id(nombre, p):
+    return nombre if nombre in CAMPOS else "custom:%s" % p
+
+
+def _frontera(campo, bits_p, p):
+    clave = (campo, bits_p, p)
+    if clave not in _FRONTERA_CACHE:
+        _FRONTERA_CACHE[clave] = u3.frontera_curva(campo, bits_p, p)
+    return _FRONTERA_CACHE[clave]
+
+
+def _coste(pt, N, r, c_red, modo):
+    rc = fa.r_crit(pt)
+    pre = fa.pre_reducciones(r, rc)
+    k = ca.k_mul_max_r(pt, r)
+    if k < 1:
+        return None
+    red_cadena = (N + k - 1) // k
+    red_fanin = N * pre
+    if modo == "aditiva":
+        red = red_cadena + red_fanin
+    else:
+        red = max(red_cadena, red_fanin)
+    return {
+        "config": "%dx%d" % (pt["w"], pt["m"]),
+        "pre_reducciones": pre,
+        "reducciones_cadena": red_cadena,
+        "reducciones_fanin": red_fanin,
+        "reducciones": red,
+        "C_red": c_red,
+        "coste": N * pt["filas_totales"] + red * c_red,
+    }
+
+
+def _mejor(frontera, N, r, nombre_regla, modo):
+    regla = REGLAS[nombre_regla]
+    mejor_pt = None
+    mejor_cost = None
+    for pt in frontera:
+        c = _coste(pt, N, r, regla(pt), modo)
+        if c is None:
+            continue
+        if mejor_cost is None or c["coste"] < mejor_cost:
+            mejor_cost = c["coste"]
+            mejor_pt = pt
+    return mejor_pt, mejor_cost
+
+
+def _delta(a, b, N, r):
+    regla = REGLAS[REGLA]
+    ca_ = _coste(a, N, r, regla(a), "aditiva")
+    cb_ = _coste(b, N, r, regla(b), "aditiva")
+    return {
+        "filas_totales": a["filas_totales"] - b["filas_totales"],
+        "k_ops_crit": a["k_ops_crit"] - b["k_ops_crit"],
+        "margen_signo": a["margen_signo"] - b["margen_signo"],
+        "r_crit": fa.r_crit(a) - fa.r_crit(b),
+        "coste_Nr": ca_["coste"] - cb_["coste"],
+    }
+
+
+def analizar_circom(callers):
+    """Ahorro Num2Bits al desacoplar m_carry por grado de llamador."""
+    if not callers:
+        return None
+    filas = [(int(wb), int(mc), int(col)) for wb, mc, col in callers]
+    m_sys = max(f[1] for f in filas)
+    detalle = []
+    total = 0
+    for wb, mc, col in filas:
+        ahorro = col * (m_sys - mc)
+        total += ahorro
+        detalle.append({"w_bits": wb, "m_carry": mc, "columnas": col,
+                        "m_sys": m_sys, "ahorro_num2bits": ahorro})
+    return {"m_sys": m_sys, "callers": detalle,
+            "ahorro_total_num2bits": total, "confirmado": True}
+
+
+def auditar_config(caso):
+    faltantes = []
+    nombre, bits_p, p = _resolver_campo(caso)
+    if nombre is None:
+        faltantes.append("campo/p")
+    for k in ("w", "m", "b"):
+        if k not in caso:
+            faltantes.append(k)
+    if faltantes:
+        return {
+            "id": caso.get("id"),
+            "fuente": caso.get("fuente", "manual"),
+            "confirmado": False,
+            "estado": "INDETERMINADO",
+            "faltantes": faltantes,
+        }
+
+    campo = _campo_id(nombre, p)
+    w = int(caso["w"])
+    m = int(caso["m"])
+    b = int(caso["b"])
+    N = int(caso.get("N", 16))
+    r = int(caso.get("r", 0))
+    regla = REGLAS[REGLA]
+
+    pt = pl.punto(campo, bits_p, w, m, b)
+    caja = sl.cota_signo(w, m, m, 0, 1)
+    c1 = w * m >= bits_p
+    c2b = 2 * w <= bits_p
+    c2p = caja["S_max"] < p
+    factible = pt["factible"]
+    admisible = c1 and c2p and factible
+    if not c1:
+        motivo = "C1 (cobertura w*m < bits_p)"
+    elif not c2b:
+        motivo = "C2_bits (2w > bits_p)"
+    elif not c2p:
+        motivo = "C2_primo (S_max >= p: envolvente nativo)"
+    elif not factible:
+        motivo = "check (bits_signo > check_bits)"
+    else:
+        motivo = "legal"
+
+    carga = {
+        "aditiva": _coste(pt, N, r, regla(pt), "aditiva"),
+        "compartida": _coste(pt, N, r, regla(pt), "compartida"),
+    }
+
+    recomendaciones = []
+    if not admisible:
+        fr = _frontera(campo, bits_p, p)
+        best, best_cost = _mejor(fr, N, r, REGLA, "aditiva")
+        if best is not None:
+            recomendaciones.append({
+                "tipo": "admisibilidad",
+                "de": "%dx%d" % (w, m),
+                "a": "%dx%d" % (best["w"], best["m"]),
+                "motivo": motivo,
+                "ganancia": _delta(best, pt, N, r),
+            })
+    elif caso.get("fuente") != "circom":
+        fr = _frontera(campo, bits_p, p)
+        best, best_cost = _mejor(fr, N, r, REGLA, "aditiva")
+        if best is not None and (best["w"], best["m"]) != (w, m):
+            mejora = pl.domina(best, pt)
+            if mejora:
+                recomendaciones.append({
+                    "tipo": "frontera",
+                    "de": "%dx%d" % (w, m),
+                    "a": "%dx%d" % (best["w"], best["m"]),
+                    "motivo": ("punto de Pareto dominante para "
+                               "(N=%d, r=%d)" % (N, r)),
+                    "ganancia": _delta(best, pt, N, r),
+                })
+
+    circom = analizar_circom(caso.get("circom"))
+    if circom is not None:
+        recomendaciones.append({
+            "tipo": "circom_desacople",
+            "motivo": "desacoplar CheckCarryToZero por grado de llamador",
+            "ahorro_num2bits": circom["ahorro_total_num2bits"],
+        })
+
+    return {
+        "id": caso.get("id"),
+        "fuente": caso.get("fuente", "manual"),
+        "confirmado": True,
+        "estado": "CONFIRMADO",
+        "campo": nombre,
+        "bits_p": bits_p,
+        "p": p,
+        "config": {"w": w, "m": m, "b": b},
+        "carga": {"N": N, "r": r, "regla": REGLA},
+        "restricciones": {
+            "C1_cobertura": c1,
+            "C2_bits": c2b,
+            "C2_primo": c2p,
+            "factible": factible,
+            "admisible": admisible,
+            "motivo": motivo,
+        },
+        "metricas": {
+            "range_bits": pt["range_bits"],
+            "check_bits": pt["check_bits"],
+            "bits_signo": pt["bits_signo"],
+            "delta_margen": pt["margen_signo"],
+            "k_mul_max": pt["k_mul_max"],
+            "k_ops_crit": pt["k_ops_crit"],
+            "r_crit": fa.r_crit(pt),
+            "filas_carry": pt["filas_carry"],
+            "filas_limb": pt["filas_limb"],
+            "filas_totales": pt["filas_totales"],
+            "S_max": caja["S_max"],
+        },
+        "carga_coste": carga,
+        "recomendaciones": recomendaciones,
+        "circom": circom,
+    }
+
+
+def leer_archivo(ruta):
+    path = Path(ruta)
+    txt = path.read_text(encoding="utf-8", errors="replace")
+    sufijo = path.suffix.lower()
+    fuente = {".circom": "circom", ".rs": "halo2", ".go": "gnark"}.get(
+        sufijo, "manual")
+    caso = {"id": path.stem, "fuente": fuente}
+    for linea in txt.splitlines():
+        mm = _ANOT.search(linea)
+        if mm:
+            for k, v in _KV.findall(mm.group(1)):
+                caso[k] = v
+            break
+    for k in ("w", "m", "b", "N", "r", "bits_p", "p"):
+        if k in caso:
+            try:
+                caso[k] = int(caso[k])
+            except (TypeError, ValueError):
+                pass
+    if sufijo == ".circom":
+        calls = tuple((int(a), int(b), int(c))
+                      for a, b, c in _CARRY.findall(txt))
+        if calls:
+            caso["circom"] = calls
+    return caso
+
+
+def _resumen(resultado):
+    if not resultado.get("confirmado"):
+        return ("%s: INDETERMINADO (faltan %s)"
+                % (resultado["id"], ", ".join(resultado["faltantes"])))
+    met = resultado["metricas"]
+    restr = resultado["restricciones"]
+    est = "OK" if restr["admisible"] else "INADMISIBLE"
+    return ("%s [%s] %s %dx%d b=%d: %s (%s) Delta=%+d k_ops=%d r_crit=%d "
+            "filas=%d"
+            % (resultado["id"], resultado["fuente"], resultado["campo"],
+               resultado["config"]["w"], resultado["config"]["m"],
+               resultado["config"]["b"], est, restr["motivo"],
+               met["delta_margen"], met["k_ops_crit"], met["r_crit"],
+               met["filas_totales"]))
+
+
+def _tabla_resultados(resultados):
+    for res in resultados:
+        print("  " + _resumen(res))
+        for rec in res.get("recomendaciones", []):
+            if rec["tipo"] == "circom_desacople":
+                print("    -> circom: desacople de CheckCarryToZero ahorra "
+                      "%d Num2Bits" % rec["ahorro_num2bits"])
+            else:
+                g = rec["ganancia"]
+                print("    -> %s: %s -> %s (%s); dFilas=%+d dk_ops=%+d "
+                      "dMargen=%+d dCoste=%+d"
+                      % (rec["tipo"], rec["de"], rec["a"], rec["motivo"],
+                         g["filas_totales"], g["k_ops_crit"],
+                         g["margen_signo"], g["coste_Nr"]))
+
+
+def construir_recibo():
+    resultados = [auditar_config(caso) for caso in CASOS]
+    recibo = {
+        "esquema": ESQUEMA,
+        "version": VERSION,
+        "parte_a_modelo": {
+            "contrato": ("confirmado=True => datos suficientes; "
+                         "admisible=True => C1 & C2_primo & check factible"),
+            "restricciones": {
+                "C1": "w * m >= bits_p",
+                "C2_bits": "2 * w <= bits_p",
+                "C2_primo": "S_max(w, m, 1, 0) < p",
+            },
+            "metricas": ["Delta = range_bits - bits_signo", "k_ops_crit",
+                         "r_crit", "filas_totales"],
+            "carga": {
+                "aditiva": "ceil(N/k_mul_max) + N*floor(r/(r_crit+1))",
+                "compartida": "max(ceil(N/k_mul_max), N*floor(r/(r_crit+1)))",
+            },
+            "circom_desacople": "sum(columnas*(m_sys - m_local)) Num2Bits",
+            "regla": REGLA,
+        },
+        "parte_b_auditorias": resultados,
+        "parte_c_recomendaciones": {
+            r["id"]: r["recomendaciones"]
+            for r in resultados if r.get("recomendaciones")
+        },
+        "resumen": {
+            "casos": len(resultados),
+            "confirmados": sum(1 for r in resultados if r["confirmado"]),
+            "indeterminados": sum(1 for r in resultados
+                                  if not r["confirmado"]),
+            "inadmisibles": sum(1 for r in resultados
+                                if r.get("restricciones")
+                                and not r["restricciones"]["admisible"]),
+        },
+    }
+    recibo["sha256"] = sha256_canonico(recibo)
+    return recibo
+
+
+def verificar_recibo(recibo):
+    fallos = []
+    if recibo.get("sha256") != sha256_canonico(recibo):
+        fallos.append("sha256")
+    if recibo != construir_recibo():
+        fallos.append("recalculo")
+    return fallos
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--spec")
+    parser.add_argument("--archivo", action="append", default=[])
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--verificar")
+    parser.add_argument("--ruta", default=str(RUTA_RECIBO))
+    parser.add_argument("--strict", action="store_true")
+    args = parser.parse_args(argv)
+
+    if args.verificar:
+        recibo = json.loads(Path(args.verificar).read_text(encoding="utf-8"))
+        fallos = verificar_recibo(recibo)
+        if fallos:
+            print("RC 1: recibo auditoria config ZK invalido")
+            for f in fallos:
+                print(" - %s" % f)
+            return 1
+        print("RC 0: recibo auditoria config ZK valido (sha256 %s)"
+              % recibo["sha256"][:16])
+        return 0
+
+    casos = []
+    if args.spec:
+        obj = json.loads(Path(args.spec).read_text(encoding="utf-8"))
+        casos.extend(obj if isinstance(obj, list) else obj.get("casos", [obj]))
+    for ruta in args.archivo:
+        casos.append(leer_archivo(ruta))
+
+    if not casos:
+        recibo = construir_recibo()
+        _tabla_resultados(recibo["parte_b_auditorias"])
+        print("  resumen: %s" % recibo["resumen"])
+        if args.json:
+            Path(args.ruta).write_text(
+                json.dumps(recibo, ensure_ascii=False, sort_keys=True,
+                           indent=2) + "\n", encoding="utf-8")
+            print("escrito %s (sha256 %s)"
+                  % (args.ruta, recibo["sha256"][:16]))
+        return 0
+
+    resultados = [auditar_config(caso) for caso in casos]
+    _tabla_resultados(resultados)
+    if args.json:
+        print(json.dumps(resultados, ensure_ascii=False, sort_keys=True,
+                         indent=2))
+    if any(not r["confirmado"] for r in resultados):
+        return 2
+    if args.strict and any(not r["restricciones"]["admisible"]
+                           for r in resultados):
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

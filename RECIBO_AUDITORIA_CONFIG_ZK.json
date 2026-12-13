@@ -1,0 +1,388 @@
+{
+  "esquema": "auditoria-circuitos-fp/h-zk-port-32",
+  "parte_a_modelo": {
+    "carga": {
+      "aditiva": "ceil(N/k_mul_max) + N*floor(r/(r_crit+1))",
+      "compartida": "max(ceil(N/k_mul_max), N*floor(r/(r_crit+1)))"
+    },
+    "circom_desacople": "sum(columnas*(m_sys - m_local)) Num2Bits",
+    "contrato": "confirmado=True => datos suficientes; admisible=True => C1 & C2_primo & check factible",
+    "metricas": [
+      "Delta = range_bits - bits_signo",
+      "k_ops_crit",
+      "r_crit",
+      "filas_totales"
+    ],
+    "regla": "pass",
+    "restricciones": {
+      "C1": "w * m >= bits_p",
+      "C2_bits": "2 * w <= bits_p",
+      "C2_primo": "S_max(w, m, 1, 0) < p"
+    }
+  },
+  "parte_b_auditorias": [
+    {
+      "bits_p": 254,
+      "campo": "bn254",
+      "carga": {
+        "N": 16,
+        "r": 0,
+        "regla": "pass"
+      },
+      "carga_coste": {
+        "aditiva": {
+          "C_red": 33,
+          "config": "88x3",
+          "coste": 561,
+          "pre_reducciones": 0,
+          "reducciones": 1,
+          "reducciones_cadena": 1,
+          "reducciones_fanin": 0
+        },
+        "compartida": {
+          "C_red": 33,
+          "config": "88x3",
+          "coste": 561,
+          "pre_reducciones": 0,
+          "reducciones": 1,
+          "reducciones_cadena": 1,
+          "reducciones_fanin": 0
+        }
+      },
+      "circom": null,
+      "config": {
+        "b": 18,
+        "m": 3,
+        "w": 88
+      },
+      "confirmado": true,
+      "estado": "CONFIRMADO",
+      "fuente": "halo2",
+      "id": "halo2_bn254_88x3",
+      "metricas": {
+        "S_max": 574685827824708321884380131777030835822231414846259205,
+        "bits_signo": 92,
+        "check_bits": 108,
+        "delta_margen": 15,
+        "filas_carry": 18,
+        "filas_limb": 15,
+        "filas_totales": 33,
+        "k_mul_max": 87380,
+        "k_ops_crit": 87381,
+        "r_crit": 208,
+        "range_bits": 107
+      },
+      "p": 21888242871839275222246405745257275088548364400416034343698204186575808495617,
+      "recomendaciones": [
+        {
+          "a": "86x3",
+          "de": "88x3",
+          "ganancia": {
+            "coste_Nr": 0,
+            "filas_totales": 0,
+            "k_ops_crit": 262144,
+            "margen_signo": 2,
+            "r_crit": 209
+          },
+          "motivo": "punto de Pareto dominante para (N=16, r=0)",
+          "tipo": "frontera"
+        }
+      ],
+      "restricciones": {
+        "C1_cobertura": true,
+        "C2_bits": true,
+        "C2_primo": true,
+        "admisible": true,
+        "factible": true,
+        "motivo": "legal"
+      }
+    },
+    {
+      "bits_p": 256,
+      "campo": "secp256k1",
+      "carga": {
+        "N": 16,
+        "r": 0,
+        "regla": "pass"
+      },
+      "carga_coste": {
+        "aditiva": {
+          "C_red": 33,
+          "config": "86x3",
+          "coste": 561,
+          "pre_reducciones": 0,
+          "reducciones": 1,
+          "reducciones_cadena": 1,
+          "reducciones_fanin": 0
+        },
+        "compartida": {
+          "C_red": 33,
+          "config": "86x3",
+          "coste": 561,
+          "pre_reducciones": 0,
+          "reducciones": 1,
+          "reducciones_cadena": 1,
+          "reducciones_fanin": 0
+        }
+      },
+      "circom": null,
+      "config": {
+        "b": 18,
+        "m": 3,
+        "w": 86
+      },
+      "confirmado": true,
+      "estado": "CONFIRMADO",
+      "fuente": "halo2",
+      "id": "halo2_secp256k1_86x3",
+      "metricas": {
+        "S_max": 35917864239044270117773757597751594482365259183030277,
+        "bits_signo": 90,
+        "check_bits": 108,
+        "delta_margen": 17,
+        "filas_carry": 18,
+        "filas_limb": 15,
+        "filas_totales": 33,
+        "k_mul_max": 349524,
+        "k_ops_crit": 349525,
+        "r_crit": 417,
+        "range_bits": 107
+      },
+      "p": 115792089237316195423570985008687907853269984665640564039457584007908834671663,
+      "recomendaciones": [],
+      "restricciones": {
+        "C1_cobertura": true,
+        "C2_bits": true,
+        "C2_primo": true,
+        "admisible": true,
+        "factible": true,
+        "motivo": "legal"
+      }
+    },
+    {
+      "bits_p": 256,
+      "campo": "secp256k1",
+      "carga": {
+        "N": 16,
+        "r": 0,
+        "regla": "pass"
+      },
+      "carga_coste": {
+        "aditiva": {
+          "C_red": 32,
+          "config": "64x4",
+          "coste": 576,
+          "pre_reducciones": 0,
+          "reducciones": 2,
+          "reducciones_cadena": 2,
+          "reducciones_fanin": 0
+        },
+        "compartida": {
+          "C_red": 32,
+          "config": "64x4",
+          "coste": 576,
+          "pre_reducciones": 0,
+          "reducciones": 2,
+          "reducciones_cadena": 2,
+          "reducciones_fanin": 0
+        }
+      },
+      "circom": {
+        "ahorro_total_num2bits": 414,
+        "callers": [
+          {
+            "ahorro_num2bits": 0,
+            "columnas": 6,
+            "m_carry": 246,
+            "m_sys": 246,
+            "w_bits": 64
+          },
+          {
+            "ahorro_num2bits": 6,
+            "columnas": 6,
+            "m_carry": 245,
+            "m_sys": 246,
+            "w_bits": 64
+          },
+          {
+            "ahorro_num2bits": 18,
+            "columnas": 6,
+            "m_carry": 243,
+            "m_sys": 246,
+            "w_bits": 64
+          },
+          {
+            "ahorro_num2bits": 390,
+            "columnas": 5,
+            "m_carry": 168,
+            "m_sys": 246,
+            "w_bits": 64
+          }
+        ],
+        "confirmado": true,
+        "m_sys": 246
+      },
+      "config": {
+        "b": 18,
+        "m": 4,
+        "w": 64
+      },
+      "confirmado": true,
+      "estado": "CONFIRMADO",
+      "fuente": "circom",
+      "id": "circom_ecdsa_secp256k1",
+      "metricas": {
+        "S_max": 2722258935367507707430295698348502417415,
+        "bits_signo": 68,
+        "check_bits": 72,
+        "delta_margen": 3,
+        "filas_carry": 16,
+        "filas_limb": 16,
+        "filas_totales": 32,
+        "k_mul_max": 15,
+        "k_ops_crit": 16,
+        "r_crit": 1,
+        "range_bits": 71
+      },
+      "p": 115792089237316195423570985008687907853269984665640564039457584007908834671663,
+      "recomendaciones": [
+        {
+          "ahorro_num2bits": 414,
+          "motivo": "desacoplar CheckCarryToZero por grado de llamador",
+          "tipo": "circom_desacople"
+        }
+      ],
+      "restricciones": {
+        "C1_cobertura": true,
+        "C2_bits": true,
+        "C2_primo": true,
+        "admisible": true,
+        "factible": true,
+        "motivo": "legal"
+      }
+    },
+    {
+      "bits_p": 254,
+      "campo": "bn254",
+      "carga": {
+        "N": 16,
+        "r": 0,
+        "regla": "pass"
+      },
+      "carga_coste": {
+        "aditiva": {
+          "C_red": 32,
+          "config": "127x2",
+          "coste": 544,
+          "pre_reducciones": 0,
+          "reducciones": 1,
+          "reducciones_cadena": 1,
+          "reducciones_fanin": 0
+        },
+        "compartida": {
+          "C_red": 32,
+          "config": "127x2",
+          "coste": 544,
+          "pre_reducciones": 0,
+          "reducciones": 1,
+          "reducciones_cadena": 1,
+          "reducciones_fanin": 0
+        }
+      },
+      "circom": null,
+      "config": {
+        "b": 18,
+        "m": 2,
+        "w": 127
+      },
+      "confirmado": true,
+      "estado": "CONFIRMADO",
+      "fuente": "manual",
+      "id": "bn254_127x2_ilegal",
+      "metricas": {
+        "S_max": 115792089237316195423570985008687907852078996381417279417335772881901940899843,
+        "bits_signo": 130,
+        "check_bits": 144,
+        "delta_margen": 13,
+        "filas_carry": 16,
+        "filas_limb": 16,
+        "filas_totales": 32,
+        "k_mul_max": 16383,
+        "k_ops_crit": 16384,
+        "r_crit": 89,
+        "range_bits": 143
+      },
+      "p": 21888242871839275222246405745257275088548364400416034343698204186575808495617,
+      "recomendaciones": [
+        {
+          "a": "86x3",
+          "de": "127x2",
+          "ganancia": {
+            "coste_Nr": 17,
+            "filas_totales": 1,
+            "k_ops_crit": 333141,
+            "margen_signo": 4,
+            "r_crit": 328
+          },
+          "motivo": "C2_primo (S_max >= p: envolvente nativo)",
+          "tipo": "admisibilidad"
+        }
+      ],
+      "restricciones": {
+        "C1_cobertura": true,
+        "C2_bits": true,
+        "C2_primo": false,
+        "admisible": false,
+        "factible": true,
+        "motivo": "C2_primo (S_max >= p: envolvente nativo)"
+      }
+    }
+  ],
+  "parte_c_recomendaciones": {
+    "bn254_127x2_ilegal": [
+      {
+        "a": "86x3",
+        "de": "127x2",
+        "ganancia": {
+          "coste_Nr": 17,
+          "filas_totales": 1,
+          "k_ops_crit": 333141,
+          "margen_signo": 4,
+          "r_crit": 328
+        },
+        "motivo": "C2_primo (S_max >= p: envolvente nativo)",
+        "tipo": "admisibilidad"
+      }
+    ],
+    "circom_ecdsa_secp256k1": [
+      {
+        "ahorro_num2bits": 414,
+        "motivo": "desacoplar CheckCarryToZero por grado de llamador",
+        "tipo": "circom_desacople"
+      }
+    ],
+    "halo2_bn254_88x3": [
+      {
+        "a": "86x3",
+        "de": "88x3",
+        "ganancia": {
+          "coste_Nr": 0,
+          "filas_totales": 0,
+          "k_ops_crit": 262144,
+          "margen_signo": 2,
+          "r_crit": 209
+        },
+        "motivo": "punto de Pareto dominante para (N=16, r=0)",
+        "tipo": "frontera"
+      }
+    ]
+  },
+  "resumen": {
+    "casos": 4,
+    "confirmados": 4,
+    "inadmisibles": 1,
+    "indeterminados": 0
+  },
+  "sha256": "020de52fe67e562c473d8bb3285aae50784583d794f8fa1d987149fe45444452",
+  "version": "1.0.0"
+}

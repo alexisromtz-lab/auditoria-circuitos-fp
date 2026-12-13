@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Tests de H_ZK_PORT_32 (auditor determinista de configuraciones ZK)."""
+
+import contextlib
+import io
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+if str(RAIZ) not in sys.path:
+    sys.path.insert(0, str(RAIZ))
+
+import auditar_config_zk as az
+import portabilidad_ff_c3_pareto_limbs as pl
+
+
+def _caller(caso_id):
+    return next(c for c in az.CASOS if c["id"] == caso_id)
+
+
+def _silencioso(fn, *args):
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = fn(*args)
+    return rc, buf.getvalue()
+
+
+class TestAuditoria(unittest.TestCase):
+    def test_halo2_88x3_recomienda_86x3(self):
+        r = az.auditar_config(_caller("halo2_bn254_88x3"))
+        self.assertTrue(r["confirmado"])
+        self.assertTrue(r["restricciones"]["admisible"])
+        self.assertEqual(r["metricas"]["delta_margen"], 15)
+        self.assertEqual(r["metricas"]["k_ops_crit"], 87381)
+        self.assertEqual(r["metricas"]["r_crit"], 208)
+        self.assertEqual(r["metricas"]["filas_totales"], 33)
+        rec = [x for x in r["recomendaciones"] if x["tipo"] == "frontera"]
+        self.assertEqual(len(rec), 1)
+        self.assertEqual(rec[0]["de"], "88x3")
+        self.assertEqual(rec[0]["a"], "86x3")
+        g = rec[0]["ganancia"]
+        self.assertEqual(g["filas_totales"], 0)
+        self.assertEqual(g["k_ops_crit"], 262144)
+        self.assertEqual(g["margen_signo"], 2)
+        self.assertEqual(g["coste_Nr"], 0)
+
+    def test_secp256k1_86x3_sin_cambio(self):
+        r = az.auditar_config(_caller("halo2_secp256k1_86x3"))
+        self.assertTrue(r["restricciones"]["admisible"])
+        self.assertEqual(r["metricas"]["delta_margen"], 17)
+        self.assertEqual(r["metricas"]["k_ops_crit"], 349525)
+        self.assertEqual(r["metricas"]["r_crit"], 417)
+        self.assertFalse(any(x["tipo"] == "frontera"
+                             for x in r["recomendaciones"]))
+
+    def test_circom_414_num2bits(self):
+        r = az.auditar_config(_caller("circom_ecdsa_secp256k1"))
+        rec = [x for x in r["recomendaciones"]
+               if x["tipo"] == "circom_desacople"]
+        self.assertEqual(len(rec), 1)
+        self.assertEqual(rec[0]["ahorro_num2bits"], 414)
+        self.assertEqual(r["circom"]["m_sys"], 246)
+        ahorros = {c["m_carry"]: c["ahorro_num2bits"]
+                   for c in r["circom"]["callers"]}
+        self.assertEqual(ahorros, {246: 0, 245: 6, 243: 18, 168: 390})
+
+    def test_414_cruza_con_port25(self):
+        c = pl._circom()
+        sis = {x["id"]: x["ahorro_total"] for x in c["sistema"]["casos"]}
+        iso = {x["id"]: x["ahorro_total"] for x in c["aislados"]}
+        total = sum(sis[k] - iso[k] for k in iso)
+        self.assertEqual(total, 414)
+
+    def test_127x2_inadmisible_c2primo(self):
+        r = az.auditar_config(_caller("bn254_127x2_ilegal"))
+        self.assertTrue(r["confirmado"])
+        self.assertFalse(r["restricciones"]["admisible"])
+        self.assertIn("C2_primo", r["restricciones"]["motivo"])
+        self.assertGreaterEqual(r["metricas"]["S_max"], r["p"])
+        rec = [x for x in r["recomendaciones"]
+               if x["tipo"] == "admisibilidad"]
+        self.assertEqual(rec[0]["a"], "86x3")
+
+    def test_indeterminado_fail_closed(self):
+        r = az.auditar_config({"id": "incompleto", "campo": "bn254"})
+        self.assertFalse(r["confirmado"])
+        self.assertEqual(r["estado"], "INDETERMINADO")
+        self.assertIn("w", r["faltantes"])
+        self.assertIn("m", r["faltantes"])
+        self.assertIn("b", r["faltantes"])
+
+    def test_tabla_filas_carry_y_limb(self):
+        r = az.auditar_config(_caller("halo2_bn254_88x3"))
+        m = r["metricas"]
+        self.assertEqual(m["filas_totales"],
+                         m["filas_carry"] + m["filas_limb"])
+        self.assertEqual(m["delta_margen"],
+                         m["range_bits"] - m["bits_signo"])
+
+
+class TestArchivos(unittest.TestCase):
+    def test_leer_circom(self):
+        caso = az.leer_archivo(RAIZ / "ejemplos"
+                               / "circom_ecdsa_secp256k1.circom")
+        self.assertEqual(caso["fuente"], "circom")
+        self.assertEqual(caso["campo"], "secp256k1")
+        self.assertEqual((caso["w"], caso["m"], caso["b"]), (64, 4, 18))
+        self.assertEqual(len(caso["circom"]), 4)
+        r = az.auditar_config(caso)
+        self.assertTrue(r["restricciones"]["admisible"])
+        self.assertEqual(r["circom"]["ahorro_total_num2bits"], 414)
+
+    def test_leer_halo2(self):
+        caso = az.leer_archivo(RAIZ / "ejemplos" / "halo2_ecdsa_bn254.rs")
+        self.assertEqual(caso["fuente"], "halo2")
+        self.assertEqual(caso["campo"], "bn254")
+        self.assertEqual((caso["w"], caso["m"], caso["b"]), (88, 3, 18))
+        r = az.auditar_config(caso)
+        rec = [x for x in r["recomendaciones"] if x["tipo"] == "frontera"]
+        self.assertEqual(rec[0]["a"], "86x3")
+
+    def test_cli_archivos_rc0(self):
+        rc, out = _silencioso(
+            az.main, ["--archivo",
+                      str(RAIZ / "ejemplos" / "circom_ecdsa_secp256k1.circom"),
+                      "--archivo",
+                      str(RAIZ / "ejemplos" / "halo2_ecdsa_bn254.rs")])
+        self.assertEqual(rc, 0)
+        self.assertIn("414 Num2Bits", out)
+        self.assertIn("88x3 -> 86x3", out)
+
+    def test_cli_indeterminado_rc2(self):
+        with tempfile.TemporaryDirectory() as d:
+            ruta = Path(d) / "sin_anotacion.rs"
+            ruta.write_text("// nada\nfn main() {}\n", encoding="utf-8")
+            rc, out = _silencioso(az.main, ["--archivo", str(ruta)])
+            self.assertEqual(rc, 2)
+            self.assertIn("INDETERMINADO", out)
+
+    def test_cli_strict_inadmisible_rc2(self):
+        with tempfile.TemporaryDirectory() as d:
+            ruta = Path(d) / "ilegal.rs"
+            ruta.write_text(
+                "// @zk-audit fuente=halo2 campo=bn254 w=127 m=2 b=18 "
+                "N=16 r=0\n", encoding="utf-8")
+            rc_blando, _ = _silencioso(az.main, ["--archivo", str(ruta)])
+            self.assertEqual(rc_blando, 0)
+            rc_estricto, _ = _silencioso(
+                az.main, ["--archivo", str(ruta), "--strict"])
+            self.assertEqual(rc_estricto, 2)
+
+
+class TestRecibo(unittest.TestCase):
+    def test_resumen(self):
+        r = az.construir_recibo()
+        self.assertEqual(r["resumen"]["casos"], 4)
+        self.assertEqual(r["resumen"]["confirmados"], 4)
+        self.assertEqual(r["resumen"]["inadmisibles"], 1)
+
+    def test_sha256(self):
+        r = az.construir_recibo()
+        self.assertEqual(r["sha256"], az.sha256_canonico(r))
+
+    def test_recibo_disco(self):
+        ruta = az.RUTA_RECIBO
+        if not ruta.exists():
+            self.skipTest("recibo no generado")
+        r = json.loads(ruta.read_text(encoding="utf-8"))
+        self.assertEqual(az.verificar_recibo(r), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
