@@ -62,14 +62,23 @@ Entradas
     coincide), con resumen ejecutivo, tabla de margenes con y sin signo,
     recomendaciones cuantificadas, bloque de plegadura y comando de
     verificacion.
+  * ``--paquete-b2b DIR [--force]``: exporta un paquete autocontenido
+    determinista (recibo, informe y ``MANIFIESTO_B2B.json`` con hashes).
+    Fail-closed ``RC 2`` ante ``INDETERMINADO``, ``--strict`` inadmisible o
+    destino no vacio sin ``--force``.
+  * ``--verificar-paquete DIR``: recomputa todos los hashes del manifiesto y
+    contrasta el recibo y el informe (``RC 0`` integro, ``RC 1`` alterado).
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 import portabilidad_ff_c3_costo_amortizado as ca
@@ -83,7 +92,7 @@ from portabilidad_multilimb import sha256_canonico
 
 RAIZ = Path(__file__).resolve().parent
 ESQUEMA = "auditoria-circuitos-fp/h-zk-port-32"
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 RUTA_RECIBO = RAIZ / "RECIBO_AUDITORIA_CONFIG_ZK.json"
 
 CAMPOS = {
@@ -469,8 +478,9 @@ def _tabla_plegadura(pleg):
                  b["no_mejora"], b["forma_cerrada"], b["holgura"]))
 
 
-def construir_recibo():
-    resultados = [auditar_config(caso) for caso in CASOS]
+def construir_recibo(casos=None):
+    casos = CASOS if casos is None else casos
+    resultados = [auditar_config(caso) for caso in casos]
     plegadura = _plegadura_casos()
     recibo = {
         "esquema": ESQUEMA,
@@ -517,11 +527,11 @@ def construir_recibo():
     return recibo
 
 
-def verificar_recibo(recibo):
+def verificar_recibo(recibo, casos=None):
     fallos = []
     if recibo.get("sha256") != sha256_canonico(recibo):
         fallos.append("sha256")
-    if recibo != construir_recibo():
+    if recibo != construir_recibo(casos):
         fallos.append("recalculo")
     return fallos
 
@@ -641,6 +651,169 @@ def render_informe(recibo):
     return "\n".join(out) + "\n"
 
 
+VEREDICTOS_KEYS = ("casos", "confirmados", "indeterminados", "inadmisibles",
+                   "plegadura_confirmados", "plegadura_desfase_ok")
+NOMBRE_RECIBO = "RECIBO_AUDITORIA_CONFIG_ZK.json"
+NOMBRE_INFORME = "INFORME_AUDITORIA_ZK.md"
+NOMBRE_MANIFIESTO = "MANIFIESTO_B2B.json"
+
+
+def _sha256_bytes(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def _escribir_atomico(ruta, data):
+    ruta = Path(ruta)
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=".tmp-", dir=str(ruta.parent))
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+        os.replace(tmp, ruta)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+
+
+def _json_paquete(obj):
+    return json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+
+
+def _rutas_entrada(args):
+    out = []
+    if args.spec:
+        out.append(Path(args.spec))
+    out.extend(Path(r) for r in args.archivo)
+    return out
+
+
+def _recolectar_casos(args):
+    casos = []
+    if args.spec:
+        obj = json.loads(Path(args.spec).read_text(encoding="utf-8"))
+        casos.extend(obj if isinstance(obj, list) else obj.get("casos", [obj]))
+    for ruta in args.archivo:
+        casos.append(leer_archivo(ruta))
+    return casos
+
+
+def exportar_paquete(destino, recibo, md, entradas=(), force=False):
+    """Escribe un paquete B2B determinista.  Sin timestamps ni rutas absolutas."""
+    dest = Path(destino)
+    if dest.exists() and not dest.is_dir():
+        return None, ["destino no es un directorio"]
+    if dest.is_dir() and any(dest.iterdir()) and not force:
+        return None, ["destino no vacio (usa --force)"]
+    dest.mkdir(parents=True, exist_ok=True)
+
+    archivos = {}
+    data_recibo = _json_paquete(recibo).encode("utf-8")
+    _escribir_atomico(dest / NOMBRE_RECIBO, data_recibo)
+    archivos[NOMBRE_RECIBO] = ("recibo", _sha256_bytes(data_recibo))
+    data_md = md.encode("utf-8")
+    _escribir_atomico(dest / NOMBRE_INFORME, data_md)
+    archivos[NOMBRE_INFORME] = ("informe", _sha256_bytes(data_md))
+
+    vistos = {}
+    ordenadas = sorted({Path(e).resolve() for e in entradas},
+                       key=lambda p: (p.name, str(p)))
+    for ruta in ordenadas:
+        base = ruta.name
+        n = vistos.get(base, 0)
+        vistos[base] = n + 1
+        if n:
+            base = "%02d_%s" % (n, base)
+        data = ruta.read_bytes()
+        rel = "entradas/" + base
+        _escribir_atomico(dest / rel, data)
+        archivos[rel] = ("entrada", _sha256_bytes(data))
+
+    manifiesto = {
+        "schema": ESQUEMA + "/paquete-b2b",
+        "version": VERSION,
+        "recibo_sha256": recibo["sha256"],
+        "informe_sha256": archivos[NOMBRE_INFORME][1],
+        "archivos": [
+            {"ruta": ruta, "rol": rol, "sha256": h}
+            for ruta, (rol, h) in sorted(archivos.items())
+        ],
+        "veredictos": {k: recibo["resumen"][k] for k in VEREDICTOS_KEYS},
+        "comando_verificacion":
+            "python3 auditar_config_zk.py --verificar-paquete .",
+    }
+    _escribir_atomico(dest / NOMBRE_MANIFIESTO,
+                       _json_paquete(manifiesto).encode("utf-8"))
+    return manifiesto, []
+
+
+def verificar_paquete(destino):
+    """Recomputa hashes y contrasta el paquete.  Sin red, sin dependencias."""
+    dest = Path(destino)
+    man_path = dest / NOMBRE_MANIFIESTO
+    if not man_path.is_file():
+        return None, ["manifiesto faltante"]
+    try:
+        man = json.loads(man_path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        return None, ["manifiesto ilegible: %s" % exc]
+
+    fallos = []
+    if man.get("schema") != ESQUEMA + "/paquete-b2b":
+        fallos.append("schema")
+    if man.get("version") != VERSION:
+        fallos.append("version")
+
+    esperados = {}
+    for a in man.get("archivos", []):
+        ruta, h = a.get("ruta"), a.get("sha256")
+        if not ruta or not h:
+            fallos.append("archivo mal formado")
+            continue
+        esperados[ruta] = h
+        p = dest / ruta
+        if not p.is_file():
+            fallos.append("faltante: %s" % ruta)
+        elif _sha256_bytes(p.read_bytes()) != h:
+            fallos.append("hash: %s" % ruta)
+
+    reales = set()
+    for p in sorted(dest.rglob("*")):
+        if p.is_file():
+            rel = p.relative_to(dest).as_posix()
+            if rel != NOMBRE_MANIFIESTO:
+                reales.add(rel)
+    for r in sorted(reales - set(esperados)):
+        fallos.append("extra: %s" % r)
+
+    rb = None
+    rp = dest / NOMBRE_RECIBO
+    if not rp.is_file():
+        fallos.append("faltante: %s" % NOMBRE_RECIBO)
+    else:
+        try:
+            rb = json.loads(rp.read_text(encoding="utf-8"))
+        except ValueError:
+            fallos.append("recibo ilegible")
+        else:
+            if rb.get("sha256") != sha256_canonico(rb):
+                fallos.append("recibo: sha256")
+            if man.get("recibo_sha256") != rb.get("sha256"):
+                fallos.append("manifiesto: recibo_sha256")
+            ip = dest / NOMBRE_INFORME
+            if ip.is_file():
+                try:
+                    if ip.read_text(encoding="utf-8") != render_informe(rb):
+                        fallos.append("informe: no derivado del recibo")
+                except Exception:
+                    fallos.append("informe ilegible")
+            veredictos = {k: rb.get("resumen", {}).get(k)
+                          for k in VEREDICTOS_KEYS}
+            if man.get("veredictos") != veredictos:
+                fallos.append("manifiesto: veredictos")
+    return rb, fallos
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--spec")
@@ -655,6 +828,9 @@ def main(argv=None):
                         help="emite un informe Markdown del recibo verificado")
     parser.add_argument("--recibo", default=str(RUTA_RECIBO))
     parser.add_argument("--salida-md")
+    parser.add_argument("--paquete-b2b")
+    parser.add_argument("--verificar-paquete")
+    parser.add_argument("--force", action="store_true")
     args = parser.parse_args(argv)
 
     if args.informe_md:
@@ -685,12 +861,46 @@ def main(argv=None):
               % recibo["sha256"][:16])
         return 0
 
-    casos = []
-    if args.spec:
-        obj = json.loads(Path(args.spec).read_text(encoding="utf-8"))
-        casos.extend(obj if isinstance(obj, list) else obj.get("casos", [obj]))
-    for ruta in args.archivo:
-        casos.append(leer_archivo(ruta))
+    if args.verificar_paquete:
+        recibo, fallos = verificar_paquete(args.verificar_paquete)
+        if fallos:
+            print("RC 1: paquete B2B alterado o incompleto")
+            for f in fallos:
+                print(" - %s" % f)
+            return 1
+        print("RC 0: paquete B2B integro (recibo sha256 %s)"
+              % recibo["sha256"][:16])
+        return 0
+
+    if args.paquete_b2b:
+        recibo = construir_recibo(_recolectar_casos(args) or None)
+        rs = recibo["resumen"]
+        if rs["indeterminados"]:
+            print("RC 2: paquete rechazado: %d INDETERMINADO(s)"
+                  % rs["indeterminados"])
+            return 2
+        if any(not b["confirmado"] for b in recibo["parte_d_plegadura"]):
+            print("RC 2: paquete rechazado: plegadura INDETERMINADA")
+            return 2
+        if args.strict and rs["inadmisibles"]:
+            print("RC 2: paquete rechazado (--strict): %d inadmisible(s)"
+                  % rs["inadmisibles"])
+            return 2
+        md = render_informe(recibo)
+        manifiesto, fallos = exportar_paquete(
+            args.paquete_b2b, recibo, md, _rutas_entrada(args), args.force)
+        if fallos:
+            print("RC 2: paquete no generado")
+            for f in fallos:
+                print(" - %s" % f)
+            return 2
+        print("paquete escrito %s (recibo sha256 %s)"
+              % (args.paquete_b2b, recibo["sha256"][:16]))
+        print("  archivos: %s"
+              % ", ".join(a["ruta"] for a in manifiesto["archivos"]))
+        return 0
+
+    casos = _recolectar_casos(args)
 
     if not casos:
         recibo = construir_recibo()

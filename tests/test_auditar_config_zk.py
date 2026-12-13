@@ -267,6 +267,108 @@ class TestInforme(unittest.TestCase):
             self.assertIn("no verificado", out)
 
 
+class TestPaquete(unittest.TestCase):
+    def _paquete(self, d, entradas=()):
+        recibo = az.construir_recibo()
+        man, fallos = az.exportar_paquete(
+            d, recibo, az.render_informe(recibo), entradas)
+        self.assertEqual(fallos, [])
+        return man, recibo
+
+    def test_estructura_y_verificacion(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = RAIZ / "ejemplos" / "gnark_emparams_bls12_381.go"
+            man, recibo = self._paquete(d, [src])
+            for nombre in (az.NOMBRE_RECIBO, az.NOMBRE_INFORME,
+                           az.NOMBRE_MANIFIESTO):
+                self.assertTrue((Path(d) / nombre).is_file(), nombre)
+            self.assertEqual(man["schema"], az.ESQUEMA + "/paquete-b2b")
+            self.assertEqual(man["version"], az.VERSION)
+            self.assertEqual(man["recibo_sha256"], recibo["sha256"])
+            self.assertEqual(man["veredictos"],
+                             {k: recibo["resumen"][k]
+                              for k in az.VEREDICTOS_KEYS})
+            roles = {a["ruta"]: a["rol"] for a in man["archivos"]}
+            self.assertEqual(roles[az.NOMBRE_RECIBO], "recibo")
+            self.assertEqual(roles[az.NOMBRE_INFORME], "informe")
+            self.assertEqual(
+                roles["entradas/gnark_emparams_bls12_381.go"], "entrada")
+            self.assertEqual(az.verificar_paquete(d), (recibo, []))
+
+    def test_determinista_byte_a_byte(self):
+        with tempfile.TemporaryDirectory() as a, \
+                tempfile.TemporaryDirectory() as b:
+            src = RAIZ / "ejemplos" / "sp1_byte_limbs_8x32.json"
+            self._paquete(a, [src])
+            self._paquete(b, [src])
+
+            def snapshot(d):
+                return {p.relative_to(d).as_posix(): p.read_bytes()
+                        for p in Path(d).rglob("*") if p.is_file()}
+
+            self.assertEqual(snapshot(a), snapshot(b))
+
+    def test_tamper_informe(self):
+        with tempfile.TemporaryDirectory() as d:
+            self._paquete(d)
+            p = Path(d) / az.NOMBRE_INFORME
+            p.write_bytes(p.read_bytes() + b"X")
+            _, fallos = az.verificar_paquete(d)
+            self.assertIn("hash: " + az.NOMBRE_INFORME, fallos)
+            self.assertIn("informe: no derivado del recibo", fallos)
+
+    def test_tamper_recibo(self):
+        with tempfile.TemporaryDirectory() as d:
+            self._paquete(d)
+            p = Path(d) / az.NOMBRE_RECIBO
+            rb = json.loads(p.read_text(encoding="utf-8"))
+            rb["resumen"]["casos"] = 999
+            p.write_text(json.dumps(rb), encoding="utf-8")
+            _, fallos = az.verificar_paquete(d)
+            self.assertIn("hash: " + az.NOMBRE_RECIBO, fallos)
+            self.assertIn("recibo: sha256", fallos)
+
+    def test_cli_verificar_rc0_y_rc1(self):
+        with tempfile.TemporaryDirectory() as d:
+            self._paquete(d)
+            rc, out = _silencioso(az.main, ["--verificar-paquete", d])
+            self.assertEqual(rc, 0)
+            self.assertIn("integro", out)
+            (Path(d) / az.NOMBRE_MANIFIESTO).write_text(
+                "{}\n", encoding="utf-8")
+            rc, out = _silencioso(az.main, ["--verificar-paquete", d])
+            self.assertEqual(rc, 1)
+
+    def test_cli_destino_no_vacio_rc2(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "x.txt").write_text("x", encoding="utf-8")
+            rc, out = _silencioso(az.main, ["--paquete-b2b", d])
+            self.assertEqual(rc, 2)
+            self.assertIn("no vacio", out)
+
+    def test_cli_indeterminado_rc2(self):
+        with tempfile.TemporaryDirectory() as d:
+            ruta = Path(d) / "sin.rs"
+            ruta.write_text("// nada\nfn main() {}\n", encoding="utf-8")
+            rc, out = _silencioso(
+                az.main, ["--archivo", str(ruta),
+                          "--paquete-b2b", str(Path(d) / "p")])
+            self.assertEqual(rc, 2)
+            self.assertIn("INDETERMINADO", out)
+
+    def test_cli_strict_inadmisible_rc2(self):
+        with tempfile.TemporaryDirectory() as d:
+            spec = Path(d) / "ilegal.json"
+            spec.write_text(
+                json.dumps({"casos": [_caller("bn254_127x2_ilegal")]}),
+                encoding="utf-8")
+            rc, out = _silencioso(
+                az.main, ["--spec", str(spec), "--strict",
+                          "--paquete-b2b", str(Path(d) / "p")])
+            self.assertEqual(rc, 2)
+            self.assertIn("inadmisible", out)
+
+
 class TestRecibo(unittest.TestCase):
     def test_resumen(self):
         r = az.construir_recibo()

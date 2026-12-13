@@ -435,6 +435,6 @@
     "plegadura_confirmados": 3,
     "plegadura_desfase_ok": true
   },
-  "sha256": "c0c3c1be46924fc634aaad37d2d407c249232edfd4125e57d59bb98beb39b018",
-  "version": "1.2.0"
+  "sha256": "aa650ce3da9cac5545d84f94d3aae985c190325d70bbb182e638c5e3281c68fa",
+  "version": "1.3.0"
 }
