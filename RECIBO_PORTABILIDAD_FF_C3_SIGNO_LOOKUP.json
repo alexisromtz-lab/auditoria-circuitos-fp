@@ -1,0 +1,787 @@
+{
+  "esquema": "auditoria-circuitos-fp/h-zk-port-23",
+  "parte_a_modelo_signo": {
+    "K_max": "floor(S_max/(B-1))",
+    "S_max": "(m_qm + k_mul*m_v) L^2 + (k_add+1) L",
+    "b_lookup": [
+      16,
+      17,
+      18
+    ],
+    "bits_signo": "(2*K_max+1).bit_length() = bits(K_max)+1",
+    "caja": "[-K_max, K_max]",
+    "identidad": "Q M + R = V",
+    "lookup": "ceil(bits / b_lookup) celdas por limbo",
+    "nota_signo": "La caja con signo cuesta un bit mas que la magnitud de H_ZK_PORT_22."
+  },
+  "parte_b_casos": [
+    {
+      "bits_check": 188,
+      "campo": "BN254Fp 64x4",
+      "clasificacion": "MARGEN",
+      "cota_magnitud": {
+        "B": 18446744073709551616,
+        "K_max": 147573952589676412921,
+        "K_min": -147573952589676412921,
+        "L": 18446744073709551615,
+        "S_max": 2722258935367507707430295698348502417415,
+        "bits": 67,
+        "k_ops": 1,
+        "m_qm": 4,
+        "m_v": 4,
+        "rango": 295147905179352825843,
+        "terminos": 8,
+        "w": 64
+      },
+      "cota_signo": {
+        "B": 18446744073709551616,
+        "K_max": 147573952589676412921,
+        "K_min": -147573952589676412921,
+        "L": 18446744073709551615,
+        "S_max": 2722258935367507707430295698348502417415,
+        "bits_magnitud": 67,
+        "bits_signo": 68,
+        "k_add": 0,
+        "k_mul": 1,
+        "m_qm": 4,
+        "m_v": 4,
+        "rango": 295147905179352825843,
+        "w": 64
+      },
+      "fuente": "emparams/emparams.go (NbLimbs=4, BitsPerLimb=64); field.go (maxCarryBits=188)",
+      "id": "gnark_bn254fp",
+      "k_mul_max": 2658455991569831745951729308636545023,
+      "k_mul_max_bits": 122,
+      "k_ops_crit": 2658455991569831745951729308636545024,
+      "k_ops_crit_bits": 122,
+      "k_ops_gadget": 1,
+      "libreria": "Consensys/gnark",
+      "lookup": {
+        "16": {
+          "ahorro_pct": "7/12",
+          "ahorro_por_limbo": 7,
+          "ahorro_total": 28,
+          "b_lookup": 16,
+          "celdas_capacidad": 12,
+          "celdas_reales": 5,
+          "limbs": 4
+        },
+        "17": {
+          "ahorro_pct": "8/12",
+          "ahorro_por_limbo": 8,
+          "ahorro_total": 32,
+          "b_lookup": 17,
+          "celdas_capacidad": 12,
+          "celdas_reales": 4,
+          "limbs": 4
+        },
+        "18": {
+          "ahorro_pct": "7/11",
+          "ahorro_por_limbo": 7,
+          "ahorro_total": 28,
+          "b_lookup": 18,
+          "celdas_capacidad": 11,
+          "celdas_reales": 4,
+          "limbs": 4
+        }
+      },
+      "lookup_acoplado": null,
+      "m_qm": 4,
+      "m_v": 4,
+      "margen_signo": 120,
+      "nota": "maxCarryBits total 188; maxOverflow=96; margen total +120, por elemento 96-68=+28.",
+      "w": 64
+    },
+    {
+      "bits_check": 189,
+      "campo": "BLS12381Fp 64x6",
+      "clasificacion": "MARGEN",
+      "cota_magnitud": {
+        "B": 18446744073709551616,
+        "K_max": 221360928884514619381,
+        "K_min": -221360928884514619381,
+        "L": 18446744073709551615,
+        "S_max": 4083388403051261561136220175485898850315,
+        "bits": 68,
+        "k_ops": 1,
+        "m_qm": 6,
+        "m_v": 6,
+        "rango": 442721857769029238763,
+        "terminos": 12,
+        "w": 64
+      },
+      "cota_signo": {
+        "B": 18446744073709551616,
+        "K_max": 221360928884514619381,
+        "K_min": -221360928884514619381,
+        "L": 18446744073709551615,
+        "S_max": 4083388403051261561136220175485898850315,
+        "bits_magnitud": 68,
+        "bits_signo": 69,
+        "k_add": 0,
+        "k_mul": 1,
+        "m_qm": 6,
+        "m_v": 6,
+        "rango": 442721857769029238763,
+        "w": 64
+      },
+      "fuente": "emparams/emparams.go (NbLimbs=6, BitsPerLimb=64); field.go (maxCarryBits=189)",
+      "id": "gnark_bls12381fp",
+      "k_mul_max": 3544607988759775661268972411515393364,
+      "k_mul_max_bits": 122,
+      "k_ops_crit": 3544607988759775661268972411515393365,
+      "k_ops_crit_bits": 122,
+      "k_ops_gadget": 1,
+      "libreria": "Consensys/gnark",
+      "lookup": {
+        "16": {
+          "ahorro_pct": "7/12",
+          "ahorro_por_limbo": 7,
+          "ahorro_total": 42,
+          "b_lookup": 16,
+          "celdas_capacidad": 12,
+          "celdas_reales": 5,
+          "limbs": 6
+        },
+        "17": {
+          "ahorro_pct": "7/12",
+          "ahorro_por_limbo": 7,
+          "ahorro_total": 42,
+          "b_lookup": 17,
+          "celdas_capacidad": 12,
+          "celdas_reales": 5,
+          "limbs": 6
+        },
+        "18": {
+          "ahorro_pct": "7/11",
+          "ahorro_por_limbo": 7,
+          "ahorro_total": 42,
+          "b_lookup": 18,
+          "celdas_capacidad": 11,
+          "celdas_reales": 4,
+          "limbs": 6
+        }
+      },
+      "lookup_acoplado": null,
+      "m_qm": 6,
+      "m_v": 6,
+      "margen_signo": 120,
+      "nota": "maxCarryBits total 189; maxOverflow=96; margen total +120, por elemento 96-69=+27.",
+      "w": 64
+    },
+    {
+      "bits_check": 184,
+      "campo": "CheckCarryToZero(64, 246, 6)",
+      "clasificacion": "MARGEN",
+      "cota_magnitud": {
+        "B": 18446744073709551616,
+        "K_max": 147573952589676412921,
+        "K_min": -147573952589676412921,
+        "L": 18446744073709551615,
+        "S_max": 2722258935367507707430295698348502417415,
+        "bits": 67,
+        "k_ops": 1,
+        "m_qm": 4,
+        "m_v": 4,
+        "rango": 295147905179352825843,
+        "terminos": 8,
+        "w": 64
+      },
+      "cota_signo": {
+        "B": 18446744073709551616,
+        "K_max": 147573952589676412921,
+        "K_min": -147573952589676412921,
+        "L": 18446744073709551615,
+        "S_max": 2722258935367507707430295698348502417415,
+        "bits_magnitud": 67,
+        "bits_signo": 68,
+        "k_add": 0,
+        "k_mul": 1,
+        "m_qm": 4,
+        "m_v": 4,
+        "rango": 295147905179352825843,
+        "w": 64
+      },
+      "fuente": "secp256k1_utils.circom: CheckCubicModPIsZero(200)",
+      "id": "circom_cubic_200",
+      "k_mul_max": 166153499473114484121983081789784063,
+      "k_mul_max_bits": 118,
+      "k_ops_crit": 166153499473114484121983081789784064,
+      "k_ops_crit_bits": 118,
+      "k_ops_gadget": 1,
+      "libreria": "0xPARC/circom-ecdsa",
+      "lookup": {
+        "16": {
+          "ahorro_pct": "7/12",
+          "ahorro_por_limbo": 7,
+          "ahorro_total": 35,
+          "b_lookup": 16,
+          "celdas_capacidad": 12,
+          "celdas_reales": 5,
+          "limbs": 5
+        },
+        "17": {
+          "ahorro_pct": "7/11",
+          "ahorro_por_limbo": 7,
+          "ahorro_total": 35,
+          "b_lookup": 17,
+          "celdas_capacidad": 11,
+          "celdas_reales": 4,
+          "limbs": 5
+        },
+        "18": {
+          "ahorro_pct": "7/11",
+          "ahorro_por_limbo": 7,
+          "ahorro_total": 35,
+          "b_lookup": 18,
+          "celdas_capacidad": 11,
+          "celdas_reales": 4,
+          "limbs": 5
+        }
+      },
+      "lookup_acoplado": null,
+      "m_qm": 4,
+      "m_v": 4,
+      "margen_signo": 116,
+      "nota": "Num2Bits, no lookup; el margen es de ancho.",
+      "w": 64
+    },
+    {
+      "bits_check": 183,
+      "campo": "CheckCarryToZero(64, 245, 6)",
+      "clasificacion": "MARGEN",
+      "cota_magnitud": {
+        "B": 18446744073709551616,
+        "K_max": 147573952589676412921,
+        "K_min": -147573952589676412921,
+        "L": 18446744073709551615,
+        "S_max": 2722258935367507707430295698348502417415,
+        "bits": 67,
+        "k_ops": 1,
+        "m_qm": 4,
+        "m_v": 4,
+        "rango": 295147905179352825843,
+        "terminos": 8,
+        "w": 64
+      },
+      "cota_signo": {
+        "B": 18446744073709551616,
+        "K_max": 147573952589676412921,
+        "K_min": -147573952589676412921,
+        "L": 18446744073709551615,
+        "S_max": 2722258935367507707430295698348502417415,
+        "bits_magnitud": 67,
+        "bits_signo": 68,
+        "k_add": 0,
+        "k_mul": 1,
+        "m_qm": 4,
+        "m_v": 4,
+        "rango": 295147905179352825843,
+        "w": 64
+      },
+      "fuente": "secp256k1_utils.circom: CheckCubicModPIsZero(199)",
+      "id": "circom_cubic_199",
+      "k_mul_max": 83076749736557242060991540894892031,
+      "k_mul_max_bits": 117,
+      "k_ops_crit": 83076749736557242060991540894892032,
+      "k_ops_crit_bits": 117,
+      "k_ops_gadget": 1,
+      "libreria": "0xPARC/circom-ecdsa",
+      "lookup": {
+        "16": {
+          "ahorro_pct": "7/12",
+          "ahorro_por_limbo": 7,
+          "ahorro_total": 35,
+          "b_lookup": 16,
+          "celdas_capacidad": 12,
+          "celdas_reales": 5,
+          "limbs": 5
+        },
+        "17": {
+          "ahorro_pct": "7/11",
+          "ahorro_por_limbo": 7,
+          "ahorro_total": 35,
+          "b_lookup": 17,
+          "celdas_capacidad": 11,
+          "celdas_reales": 4,
+          "limbs": 5
+        },
+        "18": {
+          "ahorro_pct": "7/11",
+          "ahorro_por_limbo": 7,
+          "ahorro_total": 35,
+          "b_lookup": 18,
+          "celdas_capacidad": 11,
+          "celdas_reales": 4,
+          "limbs": 5
+        }
+      },
+      "lookup_acoplado": null,
+      "m_qm": 4,
+      "m_v": 4,
+      "margen_signo": 115,
+      "nota": "Num2Bits, no lookup; el margen es de ancho.",
+      "w": 64
+    },
+    {
+      "bits_check": 181,
+      "campo": "CheckCarryToZero(64, 243, 6)",
+      "clasificacion": "MARGEN",
+      "cota_magnitud": {
+        "B": 18446744073709551616,
+        "K_max": 147573952589676412921,
+        "K_min": -147573952589676412921,
+        "L": 18446744073709551615,
+        "S_max": 2722258935367507707430295698348502417415,
+        "bits": 67,
+        "k_ops": 1,
+        "m_qm": 4,
+        "m_v": 4,
+        "rango": 295147905179352825843,
+        "terminos": 8,
+        "w": 64
+      },
+      "cota_signo": {
+        "B": 18446744073709551616,
+        "K_max": 147573952589676412921,
+        "K_min": -147573952589676412921,
+        "L": 18446744073709551615,
+        "S_max": 2722258935367507707430295698348502417415,
+        "bits_magnitud": 67,
+        "bits_signo": 68,
+        "k_add": 0,
+        "k_mul": 1,
+        "m_qm": 4,
+        "m_v": 4,
+        "rango": 295147905179352825843,
+        "w": 64
+      },
+      "fuente": "secp256k1_utils.circom: CheckCubicModPIsZero(197)",
+      "id": "circom_cubic_197",
+      "k_mul_max": 20769187434139310515247885223723007,
+      "k_mul_max_bits": 115,
+      "k_ops_crit": 20769187434139310515247885223723008,
+      "k_ops_crit_bits": 115,
+      "k_ops_gadget": 1,
+      "libreria": "0xPARC/circom-ecdsa",
+      "lookup": {
+        "16": {
+          "ahorro_pct": "7/12",
+          "ahorro_por_limbo": 7,
+          "ahorro_total": 35,
+          "b_lookup": 16,
+          "celdas_capacidad": 12,
+          "celdas_reales": 5,
+          "limbs": 5
+        },
+        "17": {
+          "ahorro_pct": "7/11",
+          "ahorro_por_limbo": 7,
+          "ahorro_total": 35,
+          "b_lookup": 17,
+          "celdas_capacidad": 11,
+          "celdas_reales": 4,
+          "limbs": 5
+        },
+        "18": {
+          "ahorro_pct": "7/11",
+          "ahorro_por_limbo": 7,
+          "ahorro_total": 35,
+          "b_lookup": 18,
+          "celdas_capacidad": 11,
+          "celdas_reales": 4,
+          "limbs": 5
+        }
+      },
+      "lookup_acoplado": null,
+      "m_qm": 4,
+      "m_v": 4,
+      "margen_signo": 113,
+      "nota": "Num2Bits, no lookup; el margen es de ancho.",
+      "w": 64
+    },
+    {
+      "bits_check": 106,
+      "campo": "CheckCarryToZero(64, 168, 5)",
+      "clasificacion": "MARGEN",
+      "cota_magnitud": {
+        "B": 18446744073709551616,
+        "K_max": 129127208515966861306,
+        "K_min": -129127208515966861306,
+        "L": 18446744073709551615,
+        "S_max": 2381976568446569244003814579064153309190,
+        "bits": 67,
+        "k_ops": 1,
+        "m_qm": 4,
+        "m_v": 3,
+        "rango": 258254417031933722613,
+        "terminos": 7,
+        "w": 64
+      },
+      "cota_signo": {
+        "B": 18446744073709551616,
+        "K_max": 129127208515966861306,
+        "K_min": -129127208515966861306,
+        "L": 18446744073709551615,
+        "S_max": 2381976568446569244003814579064153309190,
+        "bits_magnitud": 67,
+        "bits_signo": 68,
+        "k_add": 0,
+        "k_mul": 1,
+        "m_qm": 4,
+        "m_v": 3,
+        "rango": 258254417031933722613,
+        "w": 64
+      },
+      "fuente": "secp256k1_utils.circom: CheckQuadraticModPIsZero(132); 132 bits = 3 limbos de 64",
+      "id": "circom_quadratic_132",
+      "k_mul_max": 733007751849,
+      "k_mul_max_bits": 40,
+      "k_ops_crit": 733007751850,
+      "k_ops_crit_bits": 40,
+      "k_ops_gadget": 1,
+      "libreria": "0xPARC/circom-ecdsa",
+      "lookup": {
+        "16": {
+          "ahorro_pct": "2/7",
+          "ahorro_por_limbo": 2,
+          "ahorro_total": 8,
+          "b_lookup": 16,
+          "celdas_capacidad": 7,
+          "celdas_reales": 5,
+          "limbs": 4
+        },
+        "17": {
+          "ahorro_pct": "3/7",
+          "ahorro_por_limbo": 3,
+          "ahorro_total": 12,
+          "b_lookup": 17,
+          "celdas_capacidad": 7,
+          "celdas_reales": 4,
+          "limbs": 4
+        },
+        "18": {
+          "ahorro_pct": "2/6",
+          "ahorro_por_limbo": 2,
+          "ahorro_total": 8,
+          "b_lookup": 18,
+          "celdas_capacidad": 6,
+          "celdas_reales": 4,
+          "limbs": 4
+        }
+      },
+      "lookup_acoplado": null,
+      "m_qm": 4,
+      "m_v": 3,
+      "margen_signo": 38,
+      "nota": "Num2Bits, no lookup; el cuadratico 132 usa 3 limbos.",
+      "w": 64
+    },
+    {
+      "bits_check": 107,
+      "campo": "BN254 88x3",
+      "clasificacion": "MARGEN",
+      "cota_magnitud": {
+        "B": 309485009821345068724781056,
+        "K_max": 1856910058928070412348686331,
+        "K_min": -1856910058928070412348686331,
+        "L": 309485009821345068724781055,
+        "S_max": 574685827824708321884380131777030835822231414846259205,
+        "bits": 91,
+        "k_ops": 1,
+        "m_qm": 3,
+        "m_v": 3,
+        "rango": 3713820117856140824697372663,
+        "terminos": 6,
+        "w": 88
+      },
+      "cota_signo": {
+        "B": 309485009821345068724781056,
+        "K_max": 1856910058928070412348686331,
+        "K_min": -1856910058928070412348686331,
+        "L": 309485009821345068724781055,
+        "S_max": 574685827824708321884380131777030835822231414846259205,
+        "bits_magnitud": 91,
+        "bits_signo": 92,
+        "k_add": 0,
+        "k_mul": 1,
+        "m_qm": 3,
+        "m_v": 3,
+        "rango": 3713820117856140824697372663,
+        "w": 88
+      },
+      "fuente": "check_carry_to_zero.rs: range_bits=107; FpChip::new(&range, 88, 3)",
+      "id": "halo2_bn254_88x3",
+      "k_mul_max": 87380,
+      "k_mul_max_bits": 17,
+      "k_ops_crit": 87381,
+      "k_ops_crit_bits": 17,
+      "k_ops_gadget": 1,
+      "libreria": "axiom-crypto/halo2-lib",
+      "lookup": {
+        "16": {
+          "ahorro_pct": "1/7",
+          "ahorro_por_limbo": 1,
+          "ahorro_total": 3,
+          "b_lookup": 16,
+          "celdas_capacidad": 7,
+          "celdas_reales": 6,
+          "limbs": 3
+        },
+        "17": {
+          "ahorro_pct": "1/7",
+          "ahorro_por_limbo": 1,
+          "ahorro_total": 3,
+          "b_lookup": 17,
+          "celdas_capacidad": 7,
+          "celdas_reales": 6,
+          "limbs": 3
+        },
+        "18": {
+          "ahorro_pct": "0/6",
+          "ahorro_por_limbo": 0,
+          "ahorro_total": 0,
+          "b_lookup": 18,
+          "celdas_capacidad": 6,
+          "celdas_reales": 6,
+          "limbs": 3
+        }
+      },
+      "lookup_acoplado": {
+        "16": {
+          "ahorro_pct": "0/6",
+          "ahorro_por_limbo": 0,
+          "ahorro_total": 0,
+          "b_lookup": 16,
+          "celdas_capacidad": 6,
+          "celdas_reales": 6,
+          "limbs": 3
+        },
+        "17": {
+          "ahorro_pct": "0/6",
+          "ahorro_por_limbo": 0,
+          "ahorro_total": 0,
+          "b_lookup": 17,
+          "celdas_capacidad": 6,
+          "celdas_reales": 6,
+          "limbs": 3
+        },
+        "18": {
+          "ahorro_pct": "0/6",
+          "ahorro_por_limbo": 0,
+          "ahorro_total": 0,
+          "b_lookup": 18,
+          "celdas_capacidad": 6,
+          "celdas_reales": 6,
+          "limbs": 3
+        }
+      },
+      "m_qm": 3,
+      "m_v": 3,
+      "margen_signo": 15,
+      "nota": "range_bits(b)=95/101/107; capacidad y caja real ocupan 6/6/6 celdas: ahorro real 0 en 16/17/18. El 14% que fija 107 con b=17 es inconsistente.",
+      "w": 88
+    },
+    {
+      "bits_check": 31,
+      "campo": "256-bit byte limbs",
+      "clasificacion": "MARGEN",
+      "cota_magnitud": {
+        "B": 256,
+        "K_max": 16321,
+        "K_min": -16321,
+        "L": 255,
+        "S_max": 4161855,
+        "bits": 14,
+        "k_ops": 1,
+        "m_qm": 32,
+        "m_v": 32,
+        "rango": 32643,
+        "terminos": 64,
+        "w": 8
+      },
+      "cota_signo": {
+        "B": 256,
+        "K_max": 16321,
+        "K_min": -16321,
+        "L": 255,
+        "S_max": 4161855,
+        "bits_magnitud": 14,
+        "bits_signo": 15,
+        "k_add": 0,
+        "k_mul": 1,
+        "m_qm": 32,
+        "m_v": 32,
+        "rango": 32643,
+        "w": 8
+      },
+      "fuente": "params.rs: NB_BITS_PER_LIMB=8; presupuesto w+bits(K_max)=31 del certificado",
+      "id": "sp1_byte_32",
+      "k_mul_max": 131585,
+      "k_mul_max_bits": 18,
+      "k_ops_crit": 131586,
+      "k_ops_crit_bits": 18,
+      "k_ops_gadget": 1,
+      "libreria": "succinctlabs/sp1",
+      "lookup": {
+        "16": {
+          "ahorro_pct": "1/2",
+          "ahorro_por_limbo": 1,
+          "ahorro_total": 32,
+          "b_lookup": 16,
+          "celdas_capacidad": 2,
+          "celdas_reales": 1,
+          "limbs": 32
+        },
+        "17": {
+          "ahorro_pct": "1/2",
+          "ahorro_por_limbo": 1,
+          "ahorro_total": 32,
+          "b_lookup": 17,
+          "celdas_capacidad": 2,
+          "celdas_reales": 1,
+          "limbs": 32
+        },
+        "18": {
+          "ahorro_pct": "1/2",
+          "ahorro_por_limbo": 1,
+          "ahorro_total": 32,
+          "b_lookup": 18,
+          "celdas_capacidad": 2,
+          "celdas_reales": 1,
+          "limbs": 32
+        }
+      },
+      "lookup_acoplado": null,
+      "m_qm": 32,
+      "m_v": 32,
+      "margen_signo": 16,
+      "nota": "Presupuesto global w+bits(K_max), no una capacidad homogenea; lookup no aplica.",
+      "w": 8
+    }
+  ],
+  "parte_c_halo2_lookup": {
+    "ahorro_real": {
+      "16": 0,
+      "17": 0,
+      "18": 0
+    },
+    "bits_capacidad": 107,
+    "bits_signo": 92,
+    "comparacion_acoplada": {
+      "16": {
+        "ahorro_pct": "0/6",
+        "ahorro_por_limbo": 0,
+        "ahorro_total": 0,
+        "b_lookup": 16,
+        "celdas_capacidad": 6,
+        "celdas_reales": 6,
+        "limbs": 3
+      },
+      "17": {
+        "ahorro_pct": "0/6",
+        "ahorro_por_limbo": 0,
+        "ahorro_total": 0,
+        "b_lookup": 17,
+        "celdas_capacidad": 6,
+        "celdas_reales": 6,
+        "limbs": 3
+      },
+      "18": {
+        "ahorro_pct": "0/6",
+        "ahorro_por_limbo": 0,
+        "ahorro_total": 0,
+        "b_lookup": 18,
+        "celdas_capacidad": 6,
+        "celdas_reales": 6,
+        "limbs": 3
+      }
+    },
+    "comparacion_fija": {
+      "16": {
+        "ahorro_pct": "1/7",
+        "ahorro_por_limbo": 1,
+        "ahorro_total": 3,
+        "b_lookup": 16,
+        "celdas_capacidad": 7,
+        "celdas_reales": 6,
+        "limbs": 3
+      },
+      "17": {
+        "ahorro_pct": "1/7",
+        "ahorro_por_limbo": 1,
+        "ahorro_total": 3,
+        "b_lookup": 17,
+        "celdas_capacidad": 7,
+        "celdas_reales": 6,
+        "limbs": 3
+      },
+      "18": {
+        "ahorro_pct": "0/6",
+        "ahorro_por_limbo": 0,
+        "ahorro_total": 0,
+        "b_lookup": 18,
+        "celdas_capacidad": 6,
+        "celdas_reales": 6,
+        "limbs": 3
+      }
+    },
+    "id": "halo2_bn254_88x3",
+    "lookup_bits_libreria": 18,
+    "nota": "range_bits(b)=round_up(max_limb_bits-limb_bits+3,b)-1: 95/101/107 para b=16/17/18. La capacidad y la caja real ocupan 6/6/6 celdas por limbo: ahorro real 0 en los tres. La comparacion que fija 107 y usa b=17 da 7/6 (1 celda, 1/7=14.3%), pero a 17 la libreria usa range_bits=101, no 107; es inconsistente. El margen +15 es de soundness, no de lookup.",
+    "range_bits_por_b": {
+      "16": 95,
+      "17": 101,
+      "18": 107
+    }
+  },
+  "parte_d_circom_quadratic": {
+    "bits_capacidad": 106,
+    "bits_signo": 68,
+    "celdas": {
+      "16": {
+        "ahorro_pct": "2/7",
+        "ahorro_por_limbo": 2,
+        "ahorro_total": 8,
+        "b_lookup": 16,
+        "celdas_capacidad": 7,
+        "celdas_reales": 5,
+        "limbs": 4
+      },
+      "17": {
+        "ahorro_pct": "3/7",
+        "ahorro_por_limbo": 3,
+        "ahorro_total": 12,
+        "b_lookup": 17,
+        "celdas_capacidad": 7,
+        "celdas_reales": 4,
+        "limbs": 4
+      },
+      "18": {
+        "ahorro_pct": "2/6",
+        "ahorro_por_limbo": 2,
+        "ahorro_total": 8,
+        "b_lookup": 18,
+        "celdas_capacidad": 6,
+        "celdas_reales": 4,
+        "limbs": 4
+      }
+    },
+    "id": "circom_quadratic_132",
+    "nota": "CheckCarryToZero usa Num2Bits, no lookup; las celdas son referencia de ancho, no ahorro de tabla. El cuadratico 132 usa 3 limbos."
+  },
+  "parte_e_veredicto": "La envolvente con signo resta 1 bit a cada margen; los 8 casos siguen positivos (gnark +120, circom +116/+115/+113/+38, halo2 +15, sp1 +16). En halo2 88x3, al recalcular range_bits(b)=round_up(93,b)-1 (95/101/107), capacidad y caja real ocupan 6/6/6 celdas por limbo: ahorro real 0 en b=16/17/18. El 14% que aparece al fijar 107 y bajar b a 17 es inconsistente: a 17 la libreria usa 101. El margen +15 es de soundness, no de lookup. k_ops_crit: halo2 87381, circom cuadratico 733007751850. El t_min global sigue siendo el certificado de la plegadura; el carry por columnas es otro objeto. No enviar deficits; H_ZK_PORT_22 sha 515d8a0c.",
+  "resumen": {
+    "ahorro_halo2_b17": 0,
+    "ahorro_halo2_b18": 0,
+    "ahorro_halo2_fija_b17": 3,
+    "ahorro_real_halo2": 0,
+    "casos": 8,
+    "deficit": 0,
+    "k_ops_crit_circom_quadratic": 733007751850,
+    "k_ops_crit_halo2": 87381,
+    "margen_signo": 8
+  },
+  "sha256": "f6ec6d607959eaa0bc5a9319b3a14af61924094cabb4aeb2eed3a96f36b6e719",
+  "version": "1.0.0"
+}
