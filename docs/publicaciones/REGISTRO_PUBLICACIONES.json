@@ -65,7 +65,7 @@
       },
       "publicado": null,
       "rol": "informe tecnico largo",
-      "sha256": "a5530870da6660518c3451ba25cbdf721efdf2b732408682547a772d8ef5ccba",
+      "sha256": "9903ab4e91ba95b0a87e67126a0628093df88f34456cab145aee050bd4c7bec2",
       "urls": {
         "devto": null,
         "doi": null,
@@ -143,7 +143,7 @@
       },
       "publicado": null,
       "rol": "post corto",
-      "sha256": "ca2be8ed10b51d2cdc38a3c21b34347f7a395284df3da45948aa7837d2038568",
+      "sha256": "3e74c6ddb79f955681c9f3db87e7622a0bfad197171d6d60cc2715982021c8d9",
       "urls": {
         "devto": null,
         "doi": null,
@@ -195,7 +195,7 @@
       },
       "publicado": null,
       "rol": "resumen corto + tabla de lookup",
-      "sha256": "3e2caec4ca4d73ae5d4863af61e8dffd42e6b59af5fd536bb1bc0f25f294f921",
+      "sha256": "b0cac0aa7972b752d091cd3fdb1428eba1e9e6d2f3cb3bc50ccca2a951247ab0",
       "urls": {
         "devto": null,
         "doi": null,
@@ -206,6 +206,32 @@
         "utm_campaign": "h-zk-eco-1",
         "utm_medium": "social",
         "utm_source": "zenodo"
+      }
+    },
+    {
+      "archivo": "h-zk-eco-1/ONE_PAGER_B2B_ZK.md",
+      "audiencia": "prospectos / auditores",
+      "canal": "otros",
+      "estado": "borrador_local",
+      "id": "h-zk-eco-1/ONE_PAGER_B2B_ZK.md",
+      "ids": {
+        "devto_article_id": null,
+        "postiz_integration_id": null,
+        "postiz_post_id": null
+      },
+      "publicado": null,
+      "rol": "one-pager comercial B2B",
+      "sha256": "4000b4f9cfa8acf518e480effadd8b80466f7a04c5faa39b48e13406cc825523",
+      "urls": {
+        "devto": null,
+        "doi": null,
+        "publica": null,
+        "repo": null
+      },
+      "utm": {
+        "utm_campaign": "h-zk-eco-1",
+        "utm_medium": "social",
+        "utm_source": "otros"
       }
     }
   ],

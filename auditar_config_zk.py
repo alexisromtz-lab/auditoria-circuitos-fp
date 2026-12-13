@@ -92,7 +92,7 @@ from portabilidad_multilimb import sha256_canonico
 
 RAIZ = Path(__file__).resolve().parent
 ESQUEMA = "auditoria-circuitos-fp/h-zk-port-32"
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 RUTA_RECIBO = RAIZ / "RECIBO_AUDITORIA_CONFIG_ZK.json"
 
 CAMPOS = {

@@ -109,14 +109,14 @@ class HTTPFalso:
 
 
 class TestIndice(unittest.TestCase):
-    def test_indice_real_ocho_piezas(self):
+    def test_indice_real_nueve_piezas(self):
         piezas, errores = op.leer_y_validar_indice(RAIZ)
         self.assertEqual(errores, [])
-        self.assertEqual(len(piezas), 8)
+        self.assertEqual(len(piezas), 9)
         canales = {op.canal_de(p["archivo"]) for p in piezas}
         self.assertEqual(
             canales,
-            {"devto", "linkedin", "hackernews", "zenodo", "correos"},
+            {"devto", "linkedin", "hackernews", "zenodo", "correos", "otros"},
         )
 
 
@@ -159,7 +159,7 @@ class TestRegistro(unittest.TestCase):
     def test_registro_por_defecto(self):
         piezas, _ = op.leer_y_validar_indice(RAIZ)
         registro = op.construir_registro(piezas, RAIZ)
-        self.assertEqual(len(registro["piezas"]), 8)
+        self.assertEqual(len(registro["piezas"]), 9)
         for pieza in registro["piezas"]:
             self.assertEqual(pieza["estado"], "borrador_local")
             self.assertEqual(pieza["utm"]["utm_medium"], "social")
@@ -290,7 +290,7 @@ class TestDryRun(unittest.TestCase):
     def test_dry_run_real_rc0(self):
         reporte = op.orquestar(RAIZ, "dry-run")
         self.assertEqual(reporte["rc"], 0, reporte["errores"])
-        self.assertEqual(len(reporte["registro"]["piezas"]), 8)
+        self.assertEqual(len(reporte["registro"]["piezas"]), 9)
         self.assertIs(reporte["payloads"]["devto"]["published"], False)
         self.assertEqual(reporte["payloads"]["postiz"]["tipo"], "draft")
 

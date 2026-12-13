@@ -1,0 +1,60 @@
+name: zk-audit-gate
+
+on:
+  push:
+    paths:
+      - "auditar_config_zk.py"
+      - "portabilidad_ff_c3_*.py"
+      - "portabilidad_multilimb.py"
+      - "ejemplos/**"
+      - "action.yml"
+      - ".github/workflows/zk-audit-gate.yml"
+  pull_request:
+    paths:
+      - "auditar_config_zk.py"
+      - "portabilidad_ff_c3_*.py"
+      - "portabilidad_multilimb.py"
+      - "ejemplos/**"
+      - "action.yml"
+      - ".github/workflows/zk-audit-gate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verificar recibo ZK
+        run: |
+          python3 -B auditar_config_zk.py --verificar RECIBO_AUDITORIA_CONFIG_ZK.json
+
+      - name: Generar paquete B2B determinista
+        run: |
+          rm -rf paquete-b2b
+          python3 -B auditar_config_zk.py \
+            --archivo ejemplos/halo2_ecdsa_bn254.rs \
+            --archivo ejemplos/circom_ecdsa_secp256k1.circom \
+            --archivo ejemplos/gnark_emparams_bls12_381.go \
+            --strict \
+            --paquete-b2b paquete-b2b
+
+      - name: Auditoría fail-closed e integridad del paquete
+        uses: ./
+        with:
+          archivos: |
+            ejemplos/halo2_ecdsa_bn254.rs
+            ejemplos/circom_ecdsa_secp256k1.circom
+            ejemplos/gnark_emparams_bls12_381.go
+          paquete: paquete-b2b
+          strict: "true"

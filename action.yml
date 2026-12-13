@@ -1,0 +1,94 @@
+name: "ZK audit gate (fail-closed)"
+description: >-
+  Audita configuraciones ZK con `--strict` y verifica la integridad de un
+  paquete B2B con `--verificar-paquete`. Propaga RC 1 ante alteración y
+  RC 2 ante fallo fail-closed.
+
+inputs:
+  archivos:
+    description: >-
+      Archivos fuente (`.circom`, `.rs`, `.go`) separados por saltos de
+      línea. Cada uno se pasa como `--archivo`.
+    required: false
+    default: ""
+  spec:
+    description: "Especificación JSON de casos (`--spec`)."
+    required: false
+    default: ""
+  paquete:
+    description: >-
+      Directorio de un paquete B2B ya sellado. Si se indica, se ejecuta
+      `--verificar-paquete` y se propaga su RC.
+    required: false
+    default: ""
+  strict:
+    description: "Falla (RC 2) ante configuraciones inadmisibles."
+    required: false
+    default: "true"
+  python:
+    description: "Intérprete de Python 3."
+    required: false
+    default: "python3"
+  directorio:
+    description: "Directorio de trabajo que contiene `auditar_config_zk.py`."
+    required: false
+    default: "."
+
+runs:
+  using: composite
+  steps:
+    - id: gate
+      shell: bash
+      env:
+        INPUT_ARCHIVOS: ${{ inputs.archivos }}
+        INPUT_SPEC: ${{ inputs.spec }}
+        INPUT_PAQUETE: ${{ inputs.paquete }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_PYTHON: ${{ inputs.python }}
+        INPUT_DIRECTORIO: ${{ inputs.directorio }}
+      run: |
+        set -eo pipefail
+        cd "${INPUT_DIRECTORIO}"
+
+        args=()
+        case "${INPUT_SPEC}" in
+          "") ;;
+          *) args+=(--spec "${INPUT_SPEC}") ;;
+        esac
+        while IFS= read -r archivo; do
+          archivo="${archivo%$'\r'}"
+          [ -z "${archivo}" ] && continue
+          args+=(--archivo "${archivo}")
+        done <<< "${INPUT_ARCHIVOS}"
+        ejecutado=0
+        if [ "${#args[@]}" -gt 0 ]; then
+          if [ "${INPUT_STRICT}" = "true" ]; then
+            args+=(--strict)
+          fi
+          ejecutado=1
+          echo "::group::auditoria --strict"
+          rc=0
+          "${INPUT_PYTHON}" -B auditar_config_zk.py "${args[@]}" || rc=$?
+          echo "::endgroup::"
+          if [ "${rc}" -ne 0 ]; then
+            echo "::error::auditoria fail-closed: RC ${rc}"
+            exit "$rc"
+          fi
+        fi
+
+        if [ -n "${INPUT_PAQUETE}" ]; then
+          ejecutado=1
+          echo "::group::verificar paquete B2B"
+          rc=0
+          "${INPUT_PYTHON}" -B auditar_config_zk.py --verificar-paquete "${INPUT_PAQUETE}" || rc=$?
+          echo "::endgroup::"
+          if [ "${rc}" -ne 0 ]; then
+            echo "::error::paquete B2B alterado o incompleto: RC ${rc}"
+            exit "$rc"
+          fi
+        fi
+
+        if [ "${ejecutado}" -eq 0 ]; then
+          echo "::error::sin entradas: provee 'archivos', 'spec' o 'paquete'"
+          exit 2
+        fi

@@ -369,6 +369,107 @@ class TestPaquete(unittest.TestCase):
             self.assertIn("inadmisible", out)
 
 
+class TestAccionCI(unittest.TestCase):
+    """Estructura de `action.yml` y flujo del gate en RC 0, RC 1 y RC 2."""
+
+    def test_action_yml_estructura(self):
+        ruta = RAIZ / "action.yml"
+        self.assertTrue(ruta.is_file())
+        texto = ruta.read_text(encoding="utf-8")
+        self.assertIn("using: composite", texto)
+        for clave in ("archivos:", "spec:", "paquete:", "strict:",
+                      "python:", "directorio:"):
+            self.assertIn(clave, texto)
+        self.assertIn("auditar_config_zk.py", texto)
+        self.assertIn("--verificar-paquete", texto)
+        self.assertIn("--strict", texto)
+        self.assertIn("sin entradas", texto)
+        self.assertIn('exit "$rc"', texto)
+
+    def test_workflow_ejemplo(self):
+        ruta = RAIZ / ".github" / "workflows" / "zk-audit-gate.yml"
+        self.assertTrue(ruta.is_file())
+        texto = ruta.read_text(encoding="utf-8")
+        self.assertIn("auditar_config_zk.py", texto)
+        self.assertIn("--paquete-b2b", texto)
+        self.assertIn("uses: ./", texto)
+        self.assertIn("paquete: paquete-b2b", texto)
+        self.assertIn('strict: "true"', texto)
+
+    def _flujo(self, archivos=(), spec=None, paquete=None, strict=True):
+        """Replica los argumentos que compone `action.yml`."""
+        argv = []
+        if spec:
+            argv += ["--spec", str(spec)]
+        for archivo in archivos:
+            argv += ["--archivo", str(archivo)]
+        if not argv and not paquete:
+            return 2, ""
+        if argv:
+            if strict:
+                argv.append("--strict")
+            rc, out = _silencioso(az.main, argv)
+            if rc != 0:
+                return rc, out
+        if paquete:
+            return _silencioso(az.main, ["--verificar-paquete", str(paquete)])
+        return rc, out
+
+    def test_flujo_rc0(self):
+        with tempfile.TemporaryDirectory() as d:
+            paquete = Path(d) / "paquete-b2b"
+            ejemplos = [RAIZ / "ejemplos" / "halo2_ecdsa_bn254.rs",
+                        RAIZ / "ejemplos" / "circom_ecdsa_secp256k1.circom"]
+            rc, out = _silencioso(
+                az.main,
+                ["--archivo", str(ejemplos[0]),
+                 "--archivo", str(ejemplos[1]),
+                 "--strict", "--paquete-b2b", str(paquete)])
+            self.assertEqual(rc, 0, out)
+            rc, out = self._flujo(ejemplos, paquete=paquete)
+            self.assertEqual(rc, 0, out)
+            self.assertIn("integro", out)
+
+    def test_flujo_rc1_un_byte(self):
+        with tempfile.TemporaryDirectory() as d:
+            paquete = Path(d) / "paquete-b2b"
+            recibo = az.construir_recibo()
+            _, fallos = az.exportar_paquete(
+                paquete, recibo, az.render_informe(recibo))
+            self.assertEqual(fallos, [])
+            informe = paquete / az.NOMBRE_INFORME
+            data = bytearray(informe.read_bytes())
+            self.assertEqual(data[0], ord("#"))
+            data[0] = ord("%")
+            informe.write_bytes(bytes(data))
+            rc, out = self._flujo(paquete=paquete)
+            self.assertEqual(rc, 1)
+            self.assertIn("alterado", out)
+
+    def test_flujo_rc2_fail_closed(self):
+        with tempfile.TemporaryDirectory() as d:
+            ruta = Path(d) / "sin_anotacion.rs"
+            ruta.write_text("// nada\nfn main() {}\n", encoding="utf-8")
+            rc, out = self._flujo([ruta])
+            self.assertEqual(rc, 2)
+            self.assertIn("INDETERMINADO", out)
+
+    def test_flujo_rc2_strict_inadmisible(self):
+        with tempfile.TemporaryDirectory() as d:
+            ruta = Path(d) / "ilegal.rs"
+            ruta.write_text(
+                "// @zk-audit fuente=halo2 campo=bn254 w=127 m=2 b=18 "
+                "N=16 r=0\n", encoding="utf-8")
+            rc, out = self._flujo([ruta])
+            self.assertEqual(rc, 2)
+            self.assertIn("INADMISIBLE", out)
+
+    def test_flujo_rc2_sin_entradas(self):
+        rc, out = self._flujo()
+        self.assertEqual(rc, 2)
+        self.assertEqual(out, "")
+
+
 class TestRecibo(unittest.TestCase):
     def test_resumen(self):
         r = az.construir_recibo()
