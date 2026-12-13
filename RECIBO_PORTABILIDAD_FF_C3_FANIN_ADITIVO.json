@@ -1,0 +1,5517 @@
+{
+  "esquema": "auditoria-circuitos-fp/h-zk-port-29",
+  "parte_a_modelo": {
+    "b": 18,
+    "barrido_N": 7,
+    "barrido_r_max": 8,
+    "coste": "N*(filas_totales + pre*C_red) + ceil(N/k_mul_max)*C_red",
+    "cota_base": "S_max = (m_qm + k_mul*m_v) L^2 + (k_add+1) L",
+    "cota_fanin": "S_max(f) = (m_qm + k_mul*m_v) f^2 L^2 + (k_add+1) f L, f = r+1",
+    "nota": "Escenario, no medicion de halo2-lib. C_red reutiliza las reglas de PORT_28 (min/pass/full_q/double/m_scaled).",
+    "pre_reducciones": "floor(r / (r_crit+1)) por multiplicacion",
+    "primer_r_forzado": "r_crit + 1 (desborda range_bits)",
+    "r_crit": "max r tal que bits_signo(cota_fanin(r+1)) <= range_bits",
+    "sumas": "gratis en filas (cobrar_suma=False); el unico costo de r es la pre-reduccion forzada"
+  },
+  "parte_b_umbrales": {
+    "bls12_381": {
+      "64x4": {
+        "b": 18,
+        "bits_primer_forzado": 72,
+        "bits_signo_base": 68,
+        "desborda_en_primer_forzado": true,
+        "m": 4,
+        "margen": 3,
+        "pre_red_r2": 1,
+        "pre_red_r5": 2,
+        "primer_r_forzado": 2,
+        "r_crit": 1,
+        "range_bits": 71,
+        "w": 64
+      },
+      "85x3": {
+        "b": 18,
+        "bits_primer_forzado": 91,
+        "bits_signo_base": 89,
+        "desborda_en_primer_forzado": true,
+        "m": 3,
+        "margen": 0,
+        "pre_red_r2": 2,
+        "pre_red_r5": 5,
+        "primer_r_forzado": 1,
+        "r_crit": 0,
+        "range_bits": 89,
+        "w": 85
+      },
+      "86x3": {
+        "b": 18,
+        "bits_primer_forzado": 108,
+        "bits_signo_base": 90,
+        "desborda_en_primer_forzado": true,
+        "m": 3,
+        "margen": 17,
+        "pre_red_r2": 0,
+        "pre_red_r5": 0,
+        "primer_r_forzado": 418,
+        "r_crit": 417,
+        "range_bits": 107,
+        "w": 86
+      }
+    },
+    "bn254": {
+      "127x2": {
+        "b": 18,
+        "bits_primer_forzado": 144,
+        "bits_signo_base": 130,
+        "desborda_en_primer_forzado": true,
+        "m": 2,
+        "margen": 13,
+        "pre_red_r2": 0,
+        "pre_red_r5": 0,
+        "primer_r_forzado": 90,
+        "r_crit": 89,
+        "range_bits": 143,
+        "w": 127
+      },
+      "85x3": {
+        "b": 18,
+        "bits_primer_forzado": 91,
+        "bits_signo_base": 89,
+        "desborda_en_primer_forzado": true,
+        "m": 3,
+        "margen": 0,
+        "pre_red_r2": 2,
+        "pre_red_r5": 5,
+        "primer_r_forzado": 1,
+        "r_crit": 0,
+        "range_bits": 89,
+        "w": 85
+      },
+      "86x3": {
+        "b": 18,
+        "bits_primer_forzado": 108,
+        "bits_signo_base": 90,
+        "desborda_en_primer_forzado": true,
+        "m": 3,
+        "margen": 17,
+        "pre_red_r2": 0,
+        "pre_red_r5": 0,
+        "primer_r_forzado": 418,
+        "r_crit": 417,
+        "range_bits": 107,
+        "w": 86
+      }
+    }
+  },
+  "parte_c_perfiles": {
+    "bls12_381": {
+      "double": [
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 2730,
+              "filas_op": 330,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "64x4",
+              "coste": 1184,
+              "filas_op": 160,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 297,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "perfil": "duplicacion_jacobiana",
+          "r": 5
+        },
+        {
+          "N": 11,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 3630,
+              "filas_op": 270,
+              "k_mul_max": 1,
+              "pre_reducciones": 4,
+              "r_crit": 0,
+              "reducciones": 11
+            },
+            {
+              "C_red": 64,
+              "config": "64x4",
+              "coste": 1824,
+              "filas_op": 160,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 429,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "perfil": "suma_mixta_jacobiana",
+          "r": 4
+        },
+        {
+          "N": 3,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 1170,
+              "filas_op": 330,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 3
+            },
+            {
+              "C_red": 64,
+              "config": "64x4",
+              "coste": 544,
+              "filas_op": 160,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 165,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "perfil": "fp2_karatsuba",
+          "r": 5
+        },
+        {
+          "N": 3200,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 1248000,
+              "filas_op": 330,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 3200
+            },
+            {
+              "C_red": 64,
+              "config": "64x4",
+              "coste": 525696,
+              "filas_op": 160,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 214
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 105666,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "perfil": "escalar_256",
+          "r": 5
+        }
+      ],
+      "full_q": [
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 2100,
+              "filas_op": 255,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 48,
+              "config": "64x4",
+              "coste": 944,
+              "filas_op": 128,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 279,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "perfil": "duplicacion_jacobiana",
+          "r": 5
+        },
+        {
+          "N": 11,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 2805,
+              "filas_op": 210,
+              "k_mul_max": 1,
+              "pre_reducciones": 4,
+              "r_crit": 0,
+              "reducciones": 11
+            },
+            {
+              "C_red": 48,
+              "config": "64x4",
+              "coste": 1456,
+              "filas_op": 128,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 411,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "perfil": "suma_mixta_jacobiana",
+          "r": 4
+        },
+        {
+          "N": 3,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 900,
+              "filas_op": 255,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 3
+            },
+            {
+              "C_red": 48,
+              "config": "64x4",
+              "coste": 432,
+              "filas_op": 128,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 147,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "perfil": "fp2_karatsuba",
+          "r": 5
+        },
+        {
+          "N": 3200,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 960000,
+              "filas_op": 255,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 3200
+            },
+            {
+              "C_red": 48,
+              "config": "64x4",
+              "coste": 419872,
+              "filas_op": 128,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 214
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 105648,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "perfil": "escalar_256",
+          "r": 5
+        }
+      ],
+      "m_scaled": [
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 3990,
+              "filas_op": 480,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 128,
+              "config": "64x4",
+              "coste": 2144,
+              "filas_op": 288,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 330,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "perfil": "duplicacion_jacobiana",
+          "r": 5
+        },
+        {
+          "N": 11,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 5280,
+              "filas_op": 390,
+              "k_mul_max": 1,
+              "pre_reducciones": 4,
+              "r_crit": 0,
+              "reducciones": 11
+            },
+            {
+              "C_red": 128,
+              "config": "64x4",
+              "coste": 3296,
+              "filas_op": 288,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 462,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "perfil": "suma_mixta_jacobiana",
+          "r": 4
+        },
+        {
+          "N": 3,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 1710,
+              "filas_op": 480,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 3
+            },
+            {
+              "C_red": 128,
+              "config": "64x4",
+              "coste": 992,
+              "filas_op": 288,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 198,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "perfil": "fp2_karatsuba",
+          "r": 5
+        },
+        {
+          "N": 3200,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 1824000,
+              "filas_op": 480,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 3200
+            },
+            {
+              "C_red": 128,
+              "config": "64x4",
+              "coste": 948992,
+              "filas_op": 288,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 214
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 105699,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "perfil": "escalar_256",
+          "r": 5
+        }
+      ],
+      "min": [
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 840,
+              "filas_op": 105,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 16,
+              "config": "64x4",
+              "coste": 464,
+              "filas_op": 64,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 246,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "perfil": "duplicacion_jacobiana",
+          "r": 5
+        },
+        {
+          "N": 11,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 1155,
+              "filas_op": 90,
+              "k_mul_max": 1,
+              "pre_reducciones": 4,
+              "r_crit": 0,
+              "reducciones": 11
+            },
+            {
+              "C_red": 16,
+              "config": "64x4",
+              "coste": 720,
+              "filas_op": 64,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 378,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "perfil": "suma_mixta_jacobiana",
+          "r": 4
+        },
+        {
+          "N": 3,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 360,
+              "filas_op": 105,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 3
+            },
+            {
+              "C_red": 16,
+              "config": "64x4",
+              "coste": 208,
+              "filas_op": 64,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 114,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "perfil": "fp2_karatsuba",
+          "r": 5
+        },
+        {
+          "N": 3200,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 384000,
+              "filas_op": 105,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 3200
+            },
+            {
+              "C_red": 16,
+              "config": "64x4",
+              "coste": 208224,
+              "filas_op": 64,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 214
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 105615,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "perfil": "escalar_256",
+          "r": 5
+        }
+      ],
+      "pass": [
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 1470,
+              "filas_op": 180,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 32,
+              "config": "64x4",
+              "coste": 704,
+              "filas_op": 96,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 264,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "perfil": "duplicacion_jacobiana",
+          "r": 5
+        },
+        {
+          "N": 11,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 1980,
+              "filas_op": 150,
+              "k_mul_max": 1,
+              "pre_reducciones": 4,
+              "r_crit": 0,
+              "reducciones": 11
+            },
+            {
+              "C_red": 32,
+              "config": "64x4",
+              "coste": 1088,
+              "filas_op": 96,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 396,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "perfil": "suma_mixta_jacobiana",
+          "r": 4
+        },
+        {
+          "N": 3,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 630,
+              "filas_op": 180,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 3
+            },
+            {
+              "C_red": 32,
+              "config": "64x4",
+              "coste": 320,
+              "filas_op": 96,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 132,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "perfil": "fp2_karatsuba",
+          "r": 5
+        },
+        {
+          "N": 3200,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 672000,
+              "filas_op": 180,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 3200
+            },
+            {
+              "C_red": 32,
+              "config": "64x4",
+              "coste": 314048,
+              "filas_op": 96,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 214
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 105633,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "perfil": "escalar_256",
+          "r": 5
+        }
+      ]
+    },
+    "bn254": {
+      "double": [
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 2730,
+              "filas_op": 330,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 297,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "perfil": "duplicacion_jacobiana",
+          "r": 5
+        },
+        {
+          "N": 11,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 3630,
+              "filas_op": 270,
+              "k_mul_max": 1,
+              "pre_reducciones": 4,
+              "r_crit": 0,
+              "reducciones": 11
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 416,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 429,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "perfil": "suma_mixta_jacobiana",
+          "r": 4
+        },
+        {
+          "N": 3,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 1170,
+              "filas_op": 330,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 3
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 160,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 165,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "perfil": "fp2_karatsuba",
+          "r": 5
+        },
+        {
+          "N": 3200,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 1248000,
+              "filas_op": 330,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 3200
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 102464,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 105666,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "perfil": "escalar_256",
+          "r": 5
+        }
+      ],
+      "full_q": [
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 2100,
+              "filas_op": 255,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 48,
+              "config": "127x2",
+              "coste": 272,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 279,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "perfil": "duplicacion_jacobiana",
+          "r": 5
+        },
+        {
+          "N": 11,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 2805,
+              "filas_op": 210,
+              "k_mul_max": 1,
+              "pre_reducciones": 4,
+              "r_crit": 0,
+              "reducciones": 11
+            },
+            {
+              "C_red": 48,
+              "config": "127x2",
+              "coste": 400,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 411,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "perfil": "suma_mixta_jacobiana",
+          "r": 4
+        },
+        {
+          "N": 3,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 900,
+              "filas_op": 255,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 3
+            },
+            {
+              "C_red": 48,
+              "config": "127x2",
+              "coste": 144,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 147,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "perfil": "fp2_karatsuba",
+          "r": 5
+        },
+        {
+          "N": 3200,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 960000,
+              "filas_op": 255,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 3200
+            },
+            {
+              "C_red": 48,
+              "config": "127x2",
+              "coste": 102448,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 105648,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "perfil": "escalar_256",
+          "r": 5
+        }
+      ],
+      "m_scaled": [
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 3990,
+              "filas_op": 480,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 330,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "perfil": "duplicacion_jacobiana",
+          "r": 5
+        },
+        {
+          "N": 11,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 5280,
+              "filas_op": 390,
+              "k_mul_max": 1,
+              "pre_reducciones": 4,
+              "r_crit": 0,
+              "reducciones": 11
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 416,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 462,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "perfil": "suma_mixta_jacobiana",
+          "r": 4
+        },
+        {
+          "N": 3,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 1710,
+              "filas_op": 480,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 3
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 160,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 198,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "perfil": "fp2_karatsuba",
+          "r": 5
+        },
+        {
+          "N": 3200,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 1824000,
+              "filas_op": 480,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 3200
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 102464,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 105699,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "perfil": "escalar_256",
+          "r": 5
+        }
+      ],
+      "min": [
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 840,
+              "filas_op": 105,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 16,
+              "config": "127x2",
+              "coste": 240,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 246,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "perfil": "duplicacion_jacobiana",
+          "r": 5
+        },
+        {
+          "N": 11,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 1155,
+              "filas_op": 90,
+              "k_mul_max": 1,
+              "pre_reducciones": 4,
+              "r_crit": 0,
+              "reducciones": 11
+            },
+            {
+              "C_red": 16,
+              "config": "127x2",
+              "coste": 368,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 378,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "perfil": "suma_mixta_jacobiana",
+          "r": 4
+        },
+        {
+          "N": 3,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 360,
+              "filas_op": 105,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 3
+            },
+            {
+              "C_red": 16,
+              "config": "127x2",
+              "coste": 112,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 114,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "perfil": "fp2_karatsuba",
+          "r": 5
+        },
+        {
+          "N": 3200,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 384000,
+              "filas_op": 105,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 3200
+            },
+            {
+              "C_red": 16,
+              "config": "127x2",
+              "coste": 102416,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 105615,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "perfil": "escalar_256",
+          "r": 5
+        }
+      ],
+      "pass": [
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 1470,
+              "filas_op": 180,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 32,
+              "config": "127x2",
+              "coste": 256,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 264,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "3M+4S: 7 multiplicaciones de campo; r=5 escenario",
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "perfil": "duplicacion_jacobiana",
+          "r": 5
+        },
+        {
+          "N": 11,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 1980,
+              "filas_op": 150,
+              "k_mul_max": 1,
+              "pre_reducciones": 4,
+              "r_crit": 0,
+              "reducciones": 11
+            },
+            {
+              "C_red": 32,
+              "config": "127x2",
+              "coste": 384,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 396,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "7M+4S: 11 multiplicaciones de campo; r=4 escenario",
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "perfil": "suma_mixta_jacobiana",
+          "r": 4
+        },
+        {
+          "N": 3,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 630,
+              "filas_op": 180,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 3
+            },
+            {
+              "C_red": 32,
+              "config": "127x2",
+              "coste": 128,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 132,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "Karatsuba 3M; r=5 escenario (no derivado de M/S)",
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "perfil": "fp2_karatsuba",
+          "r": 5
+        },
+        {
+          "N": 3200,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 672000,
+              "filas_op": 180,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 3200
+            },
+            {
+              "C_red": 32,
+              "config": "127x2",
+              "coste": 102432,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 105633,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "desc": "256 duplicaciones x7 + 128 sumas x11 = 3200 M; r=5",
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "perfil": "escalar_256",
+          "r": 5
+        }
+      ]
+    }
+  },
+  "parte_d_barrido_r": {
+    "bls12_381": {
+      "double": [
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 630,
+              "filas_op": 30,
+              "k_mul_max": 1,
+              "pre_reducciones": 0,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "64x4",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 15,
+              "pre_reducciones": 0,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 297,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "64x4",
+          "ganadores": [
+            "64x4"
+          ],
+          "r": 0
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 1050,
+              "filas_op": 90,
+              "k_mul_max": 1,
+              "pre_reducciones": 1,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "64x4",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 15,
+              "pre_reducciones": 0,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 297,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "64x4",
+          "ganadores": [
+            "64x4"
+          ],
+          "r": 1
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 1470,
+              "filas_op": 150,
+              "k_mul_max": 1,
+              "pre_reducciones": 2,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "64x4",
+              "coste": 736,
+              "filas_op": 96,
+              "k_mul_max": 15,
+              "pre_reducciones": 1,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 297,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 2
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 1890,
+              "filas_op": 210,
+              "k_mul_max": 1,
+              "pre_reducciones": 3,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "64x4",
+              "coste": 736,
+              "filas_op": 96,
+              "k_mul_max": 15,
+              "pre_reducciones": 1,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 297,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 3
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 2310,
+              "filas_op": 270,
+              "k_mul_max": 1,
+              "pre_reducciones": 4,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "64x4",
+              "coste": 1184,
+              "filas_op": 160,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 297,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 4
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 2730,
+              "filas_op": 330,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "64x4",
+              "coste": 1184,
+              "filas_op": 160,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 297,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 5
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 3150,
+              "filas_op": 390,
+              "k_mul_max": 1,
+              "pre_reducciones": 6,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "64x4",
+              "coste": 1632,
+              "filas_op": 224,
+              "k_mul_max": 15,
+              "pre_reducciones": 3,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 297,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 6
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 3570,
+              "filas_op": 450,
+              "k_mul_max": 1,
+              "pre_reducciones": 7,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "64x4",
+              "coste": 1632,
+              "filas_op": 224,
+              "k_mul_max": 15,
+              "pre_reducciones": 3,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 297,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 7
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 3990,
+              "filas_op": 510,
+              "k_mul_max": 1,
+              "pre_reducciones": 8,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "64x4",
+              "coste": 2080,
+              "filas_op": 288,
+              "k_mul_max": 15,
+              "pre_reducciones": 4,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 297,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 8
+        }
+      ],
+      "full_q": [
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 525,
+              "filas_op": 30,
+              "k_mul_max": 1,
+              "pre_reducciones": 0,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 48,
+              "config": "64x4",
+              "coste": 272,
+              "filas_op": 32,
+              "k_mul_max": 15,
+              "pre_reducciones": 0,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 279,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "64x4",
+          "ganadores": [
+            "64x4"
+          ],
+          "r": 0
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 840,
+              "filas_op": 75,
+              "k_mul_max": 1,
+              "pre_reducciones": 1,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 48,
+              "config": "64x4",
+              "coste": 272,
+              "filas_op": 32,
+              "k_mul_max": 15,
+              "pre_reducciones": 0,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 279,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "64x4",
+          "ganadores": [
+            "64x4"
+          ],
+          "r": 1
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 1155,
+              "filas_op": 120,
+              "k_mul_max": 1,
+              "pre_reducciones": 2,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 48,
+              "config": "64x4",
+              "coste": 608,
+              "filas_op": 80,
+              "k_mul_max": 15,
+              "pre_reducciones": 1,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 279,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 2
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 1470,
+              "filas_op": 165,
+              "k_mul_max": 1,
+              "pre_reducciones": 3,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 48,
+              "config": "64x4",
+              "coste": 608,
+              "filas_op": 80,
+              "k_mul_max": 15,
+              "pre_reducciones": 1,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 279,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 3
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 1785,
+              "filas_op": 210,
+              "k_mul_max": 1,
+              "pre_reducciones": 4,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 48,
+              "config": "64x4",
+              "coste": 944,
+              "filas_op": 128,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 279,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 4
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 2100,
+              "filas_op": 255,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 48,
+              "config": "64x4",
+              "coste": 944,
+              "filas_op": 128,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 279,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 5
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 2415,
+              "filas_op": 300,
+              "k_mul_max": 1,
+              "pre_reducciones": 6,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 48,
+              "config": "64x4",
+              "coste": 1280,
+              "filas_op": 176,
+              "k_mul_max": 15,
+              "pre_reducciones": 3,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 279,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 6
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 2730,
+              "filas_op": 345,
+              "k_mul_max": 1,
+              "pre_reducciones": 7,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 48,
+              "config": "64x4",
+              "coste": 1280,
+              "filas_op": 176,
+              "k_mul_max": 15,
+              "pre_reducciones": 3,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 279,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 7
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 3045,
+              "filas_op": 390,
+              "k_mul_max": 1,
+              "pre_reducciones": 8,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 48,
+              "config": "64x4",
+              "coste": 1616,
+              "filas_op": 224,
+              "k_mul_max": 15,
+              "pre_reducciones": 4,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 279,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 8
+        }
+      ],
+      "m_scaled": [
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 840,
+              "filas_op": 30,
+              "k_mul_max": 1,
+              "pre_reducciones": 0,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 128,
+              "config": "64x4",
+              "coste": 352,
+              "filas_op": 32,
+              "k_mul_max": 15,
+              "pre_reducciones": 0,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 330,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 0
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 1470,
+              "filas_op": 120,
+              "k_mul_max": 1,
+              "pre_reducciones": 1,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 128,
+              "config": "64x4",
+              "coste": 352,
+              "filas_op": 32,
+              "k_mul_max": 15,
+              "pre_reducciones": 0,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 330,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 1
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 2100,
+              "filas_op": 210,
+              "k_mul_max": 1,
+              "pre_reducciones": 2,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 128,
+              "config": "64x4",
+              "coste": 1248,
+              "filas_op": 160,
+              "k_mul_max": 15,
+              "pre_reducciones": 1,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 330,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 2
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 2730,
+              "filas_op": 300,
+              "k_mul_max": 1,
+              "pre_reducciones": 3,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 128,
+              "config": "64x4",
+              "coste": 1248,
+              "filas_op": 160,
+              "k_mul_max": 15,
+              "pre_reducciones": 1,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 330,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 3
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 3360,
+              "filas_op": 390,
+              "k_mul_max": 1,
+              "pre_reducciones": 4,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 128,
+              "config": "64x4",
+              "coste": 2144,
+              "filas_op": 288,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 330,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 4
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 3990,
+              "filas_op": 480,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 128,
+              "config": "64x4",
+              "coste": 2144,
+              "filas_op": 288,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 330,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 5
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 4620,
+              "filas_op": 570,
+              "k_mul_max": 1,
+              "pre_reducciones": 6,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 128,
+              "config": "64x4",
+              "coste": 3040,
+              "filas_op": 416,
+              "k_mul_max": 15,
+              "pre_reducciones": 3,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 330,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 6
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 5250,
+              "filas_op": 660,
+              "k_mul_max": 1,
+              "pre_reducciones": 7,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 128,
+              "config": "64x4",
+              "coste": 3040,
+              "filas_op": 416,
+              "k_mul_max": 15,
+              "pre_reducciones": 3,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 330,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 7
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 5880,
+              "filas_op": 750,
+              "k_mul_max": 1,
+              "pre_reducciones": 8,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 128,
+              "config": "64x4",
+              "coste": 3936,
+              "filas_op": 544,
+              "k_mul_max": 15,
+              "pre_reducciones": 4,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 330,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 8
+        }
+      ],
+      "min": [
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 315,
+              "filas_op": 30,
+              "k_mul_max": 1,
+              "pre_reducciones": 0,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 16,
+              "config": "64x4",
+              "coste": 240,
+              "filas_op": 32,
+              "k_mul_max": 15,
+              "pre_reducciones": 0,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 246,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "64x4",
+          "ganadores": [
+            "64x4"
+          ],
+          "r": 0
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 420,
+              "filas_op": 45,
+              "k_mul_max": 1,
+              "pre_reducciones": 1,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 16,
+              "config": "64x4",
+              "coste": 240,
+              "filas_op": 32,
+              "k_mul_max": 15,
+              "pre_reducciones": 0,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 246,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "64x4",
+          "ganadores": [
+            "64x4"
+          ],
+          "r": 1
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 525,
+              "filas_op": 60,
+              "k_mul_max": 1,
+              "pre_reducciones": 2,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 16,
+              "config": "64x4",
+              "coste": 352,
+              "filas_op": 48,
+              "k_mul_max": 15,
+              "pre_reducciones": 1,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 246,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 2
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 630,
+              "filas_op": 75,
+              "k_mul_max": 1,
+              "pre_reducciones": 3,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 16,
+              "config": "64x4",
+              "coste": 352,
+              "filas_op": 48,
+              "k_mul_max": 15,
+              "pre_reducciones": 1,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 246,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 3
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 735,
+              "filas_op": 90,
+              "k_mul_max": 1,
+              "pre_reducciones": 4,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 16,
+              "config": "64x4",
+              "coste": 464,
+              "filas_op": 64,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 246,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 4
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 840,
+              "filas_op": 105,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 16,
+              "config": "64x4",
+              "coste": 464,
+              "filas_op": 64,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 246,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 5
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 945,
+              "filas_op": 120,
+              "k_mul_max": 1,
+              "pre_reducciones": 6,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 16,
+              "config": "64x4",
+              "coste": 576,
+              "filas_op": 80,
+              "k_mul_max": 15,
+              "pre_reducciones": 3,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 246,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 6
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 1050,
+              "filas_op": 135,
+              "k_mul_max": 1,
+              "pre_reducciones": 7,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 16,
+              "config": "64x4",
+              "coste": 576,
+              "filas_op": 80,
+              "k_mul_max": 15,
+              "pre_reducciones": 3,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 246,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 7
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 1155,
+              "filas_op": 150,
+              "k_mul_max": 1,
+              "pre_reducciones": 8,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 16,
+              "config": "64x4",
+              "coste": 688,
+              "filas_op": 96,
+              "k_mul_max": 15,
+              "pre_reducciones": 4,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 246,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 8
+        }
+      ],
+      "pass": [
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 420,
+              "filas_op": 30,
+              "k_mul_max": 1,
+              "pre_reducciones": 0,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 32,
+              "config": "64x4",
+              "coste": 256,
+              "filas_op": 32,
+              "k_mul_max": 15,
+              "pre_reducciones": 0,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 264,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "64x4",
+          "ganadores": [
+            "64x4"
+          ],
+          "r": 0
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 630,
+              "filas_op": 60,
+              "k_mul_max": 1,
+              "pre_reducciones": 1,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 32,
+              "config": "64x4",
+              "coste": 256,
+              "filas_op": 32,
+              "k_mul_max": 15,
+              "pre_reducciones": 0,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 264,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "64x4",
+          "ganadores": [
+            "64x4"
+          ],
+          "r": 1
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 840,
+              "filas_op": 90,
+              "k_mul_max": 1,
+              "pre_reducciones": 2,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 32,
+              "config": "64x4",
+              "coste": 480,
+              "filas_op": 64,
+              "k_mul_max": 15,
+              "pre_reducciones": 1,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 264,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 2
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 1050,
+              "filas_op": 120,
+              "k_mul_max": 1,
+              "pre_reducciones": 3,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 32,
+              "config": "64x4",
+              "coste": 480,
+              "filas_op": 64,
+              "k_mul_max": 15,
+              "pre_reducciones": 1,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 264,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 3
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 1260,
+              "filas_op": 150,
+              "k_mul_max": 1,
+              "pre_reducciones": 4,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 32,
+              "config": "64x4",
+              "coste": 704,
+              "filas_op": 96,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 264,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 4
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 1470,
+              "filas_op": 180,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 32,
+              "config": "64x4",
+              "coste": 704,
+              "filas_op": 96,
+              "k_mul_max": 15,
+              "pre_reducciones": 2,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 264,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 5
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 1680,
+              "filas_op": 210,
+              "k_mul_max": 1,
+              "pre_reducciones": 6,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 32,
+              "config": "64x4",
+              "coste": 928,
+              "filas_op": 128,
+              "k_mul_max": 15,
+              "pre_reducciones": 3,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 264,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 6
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 1890,
+              "filas_op": 240,
+              "k_mul_max": 1,
+              "pre_reducciones": 7,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 32,
+              "config": "64x4",
+              "coste": 928,
+              "filas_op": 128,
+              "k_mul_max": 15,
+              "pre_reducciones": 3,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 264,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 7
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 2100,
+              "filas_op": 270,
+              "k_mul_max": 1,
+              "pre_reducciones": 8,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 32,
+              "config": "64x4",
+              "coste": 1152,
+              "filas_op": 160,
+              "k_mul_max": 15,
+              "pre_reducciones": 4,
+              "r_crit": 1,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 264,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "86x3",
+          "ganadores": [
+            "86x3"
+          ],
+          "r": 8
+        }
+      ]
+    },
+    "bn254": {
+      "double": [
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 630,
+              "filas_op": 30,
+              "k_mul_max": 1,
+              "pre_reducciones": 0,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 297,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 0
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 1050,
+              "filas_op": 90,
+              "k_mul_max": 1,
+              "pre_reducciones": 1,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 297,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 1
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 1470,
+              "filas_op": 150,
+              "k_mul_max": 1,
+              "pre_reducciones": 2,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 297,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 2
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 1890,
+              "filas_op": 210,
+              "k_mul_max": 1,
+              "pre_reducciones": 3,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 297,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 3
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 2310,
+              "filas_op": 270,
+              "k_mul_max": 1,
+              "pre_reducciones": 4,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 297,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 4
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 2730,
+              "filas_op": 330,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 297,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 5
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 3150,
+              "filas_op": 390,
+              "k_mul_max": 1,
+              "pre_reducciones": 6,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 297,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 6
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 3570,
+              "filas_op": 450,
+              "k_mul_max": 1,
+              "pre_reducciones": 7,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 297,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 7
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 60,
+              "config": "85x3",
+              "coste": 3990,
+              "filas_op": 510,
+              "k_mul_max": 1,
+              "pre_reducciones": 8,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 66,
+              "config": "86x3",
+              "coste": 297,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 8
+        }
+      ],
+      "full_q": [
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 525,
+              "filas_op": 30,
+              "k_mul_max": 1,
+              "pre_reducciones": 0,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 48,
+              "config": "127x2",
+              "coste": 272,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 279,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 0
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 840,
+              "filas_op": 75,
+              "k_mul_max": 1,
+              "pre_reducciones": 1,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 48,
+              "config": "127x2",
+              "coste": 272,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 279,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 1
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 1155,
+              "filas_op": 120,
+              "k_mul_max": 1,
+              "pre_reducciones": 2,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 48,
+              "config": "127x2",
+              "coste": 272,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 279,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 2
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 1470,
+              "filas_op": 165,
+              "k_mul_max": 1,
+              "pre_reducciones": 3,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 48,
+              "config": "127x2",
+              "coste": 272,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 279,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 3
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 1785,
+              "filas_op": 210,
+              "k_mul_max": 1,
+              "pre_reducciones": 4,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 48,
+              "config": "127x2",
+              "coste": 272,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 279,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 4
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 2100,
+              "filas_op": 255,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 48,
+              "config": "127x2",
+              "coste": 272,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 279,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 5
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 2415,
+              "filas_op": 300,
+              "k_mul_max": 1,
+              "pre_reducciones": 6,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 48,
+              "config": "127x2",
+              "coste": 272,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 279,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 6
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 2730,
+              "filas_op": 345,
+              "k_mul_max": 1,
+              "pre_reducciones": 7,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 48,
+              "config": "127x2",
+              "coste": 272,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 279,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 7
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 45,
+              "config": "85x3",
+              "coste": 3045,
+              "filas_op": 390,
+              "k_mul_max": 1,
+              "pre_reducciones": 8,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 48,
+              "config": "127x2",
+              "coste": 272,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 48,
+              "config": "86x3",
+              "coste": 279,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 8
+        }
+      ],
+      "m_scaled": [
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 840,
+              "filas_op": 30,
+              "k_mul_max": 1,
+              "pre_reducciones": 0,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 330,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 0
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 1470,
+              "filas_op": 120,
+              "k_mul_max": 1,
+              "pre_reducciones": 1,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 330,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 1
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 2100,
+              "filas_op": 210,
+              "k_mul_max": 1,
+              "pre_reducciones": 2,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 330,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 2
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 2730,
+              "filas_op": 300,
+              "k_mul_max": 1,
+              "pre_reducciones": 3,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 330,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 3
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 3360,
+              "filas_op": 390,
+              "k_mul_max": 1,
+              "pre_reducciones": 4,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 330,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 4
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 3990,
+              "filas_op": 480,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 330,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 5
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 4620,
+              "filas_op": 570,
+              "k_mul_max": 1,
+              "pre_reducciones": 6,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 330,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 6
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 5250,
+              "filas_op": 660,
+              "k_mul_max": 1,
+              "pre_reducciones": 7,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 330,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 7
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 90,
+              "config": "85x3",
+              "coste": 5880,
+              "filas_op": 750,
+              "k_mul_max": 1,
+              "pre_reducciones": 8,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 64,
+              "config": "127x2",
+              "coste": 288,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 99,
+              "config": "86x3",
+              "coste": 330,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 8
+        }
+      ],
+      "min": [
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 315,
+              "filas_op": 30,
+              "k_mul_max": 1,
+              "pre_reducciones": 0,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 16,
+              "config": "127x2",
+              "coste": 240,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 246,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 0
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 420,
+              "filas_op": 45,
+              "k_mul_max": 1,
+              "pre_reducciones": 1,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 16,
+              "config": "127x2",
+              "coste": 240,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 246,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 1
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 525,
+              "filas_op": 60,
+              "k_mul_max": 1,
+              "pre_reducciones": 2,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 16,
+              "config": "127x2",
+              "coste": 240,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 246,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 2
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 630,
+              "filas_op": 75,
+              "k_mul_max": 1,
+              "pre_reducciones": 3,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 16,
+              "config": "127x2",
+              "coste": 240,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 246,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 3
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 735,
+              "filas_op": 90,
+              "k_mul_max": 1,
+              "pre_reducciones": 4,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 16,
+              "config": "127x2",
+              "coste": 240,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 246,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 4
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 840,
+              "filas_op": 105,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 16,
+              "config": "127x2",
+              "coste": 240,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 246,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 5
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 945,
+              "filas_op": 120,
+              "k_mul_max": 1,
+              "pre_reducciones": 6,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 16,
+              "config": "127x2",
+              "coste": 240,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 246,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 6
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 1050,
+              "filas_op": 135,
+              "k_mul_max": 1,
+              "pre_reducciones": 7,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 16,
+              "config": "127x2",
+              "coste": 240,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 246,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 7
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 15,
+              "config": "85x3",
+              "coste": 1155,
+              "filas_op": 150,
+              "k_mul_max": 1,
+              "pre_reducciones": 8,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 16,
+              "config": "127x2",
+              "coste": 240,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 15,
+              "config": "86x3",
+              "coste": 246,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 8
+        }
+      ],
+      "pass": [
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 420,
+              "filas_op": 30,
+              "k_mul_max": 1,
+              "pre_reducciones": 0,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 32,
+              "config": "127x2",
+              "coste": 256,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 264,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 0
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 630,
+              "filas_op": 60,
+              "k_mul_max": 1,
+              "pre_reducciones": 1,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 32,
+              "config": "127x2",
+              "coste": 256,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 264,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 1
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 840,
+              "filas_op": 90,
+              "k_mul_max": 1,
+              "pre_reducciones": 2,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 32,
+              "config": "127x2",
+              "coste": 256,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 264,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 2
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 1050,
+              "filas_op": 120,
+              "k_mul_max": 1,
+              "pre_reducciones": 3,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 32,
+              "config": "127x2",
+              "coste": 256,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 264,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 3
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 1260,
+              "filas_op": 150,
+              "k_mul_max": 1,
+              "pre_reducciones": 4,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 32,
+              "config": "127x2",
+              "coste": 256,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 264,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 4
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 1470,
+              "filas_op": 180,
+              "k_mul_max": 1,
+              "pre_reducciones": 5,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 32,
+              "config": "127x2",
+              "coste": 256,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 264,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 5
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 1680,
+              "filas_op": 210,
+              "k_mul_max": 1,
+              "pre_reducciones": 6,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 32,
+              "config": "127x2",
+              "coste": 256,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 264,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 6
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 1890,
+              "filas_op": 240,
+              "k_mul_max": 1,
+              "pre_reducciones": 7,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 32,
+              "config": "127x2",
+              "coste": 256,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 264,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 7
+        },
+        {
+          "N": 7,
+          "costes": [
+            {
+              "C_red": 30,
+              "config": "85x3",
+              "coste": 2100,
+              "filas_op": 270,
+              "k_mul_max": 1,
+              "pre_reducciones": 8,
+              "r_crit": 0,
+              "reducciones": 7
+            },
+            {
+              "C_red": 32,
+              "config": "127x2",
+              "coste": 256,
+              "filas_op": 32,
+              "k_mul_max": 16383,
+              "pre_reducciones": 0,
+              "r_crit": 89,
+              "reducciones": 1
+            },
+            {
+              "C_red": 33,
+              "config": "86x3",
+              "coste": 264,
+              "filas_op": 33,
+              "k_mul_max": 349524,
+              "pre_reducciones": 0,
+              "r_crit": 417,
+              "reducciones": 1
+            }
+          ],
+          "ganador": "127x2",
+          "ganadores": [
+            "127x2"
+          ],
+          "r": 8
+        }
+      ]
+    }
+  },
+  "parte_e_predicciones": {
+    "bits_64x4_r2": 72,
+    "bls_64x4_solo_r01_double": true,
+    "bls_64x4_solo_r01_full_q": true,
+    "bls_64x4_solo_r01_m_scaled": false,
+    "bls_64x4_solo_r01_min": true,
+    "bls_64x4_solo_r01_pass": true,
+    "bls_86x3_desde_r2_double": true,
+    "bls_86x3_desde_r2_full_q": true,
+    "bls_86x3_desde_r2_m_scaled": true,
+    "bls_86x3_desde_r2_min": true,
+    "bls_86x3_desde_r2_pass": true,
+    "bn254_127x2_todo_double": true,
+    "bn254_127x2_todo_full_q": true,
+    "bn254_127x2_todo_m_scaled": true,
+    "bn254_127x2_todo_min": true,
+    "bn254_127x2_todo_pass": true,
+    "desborde_64x4_r2": true,
+    "perfiles_bls12_381_double": [
+      "86x3"
+    ],
+    "perfiles_bls12_381_full_q": [
+      "86x3"
+    ],
+    "perfiles_bls12_381_m_scaled": [
+      "86x3"
+    ],
+    "perfiles_bls12_381_min": [
+      "86x3"
+    ],
+    "perfiles_bls12_381_pass": [
+      "86x3"
+    ],
+    "perfiles_bn254_double": [
+      "127x2"
+    ],
+    "perfiles_bn254_full_q": [
+      "127x2"
+    ],
+    "perfiles_bn254_m_scaled": [
+      "127x2"
+    ],
+    "perfiles_bn254_min": [
+      "127x2"
+    ],
+    "perfiles_bn254_pass": [
+      "127x2"
+    ],
+    "pre_red_64x4_r2": 1,
+    "pre_red_86x3_r5": 0,
+    "primer_r_64x4": 2,
+    "rcrit_127x2": 89,
+    "rcrit_64x4": 1,
+    "rcrit_85x3": 0,
+    "rcrit_86x3": 417
+  },
+  "parte_f_veredicto": "El fan-in aditivo r entra por la caja: S_max(f)=(m_qm+k_mul*m_v) f^2 L^2+(k_add+1) f L, f=r+1. Con b=18, 64x4 (range_bits 71, caja 68) admite r_crit=1; r=2 (f=3) da 72>71 y fuerza una pre-reduccion. 127x2 (143, 130) admite r_crit=89 y 86x3 (107, 90) admite r_crit=417: ambos sin pre-reduccion para r=5. Con sumas gratis pero pre-reduccion forzada, en BLS12-381 64x4 solo gana en r=0,1 y 86x3 es ganador unico desde r=2 en todos los perfiles ECC/pairing; en BN254 127x2 gana todos los perfiles. No se afirma que halo2-lib cobre esta regla: se modela floor(r/(r_crit+1)) pre-reducciones por multiplicacion con el mismo C_red de PORT_28.",
+  "resumen": {
+    "bls_86x3_unico_perfiles": true,
+    "bn254_127x2_unico_perfiles": true,
+    "campos": 2,
+    "configs": 6,
+    "perfiles": 4,
+    "rcrit": {
+      "bls12_381": {
+        "64x4": 1,
+        "85x3": 0,
+        "86x3": 417
+      },
+      "bn254": {
+        "127x2": 89,
+        "85x3": 0,
+        "86x3": 417
+      }
+    },
+    "reglas": 5
+  },
+  "sha256": "ac4a5ccc905db0fd035d50c237ec9736dcf369b35a2aff6dd7abb1952b7c1900",
+  "version": "1.0.0"
+}
