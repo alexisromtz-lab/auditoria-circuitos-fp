@@ -1,0 +1,1244 @@
+{
+  "esquema": "auditoria-circuitos-fp/h-zk-port-30",
+  "parte_a_modelo": {
+    "N_grid": [
+      2,
+      4,
+      8,
+      15,
+      16,
+      32,
+      256
+    ],
+    "R_grid": [
+      0,
+      1,
+      2,
+      5,
+      89,
+      90,
+      417,
+      418
+    ],
+    "S_max": "S_max = (m_qm + k_mul*m_v) L^2 + (k_add+1) L, L = 2^w-1",
+    "b": 18,
+    "contabilidad": {
+      "aditiva": "ceil(N/k_mul_max) + N*floor(r/(r_crit+1))",
+      "compartida": "max(ceil(N/k_mul_max), N*floor(r/(r_crit+1)))"
+    },
+    "nota": "C_red reutiliza las reglas de PORT_28. C2_primo usa el primo escalar exacto; es una cota de no-envolvente, no una medicion de halo2-lib.",
+    "regla_canonica": "pass",
+    "restricciones": {
+      "C1": "w * m >= bits_p (cobertura)",
+      "C2_bits": "2 * w <= bits_p (no desborde del cuadrado)",
+      "C2_primo": "S_max(w, m, k_mul=1, k_add=0) < p (no envolvente modulo p nativo)"
+    },
+    "sumas": "gratis en filas (cobrar_suma=False); r via pre-reduccion"
+  },
+  "parte_b_admisibilidad": {
+    "bls12_381": {
+      "127x2": {
+        "C1_cobertura": false,
+        "C2_bits": true,
+        "C2_primo": false,
+        "L2": 28948022309329048855892746252171976962977213799489202546401021394546514198529,
+        "L2_mayor_p": false,
+        "S_max": 115792089237316195423570985008687907852078996381417279417335772881901940899843,
+        "S_max_mayor_p": true,
+        "bits_p": 255,
+        "legal_c2bits": false,
+        "legal_primo": false,
+        "m": 2,
+        "motivo": "C1",
+        "p_bits": 255,
+        "w": 127
+      },
+      "128x2": {
+        "C1_cobertura": true,
+        "C2_bits": false,
+        "C2_primo": false,
+        "L2": 115792089237316195423570985008687907852589419931798687112530834793049593217025,
+        "L2_mayor_p": true,
+        "S_max": 463168356949264781694283940034751631410697962094115686913586713779630141079555,
+        "S_max_mayor_p": true,
+        "bits_p": 255,
+        "legal_c2bits": false,
+        "legal_primo": false,
+        "m": 2,
+        "motivo": "C2_bits",
+        "p_bits": 255,
+        "w": 128
+      },
+      "64x4": {
+        "C1_cobertura": true,
+        "C2_bits": true,
+        "C2_primo": true,
+        "L2": 340282366920938463426481119284349108225,
+        "L2_mayor_p": false,
+        "S_max": 2722258935367507707430295698348502417415,
+        "S_max_mayor_p": false,
+        "bits_p": 255,
+        "legal_c2bits": true,
+        "legal_primo": true,
+        "m": 4,
+        "motivo": "legal",
+        "p_bits": 255,
+        "w": 64
+      },
+      "85x3": {
+        "C1_cobertura": true,
+        "C2_bits": true,
+        "C2_primo": true,
+        "L2": 1496577676626844588240573191330221356791407742812161,
+        "L2_mayor_p": false,
+        "S_max": 8979466059761067529443439186666954368416580047470597,
+        "S_max_mayor_p": false,
+        "bits_p": 255,
+        "legal_c2bits": true,
+        "legal_primo": true,
+        "m": 3,
+        "motivo": "legal",
+        "p_bits": 255,
+        "w": 85
+      },
+      "86x3": {
+        "C1_cobertura": true,
+        "C2_bits": true,
+        "C2_primo": true,
+        "L2": 5986310706507378352962292920063390337838165333639169,
+        "L2_mayor_p": false,
+        "S_max": 35917864239044270117773757597751594482365259183030277,
+        "S_max_mayor_p": false,
+        "bits_p": 255,
+        "legal_c2bits": true,
+        "legal_primo": true,
+        "m": 3,
+        "motivo": "legal",
+        "p_bits": 255,
+        "w": 86
+      }
+    },
+    "bn254": {
+      "127x2": {
+        "C1_cobertura": true,
+        "C2_bits": true,
+        "C2_primo": false,
+        "L2": 28948022309329048855892746252171976962977213799489202546401021394546514198529,
+        "L2_mayor_p": true,
+        "S_max": 115792089237316195423570985008687907852078996381417279417335772881901940899843,
+        "S_max_mayor_p": true,
+        "bits_p": 254,
+        "legal_c2bits": true,
+        "legal_primo": false,
+        "m": 2,
+        "motivo": "C2_primo",
+        "p_bits": 254,
+        "w": 127
+      },
+      "128x2": {
+        "C1_cobertura": true,
+        "C2_bits": false,
+        "C2_primo": false,
+        "L2": 115792089237316195423570985008687907852589419931798687112530834793049593217025,
+        "L2_mayor_p": true,
+        "S_max": 463168356949264781694283940034751631410697962094115686913586713779630141079555,
+        "S_max_mayor_p": true,
+        "bits_p": 254,
+        "legal_c2bits": false,
+        "legal_primo": false,
+        "m": 2,
+        "motivo": "C2_bits",
+        "p_bits": 254,
+        "w": 128
+      },
+      "85x3": {
+        "C1_cobertura": true,
+        "C2_bits": true,
+        "C2_primo": true,
+        "L2": 1496577676626844588240573191330221356791407742812161,
+        "L2_mayor_p": false,
+        "S_max": 8979466059761067529443439186666954368416580047470597,
+        "S_max_mayor_p": false,
+        "bits_p": 254,
+        "legal_c2bits": true,
+        "legal_primo": true,
+        "m": 3,
+        "motivo": "legal",
+        "p_bits": 254,
+        "w": 85
+      },
+      "86x3": {
+        "C1_cobertura": true,
+        "C2_bits": true,
+        "C2_primo": true,
+        "L2": 5986310706507378352962292920063390337838165333639169,
+        "L2_mayor_p": false,
+        "S_max": 35917864239044270117773757597751594482365259183030277,
+        "S_max_mayor_p": false,
+        "bits_p": 254,
+        "legal_c2bits": true,
+        "legal_primo": true,
+        "m": 3,
+        "motivo": "legal",
+        "p_bits": 254,
+        "w": 86
+      }
+    }
+  },
+  "parte_c_legales": {
+    "bls12_381": {
+      "C2_bits": [
+        "85x3",
+        "64x4",
+        "86x3"
+      ],
+      "primo": [
+        "85x3",
+        "64x4",
+        "86x3"
+      ]
+    },
+    "bn254": {
+      "C2_bits": [
+        "85x3",
+        "127x2",
+        "86x3"
+      ],
+      "primo": [
+        "85x3",
+        "86x3"
+      ]
+    }
+  },
+  "parte_d_diagrama": {
+    "bls12_381": {
+      "C2_bits": {
+        "aditiva": {
+          "filas": [
+            {
+              "N": 2,
+              "ganadores": [
+                "64x4",
+                "64x4",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 4,
+              "ganadores": [
+                "64x4",
+                "64x4",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 8,
+              "ganadores": [
+                "64x4",
+                "64x4",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 15,
+              "ganadores": [
+                "64x4",
+                "64x4",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 16,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 32,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 256,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            }
+          ],
+          "pares": [
+            "85x3",
+            "64x4",
+            "86x3"
+          ]
+        },
+        "compartida": {
+          "filas": [
+            {
+              "N": 2,
+              "ganadores": [
+                "64x4",
+                "64x4",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 4,
+              "ganadores": [
+                "64x4",
+                "64x4",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 8,
+              "ganadores": [
+                "64x4",
+                "64x4",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 15,
+              "ganadores": [
+                "64x4",
+                "64x4",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 16,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 32,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 256,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            }
+          ],
+          "pares": [
+            "85x3",
+            "64x4",
+            "86x3"
+          ]
+        }
+      },
+      "primo": {
+        "aditiva": {
+          "filas": [
+            {
+              "N": 2,
+              "ganadores": [
+                "64x4",
+                "64x4",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 4,
+              "ganadores": [
+                "64x4",
+                "64x4",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 8,
+              "ganadores": [
+                "64x4",
+                "64x4",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 15,
+              "ganadores": [
+                "64x4",
+                "64x4",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 16,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 32,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 256,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            }
+          ],
+          "pares": [
+            "85x3",
+            "64x4",
+            "86x3"
+          ]
+        },
+        "compartida": {
+          "filas": [
+            {
+              "N": 2,
+              "ganadores": [
+                "64x4",
+                "64x4",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 4,
+              "ganadores": [
+                "64x4",
+                "64x4",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 8,
+              "ganadores": [
+                "64x4",
+                "64x4",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 15,
+              "ganadores": [
+                "64x4",
+                "64x4",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 16,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 32,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 256,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            }
+          ],
+          "pares": [
+            "85x3",
+            "64x4",
+            "86x3"
+          ]
+        }
+      }
+    },
+    "bn254": {
+      "C2_bits": {
+        "aditiva": {
+          "filas": [
+            {
+              "N": 2,
+              "ganadores": [
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 4,
+              "ganadores": [
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 8,
+              "ganadores": [
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 15,
+              "ganadores": [
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 16,
+              "ganadores": [
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 32,
+              "ganadores": [
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 256,
+              "ganadores": [
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            }
+          ],
+          "pares": [
+            "85x3",
+            "127x2",
+            "86x3"
+          ]
+        },
+        "compartida": {
+          "filas": [
+            {
+              "N": 2,
+              "ganadores": [
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 4,
+              "ganadores": [
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 8,
+              "ganadores": [
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 15,
+              "ganadores": [
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 16,
+              "ganadores": [
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 32,
+              "ganadores": [
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 256,
+              "ganadores": [
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "127x2",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            }
+          ],
+          "pares": [
+            "85x3",
+            "127x2",
+            "86x3"
+          ]
+        }
+      },
+      "primo": {
+        "aditiva": {
+          "filas": [
+            {
+              "N": 2,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 4,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 8,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 15,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 16,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 32,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 256,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            }
+          ],
+          "pares": [
+            "85x3",
+            "86x3"
+          ]
+        },
+        "compartida": {
+          "filas": [
+            {
+              "N": 2,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 4,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 8,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 15,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 16,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 32,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            },
+            {
+              "N": 256,
+              "ganadores": [
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3",
+                "86x3"
+              ]
+            }
+          ],
+          "pares": [
+            "85x3",
+            "86x3"
+          ]
+        }
+      }
+    }
+  },
+  "parte_e_predicciones": {
+    "127x2_bls_motivo": "C1",
+    "127x2_bn_motivo": "C2_primo",
+    "128x2_bls_motivo": "C2_bits",
+    "64x4_bls_legal_primo": true,
+    "86x3_bls_legal_primo": true,
+    "86x3_bn_legal_primo": true,
+    "acuerdo_aditiva_compartida_bls12_381_C2_bits": true,
+    "acuerdo_aditiva_compartida_bls12_381_primo": true,
+    "acuerdo_aditiva_compartida_bn254_C2_bits": true,
+    "bls_64x4_ausente_m_scaled": true,
+    "bls_64x4_reaparece_fuera_rect_min": true,
+    "bls_64x4_region_exacta_aditiva": true,
+    "bls_64x4_region_exacta_compartida": true,
+    "bls_64x4_region_exacta_reglas_pas_fullq_double": true,
+    "bn_127x2_c2bits_gana_hasta_r89_aditiva": true,
+    "bn_86x3_primo_todo_aditiva": true,
+    "convergencia_86x3_primo_aditiva": true,
+    "primos_bits_coinciden_bits_p": true
+  },
+  "parte_f_reglas": {
+    "double": {
+      "acuerdo_aditiva_compartida": {
+        "bls12_381": {
+          "C2_bits": true,
+          "primo": true
+        },
+        "bn254": {
+          "C2_bits": true,
+          "primo": true
+        }
+      },
+      "bls_64x4_region": {
+        "aditiva": {
+          "64x4_fuera_rect": true,
+          "region_exacta": true,
+          "todo_rect_64x4": true
+        },
+        "compartida": {
+          "64x4_fuera_rect": true,
+          "region_exacta": true,
+          "todo_rect_64x4": true
+        }
+      },
+      "bn_127x2_c2bits": {
+        "aditiva": true,
+        "compartida": true
+      },
+      "bn_86x3_primo": {
+        "aditiva": true,
+        "compartida": true
+      },
+      "convergencia_86x3_primo": {
+        "aditiva": true,
+        "compartida": true
+      }
+    },
+    "full_q": {
+      "acuerdo_aditiva_compartida": {
+        "bls12_381": {
+          "C2_bits": true,
+          "primo": true
+        },
+        "bn254": {
+          "C2_bits": true,
+          "primo": true
+        }
+      },
+      "bls_64x4_region": {
+        "aditiva": {
+          "64x4_fuera_rect": true,
+          "region_exacta": true,
+          "todo_rect_64x4": true
+        },
+        "compartida": {
+          "64x4_fuera_rect": true,
+          "region_exacta": true,
+          "todo_rect_64x4": true
+        }
+      },
+      "bn_127x2_c2bits": {
+        "aditiva": true,
+        "compartida": true
+      },
+      "bn_86x3_primo": {
+        "aditiva": true,
+        "compartida": true
+      },
+      "convergencia_86x3_primo": {
+        "aditiva": true,
+        "compartida": true
+      }
+    },
+    "m_scaled": {
+      "acuerdo_aditiva_compartida": {
+        "bls12_381": {
+          "C2_bits": true,
+          "primo": true
+        },
+        "bn254": {
+          "C2_bits": true,
+          "primo": true
+        }
+      },
+      "bls_64x4_region": {
+        "aditiva": {
+          "64x4_fuera_rect": true,
+          "region_exacta": false,
+          "todo_rect_64x4": false
+        },
+        "compartida": {
+          "64x4_fuera_rect": true,
+          "region_exacta": false,
+          "todo_rect_64x4": false
+        }
+      },
+      "bn_127x2_c2bits": {
+        "aditiva": true,
+        "compartida": true
+      },
+      "bn_86x3_primo": {
+        "aditiva": true,
+        "compartida": true
+      },
+      "convergencia_86x3_primo": {
+        "aditiva": true,
+        "compartida": true
+      }
+    },
+    "min": {
+      "acuerdo_aditiva_compartida": {
+        "bls12_381": {
+          "C2_bits": true,
+          "primo": true
+        },
+        "bn254": {
+          "C2_bits": true,
+          "primo": true
+        }
+      },
+      "bls_64x4_region": {
+        "aditiva": {
+          "64x4_fuera_rect": false,
+          "region_exacta": false,
+          "todo_rect_64x4": true
+        },
+        "compartida": {
+          "64x4_fuera_rect": false,
+          "region_exacta": false,
+          "todo_rect_64x4": true
+        }
+      },
+      "bn_127x2_c2bits": {
+        "aditiva": true,
+        "compartida": true
+      },
+      "bn_86x3_primo": {
+        "aditiva": true,
+        "compartida": true
+      },
+      "convergencia_86x3_primo": {
+        "aditiva": true,
+        "compartida": true
+      }
+    },
+    "pass": {
+      "acuerdo_aditiva_compartida": {
+        "bls12_381": {
+          "C2_bits": true,
+          "primo": true
+        },
+        "bn254": {
+          "C2_bits": true,
+          "primo": true
+        }
+      },
+      "bls_64x4_region": {
+        "aditiva": {
+          "64x4_fuera_rect": true,
+          "region_exacta": true,
+          "todo_rect_64x4": true
+        },
+        "compartida": {
+          "64x4_fuera_rect": true,
+          "region_exacta": true,
+          "todo_rect_64x4": true
+        }
+      },
+      "bn_127x2_c2bits": {
+        "aditiva": true,
+        "compartida": true
+      },
+      "bn_86x3_primo": {
+        "aditiva": true,
+        "compartida": true
+      },
+      "convergencia_86x3_primo": {
+        "aditiva": true,
+        "compartida": true
+      }
+    }
+  },
+  "parte_g_veredicto": "La asimetria BN254/BLS12-381 no es de costo sino de paridad: con C1&C2_bits, BN254 (254, par) admite 127x2 (desborde exacto 2w=bits_p) mientras BLS12-381 (255, impar) no admite ningun 2-limbo (2w=255 imposible), forzando m>=3; 128x2 en BLS cae por C2_bits (256>255), no por el tope [64,128) del barrido.  Al anadir C2_primo, 127x2 tambien sale de BN254 (L^2>p, S_max>p) y ambas curvas convergen a 86x3 fuera del rectangulo {2<=N<=15}x{0<=r<=1}.  En BLS, 64x4 solo gana dentro de ese rectangulo cuando Reduce es caro de fila (pass/full_q/double), con contabilidad aditiva y compartida por igual (sin acoplamiento cruzado en el borde); con C_red barato y casi igual entre configs (min, C64=16 ~ C86=15) el ahorro de 1 fila/op reaparece en bandas de N grande (efecto sierra), y con amortizacion proporcional a limbos (m_scaled, C64=128 > C86=99) 64x4 no gana nunca.",
+  "resumen": {
+    "campos": 2,
+    "candidatos": 9,
+    "legales_c2bits": {
+      "bls12_381": 3,
+      "bn254": 3
+    },
+    "legales_primo": {
+      "bls12_381": 3,
+      "bn254": 2
+    },
+    "reglas": 5,
+    "todas_predicciones_ok": true
+  },
+  "sha256": "fbdadad2c68a13275a9d820abfadef52deb05e38561c4cdb4a270aa9d6242923",
+  "version": "1.0.0"
+}
