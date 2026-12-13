@@ -23,18 +23,32 @@ Teorema 1 (criterio exacto).  Con ``K_max(t) = t m L`` exacto (lema de
 ``H_ZK_PORT_20``), el umbral de un pliegue de un solo limb en ``k0`` es
 ``t(k0) = ceil(pico(k0) / (m L))`` con ``pico(k0) = max_k K_k``.  Luego
 
-    t_single = min_{k0} ceil(pico(k0) / (m L)),
+    t_single = min_{k0} ceil(pico(k0) / (m L)).
 
-y el ancla ``k0 = 0`` es optima si y solo si ``delta <= Delta_max``, donde
-``delta = c mod (m L)``, ``Delta(k0) = c - pico(k0)`` (con ``pico(0) = c``)
-y ``Delta_max = max_{k0 >= 1} Delta(k0)``.  No hace falta buscar testigos:
-``Delta_max`` se evalua en ``O(m^2)``.
+La referencia del criterio es el pico real del ancla, ``P0 = pico(0) = K_0``,
+no ``c = p // B``: por el Teorema 3 de ``H_ZK_PORT_24``,
+``K_0 = c - t1`` con ``t1 = (s_0 - p0)/B >= 0`` el acarreo bajo del ancla.
+Con ``t_ancla = ceil(P0 / (m L))``, ``delta_P = P0 - (t_ancla - 1) m L``
+(en ``(0, m L]``) y ``Delta_P(k0) = P0 - pico(k0)``, el ancla ``k0 = 0`` es
+optima si y solo si
 
-La equivalencia exige ``t_ancla >= 2``: si ``c < m L`` entonces ``t = 1`` en
+    delta_P <= Delta_P_max,   Delta_P_max = max_{k0 >= 1} Delta_P(k0),
+
+y no hace falta buscar testigos: se evalua en ``O(m^2)``.
+
+La equivalencia exige ``t_ancla >= 2``: si ``P0 < m L`` entonces ``t = 1`` en
 todas las posiciones, el umbral no puede bajar y ``desfase = 0`` aunque
-``delta <= Delta_max``.  La saturacion en ``t = 1`` se declara aparte y se
-verifica como ``desfase = 0``; no es una excepcion del criterio sino del
+``delta_P <= Delta_P_max``.  La saturacion en ``t = 1`` se declara aparte y
+se verifica como ``desfase = 0``; no es una excepcion del criterio sino del
 piso ``max(1, .)`` de la caja.
+
+Correccion 3 (referencia del criterio).  La version 1.0.0 de este recibo
+enuncio el criterio sobre ``c``, suponiendo ``pico(0) = c``.  Vale solo si
+``t1 = 0``; con ``t1 >= 1`` los dos criterios discrepan.  En el barrido y el
+corpus de 1.0.0 se tenia ``t1 = 0`` en todos los casos medidos, por lo que
+sus veredictos se mantienen, pero el enunciado general era falso.  Aqui el
+criterio se refiere a ``P0`` y los campos ``delta_c`` y ``delta_max_c``
+conservan la forma antigua para dejar constancia de la diferencia.
 
 Teorema 2 (cota del dano).  Todo pliegue factible cumple
 
@@ -50,17 +64,21 @@ tiene ``K_{k0-1} >= -(m L + 1)`` (piso de la caja).  Ademas
            = (p - (m L + 1) B) / B >= c - (m L + 1),
 
 pues ``(m L + 1)(L + 1) = (m L + 1) B`` y ``p / B >= c``.  Como
-``pico(k0) >= K_{k0}``, se sigue ``Delta(k0) <= m L + 1``.
+``pico(k0) >= K_{k0}``, se sigue ``Delta(k0) <= m L + 1``.  El Teorema 4 de
+``H_ZK_PORT_24`` afila esto a ``Delta(k0) <= m L``.
 
-Corolario 3.  ``desfase = t_ancla - t_single <= 2``; y si ``delta >= 2``
-entonces ``desfase <= 1``.  Anclar en ``k0 = 0`` nunca subestima ``t``: es
-cota superior exacta salvo una unidad, y en el corpus medido (312 casos
-barridos mas los adversariales construidos) sobreestima a lo sumo ``1``.
+Corolario 3.  ``desfase = t_ancla - t_single <= 1`` para todo pliegue
+factible; la prueba esta en el Corolario 5 de ``H_ZK_PORT_24`` y no depende
+de ``delta``.  La version 1.0.0 solo alcanzaba ``<= 2``, y ``<= 1`` bajo
+``delta >= 2``.  Anclar en ``k0 = 0`` nunca subestima ``t``: es cota
+superior exacta salvo una unidad, y en el corpus medido sobreestima a lo
+sumo ``1``.
 
-El adversario ``delta = 1`` se construye por congruencia: con
+El adversario ``delta = c mod (m L) = 1`` se construye por congruencia: con
 ``c = 1 + j (m L)`` y ``p = c B + s`` se tiene ``delta = 1`` para todo
 ``s in [0, B)``, de modo que el borde del Teorema 2 se puede muestrear sin
-buscar primos.
+buscar primos.  Ese borde es justo el regimen donde ``t1`` deja de anularse
+y el criterio antiguo falla.
 
 Solo biblioteca estandar, aritmetica entera exacta, cero ``float``.
 """
@@ -76,7 +94,7 @@ import portabilidad_ff_c3_anatomia as ant
 
 RAIZ = "auditoria-circuitos-fp"
 ESQUEMA = RAIZ + "/h-zk-port-21"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 RUTA_RECIBO = "RECIBO_PORTABILIDAD_FF_C3_FRONTERA_M4.json"
 RUTA_20 = "RECIBO_PORTABILIDAD_FF_C3_ANATOMIA.json"
 SHA_20 = ("3426980dba2658981cd791d417bd09448d6fab11"
@@ -166,23 +184,36 @@ def perfil(p, w, m):
         por_k0.append(fila)
     factibles = [f for f in filas if f["factible"]]
     desplazadas = [f for f in factibles if f["k0"] >= 1]
-    delta_max = (max(c - f["max_K"] for f in desplazadas)
-                 if desplazadas else None)
+    delta_max_c = (max(c - f["max_K"] for f in desplazadas)
+                   if desplazadas else None)
+    P0 = ancla["max_K"] if ancla["factible"] else None
+    t_ancla = ancla["t"] if ancla["factible"] else None
+    delta_P = (P0 - (t_ancla - 1) * mL) if P0 is not None else None
+    delta_P_max = (max(P0 - f["max_K"] for f in desplazadas)
+                   if desplazadas and P0 is not None else None)
     return {
         "p": p,
         "w": w,
         "m": m,
         "c": c,
+        "P0": P0,
         "m_L": mL,
         "delta": c % mL,
-        "t_ancla": ancla["t"] if ancla["factible"] else None,
+        "delta_c": c % mL,
+        "delta_ancla": (c - P0) if P0 is not None else None,
+        "delta_P": delta_P,
+        "delta_P_max": delta_P_max,
+        "t_ancla": t_ancla,
         "t_single": d["t_single"],
         "k0_optimo": d["k0_optimo"],
-        "desfase": ((ancla["t"] - d["t_single"])
-                    if ancla["factible"] else None),
-        "delta_max": delta_max,
-        "criterio": (None if delta_max is None
-                     else (c % mL) <= delta_max),
+        "desfase": ((t_ancla - d["t_single"])
+                    if t_ancla is not None else None),
+        "delta_max": delta_max_c,
+        "delta_max_c": delta_max_c,
+        "criterio_c": (None if delta_max_c is None
+                       else (c % mL) <= delta_max_c),
+        "criterio": (None if delta_P_max is None
+                     else delta_P <= delta_P_max),
         "por_k0": por_k0,
     }
 
@@ -246,6 +277,7 @@ def teoremas(corpus_filas):
     fallos_t1 = 0
     ver_sat = 0
     fallos_sat = 0
+    fallos_c = 0
     margen_num = 0
     margen_den = 1
     for per in corpus_filas:
@@ -263,11 +295,13 @@ def teoremas(corpus_filas):
             continue
         if per["t_ancla"] >= 2:
             ver_t1 += 1
-            esperado = per["delta"] <= per["delta_max"]
+            esperado = per["delta_P"] <= per["delta_P_max"]
             if esperado != per["criterio"]:
                 fallos_t1 += 1
             if esperado != (per["desfase"] > 0):
                 fallos_t1 += 1
+            if per["criterio_c"] != (per["desfase"] > 0):
+                fallos_c += 1
         else:
             ver_sat += 1
             if per["desfase"] != 0:
@@ -276,7 +310,12 @@ def teoremas(corpus_filas):
         "teorema_1": {
             "enunciado": (
                 "con t_ancla >= 2: t_single = min_k0 ceil(pico(k0)/(m L)) y "
-                "el ancla k0=0 es optima si y solo si delta <= Delta_max"),
+                "el ancla k0=0 es optima si y solo si delta_P <= Delta_P_max, "
+                "con delta_P y Delta_P referidos a P0 = K_0"),
+            "fallos_criterio_sobre_c": fallos_c,
+            "nota": (
+                "fallos_criterio_sobre_c cuenta las discrepancias de la "
+                "referencia antigua (c) frente al desfase observado"),
             "hipotesis": "t_ancla >= 2 (sin saturacion en t=1)",
             "casos": ver_t1,
             "casos_saturados": ver_sat,
@@ -285,7 +324,8 @@ def teoremas(corpus_filas):
             "saturados_sin_desfase": fallos_sat == 0,
         },
         "teorema_2": {
-            "enunciado": "Delta(k0) = c - pico(k0) <= m L + 1",
+            "enunciado": "Delta(k0) = c - pico(k0) <= m L + 1 "
+                         "(afilado a m L en H_ZK_PORT_24)",
             "prueba": (
                 "K_{k0} >= (p - (m L + 1) B)/B >= c - (m L + 1) usando el "
                 "piso K_{k0-1} >= -(m L + 1), (Q'M)_{k0} <= m (B-1)^2 y "
@@ -295,8 +335,10 @@ def teoremas(corpus_filas):
             "margen_maximo": "%d/%d" % (margen_num, margen_den),
         },
         "corolario_3": {
-            "enunciado": ("desfase <= 2; y si delta >= 2 entonces "
-                          "desfase <= 1"),
+            "enunciado": ("desfase <= 1 para todo pliegue factible "
+                          "(prueba en H_ZK_PORT_24, Corolario 5); la "
+                          "version 1.0.0 solo probaba <= 2, y <= 1 bajo "
+                          "delta >= 2"),
             "desfase_maximo_observado": max(
                 per["desfase"] for per in corpus_filas
                 if per["desfase"] is not None),
@@ -322,6 +364,13 @@ def adversario_delta_1():
             "salto": salto,
             "p": p,
             "delta": per["delta"],
+            "delta_c": per["delta_c"],
+            "delta_P": per["delta_P"],
+            "delta_ancla": per["delta_ancla"],
+            "P0": per["P0"],
+            "delta_P_max": per["delta_P_max"],
+            "criterio": per["criterio"],
+            "criterio_c": per["criterio_c"],
             "t_ancla": per["t_ancla"],
             "t_single": per["t_single"],
             "desfase": per["desfase"],
@@ -462,12 +511,15 @@ def construir_recibo():
             **teo,
             "veredicto": (
                 "Teorema 1 sin fallos (%d casos con t_ancla >= 2; %d casos "
-                "saturados en t=1, todos sin desfase): el criterio delta vs "
-                "Delta_max decide el desfase en O(m^2) sin buscar testigos. "
+                "saturados en t=1, todos sin desfase): el criterio "
+                "delta_P vs Delta_P_max, referido a P0 = K_0, decide el "
+                "desfase en O(m^2) sin buscar testigos. La referencia "
+                "antigua (c) discrepa en %d casos. "
                 "Teorema 2 sin violaciones (%d pliegues): Delta <= m L + 1, "
                 "margen maximo %s de m L."
                 % (teo["teorema_1"]["casos"],
                    teo["teorema_1"]["casos_saturados"],
+                   teo["teorema_1"]["fallos_criterio_sobre_c"],
                    teo["teorema_2"]["pliegues_verificados"],
                    teo["teorema_2"]["margen_maximo"])),
         },
@@ -476,9 +528,14 @@ def construir_recibo():
                 "c = 1 + j (m L), p = c B + (B-1): delta = 1 para todo j"),
             "casos": adv,
             "veredicto": (
-                "En el borde delta=1 el desfase medido es %s, no 2: la cota "
-                "del Corolario 3 se cumple y no se alcanza."
-                % sorted({str(a["desfase"]) for a in adv})),
+                "En el borde delta=1 el desfase medido es %s: la cota del "
+                "Corolario 3 se cumple y no se alcanza. La muestra de "
+                "adversarios de esta parte usa s = B-1 y solo alcanza "
+                "t1 = c - P0 en %s; con s mas pequeno (H_ZK_PORT_24) se "
+                "alcanza t1 >= 1, que es el unico regimen donde el criterio "
+                "de 1.0.0 fallaba y el de 1.1.0 no."
+                % (sorted({str(a["desfase"]) for a in adv}),
+                   sorted({str(a["delta_ancla"]) for a in adv}))),
         },
         "parte_d_bateria_multipliegue": {
             "casos": bat,
@@ -492,12 +549,16 @@ def construir_recibo():
                    sum(b["cubo"].get("factibles", 0) for b in bat))),
         },
         "parte_e_veredicto": (
-            "H_ZK_PORT_21 refina H_ZK_PORT_20: el desfase es generico "
-            "(57/312, en m=3,4,5), el criterio delta<=Delta_max lo decide "
-            "exactamente y la caida del pico nunca pasa de m L + 1, de modo "
-            "que anclar en k0=0 sobreestima t en a lo sumo 1 en todo el "
-            "corpus y en a lo sumo 2 por teorema. La bateria exhaustiva en "
-            "m=4 y m=5 no halla multi-pliegue ganador."),
+            "H_ZK_PORT_21 (v1.1.0) refina H_ZK_PORT_20: el desfase es "
+            "generico (57/312, en m=3,4,5), el criterio delta_P <= "
+            "Delta_P_max, referido a P0 = K_0, lo decide exactamente, y la "
+            "caida del pico nunca pasa de m L + 1 (afilada a m L por "
+            "H_ZK_PORT_24). Anclar en k0=0 sobreestima t en a lo sumo 1 en "
+            "todo el corpus y, por el Corolario 5 de H_ZK_PORT_24, en a lo "
+            "sumo 1 siempre. La bateria exhaustiva en m=4 y m=5 no halla "
+            "multi-pliegue ganador. La v1.0.0 enunciaba el criterio sobre "
+            "c = p // B, lo que solo vale cuando el acarreo bajo del ancla "
+            "t1 se anula."),
         "sha256": "",
     }
     canon = json.dumps(recibo, sort_keys=True, ensure_ascii=True,

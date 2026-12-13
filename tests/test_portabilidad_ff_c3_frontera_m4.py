@@ -90,16 +90,36 @@ class TestTeoremas(unittest.TestCase):
         self.assertEqual(self.t["teorema_1"]["casos"], no_sat)
 
     def test_t1_criterio_equivalente(self):
-        """Con t_ancla >= 2: delta <= Delta_max  <=>  desfase > 0."""
+        """Con t_ancla >= 2: delta_P <= Delta_P_max  <=>  desfase > 0."""
         vistos = 0
         for c in self.corpus:
             if c["t_ancla"] < 2:
                 self.assertEqual(c["desfase"], 0)
                 continue
-            self.assertEqual(c["delta"] <= c["delta_max"], c["desfase"] > 0,
+            self.assertEqual(c["delta_P"] <= c["delta_P_max"],
+                             c["desfase"] > 0,
+                             "%s/%s" % (c["nombre"], c["etiqueta"]))
+            self.assertEqual(c["delta_P"], c["delta_c"] - c["delta_ancla"],
                              "%s/%s" % (c["nombre"], c["etiqueta"]))
             vistos += 1
         self.assertEqual(vistos, self.t["teorema_1"]["casos"])
+
+    def test_referencia_del_criterio(self):
+        """delta_P se refiere a P0 = K_0, no a c, y t1 no es negativo."""
+        for c in self.corpus:
+            self.assertEqual(c["P0"], c["c"] - c["delta_ancla"])
+            self.assertGreaterEqual(c["delta_ancla"], 0)
+            self.assertGreaterEqual(c["delta_P"], 1)
+            self.assertLessEqual(c["delta_P"], c["m_L"])
+
+    def test_corolario_uno_sin_excepcion(self):
+        """desfase <= 1 en todo el corpus y en el barrido."""
+        for c in self.corpus:
+            if c["desfase"] is not None:
+                self.assertLessEqual(c["desfase"], 1,
+                                     "%s/%s" % (c["nombre"], c["etiqueta"]))
+        self.assertEqual(self.t["corolario_3"]["violaciones_dos"], 0)
+        self.assertEqual(self.t["corolario_3"]["desfase_maximo_observado"], 1)
 
     def test_t1_hipotesis_declarada(self):
         self.assertEqual(self.t["teorema_1"]["hipotesis"],
@@ -146,7 +166,8 @@ class TestTeoremas(unittest.TestCase):
                 if per["t_ancla"] < 2:
                     self.assertEqual(per["desfase"], 0)
                     continue
-                if (per["delta"] <= per["delta_max"]) != (per["desfase"] > 0):
+                pred = per["delta_P"] <= per["delta_P_max"]
+                if pred != (per["desfase"] > 0):
                     self.fail("criterio roto en %s w=%d" % (p, w))
                 hallados += per["desfase"]
         self.assertEqual(hallados, 57)

@@ -90,7 +90,8 @@ RAIZ_ESQ = "auditoria-circuitos-fp"
 ESQUEMA = RAIZ_ESQ + "/h-zk-port-24"
 VERSION = "1.0.0"
 RUTA_RECIBO = "RECIBO_PORTABILIDAD_FF_C3_COTA_AFILADA.json"
-SHA_21 = "eadb0af09527e803"
+SHA_21 = ("548a46e50cb5d7523529c69da4b621df4"
+          "fe7cd95af785e28da1f5b57752c7e0f")
 
 M_EXTERNO = lote.M_EXTERNO
 BN254 = lote.BN254

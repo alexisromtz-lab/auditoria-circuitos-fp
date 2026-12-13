@@ -1624,8 +1624,8 @@
  "parte_f_veredicto": "H_ZK_PORT_24 cierra el borde de H_ZK_PORT_21: la identidad de masa de digitos da Delta <= m L, el Lema B fija la referencia correcta en P0 y el Corolario 5 deja el desfase en {0,1} sin excepcion, con la formula cerrada demostrada. No se toca la sesion paralela ni se publica nada: freno activo, DOI pendiente.",
  "refina": {
   "esquema": "auditoria-circuitos-fp/h-zk-port-21",
-  "sha256": "eadb0af09527e803"
+  "sha256": "548a46e50cb5d7523529c69da4b621df4fe7cd95af785e28da1f5b57752c7e0f"
  },
- "sha256": "cc375169c5e000d4e90abad858d0386680939ed79a7b314bb056c4b4896fe7ac",
+ "sha256": "d1964bf383d3caa2e5dc022b3a7209cd50090120ab237ab701ce9ed9f565cfc1",
  "version": "1.0.0"
 }

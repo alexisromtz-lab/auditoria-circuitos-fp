@@ -75,10 +75,17 @@
   },
   "corpus": [
    {
+    "P0": 49039857307708443467467104868809893875799651909875269631,
     "c": 49039857307708443467467104868809893875799651909875269631,
     "criterio": true,
+    "criterio_c": true,
     "delta": 35184372088831,
+    "delta_P": 35184372088831,
+    "delta_P_max": 425433634817336500821,
+    "delta_ancla": 0,
+    "delta_c": 35184372088831,
     "delta_max": 425433634817336500821,
+    "delta_max_c": 425433634817336500821,
     "desfase": 1,
     "etiqueta": "w70",
     "k0_optimo": 1,
@@ -126,10 +133,17 @@
     "w": 70
    },
    {
+    "P0": 766247770432944429179173513575154591809369561091801087,
     "c": 766247770432944429179173513575154591809369561091801087,
     "criterio": true,
+    "criterio_c": true,
     "delta": 134217727,
+    "delta_P": 134217727,
+    "delta_P_max": 33400396866930482383567,
+    "delta_ancla": 0,
+    "delta_c": 134217727,
     "delta_max": 33400396866930482383567,
+    "delta_max_c": 33400396866930482383567,
     "desfase": 1,
     "etiqueta": "w76",
     "k0_optimo": 1,
@@ -177,10 +191,17 @@
     "w": 76
    },
    {
+    "P0": 47890485652059026823698344598447161988085597568237567,
     "c": 47890485652059026823698344598447161988085597568237567,
     "criterio": true,
+    "criterio_c": true,
     "delta": 32767,
+    "delta_P": 32767,
+    "delta_P_max": 514277242998937670561105,
+    "delta_ancla": 0,
+    "delta_c": 32767,
     "delta_max": 514277242998937670561105,
+    "delta_max_c": 514277242998937670561105,
     "desfase": 1,
     "etiqueta": "w80",
     "k0_optimo": 1,
@@ -228,10 +249,17 @@
     "w": 80
    },
    {
+    "P0": 680564733841876926926749214863536422910,
     "c": 680564733841876926926749214863536422911,
     "criterio": false,
+    "criterio_c": false,
     "delta": 170141183460469231731687303715884105733,
+    "delta_P": 170141183460469231731687303715884105732,
+    "delta_P_max": 1343874007781611652322981084658277534,
+    "delta_ancla": 1,
+    "delta_c": 170141183460469231731687303715884105733,
     "delta_max": 1343874007781611652322981084658277535,
+    "delta_max_c": 1343874007781611652322981084658277535,
     "desfase": 0,
     "etiqueta": "w_ff126",
     "k0_optimo": 0,
@@ -271,10 +299,17 @@
     "w": 126
    },
    {
+    "P0": 49039857307708443467467104868809893875799651909875269631,
     "c": 49039857307708443467467104868809893875799651909875269631,
     "criterio": true,
+    "criterio_c": true,
     "delta": 8796093022207,
+    "delta_P": 8796093022207,
+    "delta_P_max": 557103452960211399488,
+    "delta_ancla": 0,
+    "delta_c": 8796093022207,
     "delta_max": 557103452960211399488,
+    "delta_max_c": 557103452960211399488,
     "desfase": 1,
     "etiqueta": "w71",
     "k0_optimo": 1,
@@ -322,10 +357,17 @@
     "w": 71
    },
    {
+    "P0": 91343852311913784460123408235448296863606767613,
     "c": 91343852311913784460123408235448296863606767616,
     "criterio": true,
+    "criterio_c": true,
     "delta": 4951760157213578693617647616,
+    "delta_P": 4951760157213578693617647613,
+    "delta_P_max": 59941318936986990415621907721,
+    "delta_ancla": 3,
+    "delta_c": 4951760157213578693617647616,
     "delta_max": 59941318936986990415621907724,
+    "delta_max_c": 59941318936986990415621907724,
     "desfase": 1,
     "etiqueta": "w100",
     "k0_optimo": 1,
@@ -365,10 +407,17 @@
     "w": 100
    },
    {
+    "P0": 90961743649680873584780876388623051666417183327511468802015,
     "c": 90961743649680873584780876388623051666417183327511468802015,
     "criterio": true,
+    "criterio_c": true,
     "delta": 197654074011086245,
+    "delta_P": 197654074011086245,
+    "delta_P_max": 341101827982561927,
+    "delta_ancla": 0,
+    "delta_c": 197654074011086245,
     "delta_max": 341101827982561927,
+    "delta_max_c": 341101827982561927,
     "desfase": 1,
     "etiqueta": "w59",
     "k0_optimo": 2,
@@ -424,10 +473,17 @@
     "w": 59
    },
    {
+    "P0": 147573952589676412927,
     "c": 147573952589676412927,
     "criterio": true,
+    "criterio_c": true,
     "delta": 7,
+    "delta_P": 7,
+    "delta_P_max": 1120025383951644997,
+    "delta_ancla": 0,
+    "delta_c": 7,
     "delta_max": 1120025383951644997,
+    "delta_max_c": 1120025383951644997,
     "desfase": 1,
     "etiqueta": "w64",
     "k0_optimo": 2,
@@ -475,10 +531,17 @@
     "w": 64
    },
    {
+    "P0": 1186564023676924939888766319973246049704924238154051448977,
     "c": 1186564023676924939888766319973246049704924238154051448977,
     "criterio": false,
+    "criterio_c": false,
     "delta": 56558592748803614997,
+    "delta_P": 56558592748803614997,
+    "delta_P_max": 0,
+    "delta_ancla": 0,
+    "delta_c": 56558592748803614997,
     "delta_max": 0,
+    "delta_max_c": 0,
     "desfase": 0,
     "etiqueta": "w64",
     "k0_optimo": 0,
@@ -532,32 +595,41 @@
  "parte_b_teoremas": {
   "corolario_3": {
    "desfase_maximo_observado": 1,
-   "enunciado": "desfase <= 2; y si delta >= 2 entonces desfase <= 1",
+   "enunciado": "desfase <= 1 para todo pliegue factible (prueba en H_ZK_PORT_24, Corolario 5); la version 1.0.0 solo probaba <= 2, y <= 1 bajo delta >= 2",
    "violaciones_dos": 0,
    "violaciones_uno": 0
   },
   "teorema_1": {
    "casos": 9,
    "casos_saturados": 0,
-   "enunciado": "con t_ancla >= 2: t_single = min_k0 ceil(pico(k0)/(m L)) y el ancla k0=0 es optima si y solo si delta <= Delta_max",
+   "enunciado": "con t_ancla >= 2: t_single = min_k0 ceil(pico(k0)/(m L)) y el ancla k0=0 es optima si y solo si delta_P <= Delta_P_max, con delta_P y Delta_P referidos a P0 = K_0",
    "fallos": 0,
+   "fallos_criterio_sobre_c": 0,
    "fallos_saturados": 0,
    "hipotesis": "t_ancla >= 2 (sin saturacion en t=1)",
+   "nota": "fallos_criterio_sobre_c cuenta las discrepancias de la referencia antigua (c) frente al desfase observado",
    "saturados_sin_desfase": true
   },
   "teorema_2": {
-   "enunciado": "Delta(k0) = c - pico(k0) <= m L + 1",
+   "enunciado": "Delta(k0) = c - pico(k0) <= m L + 1 (afilado a m L en H_ZK_PORT_24)",
    "margen_maximo": "341101827982561927/2882303761517117435",
    "pliegues_verificados": 26,
    "prueba": "K_{k0} >= (p - (m L + 1) B)/B >= c - (m L + 1) usando el piso K_{k0-1} >= -(m L + 1), (Q'M)_{k0} <= m (B-1)^2 y R'_{k0} <= B-1",
    "violaciones": 0
   },
-  "veredicto": "Teorema 1 sin fallos (9 casos con t_ancla >= 2; 0 casos saturados en t=1, todos sin desfase): el criterio delta vs Delta_max decide el desfase en O(m^2) sin buscar testigos. Teorema 2 sin violaciones (26 pliegues): Delta <= m L + 1, margen maximo 341101827982561927/2882303761517117435 de m L."
+  "veredicto": "Teorema 1 sin fallos (9 casos con t_ancla >= 2; 0 casos saturados en t=1, todos sin desfase): el criterio delta_P vs Delta_P_max, referido a P0 = K_0, decide el desfase en O(m^2) sin buscar testigos. La referencia antigua (c) discrepa en 0 casos. Teorema 2 sin violaciones (26 pliegues): Delta <= m L + 1, margen maximo 341101827982561927/2882303761517117435 de m L."
  },
  "parte_c_adversario_delta_1": {
   "casos": [
    {
+    "P0": 49039857307708443467467104868809893875799616725503180801,
+    "criterio": true,
+    "criterio_c": true,
     "delta": 1,
+    "delta_P": 1,
+    "delta_P_max": 425433639538492672827,
+    "delta_ancla": 0,
+    "delta_c": 1,
     "delta_max": 425433639538492672827,
     "desfase": 1,
     "m": 4,
@@ -569,7 +641,14 @@
     "w": 70
    },
    {
+    "P0": 3138550867693340381917894711603833208041954350195162480641,
+    "criterio": true,
+    "criterio_c": true,
     "delta": 1,
+    "delta_P": 1,
+    "delta_P_max": 9565213114155927062,
+    "delta_ancla": 0,
+    "delta_c": 1,
     "delta_max": 9565213114155927062,
     "desfase": 1,
     "m": 4,
@@ -581,7 +660,14 @@
     "w": 64
    },
    {
+    "P0": 100433627766186892221372630771322662657635381268415337988101,
+    "criterio": true,
+    "criterio_c": true,
     "delta": 1,
+    "delta_P": 1,
+    "delta_P_max": 456703147332698781,
+    "delta_ancla": 0,
+    "delta_c": 1,
     "delta_max": 456703147332698781,
     "desfase": 1,
     "m": 5,
@@ -594,7 +680,7 @@
    }
   ],
   "construccion": "c = 1 + j (m L), p = c B + (B-1): delta = 1 para todo j",
-  "veredicto": "En el borde delta=1 el desfase medido es ['1'], no 2: la cota del Corolario 3 se cumple y no se alcanza."
+  "veredicto": "En el borde delta=1 el desfase medido es ['1']: la cota del Corolario 3 se cumple y no se alcanza. La muestra de adversarios de esta parte usa s = B-1 y solo alcanza t1 = c - P0 en ['0']; con s mas pequeno (H_ZK_PORT_24) se alcanza t1 >= 1, que es el unico regimen donde el criterio de 1.0.0 fallaba y el de 1.1.0 no."
  },
  "parte_d_bateria_multipliegue": {
   "casos": [
@@ -802,11 +888,11 @@
   "vectores": 362496,
   "veredicto": "Bateria exhaustiva sobre 4^(2m-1) en m=3,4,5: 362496 vectores y 1422 factibles, sin multi-pliegue que baje de t_single."
  },
- "parte_e_veredicto": "H_ZK_PORT_21 refina H_ZK_PORT_20: el desfase es generico (57/312, en m=3,4,5), el criterio delta<=Delta_max lo decide exactamente y la caida del pico nunca pasa de m L + 1, de modo que anclar en k0=0 sobreestima t en a lo sumo 1 en todo el corpus y en a lo sumo 2 por teorema. La bateria exhaustiva en m=4 y m=5 no halla multi-pliegue ganador.",
+ "parte_e_veredicto": "H_ZK_PORT_21 (v1.1.0) refina H_ZK_PORT_20: el desfase es generico (57/312, en m=3,4,5), el criterio delta_P <= Delta_P_max, referido a P0 = K_0, lo decide exactamente, y la caida del pico nunca pasa de m L + 1 (afilada a m L por H_ZK_PORT_24). Anclar en k0=0 sobreestima t en a lo sumo 1 en todo el corpus y, por el Corolario 5 de H_ZK_PORT_24, en a lo sumo 1 siempre. La bateria exhaustiva en m=4 y m=5 no halla multi-pliegue ganador. La v1.0.0 enunciaba el criterio sobre c = p // B, lo que solo vale cuando el acarreo bajo del ancla t1 se anula.",
  "refina": {
   "esquema": "auditoria-circuitos-fp/h-zk-port-20",
   "sha256": "3426980dba2658981cd791d417bd09448d6fab11dfe2a40b5f71bf2579c01bdc"
  },
- "sha256": "eadb0af09527e803ccb9ff46eb0054a57f52d39bbf2137aaf8a0edbc40d9395e",
- "version": "1.0.0"
+ "sha256": "548a46e50cb5d7523529c69da4b621df4fe7cd95af785e28da1f5b57752c7e0f",
+ "version": "1.1.0"
 }
