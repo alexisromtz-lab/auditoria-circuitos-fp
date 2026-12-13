@@ -372,6 +372,41 @@ def ejecutar_comando(comando, raiz, timeout=120):
     return proc.returncode, proc.stdout, proc.stderr
 
 
+CADENA_RECIBOS = (
+    ("H_ZK_PORT_21", "portabilidad_ff_c3_frontera_m4.py"),
+    ("H_ZK_PORT_24", "portabilidad_ff_c3_cota_afilada.py"),
+    ("H_ZK_PORT_26", "portabilidad_ff_c3_certificado_om2.py"),
+    ("H_ZK_PORT_33", "portabilidad_ff_c3_regimen_ancla.py"),
+    ("H_ZK_CADENA_34", "portabilidad_ff_c3_cadena_ops.py"),
+    ("H_ZK_ECO_1", "auditoria_ecosistema_ff.py"),
+)
+
+
+def verificar_cadena(raiz, runner=None, timeout=120):
+    """Los recibos de la cadena de plegadura en RC 0.
+
+    Se comprueban aparte del contrato porque un borrador puede citar un
+    umbral que un recibo posterior dejo obsoleto: si algun eslabon no
+    verifica, el staging se aborta sin tocar la red.
+    """
+    runner = runner or ejecutar_comando
+    eslabones = []
+    errores = []
+    for nombre, modulo in CADENA_RECIBOS:
+        comando = [sys.executable, "-B", str(Path(raiz) / modulo), "--check"]
+        try:
+            rc, _salida, _error = runner(comando, raiz)
+        except Exception as exc:
+            eslabones.append({"eslabon": nombre, "rc": None, "ok": False})
+            errores.append("cadena:%s:excepcion:%s"
+                           % (nombre, type(exc).__name__))
+            continue
+        eslabones.append({"eslabon": nombre, "rc": rc, "ok": rc == 0})
+        if rc != 0:
+            errores.append("cadena:%s:RC %s" % (nombre, rc))
+    return {"eslabones": eslabones, "errores": errores}
+
+
 def verificar_contrato(raiz, runner=None, timeout=120):
     """Ejecuta el recibo ZK y la higiene de borradores; ambos deben dar RC 0."""
     runner = runner or ejecutar_comando
@@ -1072,9 +1107,12 @@ def orquestar(raiz=RAIZ, modo="dry-run", timeout=TIMEOUT, runner=None,
     errores.extend(errs_indice)
 
     contrato = {"comprobaciones": [], "errores": []}
+    cadena = {"eslabones": [], "errores": []}
     if not errs_indice:
         contrato = verificar_contrato(raiz, runner=runner, timeout=timeout)
         errores.extend(contrato["errores"])
+        cadena = verificar_cadena(raiz, runner=runner, timeout=timeout)
+        errores.extend(cadena["errores"])
 
     registro = None
     if not errs_indice:
@@ -1131,6 +1169,7 @@ def orquestar(raiz=RAIZ, modo="dry-run", timeout=TIMEOUT, runner=None,
         "rc": rc,
         "veredicto": veredicto,
         "contrato": contrato,
+        "cadena": cadena,
         "entorno": entorno,
         "listo_para_stage": bool(not errores and _entorno_listo(entorno, registro) and payloads_ok),
         "registro": {

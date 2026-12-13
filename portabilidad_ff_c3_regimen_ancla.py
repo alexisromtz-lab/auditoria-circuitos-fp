@@ -479,8 +479,11 @@ def construir_recibo():
             "monotonia predicha no existe en %d casos, de modo que el atajo "
             "O(m^2) queda como conjetura abierta y el certificador de "
             "H_ZK_PORT_26 conserva el barrido completo como via exacta. "
-            "Freno de difusion activo: sin push, sin publicacion y sin "
-            "deposito; DOI pendiente." % total),
+            "El ancla es sound, no optima: el criterio sobre P0 no falla en "
+            "0 de 312 casos del barrido ni en 0 de 26 pliegues, y el desfase "
+            "medido es 1 en 57 de 312 casos con cota 1. No se afirma "
+            "optimalidad universal del ancla. Freno de difusion activo: sin "
+            "push, sin publicacion y sin deposito; DOI pendiente." % total),
         "sha256": "",
     }
     canon = json.dumps(recibo, sort_keys=True, ensure_ascii=True,
@@ -590,7 +593,13 @@ def verificar_recibo(recibo, rapido=False):
         fallos.append("E: sin cruces de la frontera")
     if e.get("eco_coinciden") != e.get("eco_totales"):
         fallos.append("E: deriva con el recibo de ECO")
-    if "freno" not in recibo.get("parte_d_veredicto", "").lower():
+    veredicto_d = recibo.get("parte_d_veredicto", "").lower()
+    negacion = "no se afirma optimalidad universal"
+    if negacion not in veredicto_d:
+        fallos.append("D: falta la aclaracion de optimalidad")
+    elif "universal" in veredicto_d.replace(negacion, ""):
+        fallos.append("D: afirma optimalidad universal")
+    if "freno" not in veredicto_d:
         fallos.append("D: falta el freno de difusion")
     if not rapido:
         real = construir_recibo()

@@ -274,7 +274,7 @@
   "veredicto": "Sin contraejemplo: 0 violaciones en 1056 casos, de ellos 118 con p0 = 1 (0 violaciones) y 400 aleatorios con p > M (0 violaciones). El pico no supera al ancla en ningun caso (0 al reves). El atajo O(m^2) sigue sin demostracion y sin contraejemplo; el certificador mantiene los m pliegues.",
   "violaciones": 0
  },
- "parte_d_veredicto": "H_ZK_PORT_33 sustituye la hipotesis del residuo por un teorema: la activacion de t1 esta gobernada por la frontera p > M, no por p0. BN254 con p0 = 1 y t1 = 0 frente a BLS12-381 con p0 = 1 y t1 >= 1 lo aisla, y los primos NTT de 31 a 64 bits no pueden activarlo nunca con M de 254 bits. La ruptura de monotonia predicha no existe en 1056 casos, de modo que el atajo O(m^2) queda como conjetura abierta y el certificador de H_ZK_PORT_26 conserva el barrido completo como via exacta. Freno de difusion activo: sin push, sin publicacion y sin deposito; DOI pendiente.",
+ "parte_d_veredicto": "H_ZK_PORT_33 sustituye la hipotesis del residuo por un teorema: la activacion de t1 esta gobernada por la frontera p > M, no por p0. BN254 con p0 = 1 y t1 = 0 frente a BLS12-381 con p0 = 1 y t1 >= 1 lo aisla, y los primos NTT de 31 a 64 bits no pueden activarlo nunca con M de 254 bits. La ruptura de monotonia predicha no existe en 1056 casos, de modo que el atajo O(m^2) queda como conjetura abierta y el certificador de H_ZK_PORT_26 conserva el barrido completo como via exacta. El ancla es sound, no optima: el criterio sobre P0 no falla en 0 de 312 casos del barrido ni en 0 de 26 pliegues, y el desfase medido es 1 en 57 de 312 casos con cota 1. No se afirma optimalidad universal del ancla. Freno de difusion activo: sin push, sin publicacion y sin deposito; DOI pendiente.",
  "parte_e_canonicos": {
   "con_desfase": 0,
   "con_t1": 5,
@@ -444,6 +444,6 @@
   "h-zk-port-24": "d1964bf383d3caa2e5dc022b3a7209cd50090120ab237ab701ce9ed9f565cfc1",
   "h-zk-port-26": "ba0ad36a37ff8659321cb63acda464eb4a268fb1ce6deeb5faa0be604488577b"
  },
- "sha256": "4c11bacc339fa8b1762b3ffa70fe76a8d2a394721d347ccb61a1725175291d4d",
+ "sha256": "59f0d10c437f396109e6bc24900fbcbdc63765cb8cb93d9decf4be7d7a48206b",
  "version": "1.1.0"
 }
