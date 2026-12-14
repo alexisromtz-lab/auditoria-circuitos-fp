@@ -3442,6 +3442,26 @@
       "w": 88
     }
   },
+  "parte_e2_contador_predicciones": {
+    "cumplidas": 3,
+    "declaradas": 3,
+    "fallidas": [],
+    "hallazgos_dominancia": [
+      {
+        "clave": "127x2_domina_64x4_bn254_b18",
+        "valor": false
+      },
+      {
+        "clave": "86x3_domina_88x3_bn254_b18",
+        "valor": false
+      },
+      {
+        "clave": "88x3_domina_86x3_bn254_b18",
+        "valor": false
+      }
+    ],
+    "nota": "Solo las tres primeras claves tienen valor esperado fijado antes de medir. Las tres dominancias no son predicciones: son hallazgos del barrido y se cuentan aparte. Por eso no se publica 6/6."
+  },
   "parte_e_predicciones": {
     "127x2_domina_64x4_bn254_b18": false,
     "127x2_excluido_bls12_381_b18": true,
@@ -3607,16 +3627,33 @@
     }
   },
   "parte_g_veredicto": "Dos ejes estaban mal y uno solo era visible. (1) La hipotesis de 64x4 como ahorro sin coste es falsa en b=18: paga 16 filas de carry pero su k efectivo cae a 6; en b=17 el check real es 85 bits y paga 20 filas. El total con limb es 33->32 (1 fila, ~3%). (2) El eje k_ops_crit publicado (k_mul_max + 1) es un techo de CAJA, no una profundidad alcanzable: al encadenar k productos el cociente Q ~ k M debe caber en m limbos, y eso corta antes. Con M = 254 bits, 86x3 da k <= 21 y 88x3 k <= 1354; el 349525 publicado no se alcanza en ningun punto medido. (3) El cociente depende del campo auditado, no del cuerpo nativo: 86x3 admite 21 en BN254, 8 en BLS12-381 y Ed25519 y 4 en secp256k1 y P-256 (nunca 0: un solo producto siempre cabe). Por eso 86x3 deja de dominar a 88x3: mismas 33 filas y +2 de margen frente a 64x mas profundidad de encadenamiento, y la frontera conserva los dos. 85x3 sigue siendo el minimo de filas (30) con reduccion inmediata. El carril de circom no cambia: 132 aislado son 190 restricciones (5x38) y acoplado a un cubico 580 (5x116).",
+  "parte_h_frontera_regimen": {
+    "coinciden": 3522,
+    "fallos_cociente": [],
+    "fallos_mul": [],
+    "forma_logaritmica": "cociente manda aproximadamente si w (m+1) < bits_p + range_bits - 1 - bit_length(m); la forma entera de arriba es la exacta",
+    "identidad_cociente": "max k con k (M-2) + k // M < 2^(w m); sale de (M-1)^2 = M (M-2) + 1",
+    "identidad_signo": "k_mul_max = (2^(range_bits-1) - 2) // (m (2^w - 1)) - 1; sale de K_max = m (k+1) (2^w - 1) + 1",
+    "n_fallos_cociente": 0,
+    "n_fallos_mul": 0,
+    "puntos": 3522,
+    "regla": "cociente manda si k_cociente < k_mul_max; en empate manda signo"
+  },
   "resumen": {
+    "acotado_por_cociente": 95,
+    "acotado_por_signo": 3427,
     "campos": 5,
     "frontera_global_bls12_381": 10,
     "frontera_global_bn254": 11,
     "k_umbral": 87381,
     "predicciones_bool": 6,
+    "predicciones_cumplidas": 3,
+    "predicciones_declaradas": 3,
     "predicciones_ok": 3,
     "puntos_evaluados": 3522,
-    "puntos_factibles": 3522
+    "puntos_factibles": 3522,
+    "regimen_coinciden": 3522
   },
-  "sha256": "ba5e1ad763e4c111a454934224ec9cc6f4e39b1746dc7f0cea0419242c27f2f9",
-  "version": "1.1.0"
+  "sha256": "52c6fea55c74da8f9d08af665adf97eee2d1d0b6c01d7ae86530d16136025b69",
+  "version": "1.2.0"
 }

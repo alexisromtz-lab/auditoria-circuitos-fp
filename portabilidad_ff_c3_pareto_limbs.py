@@ -47,7 +47,7 @@ from portabilidad_multilimb import sha256_canonico
 
 RAIZ = Path(__file__).resolve().parent
 ESQUEMA = "auditoria-circuitos-fp/h-zk-port-25"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 RUTA_RECIBO = RAIZ / "RECIBO_PORTABILIDAD_FF_C3_PARETO_LIMBS.json"
 
 #: ``(campo, bits del primo nativo, primo)``.  El primo es el modulo de los
@@ -130,6 +130,7 @@ def punto(campo, bits_p, w, m, b, M=None):
     return {
         "campo": campo,
         "bits_p": bits_p,
+        "M": M,
         "w": w,
         "m": m,
         "b": b,
@@ -287,6 +288,117 @@ def _predicciones(todos):
     }
 
 
+PREDICCIONES_DECLARADAS = {
+    "127x2_excluido_bls12_381_b18": True,
+    "85x3_factible_bls12_381_b18": True,
+    "sin_carry_menor_18_con_k_87381_bn254_b18": True,
+}
+
+HALLAZGOS_DOMINANCIA = (
+    "127x2_domina_64x4_bn254_b18",
+    "86x3_domina_88x3_bn254_b18",
+    "88x3_domina_86x3_bn254_b18",
+)
+
+
+def _contador_predicciones(predicciones):
+    """Separa predicciones declaradas de antemano de hallazgos medidos.
+
+    Las tres dominancias se miden y se reportan como hallazgos: no llevan
+    valor esperado escrito antes, asi que no se cuentan como aciertos.  Se
+    evita el ``6/6`` que sale de contar despues de ver el resultado.
+    """
+    fallidas = [k for k, v in PREDICCIONES_DECLARADAS.items()
+                if predicciones.get(k) is not v and predicciones.get(k) != v]
+    return {
+        "declaradas": len(PREDICCIONES_DECLARADAS),
+        "cumplidas": len(PREDICCIONES_DECLARADAS) - len(fallidas),
+        "fallidas": fallidas,
+        "hallazgos_dominancia": [
+            {"clave": k, "valor": predicciones.get(k)}
+            for k in HALLAZGOS_DOMINANCIA],
+        "nota": ("Solo las tres primeras claves tienen valor esperado "
+                 "fijado antes de medir. Las tres dominancias no son "
+                 "predicciones: son hallazgos del barrido y se cuentan "
+                 "aparte. Por eso no se publica 6/6."),
+    }
+
+
+def k_cociente_forma(M, w, m):
+    """Forma cerrada de ``cadena.k_cociente``, sin busqueda binaria.
+
+    Identidad: ``(M-1)^2 = M (M-2) + 1``, luego
+    ``k (M-1)^2 // M = k (M-2) + k // M``.  Vale el mayor ``k`` con
+    ``k (M-2) + k // M < 2^(w m)``.
+    """
+    tope = 1 << (w * m)
+    if M - 2 >= tope:
+        return 0
+    k = (tope - 1) // (M - 2)
+    while k > 0 and k * (M - 2) + k // M >= tope:
+        k -= 1
+    return k
+
+
+def k_mul_max_forma(w, m, range_bits):
+    """Forma cerrada de ``sl.k_mul_max(w, m, m, 0, range_bits)``.
+
+    Con ``cota_signo(w, m, m, 0, k)``: ``K_max = m (k+1) (2^w - 1) + 1``
+    y ``bits_signo = bit_length(2 K_max + 1)``.  El limite
+    ``bits_signo <= range_bits`` equivale a
+    ``K_max <= 2^(range_bits - 1) - 1``, o sea
+    ``k <= (2^(range_bits-1) - 2) // (m (2^w - 1)) - 1``.
+    """
+    if range_bits < 2:
+        return 0
+    L = (1 << w) - 1
+    k = ((1 << (range_bits - 1)) - 2) // (m * L) - 1
+    return max(k, 0)
+
+
+def _frontera_regimen(todos):
+    """H_FP_REGIME_BOUNDARY: quien manda, signo o cociente, y su forma.
+
+    Compara las dos capacidades en cada punto medido.  ``cociente`` manda
+    si ``k_cociente < k_mul_max``; el empate se deja en ``signo``, como en
+    ``punto()``.  Tambien comprueba que las formas cerradas reproducen las
+    funciones de busqueda.
+    """
+    coinciden = 0
+    fallos_cociente = []
+    fallos_mul = []
+    for p in todos:
+        kc = k_cociente_forma(p["M"], p["w"], p["m"])
+        km = k_mul_max_forma(p["w"], p["m"], p["range_bits"])
+        if kc != p["k_cociente"]:
+            fallos_cociente.append([p["campo"], p["b"], p["w"], p["m"]])
+        if km != p["k_mul_max"]:
+            fallos_mul.append([p["campo"], p["b"], p["w"], p["m"]])
+        predicho = "cociente" if kc < km else "signo"
+        if predicho == p["acotado_por"]:
+            coinciden += 1
+    return {
+        "identidad_cociente": (
+            "max k con k (M-2) + k // M < 2^(w m); sale de "
+            "(M-1)^2 = M (M-2) + 1"),
+        "identidad_signo": (
+            "k_mul_max = (2^(range_bits-1) - 2) // (m (2^w - 1)) - 1; "
+            "sale de K_max = m (k+1) (2^w - 1) + 1"),
+        "regla": ("cociente manda si k_cociente < k_mul_max; en empate "
+                  "manda signo"),
+        "forma_logaritmica": (
+            "cociente manda aproximadamente si "
+            "w (m+1) < bits_p + range_bits - 1 - bit_length(m); la forma "
+            "entera de arriba es la exacta"),
+        "puntos": len(todos),
+        "coinciden": coinciden,
+        "n_fallos_cociente": len(fallos_cociente),
+        "n_fallos_mul": len(fallos_mul),
+        "fallos_cociente": fallos_cociente[:8],
+        "fallos_mul": fallos_mul[:8],
+    }
+
+
 def _circom_caso(caso, capacidad, signo):
     columnas = caso["columnas"]
     ahorro_col = capacidad - signo
@@ -357,6 +469,8 @@ def construir_recibo():
         pts = [p for p in todos if p["campo"] == campo and p["factible"]]
         global_[campo] = [_resumen(p) for p in frontera(pts)]
     predicciones = _predicciones(todos)
+    contador = _contador_predicciones(predicciones)
+    regimen = _frontera_regimen(todos)
     recibo = {
         "esquema": ESQUEMA,
         "version": VERSION,
@@ -388,7 +502,9 @@ def construir_recibo():
         "parte_c_frontera_global": global_,
         "parte_d_anclas": _anclas(todos),
         "parte_e_predicciones": predicciones,
+        "parte_e2_contador_predicciones": contador,
         "parte_f_circom": _circom(),
+        "parte_h_frontera_regimen": regimen,
         "parte_g_veredicto": (
             "Dos ejes estaban mal y uno solo era visible. (1) La hipotesis "
             "de 64x4 como ahorro sin coste es falsa en b=18: paga 16 filas "
@@ -412,12 +528,19 @@ def construir_recibo():
             "campos": len(CAMPOS),
             "puntos_evaluados": len(todos),
             "puntos_factibles": sum(1 for p in todos if p["factible"]),
+            "acotado_por_signo": sum(1 for p in todos
+                                     if p["acotado_por"] == "signo"),
+            "acotado_por_cociente": sum(1 for p in todos
+                                        if p["acotado_por"] == "cociente"),
             "frontera_global_bn254": len(global_["bn254"]),
             "frontera_global_bls12_381": len(global_["bls12_381"]),
             "predicciones_ok": sum(1 for v in predicciones.values()
                                    if v is True),
             "predicciones_bool": sum(1 for v in predicciones.values()
                                      if isinstance(v, bool)),
+            "predicciones_declaradas": contador["declaradas"],
+            "predicciones_cumplidas": contador["cumplidas"],
+            "regimen_coinciden": regimen["coinciden"],
             "k_umbral": K_UMBRAL,
         },
     }

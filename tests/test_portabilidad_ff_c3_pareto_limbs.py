@@ -187,6 +187,65 @@ class TestRecibo(unittest.TestCase):
         self.assertFalse(p["88x3_domina_86x3_bn254_b18"])
         self.assertFalse(p["127x2_domina_64x4_bn254_b18"])
 
+    def test_contador_separa_hallazgos(self):
+        c = pl.construir_recibo()["parte_e2_contador_predicciones"]
+        self.assertEqual(c["declaradas"], 3)
+        self.assertEqual(c["cumplidas"], 3)
+        self.assertEqual(c["fallidas"], [])
+        self.assertEqual([h["clave"] for h in c["hallazgos_dominancia"]],
+                         list(pl.HALLAZGOS_DOMINANCIA))
+        self.assertEqual([h["valor"] for h in c["hallazgos_dominancia"]],
+                         [False, False, False])
+
+    def test_factibilidad_y_regimen_fijos(self):
+        r = pl.construir_recibo()["resumen"]
+        self.assertEqual(r["puntos_evaluados"], 3522)
+        self.assertEqual(r["puntos_factibles"], 3522)
+        self.assertEqual(r["acotado_por_signo"], 3427)
+        self.assertEqual(r["acotado_por_cociente"], 95)
+        self.assertEqual(r["predicciones_declaradas"], 3)
+        self.assertEqual(r["predicciones_cumplidas"], 3)
+
+    def test_formas_cerradas_de_la_frontera(self):
+        g = pl.construir_recibo()["parte_h_frontera_regimen"]
+        self.assertEqual(g["puntos"], 3522)
+        self.assertEqual(g["coinciden"], 3522)
+        self.assertEqual(g["n_fallos_cociente"], 0)
+        self.assertEqual(g["n_fallos_mul"], 0)
+        self.assertEqual(pl.k_cociente_forma(21888242871839275222246405745257275088548364400416034343698204186575808495617, 86, 3), 21)
+        self.assertEqual(pl.k_cociente_forma(21888242871839275222246405745257275088548364400416034343698204186575808495617, 88, 3), 1354)
+        self.assertEqual(pl.k_mul_max_forma(88, 3, 107), 87380)
+
+    def test_frontera_generaliza_fuera_de_muestra(self):
+        """Prediccion declarada antes de medir, con ``b`` no usado al ajustar.
+
+        Todo el barrido del recibo usa ``b`` en ``{16, 17, 18}``.  Aqui se
+        pide que las dos formas cerradas sigan valiendo en ``{19, 20, 21}``
+        y que el cociente siga mandando solo en ``m`` de 2 a 4.
+        """
+        total = coinciden = 0
+        fallos = []
+        cociente_por_m = {}
+        for campo, bits_p, M in pl.CAMPOS:
+            for b in (19, 20, 21):
+                for p in pl.barrido(campo, bits_p, b, M):
+                    kc = pl.k_cociente_forma(M, p["w"], p["m"])
+                    km = pl.k_mul_max_forma(p["w"], p["m"],
+                                            p["range_bits"])
+                    total += 1
+                    if kc != p["k_cociente"] or km != p["k_mul_max"]:
+                        fallos.append([p["campo"], b, p["w"], p["m"]])
+                    predicho = "cociente" if kc < km else "signo"
+                    if predicho == p["acotado_por"]:
+                        coinciden += 1
+                    if predicho == "cociente":
+                        cociente_por_m[p["m"]] = (
+                            cociente_por_m.get(p["m"], 0) + 1)
+        self.assertEqual(total, 3522)
+        self.assertEqual(coinciden, 3522)
+        self.assertEqual(fallos, [])
+        self.assertEqual(cociente_por_m, {2: 3, 3: 50, 4: 41})
+
     def test_sha256(self):
         r = pl.construir_recibo()
         self.assertEqual(r["sha256"], pl.sha256_canonico(r))

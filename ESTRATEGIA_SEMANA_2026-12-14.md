@@ -144,8 +144,21 @@ Comando: `python3 -B -m pytest tests/test_portabilidad_ff_c3_pareto_limbs.py
 	ests/test_portabilidad_ff_c3_cadena_ops.py -q`.
 Uso: si se cumple en las 5 curvas y los 3 valores de `b`, la cota deja de ser
 una tabla y pasa a ser un teorema corto de cotas enteras.
-Estado: cierto en el ejemplo `secp256k1 86x3` (`k_ops_crit 349525`,
-`k_cociente 4`, `k_efec 5`); falta el barrido completo.
+Estado: **cerrada con dos formas exactas** (`PORT_25 v1.2.0`).
+`k_cociente` es el mayor `k` con `k (M-2) + k // M < 2^(w m)`, porque
+`(M-1)^2 = M (M-2) + 1`. `k_mul_max` es
+`(2^(range_bits-1) - 2) // (m (2^w - 1)) - 1`, porque
+`K_max = m (k+1) (2^w - 1) + 1` y `bits_signo = bit_length(2 K_max + 1)`.
+Las dos formas reproducen las funciones de busqueda en `3 522 de 3 522`
+puntos (`n_fallos_cociente = n_fallos_mul = 0`), y la regla "manda cociente
+si `k_cociente < k_mul_max`, empate a signo" acierta `3 522 de 3 522`.
+La version logaritmica `w (m+1) < bits_p + range_bits - 1 - bit_length(m)`
+se queda en `3 516 de 3 522`: el termino `k // M` no es despreciable al
+citar. Forma entera o nada.
+Fuera de muestra: el barrido se ajusto con `b` de `16` a `18`. Con `b` de `19`
+a `21`, no usados, las dos formas vuelven a dar `3 522 de 3 522` y cero fallos,
+y el cociente sigue mandando solo en `m` de `2` a `4` (`3`, `50`, `41` puntos,
+`94` en total). Lo fija `test_frontera_generaliza_fuera_de_muestra`.
 
 **H3. Los numeros de los borradores se generan, no se escriben.**
 Hoy el mismo error de una unidad aparecio en cuatro sitios escritos a mano
@@ -170,7 +183,12 @@ Uso: o se demuestra `bits_signo <= w + 5` para todo `m` y el campo se borra
 como filtro, o se declara que la factibilidad la impone el cociente, no el
 signo. Hoy el recibo dice "3 522 factibles" sin haber descartado ninguno, y
 esa columna invita a leer que hubo un descarte.
-Estado: medido, sin test ni demostracion.
+Estado: medido y fijado por test (`PORT_25 v1.2.0`).
+`resumen.puntos_factibles = puntos_evaluados = 3 522`,
+`acotado_por = {signo: 3 427, cociente: 95}`; los 95 estan en
+`m in {2, 3, 4}` con limbos anchos. El test
+`test_factibilidad_y_regimen_fijos` fija esas tres cifras y falla si el
+filtro empieza a descartar algo.
 
 **H5. `predicciones_ok = 3` no es una nota, es un contador roto.**
 Las seis predicciones booleanas son: tres dominancias que se enunciaron para
@@ -178,22 +196,22 @@ ser refutadas (`127x2` vs `64x4`, `86x3` vs `88x3` en los dos sentidos) y tres
 que se esperaban ciertas. `predicciones_ok` cuenta las verdaderas, asi que
 marca `3/6` cuando en realidad no fallo ninguna. Es el mismo tipo de error que
 la formula de una unidad: una cifra que parece un veredicto.
-Comando: anadir a cada prediccion su valor esperado y publicar
-`predicciones_fallidas` (lista de nombres) en vez de un cociente.
-Uso: un lector externo que vea `3/6` va a pedir explicaciones; con la lista
-vacia no hay nada que explicar.
-Coste: media hora, incluido el test que exige la lista vacia.
+Hecho: `PREDICCIONES_DECLARADAS` (tres, con valor esperado) y
+`HALLAZGOS_DOMINANCIA` (tres, medidas). El recibo publica
+`parte_e2_contador_predicciones` con `declaradas: 3`, `cumplidas: 3`,
+`fallidas: []` y las dominancias aparte, con su valor real (`false` las
+tres). No se publica ningun cociente. Test:
+`test_contador_separa_hallazgos`.
 
 **H6. Correccion de H2: el techo que muerde es la caja, no el cociente.**
-`acotado_por` vale `signo` en `3 427` de `3 522` puntos y `cociente` en `95`.
-El ejemplo de los borradores (`secp256k1 86x3`: cociente `4`, efectivo `5`)
-es una de esas 95 excepciones. Entonces "un solo techo" es falso como frase
+`acotado_por` vale `signo` en `3 427` de `3 522` puntos y `cociente` en `95`. Entonces "un solo techo" es falso como frase
 general: en 97 por ciento del grid manda `k_max` y el cociente solo recorta
 en los limbos anchos con campos pequenos.
 Comando: contar `acotado_por` sobre `barrido()`.
 Uso: la frase correcta es "el cociente recorta en 95 de 3 522 configuraciones;
-fuera de ahi manda la caja de signo". Hay que arreglarla en los borradores
-antes de enviar nada.
+fuera de ahi manda la caja de signo". Ya escrito en
+`INDICE_BORRADORES.md`; los otros borradores citan `86x3` con `min(...)`,
+que no afirma techo unico.
 
 **Descartado.** `H_UNI_PQC_LEECH` (unir ML-KEM con `Lambda24` por via BDD):
 ML-KEM no decodifica por BDD y `delta_c^2 = 1` no entra en la cota de DFR.
