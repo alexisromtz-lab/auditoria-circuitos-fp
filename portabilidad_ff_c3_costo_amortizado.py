@@ -51,7 +51,7 @@ from portabilidad_multilimb import sha256_canonico
 
 RAIZ = Path(__file__).resolve().parent
 ESQUEMA = "auditoria-circuitos-fp/h-zk-port-27"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 RUTA_RECIBO = RAIZ / "RECIBO_PORTABILIDAD_FF_C3_COSTO_AMORTIZADO.json"
 
 CAMPOS = (("bn254", 254), ("bls12_381", 255))
@@ -91,11 +91,22 @@ def config(campo, bits_p, w, m):
 
 
 def k_mul_max_r(p, r):
-    """Productos encadenados con k_add=r; cacheado por (campo,w,m,r)."""
-    clave = (p["campo"], p["w"], p["m"], r)
+    """Productos encadenados con k_add=r; cacheado por punto y r.
+
+    ``k_mul_max`` es el techo de caja, no la profundidad alcanzable: al
+    encadenar ``k`` productos el cociente ``Q`` crece como ``k M`` y debe
+    caber en ``m`` limbos. Si el punto declara ``k_cociente`` (modulo
+    descompuesto conocido), el presupuesto efectivo es
+    ``min(k_mul_max, k_cociente)`` (H_ZK_CADENA_34). El punto se cachea junto
+    con su cota para no mezclar el valor acotado con el de caja.
+    """
+    clave = (p["campo"], p["w"], p["m"], r, p.get("k_cociente"))
     if clave not in _CACHE:
-        _CACHE[clave] = sl.k_mul_max(p["w"], p["m"], p["m"], r,
-                                     p["range_bits"])
+        k = sl.k_mul_max(p["w"], p["m"], p["m"], r, p["range_bits"])
+        coc = p.get("k_cociente")
+        if coc is not None:
+            k = min(k, coc)
+        _CACHE[clave] = k
     return _CACHE[clave]
 
 

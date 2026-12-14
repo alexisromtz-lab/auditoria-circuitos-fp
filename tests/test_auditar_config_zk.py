@@ -14,6 +14,7 @@ if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
 import auditar_config_zk as az
+import portabilidad_ff_c3_costo_amortizado as ca
 import portabilidad_ff_c3_pareto_limbs as pl
 
 
@@ -29,7 +30,7 @@ def _silencioso(fn, *args):
 
 
 class TestAuditoria(unittest.TestCase):
-    def test_halo2_88x3_recomienda_86x3(self):
+    def test_halo2_88x3_no_recomienda_por_techo_de_caja(self):
         r = az.auditar_config(_caller("halo2_bn254_88x3"))
         self.assertTrue(r["confirmado"])
         self.assertTrue(r["restricciones"]["admisible"])
@@ -37,15 +38,17 @@ class TestAuditoria(unittest.TestCase):
         self.assertEqual(r["metricas"]["k_ops_crit"], 87381)
         self.assertEqual(r["metricas"]["r_crit"], 208)
         self.assertEqual(r["metricas"]["filas_totales"], 33)
-        rec = [x for x in r["recomendaciones"] if x["tipo"] == "frontera"]
-        self.assertEqual(len(rec), 1)
-        self.assertEqual(rec[0]["de"], "88x3")
-        self.assertEqual(rec[0]["a"], "86x3")
-        g = rec[0]["ganancia"]
-        self.assertEqual(g["filas_totales"], 0)
-        self.assertEqual(g["k_ops_crit"], 262144)
-        self.assertEqual(g["margen_signo"], 2)
-        self.assertEqual(g["coste_Nr"], 0)
+        self.assertEqual(r["metricas"]["k_cociente"], 1354)
+        self.assertFalse(any(x["tipo"] == "frontera"
+                             for x in r["recomendaciones"]))
+        self.assertFalse(any(x["tipo"] == "cadena"
+                             for x in r["recomendaciones"]))
+        fr = {("%dx%d" % (q["w"], q["m"])): q
+              for q in az._frontera("bn254", 254, r["p"])}
+        self.assertEqual(fr["86x3"]["k_cociente"], 21)
+        self.assertEqual(fr["88x3"]["k_cociente"], 1354)
+        self.assertFalse(az.pl.domina(fr["86x3"], fr["88x3"]))
+        self.assertFalse(az.pl.domina(fr["88x3"], fr["86x3"]))
 
     def test_secp256k1_86x3_sin_cambio(self):
         r = az.auditar_config(_caller("halo2_secp256k1_86x3"))
@@ -98,7 +101,7 @@ class TestAuditoria(unittest.TestCase):
         self.assertGreaterEqual(r["metricas"]["S_max"], r["p"])
         rec = [x for x in r["recomendaciones"]
                if x["tipo"] == "admisibilidad"]
-        self.assertEqual(rec[0]["a"], "86x3")
+        self.assertEqual(rec[0]["a"], "88x3")
 
     def test_indeterminado_fail_closed(self):
         r = az.auditar_config({"id": "incompleto", "campo": "bn254"})
@@ -135,8 +138,9 @@ class TestArchivos(unittest.TestCase):
         self.assertEqual(caso["campo"], "bn254")
         self.assertEqual((caso["w"], caso["m"], caso["b"]), (88, 3, 18))
         r = az.auditar_config(caso)
-        rec = [x for x in r["recomendaciones"] if x["tipo"] == "frontera"]
-        self.assertEqual(rec[0]["a"], "86x3")
+        self.assertTrue(r["restricciones"]["admisible"])
+        self.assertFalse(any(x["tipo"] == "frontera"
+                             for x in r["recomendaciones"]))
 
     def test_cli_archivos_rc0(self):
         rc, out = _silencioso(
@@ -146,7 +150,7 @@ class TestArchivos(unittest.TestCase):
                       str(RAIZ / "ejemplos" / "halo2_ecdsa_bn254.rs")])
         self.assertEqual(rc, 0)
         self.assertIn("414 Num2Bits", out)
-        self.assertIn("88x3 -> 86x3", out)
+        self.assertIn("64x4 -> 88x3", out)
 
     def test_leer_gnark(self):
         caso = az.leer_archivo(RAIZ / "ejemplos"
@@ -503,6 +507,78 @@ class TestRecibo(unittest.TestCase):
             self.skipTest("recibo no generado")
         r = json.loads(ruta.read_text(encoding="utf-8"))
         self.assertEqual(az.verificar_recibo(r), [])
+
+
+def _testigo_cociente(p, w, m, k):
+    """Testigo del carril CLI: Q(k) = floor(k(p-1)^2 / p) sobre p.
+
+    No reutiliza ``cadena.testigo``: aquel fija ``M_EXTERNO = BN254``. Aqui
+    ``M = p``, el primo del campo auditado, que es el modulo que se
+    descompone. ``Q`` debe caber en ``w*m`` bits.
+    """
+    tope = 1 << (w * m)
+    q = (k * (p - 1) * (p - 1)) // p
+    return {"p": p, "k": k, "Q": q, "Q_bits": q.bit_length(),
+            "tope_bits": w * m, "cabe": q < tope}
+
+
+class TestCadena(unittest.TestCase):
+    def test_cinco_productos_desbordan_un_bit(self):
+        p = az.CAMPOS["secp256k1"][1]
+        t4 = _testigo_cociente(p, 86, 3, 4)
+        t5 = _testigo_cociente(p, 86, 3, 5)
+        self.assertTrue(t4["cabe"])
+        self.assertFalse(t5["cabe"])
+        self.assertEqual(t5["Q_bits"], 259)
+        self.assertEqual(t5["tope_bits"], 258)
+        self.assertGreater(t5["Q"], 1 << 258)
+
+    def test_k_mul_max_r_acota_por_k_cociente(self):
+        p = az.CAMPOS["secp256k1"][1]
+        pt = pl.punto("secp256k1", 256, 86, 3, 18, p)
+        self.assertEqual(pt["k_cociente"], 4)
+        self.assertEqual(ca.k_mul_max_r(pt, 0), 4)
+
+    def test_kchain16_descarta_86x3_y_elige_88x3(self):
+        r = az.recomendar_cadena("secp256k1", 16)
+        self.assertEqual(r["ganador"], "88x3")
+        self.assertEqual(r["config"]["filas_totales"], 33)
+        self.assertEqual(r["config"]["k_cociente"], 256)
+        self.assertNotIn("86x3", [c["config"] for c in r["candidatos"]])
+
+    def test_kchain4_conserva_86x3_por_margen(self):
+        r = az.recomendar_cadena("secp256k1", 4)
+        pares = {c["config"]: c for c in r["candidatos"]}
+        self.assertIn("86x3", pares)
+        self.assertIn("88x3", pares)
+        self.assertEqual(pares["86x3"]["margen_signo"]
+                         - pares["88x3"]["margen_signo"], 2)
+        self.assertEqual(r["ganador"], "86x3")
+        p = az.CAMPOS["secp256k1"][1]
+        fr = {("%dx%d" % (q["w"], q["m"])): q
+              for q in az._frontera("secp256k1", 256, p)}
+        self.assertIn("86x3", fr)
+        self.assertEqual(fr["86x3"]["margen_signo"], 17)
+        self.assertGreaterEqual(fr["86x3"]["k_cociente"], 4)
+
+    def test_cinco_cuerpos_cumplen_regla_y_testigo(self):
+        for campo in az.CAMPOS:
+            for k_chain in (1, 2, 4, 8, 16):
+                r = az.recomendar_cadena(campo, k_chain)
+                self.assertIsNotNone(r["ganador"], (campo, k_chain))
+                for c in r["candidatos"]:
+                    self.assertGreaterEqual(c["k_cociente"], k_chain,
+                                            (campo, k_chain, c["config"]))
+                    t = _testigo_cociente(c["p"], c["w"], c["m"], k_chain)
+                    self.assertTrue(t["cabe"],
+                                    (campo, k_chain, c["config"]))
+
+    def test_cli_recomienda_cadena_secp256k1(self):
+        r = az.auditar_config(_caller("halo2_secp256k1_86x3"))
+        rec = [x for x in r["recomendaciones"] if x["tipo"] == "cadena"]
+        self.assertEqual(len(rec), 1)
+        self.assertEqual(rec[0]["de"], "86x3")
+        self.assertEqual(rec[0]["a"], "88x3")
 
 
 if __name__ == "__main__":

@@ -87,12 +87,11 @@ import portabilidad_ff_c3_pareto_limbs as pl
 import portabilidad_ff_c3_perfiles_ecc as pe
 import portabilidad_ff_c3_signo_lookup as sl
 import portabilidad_ff_c3_certificado_om2 as om
-import portabilidad_ff_c3_universal_m3 as u3
 from portabilidad_multilimb import sha256_canonico
 
 RAIZ = Path(__file__).resolve().parent
 ESQUEMA = "auditoria-circuitos-fp/h-zk-port-32"
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 RUTA_RECIBO = RAIZ / "RECIBO_AUDITORIA_CONFIG_ZK.json"
 
 CAMPOS = {
@@ -105,6 +104,11 @@ CAMPOS = {
 
 REGLAS = pe.REGLAS
 REGLA = "pass"
+
+#: Arquitecturas canonicas desplegadas. El barrido denso anade 87x3/89x3/90x3,
+#: que no son configuraciones de producto; el recomendador de cadena solo
+#: elige entre estas.
+CONFIGS_CADENA = ((85, 3), (86, 3), (88, 3), (64, 4), (127, 2), (8, 32))
 
 _ANOT = re.compile(r"@zk-audit\s+(.*)")
 _KV = re.compile(r"(\w+)=([^\s]+)")
@@ -166,9 +170,27 @@ def _campo_id(nombre, p):
 
 
 def _frontera(campo, bits_p, p):
+    """Frontera de Pareto sobre las arquitecturas canonicas con ``M = p``.
+
+    El barrido denso incluye ``87x3``/``89x3``/``90x3``, que no son
+    configuraciones de producto, y calcularlo sin ``M`` deja ``k_cociente``
+    en ``None``: eso hacia que ``86x3`` dominara a ``88x3`` por el techo de
+    caja. Aqui cada punto lleva su cota de cociente y la frontera solo
+    conserva configuraciones desplegadas.
+    """
     clave = (campo, bits_p, p)
     if clave not in _FRONTERA_CACHE:
-        _FRONTERA_CACHE[clave] = u3.frontera_curva(campo, bits_p, p)
+        puntos = []
+        for w, m in CONFIGS_CADENA:
+            if w * m < bits_p:
+                continue
+            pt = pl.punto(campo, bits_p, w, m, 18, p)
+            if not pt["factible"]:
+                continue
+            if sl.cota_signo(w, m, m, 0, 1)["S_max"] >= p:
+                continue
+            puntos.append(pt)
+        _FRONTERA_CACHE[clave] = pl.frontera(puntos)
     return _FRONTERA_CACHE[clave]
 
 
@@ -232,7 +254,75 @@ def _delta(a, b, N, r):
         "k_ops_crit": a["k_ops_crit"] - b["k_ops_crit"],
         "margen_signo": a["margen_signo"] - b["margen_signo"],
         "r_crit": fa.r_crit(a) - fa.r_crit(b),
-        "coste_Nr": ca_["coste"] - cb_["coste"],
+        "coste_Nr": (None if ca_ is None or cb_ is None
+                     else ca_["coste"] - cb_["coste"]),
+    }
+
+
+def _coste_txt(valor):
+    return "n/a" if valor is None else "%+d" % valor
+
+
+def recomendar_cadena(campo, k_chain, r=0, N=None, modo="aditiva"):
+    """Config canonica con ``k_chain <= k_cociente`` y menor coste.
+
+    El cociente se evalua sobre ``M = p``, el primo del campo auditado: los
+    operandos descompuestos son limbos de ``p``, no de otro cuerpo. Se
+    consideran solo arquitecturas canonicas desplegadas (``CONFIGS_CADENA``);
+    el barrido denso anade ``87x3``/``89x3``/``90x3``, que no son
+    configuraciones de producto. ``N`` es la carga total (por defecto
+    ``k_chain``) y ``r`` el fan-in aditivo. El coste usa
+    ``min(k_mul_max, k_cociente)`` y desempata por margen de signo. Solo
+    enteros exactos.
+    """
+    if campo not in CAMPOS:
+        raise KeyError("campo desconocido: %s" % campo)
+    bits_p, p = CAMPOS[campo]
+    N = int(k_chain if N is None else N)
+    regla = REGLAS[REGLA]
+    candidatos = []
+    for w, m in CONFIGS_CADENA:
+        if w * m < bits_p:
+            continue
+        pt = pl.punto(campo, bits_p, w, m, 18, p)
+        if not pt["factible"]:
+            continue
+        if sl.cota_signo(w, m, m, 0, 1)["S_max"] >= p:
+            continue
+        coc = pt["k_cociente"]
+        if coc is None or coc < k_chain:
+            continue
+        c = _coste(pt, N, r, regla(pt), modo)
+        if c is None:
+            continue
+        candidatos.append({
+            "config": "%dx%d" % (w, m),
+            "w": w,
+            "m": m,
+            "p": p,
+            "filas_totales": pt["filas_totales"],
+            "margen_signo": pt["margen_signo"],
+            "k_ops_crit": pt["k_ops_crit"],
+            "k_cociente": coc,
+            "k_mul_max_efectivo": ca.k_mul_max_r(pt, r),
+            "r_crit": fa.r_crit(pt),
+            "coste": c["coste"],
+            "reducciones_cadena": c["reducciones_cadena"],
+            "reducciones": c["reducciones"],
+        })
+    if not candidatos:
+        return {
+            "campo": campo, "k_chain": k_chain, "N": N, "r": r,
+            "modo": modo, "ganador": None, "config": None,
+            "candidatos": [],
+            "motivo": "ninguna config canonica admite k_chain=%d" % k_chain,
+        }
+    candidatos.sort(key=lambda c: (c["coste"], -c["margen_signo"],
+                                   -c["k_cociente"], c["w"], c["m"]))
+    return {
+        "campo": campo, "k_chain": k_chain, "N": N, "r": r, "modo": modo,
+        "ganador": candidatos[0]["config"], "config": candidatos[0],
+        "candidatos": candidatos,
     }
 
 
@@ -353,6 +443,39 @@ def auditar_config(caso, incluir_plegadura=False):
                     "ganancia": _delta(best, pt, N, r),
                 })
 
+    if (admisible and nombre in CAMPOS
+            and pt["k_cociente"] is not None and N > pt["k_cociente"]):
+        rec = recomendar_cadena(nombre, N, r)
+        if (rec["ganador"] is not None
+                and rec["ganador"] != "%dx%d" % (w, m)):
+            elegido = rec["config"]
+            coste_actual = _coste(pt, N, r, regla(pt), "aditiva")
+            coste_actual_txt = ("n/a" if coste_actual is None
+                                else str(coste_actual["coste"]))
+            recomendaciones.append({
+                "tipo": "cadena",
+                "de": "%dx%d" % (w, m),
+                "a": rec["ganador"],
+                "motivo": (
+                    "k_chain=%d excede k_cociente=%d; %s admite %d y "
+                    "cuesta %d frente a %s"
+                    % (N, pt["k_cociente"], rec["ganador"],
+                       elegido["k_cociente"], elegido["coste"],
+                       coste_actual_txt)),
+                "ganancia": {
+                    "filas_totales": (elegido["filas_totales"]
+                                      - pt["filas_totales"]),
+                    "k_ops_crit": (elegido["k_ops_crit"]
+                                   - pt["k_ops_crit"]),
+                    "margen_signo": (elegido["margen_signo"]
+                                     - pt["margen_signo"]),
+                    "r_crit": elegido["r_crit"] - fa.r_crit(pt),
+                    "coste_Nr": (None if coste_actual is None
+                                 else elegido["coste"]
+                                 - coste_actual["coste"]),
+                },
+            })
+
     circom = analizar_circom(caso.get("circom"))
     if circom is not None:
         recomendaciones.append({
@@ -458,10 +581,10 @@ def _tabla_resultados(resultados):
             else:
                 g = rec["ganancia"]
                 print("    -> %s: %s -> %s (%s); dFilas=%+d dk_ops=%+d "
-                      "dMargen=%+d dCoste=%+d"
+                      "dMargen=%+d dCoste=%s"
                       % (rec["tipo"], rec["de"], rec["a"], rec["motivo"],
                          g["filas_totales"], g["k_ops_crit"],
-                         g["margen_signo"], g["coste_Nr"]))
+                         g["margen_signo"], _coste_txt(g["coste_Nr"])))
         plg = res.get("plegadura")
         if plg:
             if plg["confirmado"]:
@@ -519,6 +642,9 @@ def construir_recibo(casos=None):
             },
             "circom_desacople": "sum(columnas*(m_sys - m_local)) Num2Bits",
             "regla": REGLA,
+            "cadena": ("k_chain <= k_cociente(M, w, m), con M = p el primo "
+                       "auditado; el recomendador canonico filtra por esa "
+                       "regla y el coste usa min(k_mul_max, k_cociente)"),
         },
         "parte_b_auditorias": resultados,
         "parte_c_recomendaciones": {
@@ -620,9 +746,10 @@ def render_informe(recibo):
         "`margen_con_signo = margen_sin_signo - 1` para toda fila.")
     add("No se restan entre si: son metricas distintas.")
     add("")
-    add("`k_ops_crit` es el techo de caja; `k_efec` es "
-        "`min(k_ops_crit, k_cociente)`, el presupuesto que de verdad se "
-        "alcanza al encadenar sin reducir (H_ZK_CADENA_34).")
+    add("`k_ops_crit` es el techo de caja; `k_max = k_ops_crit - 1` es el "
+        "mayor `k` que cabe; `k_efec = min(k_max, k_cociente) + 1` es el "
+        "presupuesto que de verdad se alcanza al encadenar sin reducir "
+        "(H_ZK_CADENA_34).")
     add("")
     add("## Recomendaciones cuantificadas")
     add("")
@@ -637,10 +764,10 @@ def render_informe(recibo):
             else:
                 g = rec["ganancia"]
                 add("- **%s** (%s): `%s -> %s` (%s); dFilas=%+d, "
-                    "dk_ops=%+d, dMargen=%+d, dCoste(N,r)=%+d."
+                    "dk_ops=%+d, dMargen=%+d, dCoste(N,r)=%s."
                     % (c["id"], c["campo"], rec["de"], rec["a"],
                        rec["motivo"], g["filas_totales"], g["k_ops_crit"],
-                       g["margen_signo"], g["coste_Nr"]))
+                       g["margen_signo"], _coste_txt(g["coste_Nr"])))
     if not hay:
         add("- Sin recomendaciones registradas.")
     add("")
