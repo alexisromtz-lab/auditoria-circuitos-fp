@@ -92,7 +92,7 @@ from portabilidad_multilimb import sha256_canonico
 
 RAIZ = Path(__file__).resolve().parent
 ESQUEMA = "auditoria-circuitos-fp/h-zk-port-32"
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 RUTA_RECIBO = RAIZ / "RECIBO_AUDITORIA_CONFIG_ZK.json"
 
 CAMPOS = {
@@ -195,6 +195,20 @@ def _coste(pt, N, r, c_red, modo):
     }
 
 
+def _advertencias_cociente(pt):
+    """El techo de caja no es la profundidad alcanzable (CADENA_34)."""
+    avisos = []
+    if pt["k_cociente"] is not None and pt["k_cociente"] < 1:
+        avisos.append("sin encadenamiento: el cociente de un solo producto "
+                      "no cabe en m limbos; reduce tras cada producto")
+    elif pt["k_ops_crit_efectivo"] < pt["k_ops_crit"]:
+        avisos.append("k_ops_crit=%d es techo de caja; el cociente lo acota "
+                      "a %d productos encadenados (M=%s)"
+                      % (pt["k_ops_crit"], pt["k_ops_crit_efectivo"],
+                         "campo auditado"))
+    return avisos
+
+
 def _mejor(frontera, N, r, nombre_regla, modo):
     regla = REGLAS[nombre_regla]
     mejor_pt = None
@@ -289,7 +303,7 @@ def auditar_config(caso, incluir_plegadura=False):
     r = int(caso.get("r", 0))
     regla = REGLAS[REGLA]
 
-    pt = pl.punto(campo, bits_p, w, m, b)
+    pt = pl.punto(campo, bits_p, w, m, b, p)
     caja = sl.cota_signo(w, m, m, 0, 1)
     c1 = w * m >= bits_p
     c2b = 2 * w <= bits_p
@@ -372,12 +386,16 @@ def auditar_config(caso, incluir_plegadura=False):
             "delta_margen": pt["margen_signo"],
             "k_mul_max": pt["k_mul_max"],
             "k_ops_crit": pt["k_ops_crit"],
+            "k_cociente": pt["k_cociente"],
+            "k_ops_crit_efectivo": pt["k_ops_crit_efectivo"],
+            "acotado_por": pt["acotado_por"],
             "r_crit": fa.r_crit(pt),
             "filas_carry": pt["filas_carry"],
             "filas_limb": pt["filas_limb"],
             "filas_totales": pt["filas_totales"],
             "S_max": caja["S_max"],
         },
+        "advertencias": _advertencias_cociente(pt),
         "carga_coste": carga,
         "recomendaciones": recomendaciones,
         "circom": circom,
@@ -575,8 +593,9 @@ def render_informe(recibo):
     add("## Configuraciones por columnas")
     add("")
     add("| id | campo | config | C1 | C2_primo | admisible | "
-        "margen con signo | margen sin signo | k_ops_crit | r_crit | filas |")
-    add("|---|---|---|:--:|:--:|:--:|---:|---:|---:|---:|---:|")
+        "margen con signo | margen sin signo | k_ops_crit | k_efec | "
+        "r_crit | filas |")
+    add("|---|---|---|:--:|:--:|:--:|---:|---:|---:|---:|---:|---:|")
     for c in r["parte_b_auditorias"]:
         if not c.get("confirmado"):
             add("| %s | - | - | - | - | INDETERMINADO | - | - | - | - | - |"
@@ -585,19 +604,25 @@ def render_informe(recibo):
         met = c["metricas"]
         restr = c["restricciones"]
         cfg = c["config"]
-        add("| %s | %s | %dx%d | %s | %s | %s | %+d | %+d | %d | %d | %d |"
+        add("| %s | %s | %dx%d | %s | %s | %s | %+d | %+d | %d | %d | %d | %d |"
             % (c["id"], c["campo"], cfg["w"], cfg["m"],
                "si" if restr["C1_cobertura"] else "no",
                "si" if restr["C2_primo"] else "no",
                "si" if restr["admisible"] else "no",
                met["delta_margen"], _margen_sin_signo(met),
-               met["k_ops_crit"], met["r_crit"], met["filas_totales"]))
+               met["k_ops_crit"], met.get("k_ops_crit_efectivo",
+                                          met["k_ops_crit"]),
+               met["r_crit"], met["filas_totales"]))
     add("")
     add("`margen con signo = range_bits - bits_signo`. "
         "`margen sin signo = range_bits - (bits_signo - 1)`.")
     add("La caja con signo ocupa un bit mas: "
         "`margen_con_signo = margen_sin_signo - 1` para toda fila.")
     add("No se restan entre si: son metricas distintas.")
+    add("")
+    add("`k_ops_crit` es el techo de caja; `k_efec` es "
+        "`min(k_ops_crit, k_cociente)`, el presupuesto que de verdad se "
+        "alcanza al encadenar sin reducir (H_ZK_CADENA_34).")
     add("")
     add("## Recomendaciones cuantificadas")
     add("")

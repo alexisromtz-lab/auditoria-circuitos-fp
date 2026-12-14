@@ -22,6 +22,9 @@
   },
   "parte_b_auditorias": [
     {
+      "advertencias": [
+        "k_ops_crit=87381 es techo de caja; el cociente lo acota a 1355 productos encadenados (M=campo auditado)"
+      ],
       "bits_p": 254,
       "campo": "bn254",
       "carga": {
@@ -61,14 +64,17 @@
       "id": "halo2_bn254_88x3",
       "metricas": {
         "S_max": 574685827824708321884380131777030835822231414846259205,
+        "acotado_por": "cociente",
         "bits_signo": 92,
         "check_bits": 108,
         "delta_margen": 15,
         "filas_carry": 18,
         "filas_limb": 15,
         "filas_totales": 33,
+        "k_cociente": 1354,
         "k_mul_max": 87380,
         "k_ops_crit": 87381,
+        "k_ops_crit_efectivo": 1355,
         "r_crit": 208,
         "range_bits": 107
       },
@@ -98,6 +104,9 @@
       }
     },
     {
+      "advertencias": [
+        "k_ops_crit=349525 es techo de caja; el cociente lo acota a 5 productos encadenados (M=campo auditado)"
+      ],
       "bits_p": 256,
       "campo": "secp256k1",
       "carga": {
@@ -137,14 +146,17 @@
       "id": "halo2_secp256k1_86x3",
       "metricas": {
         "S_max": 35917864239044270117773757597751594482365259183030277,
+        "acotado_por": "cociente",
         "bits_signo": 90,
         "check_bits": 108,
         "delta_margen": 17,
         "filas_carry": 18,
         "filas_limb": 15,
         "filas_totales": 33,
+        "k_cociente": 4,
         "k_mul_max": 349524,
         "k_ops_crit": 349525,
+        "k_ops_crit_efectivo": 5,
         "r_crit": 417,
         "range_bits": 107
       },
@@ -160,6 +172,9 @@
       }
     },
     {
+      "advertencias": [
+        "k_ops_crit=16 es techo de caja; el cociente lo acota a 2 productos encadenados (M=campo auditado)"
+      ],
       "bits_p": 256,
       "campo": "secp256k1",
       "carga": {
@@ -233,14 +248,17 @@
       "id": "circom_ecdsa_secp256k1",
       "metricas": {
         "S_max": 2722258935367507707430295698348502417415,
+        "acotado_por": "cociente",
         "bits_signo": 68,
         "check_bits": 72,
         "delta_margen": 3,
         "filas_carry": 16,
         "filas_limb": 16,
         "filas_totales": 32,
+        "k_cociente": 1,
         "k_mul_max": 15,
         "k_ops_crit": 16,
+        "k_ops_crit_efectivo": 2,
         "r_crit": 1,
         "range_bits": 71
       },
@@ -262,6 +280,9 @@
       }
     },
     {
+      "advertencias": [
+        "k_ops_crit=16384 es techo de caja; el cociente lo acota a 2 productos encadenados (M=campo auditado)"
+      ],
       "bits_p": 254,
       "campo": "bn254",
       "carga": {
@@ -301,14 +322,17 @@
       "id": "bn254_127x2_ilegal",
       "metricas": {
         "S_max": 115792089237316195423570985008687907852078996381417279417335772881901940899843,
+        "acotado_por": "cociente",
         "bits_signo": 130,
         "check_bits": 144,
         "delta_margen": 13,
         "filas_carry": 16,
         "filas_limb": 16,
         "filas_totales": 32,
+        "k_cociente": 1,
         "k_mul_max": 16383,
         "k_ops_crit": 16384,
+        "k_ops_crit_efectivo": 2,
         "r_crit": 89,
         "range_bits": 143
       },
@@ -435,6 +459,6 @@
     "plegadura_confirmados": 3,
     "plegadura_desfase_ok": true
   },
-  "sha256": "2a7d82efc6d61c13fbacace14d31a82d3d559dd6c00750dbca122190c665d68e",
-  "version": "1.4.0"
+  "sha256": "ea7c4ca603008116cf3b1f0a61416dac8b29f608cf8ab25522bc309c7de77eec",
+  "version": "1.5.0"
 }

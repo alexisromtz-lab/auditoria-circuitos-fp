@@ -56,6 +56,22 @@ class TestAuditoria(unittest.TestCase):
         self.assertFalse(any(x["tipo"] == "frontera"
                              for x in r["recomendaciones"]))
 
+    def test_techo_de_caja_se_acota_por_el_cociente(self):
+        r = az.auditar_config(_caller("halo2_secp256k1_86x3"))
+        met = r["metricas"]
+        self.assertEqual(met["k_ops_crit"], 349525)
+        self.assertEqual(met["k_cociente"], 4)
+        self.assertEqual(met["k_ops_crit_efectivo"], 5)
+        self.assertEqual(met["acotado_por"], "cociente")
+        self.assertTrue(any("techo de caja" in a
+                            for a in r["advertencias"]))
+
+    def test_sin_M_no_se_inventa_la_cota(self):
+        pt = az.pl.punto("bn254", 254, 86, 3, 18)
+        self.assertIsNone(pt["k_cociente"])
+        self.assertEqual(pt["k_ops_crit_efectivo"], pt["k_ops_crit"])
+        self.assertEqual(pt["acotado_por"], "signo")
+
     def test_circom_414_num2bits(self):
         r = az.auditar_config(_caller("circom_ecdsa_secp256k1"))
         rec = [x for x in r["recomendaciones"]
