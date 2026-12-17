@@ -2968,6 +2968,34 @@ subconjuntos de aristas por primo, con \(0\) fallos. Los recuentos de
 referencia en \(p=5\) son \(K_4=24\), \(K_{1,3}=\text{Pata}=0\),
 \(B_3=12\), \(L_3=64\), \(W=12\), \(C_3=C_4=4\).
 
+## Frontera de modelado: \(\mathbb F_p\) frente a lift entero y `Quot`
+
+Este repositorio no afirma dos cosas que el vocabulario de «dos espectros»
+podría sugerir. Primera: sobre un cuerpo finito \(\mathbb F_p\) la torsión
+entera no se observa. En \(\mathbb F_p\) la matriz de incidencia o el
+jacobiano definen un espacio vectorial y su conúcleo es libre; solo
+sobreviven el rango, la nulidad \(n-r\) y la redundancia \(m-r\). Los
+divisores elementales y los primos resonantes pertenecen al **lift entero**
+\(\mathbb Z\) (`H_ZK_71`, `H_ZK_81`); un cálculo en \(\mathbb F_p\) no los
+decide.
+
+Segunda: el eje `Quot` no está definido por el circuito. Para calcular un
+complejo de Stanley–Reisner hay que declarar explícitamente un hipergrafo
+cuyas aristas sean las **no-caras mínimas** (los subconjuntos mínimos
+infeasibles o conflictos del modelo). Sin esa declaración, la lectura
+homológica es una analogía de modelado, no un teorema del `.r1cs`. La
+dualidad de Alexander identifica la cobertura por transversales con el
+complejo dual y conserva los primos de torsión con el corrimiento de grado
+de la UCT: cobertura y conflicto no son dos auditorías independientes.
+
+El contrato tipado mínimo es `(modo, Sub, Quot)`, con `modo` en `"Fp"` o
+`"Z"`. En `Quot`, el perfil de torsión se documenta como salto de rango:
+`torsion_profile[p][i] = beta_i(F_p) - beta_i(Q)`, que cuenta los sumandos
+`p`-primarios en `H_i` y `H_{i-1}` por la UCT y **no** distingue `Z/p` de
+`Z/p^k`; el exponente exige la SNF entera por grado. `H_DOS_COMPLEJOS`
+nombra esta frontera; `H_PROYECCION_TIPADA` permanece estacionada hasta
+disponer de una tabla 0/1 real.
+
 ## Uso
 
 ```sh

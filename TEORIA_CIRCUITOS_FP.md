@@ -6127,3 +6127,58 @@ torsión». La extensión a \(\pi_1\) exigiría una presentación del 2-esquelet
 un certificado de no abelianización, que aquí no existe. Ambos resultados
 negativos, con su reproducción exacta, están en
 `docs/publicaciones/2026-12-09_fronteras_exactas.md`.
+
+## 107. Frontera de modelado: \(\mathbb F_p\), lift entero y `Quot` (H_DOS_COMPLEJOS)
+
+Esta sección fija una frontera de vocabulario, no un resultado nuevo.
+
+### 107.1 Cuerpo finito frente a retículo entero
+
+Sea \(A\) una matriz de incidencia 0/1 o firmada. Sobre \(\mathbb F_p\),
+\(A\) define una aplicación lineal entre espacios vectoriales y su
+conúcleo \(\operatorname{coker}(A\bmod p)\) es libre: no hay torsión que
+leer. Solo se publican el rango \(r\), la nulidad \(n-r\) y la redundancia
+\(m-r\). Los factores invariantes \(d_1\mid\cdots\mid d_r\), su parte de
+torsión y los primos resonantes \(p\mid d_i\) pertenecen al **lift entero**
+`Z` (`H_ZK_71`, `H_ZK_81`). Afirmar «torsión en \(\mathbb F_p\)» es un
+error de categoría; un cálculo modular no decide la existencia de una
+preimagen entera.
+
+### 107.2 El eje `Quot` es una decisión de modelado
+
+El eje `Quot` de un hipergrafo \(H=(V,E)\) es la homología del complejo de
+Stanley–Reisner \(\Delta(H)\) cuyas no-caras mínimas son exactamente las
+aristas de \(E\). Un circuito R1CS o una traza no traen ese hipergrafo de
+serie: hay que declarar qué subconjuntos son conflictos mínimos. Sin esa
+declaración explícita, la homología es una analogía de modelado, no un
+teorema sobre el circuito.
+
+El dual de Alexander \(\Delta^*=\{\sigma\subseteq V: V\setminus\sigma\notin\Delta\}\)
+tiene como caras los complementos de transversales (hitting sets); sus
+no-caras mínimas son los transversales mínimos. La dualidad combinatoria
+\(\widetilde H_i(\Delta;\mathbb Z)\cong\widetilde H^{\,n-i-3}(\Delta^*;\mathbb Z)\)
+conserva los primos de torsión, con el corrimiento de grado que impone la
+UCT. Por tanto cobertura por transversales y conflicto por independientes
+son dos lecturas del mismo complejo, no dos invariantes independientes.
+
+### 107.3 Contrato tipado y perfil de torsión
+
+El dato mínimo es `(modo, Sub, Quot)` con `modo ∈ {"Fp", "Z"}`. En `Quot`
+se define
+\[
+ \mathrm{torsion\_profile}[p][i]
+ = \beta_i(\Delta;\mathbb F_p)-\beta_i(\Delta;\mathbb Q).
+\]
+Por la UCT,
+\(\beta_i(\mathbb F_p)-\beta_i(\mathbb Q)=t_i(p)+t_{i-1}(p)\), donde
+\(t_i(p)\) es el número de sumandos cíclicos \(p\)-primarios de
+\(H_i(\Delta;\mathbb Z)\): el salto detecta presencia y número de sumandos
+por grado adyacente, pero **no** distingue \(\mathbb Z/p\) de
+\(\mathbb Z/p^k\). El exponente exige la SNF entera de la frontera firmada
+por grado. Esta frontera se llama `H_DOS_COMPLEJOS`; el falsador con una
+tabla 0/1 real (`H_PROYECCION_TIPADA`) queda estacionado hasta que exista
+tal traza. Los testigos mínimos ya contrastados son Fano
+(\(\Delta_{\mathrm{lat}}=\{2,3\}\), \(\Delta_{\mathrm{hom}}=\varnothing\)),
+\(\mathbb{R}P^2\) (\(\Delta_{\mathrm{lat}}=\{3\}\),
+\(\Delta_{\mathrm{hom}}=\{2\}\)) y el par de ledger `pool_bilateral` /
+`doble_entrada` (torsión \(\mathbb Z/2\) frente a obstrucción libre).
