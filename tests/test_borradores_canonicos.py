@@ -14,6 +14,7 @@ if str(RAIZ) not in sys.path:
 import auditar_config_zk as az
 
 DIR = RAIZ / "docs" / "publicaciones" / "borradores"
+_SIN_BORRADORES = not DIR.is_dir()
 CANONICO = DIR / "h-zk-eco-1" / "BORRADOR_ZENODO.md"
 
 _OBSOLETO = re.compile(r"delta\s*<=\s*Delta_max")
@@ -31,6 +32,7 @@ def _docs():
     return sorted(DIR.rglob("*.md"))
 
 
+@unittest.skipIf(_SIN_BORRADORES, "borradores archivados")
 class TestAncla(unittest.TestCase):
     def test_sin_criterio_obsoleto(self):
         for p in _docs():
@@ -45,6 +47,7 @@ class TestAncla(unittest.TestCase):
                     % (p, i + 1))
 
 
+@unittest.skipIf(_SIN_BORRADORES, "borradores archivados")
 class TestLookup(unittest.TestCase):
     def test_bloque_canonico_existe(self):
         texto = CANONICO.read_text(encoding="utf-8")
@@ -72,6 +75,7 @@ class TestLookup(unittest.TestCase):
                 self.assertNotIn("<!-- lookup-margin:start -->", texto, p)
 
 
+@unittest.skipIf(_SIN_BORRADORES, "borradores archivados")
 class TestShaCitado(unittest.TestCase):
     def test_sha_del_recibo_si_se_cita(self):
         if not az.RUTA_RECIBO.exists():
@@ -99,6 +103,7 @@ _DISCLAIMER = re.compile(
     r"\bnot\b|only as|solo como|requiere|need", re.IGNORECASE)
 
 
+@unittest.skipIf(_SIN_BORRADORES, "borradores archivados")
 class TestCotaDeCociente(unittest.TestCase):
     """El tope de caja no es el tope real: Q crece con k (H_ZK_CADENA_34)."""
 

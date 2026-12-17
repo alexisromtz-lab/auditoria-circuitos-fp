@@ -284,6 +284,8 @@ class TestBorradores(unittest.TestCase):
     def test_no_toca_la_carpeta_padre(self):
         """Generar no escribe en el repo: solo en un destino explicito."""
         padre = os.path.join(RAIZ, "docs", "publicaciones", "borradores")
+        if not os.path.isdir(padre):
+            self.skipTest("borradores archivados")
         antes = {}
         for nombre in os.listdir(padre):
             ruta = os.path.join(padre, nombre)
